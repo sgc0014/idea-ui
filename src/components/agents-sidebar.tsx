@@ -1,0 +1,180 @@
+import { Bot, ChevronDown, Database } from "lucide-react";
+import * as React from "react";
+
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarFooter,
+  SidebarHeader,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  SidebarMenuSub,
+  SidebarRail,
+  SidebarTrigger,
+  useSidebar,
+} from "@/components/ui/sidebar";
+
+import { Avatar } from "@/components/ui/avatar";
+import { Box } from "@/components/ui/box";
+import { Separator } from "@/components/ui/separator";
+import { SidebarProvider } from "@/components/ui/sidebar";
+import { ExtraSmall, Small } from "@/components/ui/typography";
+import { agents, cn } from "@/lib/utils";
+import Link from "next/link";
+
+export type Agent = {
+  id: string;
+  name: string;
+  type: string;
+};
+
+function AgentsList({ agents }: { agents: Agent[] }) {
+  return (
+    <SidebarMenuSub>
+      {agents.map((agent) => (
+        <SidebarMenuItem key={agent.id}>
+          <SidebarMenuButton asChild>
+            <Link href={`/dashboard/agents/${agent.id}`}>
+              <Small>{agent.name}</Small>
+            </Link>
+          </SidebarMenuButton>
+        </SidebarMenuItem>
+      ))}
+    </SidebarMenuSub>
+  );
+}
+
+export function AgentsSidebar() {
+  return (
+    <SidebarProvider>
+      <SidebarComponent />
+    </SidebarProvider>
+  );
+}
+
+export function SidebarComponent({
+  ...props
+}: React.ComponentProps<typeof Sidebar>) {
+  const { state } = useSidebar();
+  const [isAgentsExpanded, setIsAgentsExpanded] = React.useState(false);
+
+  return (
+    <Sidebar collapsible="icon" {...props} className="left-auto">
+      <SidebarHeader className={cn(state === "collapsed" && "pt-4")}>
+        <SidebarMenu>
+          <SidebarMenuItem
+            className={cn(
+              state === "collapsed" && "flex items-center justify-center"
+            )}
+          >
+            <SidebarMenuButton
+              asChild
+              size="lg"
+              className="relative data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground "
+            >
+              <Box>
+                <Link href="/dashboard/agents">
+                  <div className="flex items-center gap-2">
+                    <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center text-white">
+                      I
+                    </div>
+                    <div>
+                      <h2 className="font-semibold">IdeaboxAI</h2>
+                      <p className="text-sm text-gray-600">Enterprise</p>
+                    </div>
+                  </div>
+                </Link>
+                {state === "expanded" && (
+                  <SidebarTrigger className="absolute right-0 top-[10px]" />
+                )}
+              </Box>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        </SidebarMenu>
+        <SidebarMenu>
+          <SidebarMenuItem
+            className={cn(
+              state === "collapsed" && "flex items-center justify-center"
+            )}
+          >
+            {state === "collapsed" && <SidebarTrigger />}
+          </SidebarMenuItem>
+        </SidebarMenu>
+        <SidebarMenu>
+          <div className="group-data-[collapsible=icon]:hidden mt-2">
+            <ExtraSmall>Workplace</ExtraSmall>
+          </div>
+        </SidebarMenu>
+      </SidebarHeader>
+      {state === "collapsed" && (
+        <div className="flex items-center justify-center">
+          <Separator className="w-8 text-center" />
+        </div>
+      )}
+      <SidebarContent className="p-2">
+        <SidebarMenu>
+          <SidebarMenuItem
+            className={cn(
+              state === "collapsed" && "flex items-center justify-center"
+            )}
+          >
+            <SidebarMenuButton
+              onClick={() => {
+                setIsAgentsExpanded(!isAgentsExpanded);
+              }}
+              className={cn(
+                "h-9 p-2 rounded-md justify-start items-center gap-2 inline-flex overflow-hidden",
+                isAgentsExpanded && "bg-gray-300 hover:bg-gray-300"
+              )}
+            >
+              <Bot className="h-4 w-4" />
+              <Small>Agents</Small>
+              <ChevronDown
+                className={`ml-auto transition-transform duration-200 ${
+                  isAgentsExpanded ? "rotate-180" : ""
+                }`}
+              />
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+          {isAgentsExpanded && <AgentsList agents={agents} />}
+          <SidebarMenuItem
+            className={cn(
+              state === "collapsed" && "flex items-center justify-center"
+            )}
+          >
+            <SidebarMenuButton className="h-9 p-2 rounded-md justify-start items-center gap-2 inline-flex overflow-hidden">
+              <Database className="h-4 w-4" />
+              <Small>Knowledge Base</Small>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        </SidebarMenu>
+      </SidebarContent>
+      <SidebarFooter>
+        <SidebarMenu>
+          <SidebarMenuItem
+            className={cn(
+              state === "collapsed" && "flex items-center justify-center"
+            )}
+          >
+            <SidebarMenuButton
+              size="lg"
+              className="relative data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground "
+            >
+              <div className="flex items-center gap-2">
+                <Avatar className="h-8 w-8 rounded-lg bg-primary"></Avatar>
+                <div className="flex flex-col gap-1 text-left">
+                  <Small className="truncate font-semibold">Username</Small>
+                  <ExtraSmall className="truncate font-light">
+                    email@email.com
+                  </ExtraSmall>
+                </div>
+              </div>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        </SidebarMenu>
+      </SidebarFooter>
+      <SidebarRail />
+    </Sidebar>
+  );
+}

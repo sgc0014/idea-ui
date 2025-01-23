@@ -1,6 +1,7 @@
 import { Avatar } from "@/components/ui/avatar";
 import { cn } from "@/lib/utils";
 import { Bot, Check, Loader2 } from "lucide-react";
+import Image from "next/image";
 import { Button } from "./ui/button";
 
 type Message = {
@@ -12,6 +13,7 @@ type Message = {
     name: string;
     completed: boolean;
   }[];
+  image?: string;
 };
 
 interface ChatMessagesProps {
@@ -25,6 +27,11 @@ export function ChatMessages({ messages }: ChatMessagesProps) {
         <div key={message.id} className={cn("flex gap-3 max-w-3xl mx-auto justify-start ")}>
           {message.role === "assistant" ? <Bot className="h-8 w-8" /> : <Avatar className={cn("h-8 w-8 bg-gray-500")} />}
           <div className="rounded-xl p-4 pt-0 max-w-[85%]">
+            {message.image && (
+              <div className="mb-2">
+                <Image src={message.image} alt="Preview" className="h-20 w-20 object-cover rounded-lg" width={20} height={20} />
+              </div>
+            )}
             {message.content && <p className="text-sm sm:text-base leading-6">{message.content}</p>}
 
             {message.status === "thinking" && (
@@ -38,7 +45,7 @@ export function ChatMessages({ messages }: ChatMessagesProps) {
               <div className="space-y-2">
                 <p className="text-sm text-gray-500">Running</p>
                 <div className="space-y-1">
-                  {message.steps.map((step, index) => (
+                  {message.steps.map((step) => (
                     <div key={step.name} className="flex items-center gap-2 text-sm">
                       {step.completed ? (
                         <Check className="h-4 w-4 text-green-500" />

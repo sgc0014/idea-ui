@@ -15,9 +15,11 @@ import {
   useSidebar
 } from "@/components/ui/sidebar";
 import { ExtraSmall, Small } from "@/components/ui/typography";
-import { cn } from "@/lib/utils";
+import { agents, cn } from "@/lib/utils";
 import { Avatar } from "@radix-ui/react-avatar";
 import { MessageCirclePlus, MoreVertical, Pencil, Search, Trash } from "lucide-react";
+import Link from "next/link";
+import { useRouter } from "next/router";
 import * as React from "react";
 
 type Chat = {
@@ -44,6 +46,10 @@ export function ChatSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) 
   const [selectedChat, setSelectedChat] = React.useState<Chat | null>(null);
   const [newTitle, setNewTitle] = React.useState("");
   const [hoveredChatId, setHoveredChatId] = React.useState<string | null>(null);
+
+  const router = useRouter();
+
+  const agent = agents.find((agent) => agent.id === router.query.agent);
 
   const handleRename = (chat: Chat) => {
     setSelectedChat(chat);
@@ -114,9 +120,11 @@ export function ChatSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) 
                   <Button size="icon" variant="ghost" className="rounded-full h-6 w-6">
                     <Search className="h-4 w-4" />
                   </Button>
-                  <Button size="icon" variant="ghost" className="rounded-full h-6 w-6">
-                    <MessageCirclePlus className="h-4 w-4" />
-                  </Button>
+                  <Link href={`/dashboard/agents/${agent?.id}/chat`}>
+                    <Button size="icon" variant="ghost" className="rounded-full h-6 w-6">
+                      <MessageCirclePlus className="h-4 w-4" />
+                    </Button>
+                  </Link>
                 </div>
               </div>
             </SidebarMenuItem>
@@ -148,42 +156,43 @@ export function ChatSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) 
                   <div className="absolute left-1 top-0 bottom-0 w-[1px] bg-border" />
                   <div className="space-y-1">
                     {groupChats.map((chat) => (
-                      <Button
-                        asChild
-                        size="sm"
-                        variant="ghost"
-                        className="w-full justify-between rounded-lg py-1"
-                        key={chat.id}
-                        onMouseEnter={() => setHoveredChatId(chat.id)}
-                        onMouseLeave={() => setHoveredChatId(null)}
-                      >
-                        <Box className="w-full justify-between">
-                          <Small>{chat.title}</Small>
+                      <Link href={`/dashboard/agents/${agent?.id}/chat/${chat.id}`} key={chat.id}>
+                        <Button
+                          asChild
+                          size="sm"
+                          variant="ghost"
+                          className="w-full justify-between rounded-lg py-1"
+                          onMouseEnter={() => setHoveredChatId(chat.id)}
+                          onMouseLeave={() => setHoveredChatId(null)}
+                        >
+                          <Box className="w-full justify-between">
+                            <Small>{chat.title}</Small>
 
-                          <DropdownMenu>
-                            <DropdownMenuTrigger asChild>
-                              <Button
-                                size="icon"
-                                variant="ghost"
-                                className="h-6 w-6 rounded-full"
-                                style={{ visibility: hoveredChatId === chat.id ? "visible" : "hidden" }}
-                              >
-                                <MoreVertical className="h-4 w-4" />
-                              </Button>
-                            </DropdownMenuTrigger>
-                            <DropdownMenuContent>
-                              <DropdownMenuItem onClick={() => handleRename(chat)}>
-                                <Pencil className="mr-2 h-4 w-4" />
-                                Rename
-                              </DropdownMenuItem>
-                              <DropdownMenuItem onClick={() => handleDelete(chat)}>
-                                <Trash className="mr-2 h-4 w-4" />
-                                Delete
-                              </DropdownMenuItem>
-                            </DropdownMenuContent>
-                          </DropdownMenu>
-                        </Box>
-                      </Button>
+                            <DropdownMenu>
+                              <DropdownMenuTrigger asChild>
+                                <Button
+                                  size="icon"
+                                  variant="ghost"
+                                  className="h-6 w-6 rounded-full"
+                                  style={{ visibility: hoveredChatId === chat.id ? "visible" : "hidden" }}
+                                >
+                                  <MoreVertical className="h-4 w-4" />
+                                </Button>
+                              </DropdownMenuTrigger>
+                              <DropdownMenuContent>
+                                <DropdownMenuItem onClick={() => handleRename(chat)}>
+                                  <Pencil className="mr-2 h-4 w-4" />
+                                  Rename
+                                </DropdownMenuItem>
+                                <DropdownMenuItem onClick={() => handleDelete(chat)}>
+                                  <Trash className="mr-2 h-4 w-4" />
+                                  Delete
+                                </DropdownMenuItem>
+                              </DropdownMenuContent>
+                            </DropdownMenu>
+                          </Box>
+                        </Button>
+                      </Link>
                     ))}
                   </div>
                 </div>

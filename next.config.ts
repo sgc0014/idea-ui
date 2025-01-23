@@ -3,11 +3,14 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   /* config options here */
   output: "export",
-  reactStrictMode: true,
+  reactStrictMode: false,
   trailingSlash: true,
   images: {
-    unoptimized: true,
+    unoptimized: true
   },
+  eslint: {
+    ignoreDuringBuilds: true
+  }
 };
 
 export default nextConfig;

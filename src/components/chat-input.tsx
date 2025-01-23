@@ -2,6 +2,7 @@ import { Button } from "@/components/ui/button";
 import { Tooltip } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import { ArrowUp, Mic, Paperclip, X } from "lucide-react";
+import Image from "next/image";
 import { FormEvent, useEffect, useRef, useState } from "react";
 
 interface ChatInputProps {
@@ -21,7 +22,7 @@ export function ChatInput({ onSubmit }: ChatInputProps) {
   useEffect(() => {
     if (typeof window === "undefined") return;
 
-    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const SpeechRecognition = window.SpeechRecognition || (window as any).webkitSpeechRecognition;
     if (SpeechRecognition) {
       setIsSpeechSupported(true);
       recognitionRef.current = new SpeechRecognition();
@@ -37,7 +38,7 @@ export function ChatInput({ onSubmit }: ChatInputProps) {
         setInputText(transcript);
       };
 
-      recognitionRef.current.onerror = (event) => {
+      recognitionRef.current.onerror = (event: any) => {
         console.error("Speech recognition error:", event.error);
         setIsListening(false);
         setRecognitionError(event.error);
@@ -84,7 +85,7 @@ export function ChatInput({ onSubmit }: ChatInputProps) {
         <div className="space-y-2">
           {imagePreview && (
             <div className="relative inline-block">
-              <img src={imagePreview} alt="Preview" className="h-20 w-20 object-cover rounded-lg" />
+              <Image src={imagePreview} alt="Preview" className="h-20 w-20 object-cover rounded-lg" width={20} height={20} />
               <Button
                 type="button"
                 size="icon"

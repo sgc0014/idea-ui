@@ -3,7 +3,6 @@ import { useRouter } from "next/router";
 import { ChatInput } from "@/components/chat-input";
 import AgentsLayout from "@/components/layouts/agents-layout";
 import AgentChatLayout from "@/components/layouts/chat-layout";
-import { agents } from "@/lib/utils";
 
 import { ChatMessages } from "@/components/chat-messages";
 import { ReactElement, useEffect, useState } from "react";
@@ -17,27 +16,27 @@ export default function AgentChatPage() {
       role: "user" | "assistant";
       status?: "thinking" | "running" | "error";
       steps?: { name: string; completed: boolean }[];
+      image?: string;
     }>
   >([]);
 
-  const agent = agents.find((agent) => agent.id === router.query.agent);
-
-  const handleSubmit = (message: string) => {
+  const handleSubmit = (message: string, image?: File) => {
     const newMessage = {
       id: Date.now().toString(),
       content: message,
-      role: "user" as const
+      role: "user" as const,
+      image: image ? URL.createObjectURL(image) : undefined
     };
     setMessages((prev) => [...prev, newMessage]);
 
     // Simulate thinking state
-    const assistantThinkingMessage: any = {
+    const assistantThinkingMessage = {
       id: (Date.now() + 1).toString(),
       content: "",
       role: "assistant" as const,
       status: "thinking"
     };
-    setMessages((prev) => [...prev, assistantThinkingMessage]);
+    setMessages((prev) => [...prev, assistantThinkingMessage as any]);
 
     // Simulate response after 2 seconds
     setTimeout(() => {
@@ -68,6 +67,24 @@ export default function AgentChatPage() {
       chatContainer.scrollTop = chatContainer.scrollHeight;
     }
   };
+
+  useEffect(() => {
+    const message = router.query.message;
+    if (typeof message === "string" && message && messages.length === 0) {
+      handleSubmit(decodeURIComponent(message));
+      // Clear the message query parameter from the URL
+      const { message: _, ...restQuery } = router.query;
+      console.log("underscore", _);
+      router.replace(
+        {
+          pathname: router.pathname,
+          query: restQuery
+        },
+        undefined,
+        { shallow: true }
+      );
+    }
+  }, [router.query.message, messages.length]);
 
   useEffect(() => {
     scrollToBottom();

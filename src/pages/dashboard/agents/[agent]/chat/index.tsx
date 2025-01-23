@@ -41,6 +41,7 @@ export default function AgentChatHomePage() {
                     key={action}
                     variant="outline"
                     className="text-xs sm:text-sm min-w-[166px] h-auto whitespace-normal px-2 py-4 bg-gray-50 rounded-lg border border-gray-300 dark:bg-[#111827] text-left items-start"
+                    onClick={() => router.push(`/dashboard/agents/${agent?.id}/chat/new?message=${encodeURIComponent(action)}`)}
                   >
                     <Small className="leading-6">{action}</Small>
                   </Button>
@@ -51,7 +52,7 @@ export default function AgentChatHomePage() {
         </div>
       </div>
 
-      <ChatInput onSubmit={() => {}} />
+      <ChatInput onSubmit={(message) => router.push(`/dashboard/agents/${agent?.id}/chat/new?message=${encodeURIComponent(message)}`)} />
     </>
   );
 }

@@ -7,10 +7,17 @@ import { FormEvent, useEffect, useRef, useState } from "react";
 
 interface ChatInputProps {
   onSubmit: (message: string, image?: File) => void;
+  defaultMessage?: string;
 }
 
-export function ChatInput({ onSubmit }: ChatInputProps) {
-  const [inputText, setInputText] = useState("");
+export function ChatInput({ onSubmit, defaultMessage }: ChatInputProps) {
+  const [inputText, setInputText] = useState(defaultMessage || "");
+
+  useEffect(() => {
+    if (defaultMessage) {
+      setInputText(defaultMessage);
+    }
+  }, [defaultMessage]);
   const [selectedImage, setSelectedImage] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [isListening, setIsListening] = useState(false);
@@ -69,7 +76,7 @@ export function ChatInput({ onSubmit }: ChatInputProps) {
   };
 
   return (
-    <div className="rounded-xl bg-background dark:bg-[#111827] border border-gray-300 p-3 space-y-4 max-w-3xl w-full mx-auto ">
+    <div className="rounded-xl border bg-gray-50 border-gray-300 p-3 space-y-4 max-w-3xl w-full mx-auto ">
       <form
         onSubmit={(e: FormEvent) => {
           e.preventDefault();
@@ -103,7 +110,7 @@ export function ChatInput({ onSubmit }: ChatInputProps) {
           <input
             type="text"
             placeholder="Ask anything..."
-            className="w-full bg-background dark:bg-[#111827] placeholder:text-gray-500 focus:outline-none text-sm sm:text-base"
+            className="w-full bg-gray-50 placeholder:text-gray-500 focus:outline-none text-sm sm:text-base"
             value={inputText}
             onChange={(e) => setInputText(e.target.value)}
           />

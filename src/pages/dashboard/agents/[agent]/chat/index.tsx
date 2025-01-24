@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Large, Small } from "@/components/ui/typography";
 import { agents } from "@/lib/utils";
 import { useRouter } from "next/router";
-import { ReactElement } from "react";
+import { ReactElement, useState } from "react";
 
 export default function AgentChatHomePage() {
   const suggestedActions = [
@@ -17,6 +17,7 @@ export default function AgentChatHomePage() {
   ];
 
   const router = useRouter();
+  const [defaultMessage, setDefaultMessage] = useState("");
 
   const agent = agents.find((agent) => agent.id === router.query.agent);
 
@@ -40,8 +41,8 @@ export default function AgentChatHomePage() {
                   <Button
                     key={action}
                     variant="outline"
-                    className="text-xs sm:text-sm min-w-[166px] h-auto whitespace-normal px-2 py-4 bg-gray-50 rounded-lg border border-gray-300 dark:bg-[#111827] text-left items-start"
-                    onClick={() => router.push(`/dashboard/agents/${agent?.id}/chat/new?message=${encodeURIComponent(action)}`)}
+                    className="text-xs sm:text-sm min-w-[166px] h-auto whitespace-normal px-2 py-4 bg-gray-50 rounded-lg border border-gray-300 text-left items-start"
+                    onClick={() => setDefaultMessage(action)}
                   >
                     <Small className="leading-6">{action}</Small>
                   </Button>
@@ -52,7 +53,10 @@ export default function AgentChatHomePage() {
         </div>
       </div>
 
-      <ChatInput onSubmit={(message) => router.push(`/dashboard/agents/${agent?.id}/chat/new?message=${encodeURIComponent(message)}`)} />
+      <ChatInput
+        defaultMessage={defaultMessage}
+        onSubmit={(message) => router.push(`/dashboard/agents/${agent?.id}/chat/new?message=${encodeURIComponent(message)}`)}
+      />
     </>
   );
 }

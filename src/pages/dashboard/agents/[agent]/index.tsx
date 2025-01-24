@@ -5,10 +5,12 @@ import Link from "next/link";
 import { useRouter } from "next/router";
 import { ReactElement } from "react";
 
-export default function AgentPage() {
+export default function AgentPage({ agent: agentProp }: any) {
   const router = useRouter();
 
   const { agent } = router.query;
+
+  console.log("agentProp", agentProp, agent);
 
   return (
     <div className="p-12">

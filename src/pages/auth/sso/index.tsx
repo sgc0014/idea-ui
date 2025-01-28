@@ -11,7 +11,7 @@ export default function SSO() {
     if (code) {
       sendCode({
         authCode: code,
-        redirectUri: process.env.NEXT_PUBLIC_FRONTEND_BASE_URL || "http://localhost:3000"
+        redirectUri: process.env.NEXT_PUBLIC_SSO_REDIRECT_URI || "http://localhost:3000/auth/sso"
       });
     }
   }, [searchParams]);

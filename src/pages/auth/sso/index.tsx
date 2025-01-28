@@ -14,7 +14,7 @@ export default function SSO() {
         redirectUri: process.env.NEXT_PUBLIC_SSO_REDIRECT_URI || "http://localhost:3000/auth/sso"
       });
     }
-  }, [searchParams]);
+  }, [searchParams, sendCode]);
 
   return (
     <div className="h-screen w-screen flex items-center justify-center">

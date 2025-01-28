@@ -3,8 +3,7 @@ import { ArrowUpDown, MoreHorizontal } from "lucide-react";
 import { DataTable } from "./ui/data-table";
 
 import { Button } from "@/components/ui/button";
-import { Agent, useDeleteAgent, useUpdateAgent } from "@/hooks/data-fetching/useAgent";
-import { useToast } from "@/hooks/use-toast";
+import { Agent } from "@/hooks/data-fetching/useAgent";
 import Link from "next/link";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "./ui/dropdown-menu";
 
@@ -77,7 +76,7 @@ export const columns: ColumnDef<Agent>[] = [
   {
     accessorKey: "created_by",
     header: "Created By",
-    cell: ({ row }) => (
+    cell: () => (
       <div className="flex items-center gap-2">
         {/* <Avatar className="h-4 w-4 rounded-full" /> */}
         <span className="text-sm">Admin</span>
@@ -88,29 +87,29 @@ export const columns: ColumnDef<Agent>[] = [
     id: "actions",
     cell: ({ row }) => {
       const agent = row.original;
-      const { toast } = useToast();
-      const { mutate: deleteAgent } = useDeleteAgent();
-      const { mutate: updateAgent } = useUpdateAgent();
+      //   const { toast } = useToast();
+      //   const { mutate: deleteAgent } = useDeleteAgent();
+      //   const { mutate: updateAgent } = useUpdateAgent();
 
-      const handleDelete = () => {
-        if (confirm("Are you sure you want to delete this agent?")) {
-          deleteAgent(agent.id, {
-            onSuccess: () => {
-              toast({
-                title: "Success",
-                description: "Agent deleted successfully"
-              });
-            },
-            onError: (error) => {
-              toast({
-                title: "Error",
-                description: error.message,
-                variant: "destructive"
-              });
-            }
-          });
-        }
-      };
+      //   const handleDelete = () => {
+      //     if (confirm("Are you sure you want to delete this agent?")) {
+      //       deleteAgent(agent.id, {
+      //         onSuccess: () => {
+      //           toast({
+      //             title: "Success",
+      //             description: "Agent deleted successfully"
+      //           });
+      //         },
+      //         onError: (error) => {
+      //           toast({
+      //             title: "Error",
+      //             description: error.message,
+      //             variant: "destructive"
+      //           });
+      //         }
+      //       });
+      //     }
+      //   };
 
       const handleEdit = () => {
         // Implement edit functionality

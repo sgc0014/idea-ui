@@ -1,11 +1,21 @@
-import { get, post } from "@/lib/http-client";
+import { del, get, post, put } from "@/lib/http-client";
 import { useMutation, useQuery } from "@tanstack/react-query";
+import { MainResponse } from "./types";
 
-interface Agent {
+export interface Agent {
   id: string;
   name: string;
   description: string;
-  // Add other agent properties as needed
+  sample_prompts: {
+    prompt: string;
+  }[];
+  created_by: string;
+  created_on: string;
+  updated_by: string;
+  updated_on: string;
+  agent_icon_uri: string;
+  langflow_flow_id: string;
+  is_active: boolean;
 }
 
 interface CreateAgentData {
@@ -15,7 +25,7 @@ interface CreateAgentData {
 }
 
 export const useGetAgents = () => {
-  return useQuery<Agent[], Error>({
+  return useQuery<MainResponse<{ agents: Agent[] }>, Error>({
     queryKey: ["agents"],
     queryFn: () => get("/agent")
   });
@@ -32,5 +42,17 @@ export const useGetAgent = (agentId: string) => {
 export const useCreateAgent = () => {
   return useMutation<Agent, Error, CreateAgentData>({
     mutationFn: (data) => post("/agent", data)
+  });
+};
+
+export const useUpdateAgent = () => {
+  return useMutation<Agent, Error, { id: string; data: Partial<CreateAgentData> }>({
+    mutationFn: ({ id, data }) => put(`/agent/${id}`, data)
+  });
+};
+
+export const useDeleteAgent = () => {
+  return useMutation<void, Error, string>({
+    mutationFn: (id) => del(`/agent/${id}`)
   });
 };

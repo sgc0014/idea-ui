@@ -4,7 +4,7 @@ import AgentChatLayout from "@/components/layouts/chat-layout";
 import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Large, Small } from "@/components/ui/typography";
-import { agents } from "@/lib/utils";
+import { useGetAgent } from "@/hooks/data-fetching/useAgent";
 import { useRouter } from "next/router";
 import { ReactElement, useState } from "react";
 
@@ -19,7 +19,15 @@ export default function AgentChatHomePage() {
   const router = useRouter();
   const [defaultMessage, setDefaultMessage] = useState("");
 
-  const agent = agents.find((agent) => agent.id === router.query.agent);
+  const { data: agent, isLoading } = useGetAgent(router.query.agent as string);
+
+  if (isLoading) {
+    return (
+      <div className="flex-1 p-4 sm:p-6 flex items-center justify-center">
+        <div className="animate-spin h-8 w-8 border-4 border-primary border-t-transparent rounded-full"></div>
+      </div>
+    );
+  }
 
   return (
     <>
@@ -30,8 +38,8 @@ export default function AgentChatHomePage() {
               <Avatar className="h-12 w-12 bg-primary"></Avatar>
               <Large>{agent?.name}</Large>
               <Small className="text-gray-700">
-                Effortlessly track invoices, monitor payments, send reminders, and generate reports—all in one tool to simplify workflows and enhance
-                cash flow management.
+                {agent?.description ||
+                  "Effortlessly track invoices, monitor payments, send reminders, and generate reports—all in one tool to simplify workflows and enhance cash flow management."}
               </Small>
             </div>
             <div className="space-y-3">

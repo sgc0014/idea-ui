@@ -23,10 +23,10 @@ export default function Login() {
   const handleLogin = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const formData = new FormData(event.currentTarget);
-    const email = formData.get("email") as string;
+    const username = formData.get("email") as string;
     const password = formData.get("password") as string;
     login(
-      { email, password },
+      { username, password },
       {
         onError: (error) => {
           // Handle error (already handled in mutation, but can add additional handling)

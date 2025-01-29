@@ -19,7 +19,9 @@ export default function AgentChatHomePage() {
   const router = useRouter();
   const [defaultMessage, setDefaultMessage] = useState("");
 
-  const { data: agent, isLoading } = useGetAgent(router.query.agent as string);
+  const { data: agentResponse, isLoading } = useGetAgent(router.query.agent as string);
+
+  const agent = agentResponse?.data;
 
   if (isLoading) {
     return (
@@ -37,10 +39,7 @@ export default function AgentChatHomePage() {
             <div className="border border-gray-300 p-3 rounded-xl gap-3 flex flex-col">
               <Avatar className="h-12 w-12 bg-primary"></Avatar>
               <Large>{agent?.name}</Large>
-              <Small className="text-gray-700">
-                {agent?.description ||
-                  "Effortlessly track invoices, monitor payments, send reminders, and generate reports—all in one tool to simplify workflows and enhance cash flow management."}
-              </Small>
+              <Small className="text-gray-700">{agent?.description}</Small>
             </div>
             <div className="space-y-3">
               <Small className="font-medium">You might ask...</Small>

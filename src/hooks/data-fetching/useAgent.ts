@@ -32,9 +32,9 @@ export const useGetAgents = () => {
 };
 
 export const useGetAgent = (agentId: string) => {
-  return useQuery<Agent, Error>({
+  return useQuery<MainResponse<Agent>, Error>({
     queryKey: ["agent", agentId],
-    queryFn: () => get(`/agent/${agentId}`),
+    queryFn: () => get(`/agent/${agentId}/summary`),
     enabled: !!agentId
   });
 };

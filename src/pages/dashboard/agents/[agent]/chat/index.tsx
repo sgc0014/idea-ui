@@ -9,13 +9,6 @@ import { useRouter } from "next/router";
 import { ReactElement, useState } from "react";
 
 export default function AgentChatHomePage() {
-  const suggestedActions = [
-    "What are the unpaid invoices from last month?",
-    "Send a reminder for invoices due this week.",
-    "Generate a report of all payments received in the past 6 months.",
-    "Which clients have the highest outstanding balances this quarter?"
-  ];
-
   const router = useRouter();
   const [defaultMessage, setDefaultMessage] = useState("");
 
@@ -44,14 +37,14 @@ export default function AgentChatHomePage() {
             <div className="space-y-3">
               <Small className="font-medium">You might ask...</Small>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 w-full">
-                {suggestedActions.map((action) => (
+                {agent?.sample_prompts?.map((promptObj, index) => (
                   <Button
-                    key={action}
+                    key={index}
                     variant="outline"
                     className="text-xs sm:text-sm min-w-[166px] h-auto whitespace-normal px-2 py-4 bg-gray-50 rounded-lg border border-gray-300 text-left items-start"
-                    onClick={() => setDefaultMessage(action)}
+                    onClick={() => setDefaultMessage(promptObj.prompt)}
                   >
-                    <Small className="leading-6">{action}</Small>
+                    <Small className="leading-6">{promptObj.prompt}</Small>
                   </Button>
                 ))}
               </div>

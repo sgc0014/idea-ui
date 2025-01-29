@@ -20,6 +20,7 @@ interface LoginData {
 interface OAuthCallbackData {
   authCode: string;
   redirectUri: string;
+  //   realm: string;
 }
 
 export const useLogin = () => {

@@ -19,17 +19,13 @@ import { Box } from "@/components/ui/box";
 import { Separator } from "@/components/ui/separator";
 import { SidebarProvider } from "@/components/ui/sidebar";
 import { ExtraSmall, Small } from "@/components/ui/typography";
-import { agents, cn } from "@/lib/utils";
+import { Agent, useGetAgents } from "@/hooks/data-fetching/useAgent";
+import { cn } from "@/lib/utils";
 import Link from "next/link";
 import { useRouter } from "next/router";
 import { Avatar } from "./ui/avatar";
+import { Skeleton } from "./ui/skeleton";
 import { Tooltip } from "./ui/tooltip";
-
-export type Agent = {
-  id: string;
-  name: string;
-  type: string;
-};
 
 export function AgentsSidebar() {
   return (
@@ -46,6 +42,10 @@ export function SidebarComponent({ ...props }: React.ComponentProps<typeof Sideb
   const router = useRouter();
 
   const isAgentsActive = router.pathname.includes("/dashboard/agents");
+
+  const { data: agentsResponse, isFetching } = useGetAgents();
+
+  const agents = agentsResponse?.data.agents;
 
   return (
     <Sidebar collapsible="icon" {...props} className="left-auto">
@@ -111,7 +111,11 @@ export function SidebarComponent({ ...props }: React.ComponentProps<typeof Sideb
               </SidebarMenuButton>
             </Tooltip>
           </SidebarMenuItem>
-          {isAgentsExpanded && <AgentsList agents={agents} />}
+          {isAgentsExpanded && (
+            <div className="py-3">
+              <AgentsList agents={agents} />
+            </div>
+          )}
           {/* <SidebarMenuItem className={cn(state === "collapsed" && "flex items-center justify-center")}>
             <SidebarMenuButton className="h-9 p-2 rounded-md justify-start items-center gap-2 inline-flex overflow-hidden">
               <Database className="h-4 w-4" />
@@ -140,13 +144,24 @@ export function SidebarComponent({ ...props }: React.ComponentProps<typeof Sideb
   );
 }
 
-function AgentsList({ agents }: { agents: Agent[] }) {
+function AgentsList({ agents }: { agents: Agent[] | undefined }) {
+  const router = useRouter();
+  const currentAgentId = router.query.agent as string;
+
+  if (!agents?.length) {
+    return (
+      <div className="space-y-2">
+        <Skeleton className="h-8 w-full bg-gray-300" />
+        <Skeleton className="h-8 w-full bg-gray-300" />
+      </div>
+    );
+  }
   return (
     <SidebarMenuSub>
-      {agents.map((agent) => (
+      {agents?.map((agent) => (
         <SidebarMenuItem key={agent.id}>
-          <SidebarMenuButton asChild>
-            <Link href={`/dashboard/agents/${agent.id}`}>
+          <SidebarMenuButton asChild className={cn("w-full h-auto", currentAgentId === agent.id && "bg-gray-300 hover:bg-gray-300")}>
+            <Link href={`/dashboard/agents/${agent.id}/chat`}>
               <Small>{agent.name}</Small>
             </Link>
           </SidebarMenuButton>

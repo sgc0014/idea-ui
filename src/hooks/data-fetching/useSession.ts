@@ -1,5 +1,5 @@
 import { del, get, post, put } from "@/lib/http-client";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { MainResponse } from "./types";
 
 export interface Session {
@@ -31,19 +31,31 @@ export const useGetSessions = (agentId: string) => {
 };
 
 export const useCreateSession = (agentId: string) => {
+  const queryClient = useQueryClient();
   return useMutation<MainResponse<Session>, Error, CreateSessionData>({
-    mutationFn: (data) => post(`/agent/${agentId}/session`, data)
+    mutationFn: (data) => post(`/agent/${agentId}/session`, data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["sessions", agentId] });
+    }
   });
 };
 
 export const useUpdateSession = (agentId: string) => {
+  const queryClient = useQueryClient();
   return useMutation<MainResponse<Session>, Error, UpdateSessionData>({
-    mutationFn: ({ id, data }) => put(`/agent/${agentId}/session/${id}`, data)
+    mutationFn: ({ id, data }) => put(`/agent/${agentId}/session/${id}`, data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["sessions", agentId] });
+    }
   });
 };
 
 export const useDeleteSession = (agentId: string) => {
+  const queryClient = useQueryClient();
   return useMutation<void, Error, string>({
-    mutationFn: (sessionId) => del(`/agent/${agentId}/session/${sessionId}`)
+    mutationFn: (sessionId) => del(`/agent/${agentId}/session/${sessionId}`),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["sessions", agentId] });
+    }
   });
 };

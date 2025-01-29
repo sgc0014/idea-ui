@@ -8,7 +8,7 @@ export default function SSO() {
   const { mutate: sendCode } = useSSOCallback();
   useEffect(() => {
     const code = searchParams.get("code")?.trim();
-    const realms = searchParams.get("realms") || "ideaboxai";
+    // const realms = searchParams.get("realms") || "ideaboxai";
     if (code) {
       sendCode({
         authCode: code,

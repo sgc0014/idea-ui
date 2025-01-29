@@ -43,7 +43,7 @@ export function SidebarComponent({ ...props }: React.ComponentProps<typeof Sideb
 
   const isAgentsActive = router.pathname.includes("/dashboard/agents");
 
-  const { data: agentsResponse, isFetching } = useGetAgents();
+  const { data: agentsResponse } = useGetAgents();
 
   const agents = agentsResponse?.data.agents;
 

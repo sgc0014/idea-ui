@@ -2,15 +2,13 @@ import { Breadcrumbs } from "@/components/breadcrumbs";
 import { ChatSidebar } from "@/components/chat-sidebar";
 import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
-import { agents } from "@/lib/utils";
 import { Settings2 } from "lucide-react";
-import { useRouter } from "next/router";
 
 export default function AgentChatLayout({ children }: { children: React.ReactNode }) {
-  const router = useRouter();
+  // const router = useRouter();
 
-  const agentId = router.query.agent;
-  const agent = agents.find((agent) => agent.id === agentId);
+  // const agentId = router.query.agent;
+  // const agent = agents.find((agent) => agent.id === agentId);
   return (
     <>
       <ChatSidebar />
@@ -24,8 +22,8 @@ export default function AgentChatLayout({ children }: { children: React.ReactNod
               href: "/dashboard/agents"
             },
             {
-              name: agent?.name || "",
-              href: `/dashboard/agents/${agent?.id}`
+              name: "Payment Tracking Agents",
+              href: `/dashboard/agents/Payment Tracking Agents`
             }
           ]}
         />
@@ -36,7 +34,7 @@ export default function AgentChatLayout({ children }: { children: React.ReactNod
               <div className="flex items-center gap-2 sm:gap-3">
                 <Avatar className="h-7 w-7 sm:h-8 sm:w-8 bg-primary"></Avatar>
                 <div>
-                  <h1 className="font-semibold text-sm sm:text-base">{agent?.name}</h1>
+                  <h1 className="font-semibold text-sm sm:text-base">Payment Tracking Agents</h1>
                 </div>
               </div>
               <Button variant="outline">

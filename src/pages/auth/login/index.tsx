@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { H3, Small } from "@/components/ui/typography";
 import { useGetSSORedirectUrl, useLogin } from "@/hooks/data-fetching/useAuth";
+import { toast } from "@/hooks/use-toast";
 
 import { EyeIcon, EyeOffIcon } from "lucide-react";
 import { useTheme } from "next-themes";
@@ -13,12 +14,15 @@ import { useState } from "react";
 
 export default function Login() {
   const [showPassword, setShowPassword] = useState(false);
+  const [ssoLoading, setSsoLoading] = useState<"google" | "microsoft" | null>(null);
 
   const { theme } = useTheme();
-
   const { mutate: login, isPending } = useLogin();
-
   const getSSOUrl = useGetSSORedirectUrl();
+
+  const handleSSOLogin = (provider: "google" | "microsoft") => {
+    setSsoLoading(provider);
+  };
 
   const handleLogin = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -28,6 +32,12 @@ export default function Login() {
     login(
       { username, password },
       {
+        onSuccess() {
+          toast({
+            title: "Login successful",
+            variant: "default"
+          });
+        },
         onError: (error) => {
           // Handle error (already handled in mutation, but can add additional handling)
           console.error("Login error:", error.message);
@@ -38,13 +48,7 @@ export default function Login() {
 
   return (
     <div className="min-h-screen relative flex items-center justify-center p-4 bg-gradient-to-br from-[#e6d9fc] via-[#f5f5ff] to-[#d6e4ff] dark:bg-gradient-to-br dark:from-[#1b102d] dark:via-[#121212] dark:to-[#1a2340]">
-      <Image
-        src={theme === "light" ? "/login-bg-1.png" : "/login-bg-1-dark.png"}
-        alt=""
-        width={757}
-        height={623}
-        className="absolute top-0 left-0"
-      />
+      <Image src={theme === "light" ? "/login-bg-1.png" : "/login-bg-1-dark.png"} alt="" width={757} height={623} className="absolute top-0 left-0" />
       <Image
         src={theme === "light" ? "/login-bg-2.png" : "/login-bg-2-dark.png"}
         alt=""
@@ -84,11 +88,13 @@ export default function Login() {
 
           <div className="text-right">
             <button type="button" className="text-sm">
-              <Link className="hover:underline" href="/auth/forgot-password">Forget Password?</Link>
+              <Link className="hover:underline" href="/auth/forgot-password">
+                Forget Password?
+              </Link>
             </button>
           </div>
 
-          <Button className="w-full" type="submit" disabled={isPending}>
+          <Button className="w-full" type="submit" isLoading={isPending}>
             Sign In
           </Button>
 
@@ -102,13 +108,13 @@ export default function Login() {
           </div>
 
           <div className="flex justify-center space-x-4">
-            <Link href={getSSOUrl("google")}>
-              <Button variant="outline" type="button" className="rounded-full w-9 h-9 p-0">
+            <Link href={getSSOUrl("google")} onClick={() => handleSSOLogin("google")}>
+              <Button variant="outline" type="button" className="rounded-full w-9 h-9 p-0" disabled={ssoLoading === "google"}>
                 <Image src="/google.svg" alt="Google" width={6} height={6} className="w-5" />
               </Button>
             </Link>
-            <Link href={getSSOUrl("microsoft")}>
-              <Button variant="outline" type="button" className="rounded-full w-9 h-9 p-0">
+            <Link href={getSSOUrl("microsoft")} onClick={() => handleSSOLogin("microsoft")}>
+              <Button variant="outline" type="button" className="rounded-full w-9 h-9 p-0" disabled={ssoLoading === "microsoft"}>
                 <Image src="/microsoft.svg" alt="Microsoft" width={6} height={6} className="w-5" />
               </Button>
             </Link>

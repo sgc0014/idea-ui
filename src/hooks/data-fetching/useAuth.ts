@@ -2,13 +2,16 @@ import { post } from "@/lib/http-client";
 import { useMutation } from "@tanstack/react-query";
 import Cookies from "js-cookie";
 import { useRouter, useSearchParams } from "next/navigation";
+import { MainResponse } from "./types";
 
 interface LoginResponse {
   token: string;
-  user: {
-    id: string;
+  user_details: {
+    username: string;
     email: string;
-    name: string;
+    first_name: string;
+    last_name: string;
+    tenant_name: string;
   };
 }
 
@@ -25,10 +28,10 @@ interface OAuthCallbackData {
 
 export const useLogin = () => {
   const router = useRouter();
-  return useMutation<LoginResponse, Error, LoginData>({
+  return useMutation<MainResponse<LoginResponse>, Error, LoginData>({
     mutationFn: (data) => post("/auth/login", data),
     onSuccess: (response) => {
-      Cookies.set("auth_token", response.token, {
+      Cookies.set("auth_token", response.data.token, {
         expires: 7,
         secure: true,
         sameSite: "strict"
@@ -40,10 +43,10 @@ export const useLogin = () => {
 
 export const useSSOCallback = () => {
   const router = useRouter();
-  return useMutation<LoginResponse, Error, OAuthCallbackData>({
+  return useMutation<MainResponse<LoginResponse>, Error, OAuthCallbackData>({
     mutationFn: (data) => post("/auth/callback", data),
     onSuccess: (response) => {
-      Cookies.set("auth_token", response.token, {
+      Cookies.set("auth_token", response.data.token, {
         expires: 7,
         secure: true,
         sameSite: "strict"

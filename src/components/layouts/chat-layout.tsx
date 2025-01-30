@@ -21,7 +21,7 @@ export default function AgentChatLayout({ children }: { children: React.ReactNod
             routes={[
               {
                 name: "Agents",
-                href: "/dashboard/agents",
+                href: "/dashboard/agents"
               },
               {
                 name: agent?.name || "",
@@ -30,15 +30,13 @@ export default function AgentChatLayout({ children }: { children: React.ReactNod
             ]}
           />
           <Button variant="outline" className="bg-card">
-            <Settings2 size={20}/>
+            <Settings2 size={20} />
             Edit
           </Button>
         </header>
 
         <main className="flex flex-col h-[calc(100%-44px)] overflow-hidden bg-white dark:bg-background">
-          <div className="px-6 pt-3 pb-16 rounded-xl flex-1 flex flex-col overflow-hidden">
-            {children}
-          </div>
+          <div className="px-6 pt-3 pb-16 rounded-xl flex-1 flex flex-col overflow-hidden">{children}</div>
         </main>
       </div>
     </>

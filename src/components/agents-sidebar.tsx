@@ -24,7 +24,7 @@ import { cn } from "@/lib/utils";
 import { useTheme } from "next-themes";
 import Link from "next/link";
 import { useRouter } from "next/router";
-import AgentSvg from "../../public/icons/AgentSvg";
+import AgentSvg from "../../public/images/agentSvg";
 import { Avatar } from "./ui/avatar";
 import { Skeleton } from "./ui/skeleton";
 import { Tooltip } from "./ui/tooltip";

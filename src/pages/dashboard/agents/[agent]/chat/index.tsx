@@ -7,7 +7,7 @@ import { Large, Small } from "@/components/ui/typography";
 import { useGetAgent } from "@/hooks/data-fetching/useAgent";
 import { useRouter } from "next/router";
 import { ReactElement, useState } from "react";
-import AgentChatSvg from "../../../../../../public/icons/AgentChatSvg";
+import AgentChatSvg from "../../../../../../public/images/agentChatSvg";
 
 export default function AgentChatHomePage() {
   const router = useRouter();

@@ -1,48 +1,42 @@
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { ChatSidebar } from "@/components/chat-sidebar";
-import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
+import { useGetAgent } from "@/hooks/data-fetching/useAgent";
 import { Settings2 } from "lucide-react";
+import { useRouter } from "next/router";
 
 export default function AgentChatLayout({ children }: { children: React.ReactNode }) {
-  // const router = useRouter();
+  const router = useRouter();
 
-  // const agentId = router.query.agent;
-  // const agent = agents.find((agent) => agent.id === agentId);
+  const { data: agentResponse } = useGetAgent(router.query.agent as string);
+
+  const agent = agentResponse?.data;
   return (
     <>
       <ChatSidebar />
 
-      <div className="flex-1 h-screen py-6 pr-6">
-        <Breadcrumbs
-          className="px-6 pb-6"
-          routes={[
-            {
-              name: "Agents",
-              href: "/dashboard/agents"
-            },
-            {
-              name: "Payment Tracking Agents",
-              href: `/dashboard/agents/Payment Tracking Agents`
-            }
-          ]}
-        />
+      <div className="flex-1 h-screen">
+        <header className="px-6 py-2 border-b border-b-sidebar-border bg-sidebar flex justify-between">
+          <Breadcrumbs
+            routes={[
+              {
+                name: "Agents",
+                href: "/dashboard/agents",
+              },
+              {
+                name: agent?.name || "",
+                href: `/dashboard/agents/${agent?.id}`
+              }
+            ]}
+          />
+          <Button variant="outline" className="bg-card">
+            <Settings2 size={20}/>
+            Edit
+          </Button>
+        </header>
 
-        <main className="flex flex-col bg-background h-[calc(100%-44px)] rounded-xl overflow-hidden">
-          <div className="px-6 pt-3 pb-8 rounded-xl flex-1 flex flex-col overflow-hidden">
-            <header className="px-3 py-2 bg-gray-100 dark:bg-gray-50 rounded-lg flex justify-between items-center gap-4">
-              <div className="flex items-center gap-2 sm:gap-3">
-                <Avatar className="h-7 w-7 sm:h-8 sm:w-8 bg-primary"></Avatar>
-                <div>
-                  <h1 className="font-semibold text-sm sm:text-base">Payment Tracking Agents</h1>
-                </div>
-              </div>
-              <Button variant="outline">
-                <Settings2 size={20} />
-                Edit
-              </Button>
-            </header>
-
+        <main className="flex flex-col h-[calc(100%-44px)] overflow-hidden bg-white dark:bg-background">
+          <div className="px-6 pt-3 pb-16 rounded-xl flex-1 flex flex-col overflow-hidden">
             {children}
           </div>
         </main>

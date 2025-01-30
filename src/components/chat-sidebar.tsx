@@ -3,7 +3,6 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
-import { Separator } from "@/components/ui/separator";
 import {
   Sidebar,
   SidebarContent,
@@ -19,7 +18,6 @@ import { ExtraSmall, Small } from "@/components/ui/typography";
 import { useGetAgent } from "@/hooks/data-fetching/useAgent";
 import { useCreateSession, useDeleteSession, useGetSessions, useUpdateSession } from "@/hooks/data-fetching/useSession";
 import { cn } from "@/lib/utils";
-import { Avatar } from "@radix-ui/react-avatar";
 import { MessageCirclePlus, MoreVertical, Pencil, Search, Trash } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/router";
@@ -123,32 +121,21 @@ function SidebarComponent({ ...props }: React.ComponentProps<typeof Sidebar>) {
 
   const isCollapsed = !isMobile && state === "collapsed";
 
-  const isExpanded = !isMobile && state === "expanded";
-
   return (
     <>
       <Sidebar collapsible="icon" {...props} className="left-auto z-0">
         <SidebarHeader className={cn(isCollapsed && "pt-4")}>
           <SidebarMenu>
-            <SidebarMenuItem className={cn(isCollapsed && "flex items-center justify-center")}>
-              <SidebarMenuButton
-                size="lg"
-                className="relative data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
-                asChild
-              >
-                <Box>
-                  <Avatar className="h-8 w-8 bg-primary rounded-lg"></Avatar>
-
-                  {isExpanded && <SidebarTrigger className="absolute right-0 top-[10px]" />}
-                </Box>
-              </SidebarMenuButton>
+            <SidebarMenuItem
+              className={cn(isCollapsed && "flex items-center justify-center")}
+            >
+              {isCollapsed && <SidebarTrigger />}
             </SidebarMenuItem>
           </SidebarMenu>
           <SidebarMenu>
-            <SidebarMenuItem className={cn(isCollapsed && "flex items-center justify-center")}>{isCollapsed && <SidebarTrigger />}</SidebarMenuItem>
-          </SidebarMenu>
-          <SidebarMenu>
-            <SidebarMenuItem className={cn(isCollapsed && "flex items-center justify-center")}>
+            <SidebarMenuItem
+              className={cn(isCollapsed && "flex items-center justify-center")}
+            >
               <div className="flex items-center justify-between gap-2 group-data-[collapsible=icon]:hidden group-data-[state=collapsed]:px-5">
                 <ExtraSmall>Chats</ExtraSmall>
                 <div className="flex items-center gap-2">
@@ -193,16 +180,13 @@ function SidebarComponent({ ...props }: React.ComponentProps<typeof Sidebar>) {
                       )}
                     </Button>
                   </Link>
+                  <SidebarTrigger />
                 </div>
               </div>
             </SidebarMenuItem>
           </SidebarMenu>
         </SidebarHeader>
-        {isCollapsed && (
-          <div className="flex items-center justify-center">
-            <Separator className="w-8 text-center" />
-          </div>
-        )}
+
         <SidebarContent className="p-2">
           <SidebarMenu>
             <SidebarMenuItem className={cn(isCollapsed && "flex items-center justify-center ")}>

@@ -9,7 +9,6 @@ export default function AgentsPage() {
   const { data: agentsResponse, isFetching } = useGetAgents();
 
   const agents = agentsResponse?.data.agents;
-  console.log("agentsResponse", agentsResponse, agents);
 
   if (isFetching || !agents) {
     return (

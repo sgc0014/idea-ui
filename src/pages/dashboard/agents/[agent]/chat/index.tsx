@@ -7,6 +7,7 @@ import { Large, Small } from "@/components/ui/typography";
 import { useGetAgent } from "@/hooks/data-fetching/useAgent";
 import { useRouter } from "next/router";
 import { ReactElement, useState } from "react";
+import AgentChatSvg from "../../../../../../public/icons/AgentChatSvg";
 
 export default function AgentChatHomePage() {
   const router = useRouter();
@@ -30,7 +31,15 @@ export default function AgentChatHomePage() {
         <div className="max-w-3xl mx-auto">
           <div className="p-5 md:px-0 flex flex-col gap-7">
             <div className="border border-gray-300 p-3 rounded-xl gap-3 flex flex-col">
-              <Avatar className="h-12 w-12 bg-primary"></Avatar>
+              <div className="flex justify-between items-center">
+                <Avatar className="h-12 w-12 bg-background border flex justify-center items-center">
+                  <AgentChatSvg />
+                </Avatar>
+                <span className="text-gray-400 text-xs">
+                  Builder<br/>
+                  @xiyuan_hu
+                </span>
+              </div>
               <Large>{agent?.name}</Large>
               <Small className="text-gray-700">{agent?.description}</Small>
             </div>

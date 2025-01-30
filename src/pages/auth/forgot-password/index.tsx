@@ -11,13 +11,20 @@ export default function ForgotPassword() {
 
   return (
     <div className="min-h-screen relative flex items-center justify-center p-4 bg-gradient-to-br from-[#e6d9fc] via-[#f5f5ff] to-[#d6e4ff] dark:bg-gradient-to-br dark:from-[#1b102d] dark:via-[#121212] dark:to-[#1a2340]">
-      <H3 className="absolute top-7 left-12">IdeaBoxAI</H3>
+      <H3 className="absolute top-7 left-12 z-40">IdeaBoxAI</H3>
       <Image
-        src={theme === "light" ? "/login-bg-3.png" : "/login-bg-3-dark.png"}
+        src={theme === "light" ? "/login-bg-1.png" : "/login-bg-1-dark.png"}
         alt=""
-        width={1498}
-        height={320}
-        className="absolute bottom-0"
+        width={757}
+        height={623}
+        className="absolute top-0 left-0"
+      />
+      <Image
+        src={theme === "light" ? "/login-bg-2.png" : "/login-bg-2-dark.png"}
+        alt=""
+        width={661}
+        height={314}
+        className="absolute bottom-0 right-0"
       />
       <div className="w-full max-w-md space-y-8 bg-white/90 dark:bg-[#131929] p-8 rounded-xl shadow-[0px_0px_20px_0px_rgba(47,43,76,0.10)] z-10">
         <div className="text-center space-y-2">

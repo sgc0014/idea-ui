@@ -45,6 +45,7 @@ export default function AgentChatPage() {
     if (!message) {
       setSkipInitialFetch(false);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [router.query.message, messages.length]);
 
   useEffect(() => {
@@ -108,6 +109,7 @@ export default function AgentChatPage() {
         setMessages((prev) => prev.map((msg) => (msg.status === "thinking" ? assistantResponse : msg)));
       }
     } catch (error) {
+      console.log("error", error);
       setMessages((prev) => prev.map((msg) => (msg.status === "thinking" ? { ...msg, status: "error", content: "Failed to get response" } : msg)));
     }
   };

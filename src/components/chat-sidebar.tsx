@@ -1,6 +1,6 @@
 import { Box } from "@/components/ui/box";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogClose, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import {
@@ -23,6 +23,7 @@ import { MessageCirclePlus, MoreVertical, Pencil, Search, Trash } from "lucide-r
 import Link from "next/link";
 import { useRouter } from "next/router";
 import * as React from "react";
+import ChatSvg from "../../public/images/chatSvg";
 import { Skeleton } from "./ui/skeleton";
 import { Tooltip } from "./ui/tooltip";
 
@@ -42,6 +43,7 @@ function SidebarComponent({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const [deleteDialogOpen, setDeleteDialogOpen] = React.useState(false);
   const [selectedChat, setSelectedChat] = React.useState<Chat | null>(null);
   const [newTitle, setNewTitle] = React.useState("");
+  const [searchQuery, setSearchQuery] = React.useState("");
 
   const router = useRouter();
 
@@ -60,6 +62,23 @@ function SidebarComponent({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const handleDelete = (chat: Chat) => {
     setSelectedChat(chat);
     setDeleteDialogOpen(true);
+  };
+
+  const addNewChat = (e: any) => {
+    e.preventDefault();
+    if (agent?.id) {
+      const existingSessions = sessionsData?.data.agent_sessions || [];
+      const newSessionName = generateUniqueSessionName(existingSessions);
+
+      createSession(
+        { session_name: newSessionName },
+        {
+          onSuccess: (response) => {
+            router.push(`/dashboard/agents/${agent.id}/chat/${response.data.id}`);
+          }
+        }
+      );
+    }
   };
 
   const { mutate: createSession, isPending: isCreatingSession } = useCreateSession(agent?.id || "");
@@ -173,33 +192,35 @@ function SidebarComponent({ ...props }: React.ComponentProps<typeof Sidebar>) {
               <div className="flex items-center justify-between gap-2 group-data-[collapsible=icon]:hidden group-data-[state=collapsed]:px-5">
                 <ExtraSmall>Chats</ExtraSmall>
                 <div className="flex items-center gap-2">
-                  <Button size="icon" variant="ghost" className="rounded-full h-6 w-6">
-                    <Search className="h-4 w-4" />
-                  </Button>
+                  <Dialog>
+                    <DialogTrigger asChild>
+                      <Button size="icon" variant="ghost" className="rounded-full h-6 w-6">
+                        <Search className="h-4 w-4" />
+                      </Button>
+                    </DialogTrigger>
+
+                    <DialogContent className="max-w-full p-0 pt-1 pb-1 h-96 " style={{ width: "715px" }}>
+                      <Input
+                        placeholder="Search history..."
+                        value={searchQuery}
+                        onChange={(e) => setSearchQuery(e.target.value)}
+                        className="max-w-full min-h-14 p-2 border-0 border-b border-b-input rounded-none rounded-t-md focus-visible:outline-0 focus-visible:ring-0 focus-visible:ring-offset-0"
+                      />
+                      <div className="pl-2 overflow-y-auto scrollbar-thin scrollbar-thumb-rounded-full scrollbar-track-rounded-full scrollbar-thumb-gray-300 scrollbar-track-background">
+                        <SearchList
+                          searchQuery={searchQuery}
+                          groupedChats={groupedChats}
+                          agent={agent}
+                          onRename={handleRename}
+                          onDelete={handleDelete}
+                          addNewChat={addNewChat}
+                        />
+                      </div>
+                    </DialogContent>
+                  </Dialog>
 
                   <Link href={`/dashboard/agents/${agent?.id}/chat`}>
-                    <Button
-                      size="icon"
-                      variant="ghost"
-                      className="rounded-full h-6 w-6"
-                      disabled={isCreatingSession}
-                      onClick={(e) => {
-                        e.preventDefault();
-                        if (agent?.id) {
-                          const existingSessions = sessionsData?.data.agent_sessions || [];
-                          const newSessionName = generateUniqueSessionName(existingSessions);
-
-                          createSession(
-                            { session_name: newSessionName },
-                            {
-                              onSuccess: (response) => {
-                                router.push(`/dashboard/agents/${agent.id}/chat/${response.data.id}`);
-                              }
-                            }
-                          );
-                        }
-                      }}
-                    >
+                    <Button size="icon" variant="ghost" className="rounded-full h-6 w-6" disabled={isCreatingSession} onClick={addNewChat}>
                       {isCreatingSession ? (
                         <div className="animate-spin h-4 w-4 border-2 border-primary border-t-transparent rounded-full" />
                       ) : (
@@ -365,6 +386,130 @@ function ChatList({
                     </Box>
                   </Button>
                 </Link>
+              ))}
+            </div>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function SearchList({
+  groupedChats,
+  agent,
+  onRename,
+  onDelete,
+  addNewChat,
+  searchQuery
+}: {
+  groupedChats: Record<string, Array<Chat>>;
+  agent: any;
+  onRename: (chat: Chat) => void;
+  onDelete: (chat: Chat) => void;
+  addNewChat: (e: any) => void;
+  searchQuery: string;
+}) {
+  const [hoveredChatId, setHoveredChatId] = React.useState<string | null>(null);
+  const { state } = useSidebar();
+
+  const { isPending: isCreatingSession } = useCreateSession(agent?.id || "");
+
+  // Filter chats based on search query
+  const filteredGroupedChats = React.useMemo(() => {
+    if (!searchQuery.trim()) return groupedChats;
+
+    const filtered: Record<string, Array<Chat>> = {};
+    Object.entries(groupedChats).forEach(([group, chats]) => {
+      const matchingChats = chats.filter((chat) => chat.title.toLowerCase().includes(searchQuery.toLowerCase()));
+      if (matchingChats.length > 0) {
+        filtered[group] = matchingChats;
+      }
+    });
+    return filtered;
+  }, [groupedChats, searchQuery]);
+
+  if (!Object.keys(groupedChats).length && state === "expanded") {
+    return (
+      <div className="space-y-2">
+        <Skeleton className="h-8 w-full bg-gray-300" />
+        <Skeleton className="h-8 w-full bg-gray-300" />
+      </div>
+    );
+  }
+
+  const hasResults = Object.keys(filteredGroupedChats).length > 0;
+
+  return (
+    <div className="group-data-[collapsible=icon]:hidden">
+      <Link href={`/dashboard/agents/${agent?.id}/chat`}>
+        <Button size="icon" variant="ghost" className="rounded-flg h-10 w-28 mb-3" disabled={isCreatingSession} onClick={(e) => addNewChat(e)}>
+          {isCreatingSession ? (
+            <div className="animate-spin h-4 w-4 border-2 border-primary border-t-transparent rounded-full" />
+          ) : (
+            <div className="flex gap-2">
+              <MessageCirclePlus className="h-4 w-4" />
+              <Small>New Chat</Small>
+            </div>
+          )}
+        </Button>
+      </Link>
+      {!hasResults && searchQuery && (
+        <div className="text-center py-4 text-gray-500">
+          <Small>No chats found matching {searchQuery}</Small>
+        </div>
+      )}
+      {Object.entries(filteredGroupedChats).map(([group, groupChats]) => (
+        <div key={group}>
+          <div className="mb-2">
+            <ExtraSmall className="pl-3">{group}</ExtraSmall>
+          </div>
+          <div className="relative">
+            <div className="space-y-1">
+              {groupChats.map((chat) => (
+                <DialogClose asChild key={chat.id}>
+                  <Link href={`/dashboard/agents/${agent?.id}/chat/${chat.id}`}>
+                    <Button
+                      asChild
+                      size="sm"
+                      variant="ghost"
+                      className="w-full justify-between rounded-lg py-1"
+                      onMouseEnter={() => setHoveredChatId(chat.id)}
+                      onMouseLeave={() => setHoveredChatId(null)}
+                    >
+                      <Box>
+                        <div className="flex gap-2">
+                          <ChatSvg />
+                          <Small>{chat.title}</Small>
+                        </div>
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button
+                              size="icon"
+                              variant="ghost"
+                              className="h-6 w-6 rounded-full"
+                              style={{
+                                visibility: hoveredChatId === chat.id ? "visible" : "hidden"
+                              }}
+                            >
+                              <MoreVertical className="h-4 w-4" />
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent>
+                            <DropdownMenuItem onClick={() => onRename(chat)}>
+                              <Pencil className="mr-2 h-4 w-4" />
+                              Rename
+                            </DropdownMenuItem>
+                            <DropdownMenuItem onClick={() => onDelete(chat)}>
+                              <Trash className="mr-2 h-4 w-4" />
+                              Delete
+                            </DropdownMenuItem>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      </Box>
+                    </Button>
+                  </Link>
+                </DialogClose>
               ))}
             </div>
           </div>

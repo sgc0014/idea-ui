@@ -1,8 +1,10 @@
 import { Avatar } from "@/components/ui/avatar";
 import { cn } from "@/lib/utils";
-import { Bot, Check, Loader2 } from "lucide-react";
+import { Bot, Check, ChevronDown, ChevronUp, CircleCheckBig, Loader2 } from "lucide-react";
 import Image from "next/image";
+import { useState } from "react";
 import { Button } from "./ui/button";
+import { ExtraSmall, Small } from "./ui/typography";
 
 type Message = {
   id: string;
@@ -21,18 +23,54 @@ interface ChatMessagesProps {
 }
 
 export function ChatMessages({ messages }: ChatMessagesProps) {
+  const [expandedSteps, setExpandedSteps] = useState<Record<string, boolean>>({});
+
+  const toggleSteps = (messageId: string) => {
+    setExpandedSteps((prev) => ({
+      ...prev,
+      [messageId]: !prev[messageId]
+    }));
+  };
+
   return (
-    <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-6">
+    <div className="flex-1 overflow-y-auto p-4 pb-0 space-y-6">
       {messages.map((message) => (
-        <div key={message.id} className={cn("flex gap-3 max-w-3xl mx-auto justify-start ")}>
+        <div key={message.id} className={cn("flex gap-3 mx-auto justify-start w-full")}>
           {message.role === "assistant" ? <Bot className="h-8 w-8" /> : <Avatar className={cn("h-8 w-8 bg-gray-500")} />}
-          <div className="rounded-xl p-4 pt-0 max-w-[85%]">
+          <div className="rounded-xl p-4 pt-0 flex-1">
+            {message.role === "assistant" && message.steps && message.steps.length > 0 && (
+              <div className="mb-4 p-4 w-full rounded-xl border border-gray-20 hover:cursor-pointer" onClick={() => toggleSteps(message.id)}>
+                <Button variant="ghost" size="sm" className="w-full flex justify-between items-center p-0 h-auto hover:bg-transparent">
+                  <div className="flex justify-start items-center gap-3">
+                    <CircleCheckBig size={14} color="#10b981" />
+                    <Small className="font-medium text-gray-900">
+                      Steps ({message.steps.length}/{message.steps.length})
+                    </Small>
+                  </div>
+                  {expandedSteps[message.id] ? <ChevronUp className="h-5 w-5 text-gray-500" /> : <ChevronDown className="h-5 w-5 text-gray-500" />}
+                </Button>
+                {expandedSteps[message.id] && (
+                  <div className="mt-3 space-y-2">
+                    {message.steps.map((step, index) => (
+                      <ExtraSmall key={index} className="flex items-center gap-2 text-gray-900 ml-6 font-normal">
+                        {step.completed ? (
+                          <CircleCheckBig size={14} color="#10b981" />
+                        ) : (
+                          <div className="h-4 w-4 rounded-full border-2 border-gray-300" />
+                        )}
+                        {step.name}
+                      </ExtraSmall>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
             {message.image && (
               <div className="mb-2">
                 <Image src={message.image} alt="Preview" className="h-20 w-20 object-cover rounded-lg" width={20} height={20} />
               </div>
             )}
-            {message.content && <p className="text-sm sm:text-base leading-6">{message.content}</p>}
+            {message.content && <div className="text-sm sm:text-base leading-6" dangerouslySetInnerHTML={{ __html: message.content }} />}
 
             {message.status === "thinking" && (
               <div className="flex items-center gap-2 text-sm text-gray-500">

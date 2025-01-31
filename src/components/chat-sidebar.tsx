@@ -17,6 +17,7 @@ import {
 import { ExtraSmall, Small } from "@/components/ui/typography";
 import { useGetAgent } from "@/hooks/data-fetching/useAgent";
 import { useCreateSession, useDeleteSession, useGetSessions, useUpdateSession } from "@/hooks/data-fetching/useSession";
+import { generateUniqueSessionName } from "@/lib/session-utils";
 import { cn } from "@/lib/utils";
 import { MessageCirclePlus, MoreVertical, Pencil, Search, Trash } from "lucide-react";
 import Link from "next/link";
@@ -44,7 +45,9 @@ function SidebarComponent({ ...props }: React.ComponentProps<typeof Sidebar>) {
 
   const router = useRouter();
 
-  const { data: agentResponse } = useGetAgent(router.query.agent as string);
+  const { agent: agentId } = router.query;
+
+  const { data: agentResponse } = useGetAgent(agentId as string);
 
   const agent = agentResponse?.data;
 
@@ -89,32 +92,69 @@ function SidebarComponent({ ...props }: React.ComponentProps<typeof Sidebar>) {
 
   console.log("sessionsData", sessionsData);
 
+  //   Example of how dates are categorized:
+
+  // Today: Any time from midnight today until now
+
+  // Yesterday: Full previous day (midnight to midnight)
+
+  // This week: Monday to Sunday of current week (excluding today/yesterday)
+
+  // Last week: Previous full week (Monday to Sunday)
+
+  // Older: Anything older than last week
+
   const groupedChats = React.useMemo(() => {
     if (!sessionsData?.data.agent_sessions) return {};
 
     const sortedSessions = [...sessionsData.data.agent_sessions].sort((a, b) => new Date(b.updated_on).getTime() - new Date(a.updated_on).getTime());
 
+    // Get current date in local time
+    const now = new Date();
+
+    // Create reference dates at midnight local time
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const yesterday = new Date(today);
+    yesterday.setDate(today.getDate() - 1);
+
+    // Calculate start of this week (Monday)
+    const startOfThisWeek = new Date(today);
+    const dayOfWeek = today.getDay(); // 0 (Sunday) to 6 (Saturday)
+    const diffToMonday = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
+    startOfThisWeek.setDate(today.getDate() + diffToMonday);
+    startOfThisWeek.setHours(0, 0, 0, 0);
+
+    // Calculate start of last week
+    const startOfLastWeek = new Date(startOfThisWeek);
+    startOfLastWeek.setDate(startOfThisWeek.getDate() - 7);
+
+    // Calculate start of "Older" period (anything before last week)
+    const startOfOlder = new Date(startOfLastWeek);
+    startOfOlder.setDate(startOfLastWeek.getDate() - 7);
+
     return sortedSessions.reduce((acc, session) => {
+      // Convert UTC time to local browser time
       const date = new Date(session.updated_on);
-      const today = new Date();
-      const yesterday = new Date(today);
-      yesterday.setDate(yesterday.getDate() - 1);
 
-      let group = "Last week";
-      if (date.toDateString() === today.toDateString()) {
+      let group = "Older";
+
+      if (date >= today) {
         group = "Today";
-      } else if (date.toDateString() === yesterday.toDateString()) {
+      } else if (date >= yesterday) {
         group = "Yesterday";
+      } else if (date >= startOfThisWeek) {
+        group = "This week";
+      } else if (date >= startOfLastWeek) {
+        group = "Last week";
       }
 
-      if (!acc[group]) {
-        acc[group] = [];
-      }
+      if (!acc[group]) acc[group] = [];
       acc[group].push({
         id: session.id,
         title: session.session_name,
         group
       });
+
       return acc;
     }, {} as Record<string, Array<Chat>>);
   }, [sessionsData?.data.agent_sessions]);
@@ -126,16 +166,10 @@ function SidebarComponent({ ...props }: React.ComponentProps<typeof Sidebar>) {
       <Sidebar collapsible="icon" {...props} className="left-auto z-0">
         <SidebarHeader className={cn(isCollapsed && "pt-4")}>
           <SidebarMenu>
-            <SidebarMenuItem
-              className={cn(isCollapsed && "flex items-center justify-center")}
-            >
-              {isCollapsed && <SidebarTrigger />}
-            </SidebarMenuItem>
+            <SidebarMenuItem className={cn(isCollapsed && "flex items-center justify-center")}>{isCollapsed && <SidebarTrigger />}</SidebarMenuItem>
           </SidebarMenu>
           <SidebarMenu>
-            <SidebarMenuItem
-              className={cn(isCollapsed && "flex items-center justify-center")}
-            >
+            <SidebarMenuItem className={cn(isCollapsed && "flex items-center justify-center")}>
               <div className="flex items-center justify-between gap-2 group-data-[collapsible=icon]:hidden group-data-[state=collapsed]:px-5">
                 <ExtraSmall>Chats</ExtraSmall>
                 <div className="flex items-center gap-2">
@@ -153,14 +187,7 @@ function SidebarComponent({ ...props }: React.ComponentProps<typeof Sidebar>) {
                         e.preventDefault();
                         if (agent?.id) {
                           const existingSessions = sessionsData?.data.agent_sessions || [];
-                          const baseSessionName = "New Chat";
-                          let counter = 1;
-                          let newSessionName = baseSessionName;
-
-                          while (existingSessions.some((session) => session.session_name === newSessionName)) {
-                            newSessionName = `${baseSessionName} ${counter}`;
-                            counter++;
-                          }
+                          const newSessionName = generateUniqueSessionName(existingSessions);
 
                           createSession(
                             { session_name: newSessionName },
@@ -272,6 +299,10 @@ function ChatList({
   const [hoveredChatId, setHoveredChatId] = React.useState<string | null>(null);
   const { state } = useSidebar();
 
+  const router = useRouter();
+
+  const { chat_id: sessionId } = router.query;
+
   if (!Object.keys(groupedChats).length && state === "expanded") {
     return (
       <div className="space-y-2">
@@ -290,26 +321,29 @@ function ChatList({
           </div>
           <div className="relative pl-2">
             <div className="absolute left-1 top-0 bottom-0 w-[1px] bg-border" />
-            <div className="space-y-1">
+            <div className="space-y-1 ml-1">
               {groupChats.map((chat) => (
                 <Link href={`/dashboard/agents/${agent?.id}/chat/${chat.id}`} key={chat.id}>
                   <Button
                     asChild
                     size="sm"
                     variant="ghost"
-                    className="w-full justify-between rounded-lg py-1"
+                    className={cn(
+                      "w-full justify-between rounded-lg py-1 mb-1",
+                      sessionId === chat.id && "bg-gray-300 hover:bg-gray-300 dark:bg-primary/30 hover:dark:bg-primary/40"
+                    )}
                     onMouseEnter={() => setHoveredChatId(chat.id)}
                     onMouseLeave={() => setHoveredChatId(null)}
                   >
-                    <Box className="w-full justify-between">
-                      <Small>{chat.title}</Small>
+                    <Box className="w-full justify-between flex items-center">
+                      <Small className="truncate">{chat.title}</Small>
 
                       <DropdownMenu>
                         <DropdownMenuTrigger asChild>
                           <Button
                             size="icon"
                             variant="ghost"
-                            className="h-6 w-6 rounded-full"
+                            className="h-6 w-6 rounded-full flex-shrink-0"
                             style={{
                               visibility: hoveredChatId === chat.id ? "visible" : "hidden"
                             }}

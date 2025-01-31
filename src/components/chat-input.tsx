@@ -8,9 +8,10 @@ import { FormEvent, useEffect, useRef, useState } from "react";
 interface ChatInputProps {
   onSubmit: (message: string, image?: File) => void;
   defaultMessage?: string;
+  isSending?: boolean;
 }
 
-export function ChatInput({ onSubmit, defaultMessage }: ChatInputProps) {
+export function ChatInput({ onSubmit, defaultMessage, isSending }: ChatInputProps) {
   const [inputText, setInputText] = useState(defaultMessage || "");
 
   useEffect(() => {
@@ -176,7 +177,7 @@ export function ChatInput({ onSubmit, defaultMessage }: ChatInputProps) {
             <Button
               type="submit"
               size="icon"
-              disabled={!inputText.trim()}
+              disabled={!inputText.trim() || isSending}
               variant="default"
               className="rounded-full h-8 w-8 flex items-center justify-center"
             >

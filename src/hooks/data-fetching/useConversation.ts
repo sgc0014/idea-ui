@@ -1,34 +1,47 @@
 import { get, post } from "@/lib/http-client";
 import { useMutation, useQuery } from "@tanstack/react-query";
+import { MainResponse } from "./types";
 
-interface Message {
-  id: string;
-  content: string;
-  role: "user" | "assistant";
-  createdAt: string;
+interface GetConversations {
+  session_id: string;
+  conversations: {
+    conversation: {
+      user_message: string;
+      agent_response: AgentResponse;
+      conversation_datetime: string;
+      user_id: string;
+      user_display_name: string;
+      attachments: any[];
+    }[];
+  };
 }
 
-interface Conversation {
-  id: string;
-  messages: Message[];
-  sessionId: string;
-  agentId: string;
+interface AgentStep {
+  step_name: string;
+  step_output: string;
+}
+interface AgentResponse {
+  message: string;
+  agent_steps: AgentStep[];
+  references: any[];
 }
 
 interface SendMessageData {
-  content: string;
+  user_message: string;
+  attachments_ids?: string[];
 }
 
-export const useGetConversation = (agentId: string, sessionId: string) => {
-  return useQuery<Conversation, Error>({
+export const useGetConversation = (agentId: string, sessionId: string, skip: boolean = false) => {
+  console.log("setSkipInitialFetch", skip);
+  return useQuery<MainResponse<GetConversations>, Error>({
     queryKey: ["conversation", agentId, sessionId],
     queryFn: () => get(`/agent/${agentId}/session/${sessionId}/conversation`),
-    enabled: !!agentId && !!sessionId
+    enabled: skip ? false : !!agentId && !!sessionId
   });
 };
 
 export const useSendMessage = (agentId: string, sessionId: string) => {
-  return useMutation<Message, Error, SendMessageData>({
+  return useMutation<MainResponse<AgentResponse>, Error, SendMessageData>({
     mutationFn: (data) => post(`/agent/${agentId}/session/${sessionId}/conversation`, data)
   });
 };

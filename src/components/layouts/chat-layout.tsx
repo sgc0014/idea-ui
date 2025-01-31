@@ -1,8 +1,6 @@
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { ChatSidebar } from "@/components/chat-sidebar";
-import { Button } from "@/components/ui/button";
 import { useGetAgent } from "@/hooks/data-fetching/useAgent";
-import { Settings2 } from "lucide-react";
 import { useRouter } from "next/router";
 
 export default function AgentChatLayout({ children }: { children: React.ReactNode }) {
@@ -15,8 +13,8 @@ export default function AgentChatLayout({ children }: { children: React.ReactNod
     <>
       <ChatSidebar />
 
-      <div className="flex-1 h-screen">
-        <header className="px-6 py-2 border-b border-b-sidebar-border bg-sidebar flex justify-between">
+      <div className="flex-1 h-screen overflow-hidden">
+        <header className="px-6 py-2 border-b border-b-sidebar-border bg-sidebar flex justify-between w-full z-30">
           <Breadcrumbs
             routes={[
               {
@@ -29,13 +27,9 @@ export default function AgentChatLayout({ children }: { children: React.ReactNod
               }
             ]}
           />
-          <Button variant="outline" className="bg-card">
-            <Settings2 size={20} />
-            Edit
-          </Button>
         </header>
 
-        <main className="flex flex-col h-[calc(100%-44px)] overflow-hidden bg-white dark:bg-background">
+        <main className="flex flex-col h-[calc(100%-44px)] overflow-hidden bg-white dark:bg-background ">
           <div className="px-6 pt-3 pb-16 rounded-xl flex-1 flex flex-col overflow-hidden">{children}</div>
         </main>
       </div>

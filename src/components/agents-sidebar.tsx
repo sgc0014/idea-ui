@@ -194,7 +194,13 @@ function AgentsList({ agents }: { agents: Agent[] | undefined }) {
     <SidebarMenuSub>
       {agents?.map((agent) => (
         <SidebarMenuItem key={agent.id}>
-          <SidebarMenuButton asChild className={cn("w-full h-auto", currentAgentId === agent.id && "bg-gray-300 hover:bg-gray-300")}>
+          <SidebarMenuButton
+            asChild
+            className={cn(
+              "w-full h-auto",
+              currentAgentId === agent.id && "bg-gray-300 hover:bg-gray-300 dark:bg-primary/30 hover:dark:bg-primary/40"
+            )}
+          >
             <Link href={`/dashboard/agents/${agent.id}/chat`}>
               <Small>{agent.name}</Small>
             </Link>

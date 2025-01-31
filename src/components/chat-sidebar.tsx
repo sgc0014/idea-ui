@@ -109,8 +109,6 @@ function SidebarComponent({ ...props }: React.ComponentProps<typeof Sidebar>) {
     }
   };
 
-  console.log("sessionsData", sessionsData);
-
   //   Example of how dates are categorized:
 
   // Today: Any time from midnight today until now

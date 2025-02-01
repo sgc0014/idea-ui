@@ -1,4 +1,5 @@
 import { getAuthToken } from "@/lib/http-client";
+import { redirectWithQueryParam } from "@/lib/routing-utils";
 import { Loader2 } from "lucide-react";
 import { useRouter } from "next/router";
 import { useEffect } from "react";
@@ -8,15 +9,9 @@ export default function Home() {
 
   useEffect(() => {
     const token = getAuthToken();
-    const checkAuth = () => {
-      if (token) {
-        router.push("/dashboard/agents");
-      } else {
-        router.push("/auth/login");
-      }
-    };
-
-    checkAuth();
+    const redirectPath = token ? "/dashboard/agents" : "/auth/login";
+    const redirectUrl = redirectWithQueryParam(router.query, redirectPath);
+    router.push(redirectUrl);
   }, [router]);
 
   return (

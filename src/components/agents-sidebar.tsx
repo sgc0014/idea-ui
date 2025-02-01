@@ -20,7 +20,9 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { SidebarProvider } from "@/components/ui/sidebar";
 import { ExtraSmall, Small } from "@/components/ui/typography";
 import { Agent, useGetAgents } from "@/hooks/data-fetching/useAgent";
+import { getAuthToken } from "@/lib/http-client";
 import { cn } from "@/lib/utils";
+import { jwtDecode } from "jwt-decode";
 import { useTheme } from "next-themes";
 import Link from "next/link";
 import { useRouter } from "next/router";
@@ -37,9 +39,16 @@ export function AgentsSidebar() {
   );
 }
 
+type UserDetailsFromToken = {
+  name: string;
+  email: string;
+  tenant: string;
+};
+
 export function SidebarComponent({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const { state, toggleSidebar } = useSidebar();
   const [isAgentsExpanded, setIsAgentsExpanded] = React.useState(false);
+  const [userDetails, setUserDetails] = React.useState<UserDetailsFromToken>({ name: "", email: "", tenant: "" });
 
   const router = useRouter();
   const { theme, setTheme } = useTheme();
@@ -49,6 +58,22 @@ export function SidebarComponent({ ...props }: React.ComponentProps<typeof Sideb
   const { data: agentsResponse } = useGetAgents();
 
   const agents = agentsResponse?.data.agents;
+
+  React.useEffect(() => {
+    const token = getAuthToken();
+    if (token) {
+      try {
+        const decoded = jwtDecode(token) as UserDetailsFromToken;
+        setUserDetails({
+          name: decoded.name || "User",
+          email: decoded.email || "user@example.com",
+          tenant: decoded.tenant || "ideaboxai"
+        });
+      } catch (error) {
+        console.error("Error decoding JWT token:", error);
+      }
+    }
+  }, []);
 
   return (
     <Sidebar collapsible="icon" {...props} className="left-auto">
@@ -128,8 +153,8 @@ export function SidebarComponent({ ...props }: React.ComponentProps<typeof Sideb
                   <div className="flex items-center gap-2 justify-between">
                     <Avatar className="h-8 w-8 rounded-lg bg-primary"></Avatar>
                     <div className="flex flex-col gap-1 text-left">
-                      <Small className="truncate font-semibold">Username</Small>
-                      <ExtraSmall className="truncate font-light">email@email.com</ExtraSmall>
+                      <Small className="truncate font-semibold">{userDetails.name}</Small>
+                      <ExtraSmall className="truncate font-light">{userDetails.email}</ExtraSmall>
                     </div>
                   </div>
                   <ChevronRight width={16} height={16} className="" />
@@ -162,7 +187,8 @@ export function SidebarComponent({ ...props }: React.ComponentProps<typeof Sideb
                 <DropdownMenuItem
                   onClick={() => {
                     document.cookie = "auth_token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
-                    router.push("/auth/login");
+
+                    router.push(`/auth/login/?realm=${userDetails.tenant}`);
                   }}
                 >
                   <LogOut width={16} height={16} />

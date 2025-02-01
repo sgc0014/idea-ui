@@ -8,6 +8,17 @@ interface RequestOptions extends RequestInit {
 export async function httpClient<T>(endpoint: string, options: RequestOptions = {}): Promise<T> {
   const { params, headers: customHeaders, ...rest } = options;
 
+  // Check for auth token if not an auth endpoint
+  if (!endpoint.includes("/auth/")) {
+    const token = getAuthToken();
+    if (!token) {
+      if (typeof window !== "undefined") {
+        window.location.href = `/auth/login`;
+      }
+      throw new Error("Authentication required");
+    }
+  }
+
   // Add query parameters if they exist
   const url = new URL(endpoint, BASE_URL);
   if (params) {
@@ -34,6 +45,11 @@ export async function httpClient<T>(endpoint: string, options: RequestOptions = 
 
   if (!response.ok) {
     const error = await response.json().catch(() => ({}));
+    if (response.status === 401 || response.status === 403) {
+      if (typeof window !== "undefined") {
+        window.location.href = `/auth/login`;
+      }
+    }
     throw new Error(error.message || `HTTP error! status: ${response.status}`);
   }
 

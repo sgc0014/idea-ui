@@ -139,10 +139,10 @@ export const columns: ColumnDef<Agent>[] = [
   }
 ];
 
-export function AgentsTable({ agents }: { agents: Agent[] }) {
+export function AgentsTable({ agents, isFetching }: { agents: Agent[]; isFetching?: boolean }) {
   return (
     <div>
-      <DataTable columns={columns} data={agents} />
+      <DataTable columns={columns} data={agents} isLoading={isFetching} />
     </div>
   );
 }

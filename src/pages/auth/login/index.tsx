@@ -1,15 +1,16 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
+import CubesBgComponent from "@/components/ui/cubes-bg-component";
 import { Input } from "@/components/ui/input";
 import { H3, Small } from "@/components/ui/typography";
-import CubesBgComponent from "@/components/ui/cubes-bg-component"
 import { useGetSSORedirectUrl, useLogin } from "@/hooks/data-fetching/useAuth";
 import { toast } from "@/hooks/use-toast";
-
+import Cookies from "js-cookie";
 import { EyeIcon, EyeOffIcon } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/router";
 import { useState } from "react";
 
 export default function Login() {
@@ -18,7 +19,7 @@ export default function Login() {
 
   const { mutate: login, isPending } = useLogin();
   const getSSOUrl = useGetSSORedirectUrl();
-
+  const router = useRouter();
   const handleSSOLogin = (provider: "google" | "microsoft") => {
     setSsoLoading(provider);
   };
@@ -31,7 +32,14 @@ export default function Login() {
     login(
       { username, password },
       {
-        onSuccess() {
+        onSuccess: (response) => {
+          Cookies.set("auth_token", response.data.token, {
+            expires: 7,
+            secure: true,
+            sameSite: "strict"
+          });
+
+          router.push(`/`);
           toast({
             title: "Login successful",
             variant: "default"

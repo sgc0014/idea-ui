@@ -1,7 +1,8 @@
 import { post } from "@/lib/http-client";
 import { useMutation } from "@tanstack/react-query";
 import Cookies from "js-cookie";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
+import { useRouter } from "next/router";
 import { MainResponse } from "./types";
 
 interface LoginResponse {
@@ -23,7 +24,7 @@ interface LoginData {
 interface OAuthCallbackData {
   authCode: string;
   redirectUri: string;
-  //   realm: string;
+  realm?: string;
 }
 
 export const useLogin = () => {
@@ -36,23 +37,15 @@ export const useLogin = () => {
         secure: true,
         sameSite: "strict"
       });
+
       router.push("/");
     }
   });
 };
 
 export const useSSOCallback = () => {
-  const router = useRouter();
   return useMutation<MainResponse<LoginResponse>, Error, OAuthCallbackData>({
-    mutationFn: (data) => post("/auth/callback", data),
-    onSuccess: (response) => {
-      Cookies.set("auth_token", response.data.token, {
-        expires: 7,
-        secure: true,
-        sameSite: "strict"
-      });
-      router.push("/");
-    }
+    mutationFn: (data) => post("/auth/callback", data)
   });
 };
 
@@ -60,7 +53,8 @@ export function useGetSSORedirectUrl() {
   const searchParams = useSearchParams();
 
   const getSSOUrl = (provider: string) => {
-    const realms = searchParams.get("realms") || "ideaboxai";
+    console.log("searchParams", searchParams.get("realm"));
+    const realms = searchParams.get("realm") || "ideaboxai";
     const iamUrl = process.env.NEXT_PUBLIC_IAM_URL || "https://iam.ideaboxai.com";
     const baseUrl = `${iamUrl}/realms/${realms}/protocol/openid-connect/auth`;
 

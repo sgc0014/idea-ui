@@ -398,7 +398,6 @@ function SearchList({
   agent,
   onRename,
   onDelete,
-  addNewChat,
   searchQuery
 }: {
   groupedChats: Record<string, Array<Chat>>;
@@ -410,8 +409,6 @@ function SearchList({
 }) {
   const [hoveredChatId, setHoveredChatId] = React.useState<string | null>(null);
   const { state } = useSidebar();
-
-  const { isPending: isCreatingSession } = useCreateSession(agent?.id || "");
 
   // Filter chats based on search query
   const filteredGroupedChats = React.useMemo(() => {
@@ -440,18 +437,6 @@ function SearchList({
 
   return (
     <div className="group-data-[collapsible=icon]:hidden">
-      <Link href={`/dashboard/agents/${agent?.id}/chat`}>
-        <Button size="icon" variant="ghost" className="rounded-flg h-10 w-28 mb-3" disabled={isCreatingSession} onClick={(e) => addNewChat(e)}>
-          {isCreatingSession ? (
-            <div className="animate-spin h-4 w-4 border-2 border-primary border-t-transparent rounded-full" />
-          ) : (
-            <div className="flex gap-2">
-              <MessageCirclePlus className="h-4 w-4" />
-              <Small>New Chat</Small>
-            </div>
-          )}
-        </Button>
-      </Link>
       {!hasResults && searchQuery && (
         <div className="text-center py-4 text-gray-500">
           <Small>No chats found matching {searchQuery}</Small>

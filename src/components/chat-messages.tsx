@@ -1,10 +1,12 @@
 import { Avatar } from "@/components/ui/avatar";
 import { cn } from "@/lib/utils";
-import { Bot, Check, ChevronDown, ChevronUp, CircleCheckBig, Loader2 } from "lucide-react";
+import { Check, ChevronDown, ChevronUp, CircleCheckBig, Loader2 } from "lucide-react";
 import Image from "next/image";
 import { useState } from "react";
 import { Button } from "./ui/button";
 import { ExtraSmall, Small } from "./ui/typography";
+import styles from "../styles/chat/chat.module.css";
+import AgentChatSvg from "../../public/images/agentChatSvg";
 
 type Message = {
   id: string;
@@ -36,7 +38,12 @@ export function ChatMessages({ messages }: ChatMessagesProps) {
     <div className="flex-1 overflow-y-auto p-4 pb-0 space-y-6">
       {messages.map((message) => (
         <div key={message.id} className={cn("flex gap-3 mx-auto justify-start w-full")}>
-          {message.role === "assistant" ? <Bot className="h-8 w-8" /> : <Avatar className={cn("h-8 w-8 bg-gray-500")} />}
+          <div className="flex items-center"></div>
+          {message.role === "assistant" ?
+            <Avatar className="mt-2 h-8 w-8 bg-background border flex justify-center items-center">
+            <AgentChatSvg width={28} height={20} viewBox="0 0 32 30"/>
+          </Avatar>
+            : <Avatar className={cn("h-8 w-8 bg-gray-500")} />}
           <div className="rounded-xl p-4 pt-0 flex-1">
             {message.role === "assistant" && message.steps && message.steps.length > 0 && (
               <div className="mb-4 p-4 w-full rounded-xl border border-gray-20 hover:cursor-pointer" onClick={() => toggleSteps(message.id)}>
@@ -70,7 +77,7 @@ export function ChatMessages({ messages }: ChatMessagesProps) {
                 <Image src={message.image} alt="Preview" className="h-20 w-20 object-cover rounded-lg" width={20} height={20} />
               </div>
             )}
-            {message.content && <div className="text-sm sm:text-base leading-6" dangerouslySetInnerHTML={{ __html: message.content }} />}
+            {message.content && <div className={`text-sm sm:text-base leading-6 ${styles.chatContent}`} dangerouslySetInnerHTML={{ __html: message.content }} />}
 
             {message.status === "thinking" && (
               <div className="flex items-center gap-2 text-sm text-gray-500">

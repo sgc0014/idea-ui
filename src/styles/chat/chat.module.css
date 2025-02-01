@@ -1,0 +1,26 @@
+.chatContent table {
+  width: 100%;
+  margin: 8px 0;
+}
+.chatContent thead {
+  background-color: hsla(240, 6%, 90%, 1);
+  color: hsla(217, 19%, 27%, 1);
+  font-weight: 500;
+}
+.chatContent tr {
+  height: 48px;
+  font-size: 14px;
+  border-bottom: 1px solid hsla(220, 13%, 91%, 1);
+}
+.chatContent th, .chatContent td {
+  padding: 0 16px;
+  font-weight: 500;
+  text-align: start;
+}
+
+/*.chatContentDark thead {*/
+/*  background-color: hsla(217, 19%, 27%, 1);*/
+/*}*/
+
+
+

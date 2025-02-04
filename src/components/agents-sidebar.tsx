@@ -95,14 +95,22 @@ export function SidebarComponent({ ...props }: React.ComponentProps<typeof Sideb
                     </div>
                   </div>
                 </Link>
-                {state === "expanded" && <SidebarTrigger className="absolute right-0 top-[10px]" />}
+                {state === "expanded" &&
+                  <Tooltip message={<p>Minimize</p>}>
+                    <SidebarTrigger className="absolute right-0 top-[10px]" />
+                  </Tooltip>
+                }
               </Box>
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>
         <SidebarMenu>
           <SidebarMenuItem className={cn(state === "collapsed" && "flex items-center justify-center")}>
-            {state === "collapsed" && <SidebarTrigger />}
+            {state === "collapsed" &&
+              <Tooltip side="bottom" message={<p>Expand</p>}>
+                <SidebarTrigger />
+              </Tooltip>
+            }
           </SidebarMenuItem>
         </SidebarMenu>
         <SidebarMenu>
@@ -114,7 +122,7 @@ export function SidebarComponent({ ...props }: React.ComponentProps<typeof Sideb
       <SidebarContent className="p-2">
         <SidebarMenu>
           <SidebarMenuItem className={cn(state === "collapsed" && "flex items-center justify-center")}>
-            <Tooltip side="right" message={<Small className="z-[9999999]">Agents</Small>} render={state === "collapsed"}>
+            <Tooltip side="right" message={<Small>Agents</Small>} render={state === "collapsed"}>
               <SidebarMenuButton
                 onClick={() => {
                   if (state === "collapsed") {
@@ -167,21 +175,27 @@ export function SidebarComponent({ ...props }: React.ComponentProps<typeof Sideb
                       <Sun width={16} height={16} />
                       Light Mode
                     </div>
-                    <button className="inline-flex items-center justify-center rounded-md border border-gray-200 bg-transparent h-6 w-6">
-                      <Moon width={16} height={16} />
-                      <span className="sr-only">Toggle theme</span>
-                    </button>
+                    <Tooltip message={<p>Enable dark mode</p>}>
+                      <button
+                        className="inline-flex items-center justify-center rounded-md border border-gray-200 bg-transparent h-6 w-6">
+                          <Moon width={16} height={16}/>
+                        <span className="sr-only">Toggle theme</span>
+                      </button>
+                    </Tooltip>
+
                   </DropdownMenuItem>
                 ) : (
                   <DropdownMenuItem className="flex justify-between w-56" onClick={() => setTheme("light")}>
                     <div className="flex items-center gap-2">
-                      <Moon width={16} height={16} />
+                      <Moon width={16} height={16}/>
                       Dark Mode
                     </div>
-                    <button className="inline-flex items-center justify-center rounded-md border border-gray-200 bg-transparent h-6 w-6">
-                      <Sun width={16} height={16} />
-                      <span className="sr-only">Toggle theme</span>
-                    </button>
+                    <Tooltip message={<p>Enable light mode</p>}>
+                      <button className="inline-flex items-center justify-center rounded-md border border-gray-200 bg-transparent h-6 w-6">
+                        <Sun width={16} height={16} />
+                        <span className="sr-only">Toggle theme</span>
+                      </button>
+                    </Tooltip>
                   </DropdownMenuItem>
                 )}
                 <DropdownMenuItem

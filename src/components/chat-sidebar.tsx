@@ -183,7 +183,13 @@ function SidebarComponent({ ...props }: React.ComponentProps<typeof Sidebar>) {
       <Sidebar collapsible="icon" {...props} className="left-auto z-0">
         <SidebarHeader className={cn(isCollapsed && "pt-4")}>
           <SidebarMenu>
-            <SidebarMenuItem className={cn(isCollapsed && "flex items-center justify-center")}>{isCollapsed && <SidebarTrigger />}</SidebarMenuItem>
+            <SidebarMenuItem className={cn(isCollapsed && "flex items-center justify-center")}>
+              {isCollapsed && (
+                <Tooltip side="bottom" message={<p>Expand</p>}>
+                  <SidebarTrigger />
+                </Tooltip>
+              )}
+            </SidebarMenuItem>
           </SidebarMenu>
           <SidebarMenu>
             <SidebarMenuItem className={cn(isCollapsed && "flex items-center justify-center")}>
@@ -191,11 +197,13 @@ function SidebarComponent({ ...props }: React.ComponentProps<typeof Sidebar>) {
                 <ExtraSmall>Chats</ExtraSmall>
                 <div className="flex items-center gap-2">
                   <Dialog>
-                    <DialogTrigger asChild>
-                      <Button size="icon" variant="ghost" className="rounded-full h-6 w-6">
-                        <Search className="h-4 w-4" />
-                      </Button>
-                    </DialogTrigger>
+                    <Tooltip message={<p>Search</p>}>
+                      <DialogTrigger asChild>
+                        <Button size="icon" variant="ghost" className="rounded-full h-6 w-6">
+                          <Search className="h-4 w-4" />
+                        </Button>
+                      </DialogTrigger>
+                    </Tooltip>
 
                     <DialogContent className="max-w-full p-0 pt-1 pb-1 h-96 " style={{ width: "715px" }}>
                       <Input
@@ -218,15 +226,19 @@ function SidebarComponent({ ...props }: React.ComponentProps<typeof Sidebar>) {
                   </Dialog>
 
                   <Link href={`/dashboard/agents/${agent?.id}/chat`}>
-                    <Button size="icon" variant="ghost" className="rounded-full h-6 w-6" disabled={isCreatingSession} onClick={addNewChat}>
-                      {isCreatingSession ? (
-                        <div className="animate-spin h-4 w-4 border-2 border-primary border-t-transparent rounded-full" />
-                      ) : (
-                        <MessageCirclePlus className="h-4 w-4" />
-                      )}
-                    </Button>
+                    <Tooltip side="bottom" message={<p>New Chat</p>}>
+                      <Button size="icon" variant="ghost" className="rounded-full h-6 w-6" disabled={isCreatingSession} onClick={addNewChat}>
+                        {isCreatingSession ? (
+                          <div className="animate-spin h-4 w-4 border-2 border-primary border-t-transparent rounded-full" />
+                        ) : (
+                          <MessageCirclePlus className="h-4 w-4" />
+                        )}
+                      </Button>
+                    </Tooltip>
                   </Link>
-                  <SidebarTrigger />
+                  <Tooltip side="bottom" message={<p>Minimize</p>}>
+                    <SidebarTrigger />
+                  </Tooltip>
                 </div>
               </div>
             </SidebarMenuItem>

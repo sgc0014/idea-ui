@@ -135,15 +135,18 @@ export function ChatInput({ onSubmit, defaultMessage, isSending }: ChatInputProp
               }
             }}
           />
-          <Button
-            type="button"
-            size="icon"
-            variant="outline"
-            className="rounded-full h-8 w-8 bg-white dark:bg-[#0d0d0d]"
-            onClick={() => fileInputRef.current?.click()}
-          >
-            <Paperclip size={20} />
-          </Button>
+          <Tooltip side="left" message={<p>Attach file</p>}>
+            <Button
+              type="button"
+              size="icon"
+              variant="outline"
+              className="rounded-full h-8 w-8 bg-white dark:bg-[#0d0d0d]"
+              onClick={() => fileInputRef.current?.click()}
+            >
+              <Paperclip size={20} />
+            </Button>
+          </Tooltip>
+
           <div className="flex-1" />
 
           <div className="flex items-center gap-4">
@@ -173,16 +176,17 @@ export function ChatInput({ onSubmit, defaultMessage, isSending }: ChatInputProp
                 <Mic size={20} />
               </Button>
             </Tooltip>
-
-            <Button
-              type="submit"
-              size="icon"
-              disabled={!inputText.trim() || isSending}
-              variant="default"
-              className="rounded-full h-8 w-8 flex items-center justify-center"
-            >
-              <ArrowUp size={20} className="text-background" />
-            </Button>
+            <Tooltip message={<p>Send</p>}>
+              <Button
+                type="submit"
+                size="icon"
+                disabled={!inputText.trim() || isSending}
+                variant="default"
+                className="rounded-full h-8 w-8 flex items-center justify-center"
+              >
+                <ArrowUp size={20} className="text-background" />
+              </Button>
+            </Tooltip>
           </div>
         </div>
       </form>

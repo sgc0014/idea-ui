@@ -5,7 +5,7 @@ import Image from "next/image";
 import { useState } from "react";
 import { Button } from "./ui/button";
 import { ExtraSmall, Small } from "./ui/typography";
-import styles from "../styles/chat/chat.module.css";
+import styles from "../styles/ui/chat-table.module.css";
 import AgentChatSvg from "../../public/images/agentChatSvg";
 
 type Message = {

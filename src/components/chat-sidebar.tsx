@@ -188,7 +188,7 @@ function SidebarComponent({ ...props }: React.ComponentProps<typeof Sidebar>) {
           <SidebarMenu>
             <SidebarMenuItem className={cn(isCollapsed && "flex items-center justify-center")}>
               {isCollapsed && (
-                <Tooltip side="bottom" message={<p>Expand</p>}>
+                <Tooltip side="right" message={<p>Expand</p>}>
                   <SidebarTrigger />
                 </Tooltip>
               )}

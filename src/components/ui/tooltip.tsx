@@ -43,9 +43,9 @@ function Tooltip({
     <TooltipProvider delayDuration={200}>
       <TooltipPrimitive.Root>
         <TooltipTrigger asChild>{children}</TooltipTrigger>
-        <TooltipContent className="text-xs rounded p-0 px-1 bg-gray-200 dark:bg-gray-100 text-gray-500 shadow-none" side={side}>
+        <TooltipContent className="text-xs rounded p-0 px-1 bg-gray-200 dark:bg-gray-100 text-gray-500 shadow-none border-none" side={side}>
           {message}
-          <TooltipArrow className="fill-gray-200 dark:fill-gray-100"/>
+          <TooltipArrow className="fill-gray-200 dark:fill-gray-100" style={{"width": "4px", "height": "6px"}} />
         </TooltipContent>
       </TooltipPrimitive.Root>
     </TooltipProvider>

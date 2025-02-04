@@ -135,7 +135,7 @@ export function ChatInput({ onSubmit, defaultMessage, isSending }: ChatInputProp
               }
             }}
           />
-          <Tooltip side="left" message={<p>Attach file</p>}>
+          <Tooltip message={<p>Attach file</p>}>
             <Button
               type="button"
               size="icon"

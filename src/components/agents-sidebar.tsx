@@ -93,7 +93,7 @@ export function SidebarComponent({ ...props }: React.ComponentProps<typeof Sideb
         <SidebarMenu>
           <SidebarMenuItem className={cn(state === "collapsed" && "flex items-center justify-center")}>
             {state === "collapsed" &&
-              <Tooltip side="bottom" message={<p>Expand</p>}>
+              <Tooltip side="right" message={<p>Expand</p>}>
                 <SidebarTrigger />
               </Tooltip>
             }

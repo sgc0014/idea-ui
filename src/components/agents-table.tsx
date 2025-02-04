@@ -28,8 +28,8 @@ const CreatedByCell: React.FC = () => {
 
   return (
     <div className="flex items-center justify-start gap-2">
-      <Avatar className="h-8 w-8 rounded-full bg-primary"></Avatar>
-      <span className="truncate font-semibold">{userDetails.name || "Unknown"}</span>
+      <Avatar className="h-4 w-4 rounded-full bg-primary"></Avatar>
+      <span className="truncate font-semibold">{userDetails.name || "Unknown user"}</span>
     </div>
   );
 };

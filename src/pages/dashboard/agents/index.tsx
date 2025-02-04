@@ -3,6 +3,7 @@ import AgentsLayout from "@/components/layouts/agents-layout";
 import { H3 } from "@/components/ui/typography";
 import { useGetAgents } from "@/hooks/data-fetching/useAgent";
 import { ReactElement } from "react";
+import AgentSvg from "../../../../public/images/agentSvg";
 
 export default function AgentsPage() {
   const { data: agentsResponse, isFetching } = useGetAgents();
@@ -11,8 +12,10 @@ export default function AgentsPage() {
 
   return (
     <div className="flex-1 h-screen p-6 py-10">
-      <H3 className="mb-6">Agents page</H3>
-
+      <div className="flex items-center mb-6 gap-2">
+        <AgentSvg width={22} height={24} />
+        <H3>Agents</H3>
+      </div>
       <AgentsTable agents={agents} isFetching={isFetching} />
     </div>
   );

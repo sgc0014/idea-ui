@@ -13,6 +13,7 @@ import {
   useReactTable
 } from "@tanstack/react-table";
 import React from "react";
+import { ChevronLeft, ChevronRight, SearchIcon } from "lucide-react";
 
 interface DataTableProps<TData, TValue> {
   columns: ColumnDef<TData, TValue>[];
@@ -44,19 +45,20 @@ export function DataTable<TData, TValue>({ columns, data, isLoading }: DataTable
 
   return (
     <div>
-      <div className="flex items-center gap-2 pb-10">
+      <div className="flex items-center gap-2 border border-input max-w-xl rounded-full h-10 px-2">
+        <SearchIcon/>
         <Input
-          placeholder="Search all columns..."
+          placeholder="Search for agent"
           value={globalFilter ?? ""}
           onChange={(event) => setGlobalFilter(event.target.value)}
-          className="max-w-sm"
+          className="border-none focus-visible:ring-0 focus-visible:ring-offset-0 p-0 px-0.5 h-auto w-full"
         />
       </div>
-      <div className="rounded-md border">
-        <Table>
+      <div className="mt-10">
+        <Table className="border-b">
           <TableHeader>
             {table.getHeaderGroups().map((headerGroup) => (
-              <TableRow key={headerGroup.id}>
+              <TableRow key={headerGroup.id} >
                 {headerGroup.headers.map((header) => (
                   <TableHead key={header.id}>
                     {header.isPlaceholder ? null : flexRender(header.column.columnDef.header, header.getContext())}
@@ -95,11 +97,16 @@ export function DataTable<TData, TValue>({ columns, data, isLoading }: DataTable
         </Table>
       </div>
       <div className="flex items-center justify-end space-x-2 py-4">
-        <Button variant="outline" size="sm" onClick={() => table.previousPage()} disabled={!table.getCanPreviousPage()}>
+        <Button className="text-gray-400 hover:bg-transparent" variant="ghost" size="sm" onClick={() => table.previousPage()} disabled={!table.getCanPreviousPage()}>
+          <ChevronLeft />
           Previous
         </Button>
-        <Button variant="outline" size="sm" onClick={() => table.nextPage()} disabled={!table.getCanNextPage()}>
+        <div className="border border-input bg-background py-1 px-3 rounded">
+          {table.getPageCount()}
+        </div>
+        <Button className="text-gray-400 hover:bg-transparent" variant="ghost" size="sm" onClick={() => table.nextPage()} disabled={!table.getCanNextPage()}>
           Next
+          <ChevronRight/>
         </Button>
       </div>
     </div>

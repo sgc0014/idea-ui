@@ -6,6 +6,33 @@ import { Button } from "@/components/ui/button";
 import { Agent } from "@/hooks/data-fetching/useAgent";
 import Link from "next/link";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "./ui/dropdown-menu";
+import AgentSvg from "../../public/images/agentSvg";
+import { Avatar } from "@/components/ui/avatar";
+import * as React from "react";
+import {decodeAuthToken} from "@/utilities/decodeAuthToken";
+
+const CreatedByCell: React.FC = () => {
+  const [userDetails, setUserDetails] = React.useState<{
+    name: string;
+    email: string;
+  } | null>(null);
+
+  React.useEffect(() => {
+    const user = decodeAuthToken();
+    setUserDetails(user);
+  }, []);
+
+  if (!userDetails) {
+    return <div className="text-sm text-muted-foreground">Loading...</div>;
+  }
+
+  return (
+    <div className="flex items-center justify-start gap-2">
+      <Avatar className="h-8 w-8 rounded-full bg-primary"></Avatar>
+      <span className="truncate font-semibold">{userDetails.name || "Unknown"}</span>
+    </div>
+  );
+};
 
 export const columns: ColumnDef<Agent>[] = [
   //   {
@@ -22,6 +49,7 @@ export const columns: ColumnDef<Agent>[] = [
   //     enableHiding: false
   //   },
   {
+
     accessorKey: "name",
     header: ({ column }) => {
       return (
@@ -34,7 +62,7 @@ export const columns: ColumnDef<Agent>[] = [
     cell: ({ row }) => {
       return (
         <div className="flex items-center gap-3">
-          <div className="h-8 w-8 bg-primary rounded-lg flex items-center justify-center text-white">I</div>
+          <AgentSvg/>
           <Link href={`/dashboard/agents/${row.original.id}/chat`}>
             <span className="font-medium hover:underline">{row.getValue("name")}</span>
           </Link>
@@ -77,15 +105,12 @@ export const columns: ColumnDef<Agent>[] = [
     accessorKey: "created_by",
     header: "Created By",
     cell: () => (
-      <div className="flex items-center gap-2">
-        {/* <Avatar className="h-4 w-4 rounded-full" /> */}
-        <span className="text-sm">Admin</span>
-      </div>
-    )
-  },
+      <CreatedByCell />
+      )
+    },
   {
     id: "actions",
-    cell: ({ row }) => {
+    cell: ({row}) => {
       const agent = row.original;
       //   const { toast } = useToast();
       //   const { mutate: deleteAgent } = useDeleteAgent();

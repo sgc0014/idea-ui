@@ -2,14 +2,14 @@ import { ColumnDef } from "@tanstack/react-table";
 import { ArrowUpDown, MoreHorizontal } from "lucide-react";
 import { DataTable } from "./ui/data-table";
 
+import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Agent } from "@/hooks/data-fetching/useAgent";
+import { decodeAuthToken } from "@/utilities/decodeAuthToken";
 import Link from "next/link";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "./ui/dropdown-menu";
-import AgentSvg from "../../public/images/agentSvg";
-import { Avatar } from "@/components/ui/avatar";
 import * as React from "react";
-import {decodeAuthToken} from "@/utilities/decodeAuthToken";
+import AgentSvg from "../../public/images/agentSvg";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "./ui/dropdown-menu";
 
 const CreatedByCell: React.FC = () => {
   const [userDetails, setUserDetails] = React.useState<{
@@ -49,7 +49,6 @@ export const columns: ColumnDef<Agent>[] = [
   //     enableHiding: false
   //   },
   {
-
     accessorKey: "name",
     header: ({ column }) => {
       return (
@@ -62,7 +61,7 @@ export const columns: ColumnDef<Agent>[] = [
     cell: ({ row }) => {
       return (
         <div className="flex items-center gap-3">
-          <AgentSvg/>
+          <AgentSvg />
           <Link href={`/dashboard/agents/${row.original.id}/chat`}>
             <span className="font-medium hover:underline">{row.getValue("name")}</span>
           </Link>
@@ -104,13 +103,11 @@ export const columns: ColumnDef<Agent>[] = [
   {
     accessorKey: "created_by",
     header: "Created By",
-    cell: () => (
-      <CreatedByCell />
-      )
-    },
+    cell: () => <CreatedByCell />
+  },
   {
     id: "actions",
-    cell: ({row}) => {
+    cell: ({ row }) => {
       const agent = row.original;
       //   const { toast } = useToast();
       //   const { mutate: deleteAgent } = useDeleteAgent();
@@ -167,7 +164,7 @@ export const columns: ColumnDef<Agent>[] = [
 export function AgentsTable({ agents, isFetching }: { agents: Agent[]; isFetching?: boolean }) {
   return (
     <div>
-      <DataTable columns={columns} data={agents} isLoading={isFetching} />
+      <DataTable columns={columns} data={agents} isLoading={isFetching} searchPlaceholder="Search for agent" />
     </div>
   );
 }

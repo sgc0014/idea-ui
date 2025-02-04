@@ -1,5 +1,6 @@
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { ChatSidebar } from "@/components/chat-sidebar";
+import { EditAgentDialog } from "@/components/edit-agent/edit-agent-dialog";
 import { useGetAgent } from "@/hooks/data-fetching/useAgent";
 import { useRouter } from "next/router";
 
@@ -27,6 +28,8 @@ export default function AgentChatLayout({ children }: { children: React.ReactNod
               }
             ]}
           />
+
+          <EditAgentDialog />
         </header>
 
         <main className="flex flex-col h-[calc(100%-44px)] overflow-hidden bg-white dark:bg-background ">

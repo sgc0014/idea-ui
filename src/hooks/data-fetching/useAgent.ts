@@ -16,6 +16,8 @@ export interface Agent {
   agent_icon_uri: string;
   langflow_flow_id: string;
   is_active: boolean;
+  language_model?: string;
+  instruction?: string;
 }
 
 interface CreateAgentData {

@@ -20,12 +20,15 @@ import { useCreateSession, useDeleteSession, useGetSessions, useUpdateSession } 
 import { generateUniqueSessionName } from "@/lib/session-utils";
 import { cn } from "@/lib/utils";
 import { MessageCirclePlus, MoreVertical, Pencil, Search, Trash } from "lucide-react";
+import { Inter } from "next/font/google";
 import Link from "next/link";
 import { useRouter } from "next/router";
 import * as React from "react";
 import ChatSvg from "../../public/images/chatSvg";
 import { Skeleton } from "./ui/skeleton";
 import { Tooltip } from "./ui/tooltip";
+
+const inter = Inter({ subsets: ["latin"] });
 
 export type Chat = { id: string; title: string; group: string };
 
@@ -205,7 +208,7 @@ function SidebarComponent({ ...props }: React.ComponentProps<typeof Sidebar>) {
                       </DialogTrigger>
                     </Tooltip>
 
-                    <DialogContent className="max-w-full p-0 pt-1 pb-1 h-96 " style={{ width: "715px" }}>
+                    <DialogContent className={`${inter.className} max-w-full p-0 pt-1 pb-1 h-96`} style={{ width: "715px" }}>
                       <Input
                         placeholder="Search history..."
                         value={searchQuery}

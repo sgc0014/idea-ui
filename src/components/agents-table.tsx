@@ -2,10 +2,37 @@ import { ColumnDef } from "@tanstack/react-table";
 import { ArrowUpDown, MoreHorizontal } from "lucide-react";
 import { DataTable } from "./ui/data-table";
 
+import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Agent } from "@/hooks/data-fetching/useAgent";
+import { decodeAuthToken } from "@/utilities/decodeAuthToken";
 import Link from "next/link";
+import * as React from "react";
+import AgentSvg from "../../public/images/agentSvg";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "./ui/dropdown-menu";
+
+const CreatedByCell: React.FC = () => {
+  const [userDetails, setUserDetails] = React.useState<{
+    name: string;
+    email: string;
+  } | null>(null);
+
+  React.useEffect(() => {
+    const user = decodeAuthToken();
+    setUserDetails(user);
+  }, []);
+
+  if (!userDetails) {
+    return <div className="text-sm text-muted-foreground">Loading...</div>;
+  }
+
+  return (
+    <div className="flex items-center justify-start gap-2">
+      <Avatar className="h-8 w-8 rounded-full bg-primary"></Avatar>
+      <span className="truncate font-semibold">{userDetails.name || "Unknown"}</span>
+    </div>
+  );
+};
 
 export const columns: ColumnDef<Agent>[] = [
   //   {
@@ -34,7 +61,7 @@ export const columns: ColumnDef<Agent>[] = [
     cell: ({ row }) => {
       return (
         <div className="flex items-center gap-3">
-          <div className="h-8 w-8 bg-primary rounded-lg flex items-center justify-center text-white">I</div>
+          <AgentSvg />
           <Link href={`/dashboard/agents/${row.original.id}/chat`}>
             <span className="font-medium hover:underline">{row.getValue("name")}</span>
           </Link>
@@ -76,12 +103,7 @@ export const columns: ColumnDef<Agent>[] = [
   {
     accessorKey: "created_by",
     header: "Created By",
-    cell: () => (
-      <div className="flex items-center gap-2">
-        {/* <Avatar className="h-4 w-4 rounded-full" /> */}
-        <span className="text-sm">Admin</span>
-      </div>
-    )
+    cell: () => <CreatedByCell />
   },
   {
     id: "actions",
@@ -142,7 +164,7 @@ export const columns: ColumnDef<Agent>[] = [
 export function AgentsTable({ agents, isFetching }: { agents: Agent[]; isFetching?: boolean }) {
   return (
     <div>
-      <DataTable columns={columns} data={agents} isLoading={isFetching} />
+      <DataTable columns={columns} data={agents} isLoading={isFetching} searchPlaceholder="Search for agent" />
     </div>
   );
 }

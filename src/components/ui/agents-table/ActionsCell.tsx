@@ -1,0 +1,72 @@
+import * as React from "react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger
+} from "@/components/ui/dropdown-menu";
+import {Button} from "@/components/ui/button";
+import {MoreHorizontal} from "lucide-react";
+import {useToast} from "@/hooks/use-toast";
+import {Agent, useDeleteAgent} from "@/hooks/data-fetching/useAgent";
+import {Row} from "@tanstack/table-core";
+
+const ActionsCell = ({row}: {row: Row<Agent>})  => {
+  const {toast} = useToast();
+  const {mutate: deleteAgent} = useDeleteAgent();
+  // const { mutate: updateAgent } = useUpdateAgent();
+
+  const agent = row.original;
+
+  if (!agent) {
+    return null;
+  }
+
+  const handleDelete = () => {
+    if (confirm("Are you sure you want to delete this agent?")) {
+      deleteAgent(agent.id, {
+        onSuccess: () => {
+          toast({
+            title: "Success",
+            description: "Agent deleted successfully"
+          });
+        },
+        onError: (error: Error) => {
+          toast({
+            title: "Error",
+            description: error.message,
+            variant: "destructive"
+          });
+        }
+      });
+    }
+  };
+
+  const handleEdit = () => {
+    // Implement edit functionality
+    console.log("Edit agent:", agent.id);
+  };
+
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button variant="ghost" className="h-8 w-8 p-0">
+          <span className="sr-only">Open menu</span>
+          <MoreHorizontal className="h-4 w-4"/>
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-[160px]">
+        <DropdownMenuItem onClick={handleEdit} className="gap-2">
+          <span>Edit</span>
+        </DropdownMenuItem>
+        <DropdownMenuSeparator/>
+        <DropdownMenuItem onClick={handleDelete} className="text-destructive gap-2">
+          <span>Delete</span>
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+};
+
+export default ActionsCell;

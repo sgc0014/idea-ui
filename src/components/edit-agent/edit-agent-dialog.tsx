@@ -32,7 +32,7 @@ export function EditAgentDialog() {
       <DialogContent className={`${inter.className} max-w-4xl p-0 gap-0 h-[586px]`}>
         <div className="grid grid-cols-[170px,1fr] h-[586px]">
           {/* Sidebar */}
-          <div className="p-3 pt-6 space-y-1 h-[586px] flex flex-col gap-12">
+          <div className="p-3 pt-6 space-y-1 h-[586px] flex flex-col gap-12 dark:bg-neutral-900">
             <div className="flex items-center gap-2 mb-8">
               {/* <div className="w-5 h-5 border rounded" /> */}
               <AgentSvg className="w-5 h-5" />
@@ -60,7 +60,7 @@ export function EditAgentDialog() {
           </div>
 
           {/* Main Content */}
-          <div className="flex flex-col h-[586px] bg-white">
+          <div className="flex flex-col h-[586px] bg-white dark:bg-[#1d1d1d]">
             <div className="flex items-center justify-between p-4 shrink-0">
               <h2 className="text-xl font-semibold">Edit Agent</h2>
               {/* <Button variant="ghost" size="icon" onClick={() => setOpen(false)}>
@@ -72,11 +72,9 @@ export function EditAgentDialog() {
 
             <div className="p-4 flex justify-end gap-2 mt-auto shrink-0">
               <Button variant="ghost" onClick={() => setOpen(false)}>
-                Discard
+                Cancel
               </Button>
-              <Button className="w-[120px]" onClick={() => setOpen(false)}>
-                Save
-              </Button>
+              <Button onClick={() => setOpen(false)}>Save</Button>
             </div>
           </div>
         </div>

@@ -125,7 +125,7 @@ export default function KnowledgeBase() {
 
         <div className="overflow-y-auto flex-1 space-y-1">
           {filteredInvoices.map((invoice) => (
-            <button key={invoice.id} className="w-full flex items-center justify-between px-4 py-2 hover:bg-gray-200 rounded-md text-sm">
+            <button key={invoice.id} className="w-full flex items-center justify-between px-4 py-2 hover:bg-gray-100 rounded-md text-sm">
               <div className="flex items-center gap-2">
                 {invoice.type === "folder" ? (
                   <Folder className="h-4 w-4 text-muted-foreground" />

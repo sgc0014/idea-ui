@@ -85,7 +85,7 @@ function SidebarComponent({ ...props }: React.ComponentProps<typeof Sidebar>) {
   };
 
   const { mutate: createSession, isPending: isCreatingSession } = useCreateSession(agent?.id || "");
-  const { data: sessionsData } = useGetSessions(agent?.id || "");
+  const { data: sessionsData, isLoading: chatsLoading } = useGetSessions(agent?.id || "");
   const { mutate: updateSession, isPending: isRenamingSession } = useUpdateSession(agent?.id || "");
   const { mutate: deleteSession, isPending: isDeletingSession } = useDeleteSession(agent?.id || "");
 
@@ -230,7 +230,12 @@ function SidebarComponent({ ...props }: React.ComponentProps<typeof Sidebar>) {
 
                   <Link href={`/dashboard/agents/${agent?.id}/chat`}>
                     <Tooltip side="bottom" message={<p>New Chat</p>}>
-                      <Button size="icon" variant="ghost" className="rounded-full h-6 w-6" disabled={isCreatingSession} onClick={addNewChat}>
+                      <Button
+                        size="icon"
+                        variant="ghost"
+                        className="rounded-full h-6 w-6"
+                        // disabled={isCreatingSession} onClick={addNewChat}
+                      >
                         {isCreatingSession ? (
                           <div className="animate-spin h-4 w-4 border-2 border-primary border-t-transparent rounded-full" />
                         ) : (
@@ -263,7 +268,7 @@ function SidebarComponent({ ...props }: React.ComponentProps<typeof Sidebar>) {
             </SidebarMenuItem>
           </SidebarMenu>
 
-          <ChatList groupedChats={groupedChats} agent={agent} onRename={handleRename} onDelete={handleDelete} />
+          <ChatList groupedChats={groupedChats} agent={agent} onRename={handleRename} onDelete={handleDelete} chatsLoading={chatsLoading} />
         </SidebarContent>
       </Sidebar>
       {isMobile && <SidebarTrigger className="mt-5 ml-3" />}
@@ -323,12 +328,14 @@ function ChatList({
   groupedChats,
   agent,
   onRename,
-  onDelete
+  onDelete,
+  chatsLoading
 }: {
   groupedChats: Record<string, Array<Chat>>;
   agent: any;
   onRename: (chat: Chat) => void;
   onDelete: (chat: Chat) => void;
+  chatsLoading: boolean;
 }) {
   const [hoveredChatId, setHoveredChatId] = React.useState<string | null>(null);
   const { state } = useSidebar();
@@ -337,13 +344,17 @@ function ChatList({
 
   const { chat_id: sessionId } = router.query;
 
-  if (!Object.keys(groupedChats).length && state === "expanded") {
+  if (chatsLoading && state === "expanded") {
     return (
       <div className="space-y-2">
         <Skeleton className="h-8 w-full bg-gray-300" />
         <Skeleton className="h-8 w-full bg-gray-300" />
       </div>
     );
+  }
+
+  if (!Object.keys(groupedChats).length && state === "expanded") {
+    return <ExtraSmall className="text-center">Let&apos;s start a new chat!</ExtraSmall>;
   }
 
   return (
@@ -363,7 +374,7 @@ function ChatList({
                     size="sm"
                     variant="ghost"
                     className={cn(
-                      "w-full justify-between rounded-lg py-1 mb-1",
+                      "w-full justify-between rounded-lg py-1 mb-1 gap-0",
                       sessionId === chat.id && "bg-gray-300 hover:bg-gray-300 dark:bg-primary/30 hover:dark:bg-primary/40"
                     )}
                     onMouseEnter={() => setHoveredChatId(chat.id)}

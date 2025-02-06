@@ -47,6 +47,7 @@ export async function httpClient<T>(endpoint: string, options: RequestOptions = 
     const error = await response.json().catch(() => ({}));
     if (response.status === 401 || response.status === 403) {
       if (typeof window !== "undefined") {
+        Cookies.remove("auth_token");
         window.location.href = `/auth/login`;
       }
     }

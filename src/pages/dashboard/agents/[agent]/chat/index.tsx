@@ -4,10 +4,11 @@ import AgentsLayout from "@/components/layouts/agents-layout";
 import AgentChatLayout from "@/components/layouts/chat-layout";
 import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Large, Small } from "@/components/ui/typography";
 import { useGetAgent } from "@/hooks/data-fetching/useAgent";
-import { useCreateSession, useGetSessions } from "@/hooks/data-fetching/useSession";
-import { generateUniqueSessionName } from "@/lib/session-utils";
+import { useCreateSession } from "@/hooks/data-fetching/useSession";
+import { generateSessionNameFromMessage } from "@/lib/session-utils";
 import { cn } from "@/lib/utils";
 import { useRouter } from "next/router";
 import { ReactElement, useState } from "react";
@@ -22,8 +23,6 @@ export default function AgentChatHomePage() {
   const agent = agentResponse?.data;
 
   const { mutate: createSession, isPending: isCreatingSession } = useCreateSession(agent?.id || "");
-
-  const { data: sessionsData } = useGetSessions(agent?.id || "");
 
   const [messages, setMessages] = useState<Array<{ id: string; content: string; role: "user" | "assistant"; status?: "thinking" }>>([]);
 
@@ -45,8 +44,7 @@ export default function AgentChatHomePage() {
     setMessages((prev) => [...prev, thinkingMessage]);
 
     if (agent?.id) {
-      const existingSessions = sessionsData?.data.agent_sessions || [];
-      const newSessionName = generateUniqueSessionName(existingSessions);
+      const newSessionName = generateSessionNameFromMessage(message);
 
       createSession(
         { session_name: newSessionName },
@@ -61,9 +59,31 @@ export default function AgentChatHomePage() {
 
   if (isLoading) {
     return (
-      <div className="flex-1 p-4 sm:p-6 flex items-center justify-center">
-        <div className="animate-spin h-8 w-8 border-4 border-primary border-t-transparent rounded-full"></div>
-      </div>
+      <>
+        <div className="flex-1 p-4 flex items-center">
+          <div className="max-w-3xl mx-auto w-full">
+            <div className="p-5 px-0 flex flex-col gap-7">
+              <div className="border border-gray-300 p-3 rounded-xl gap-3 flex flex-col">
+                <div className="flex justify-between items-center">
+                  <Skeleton className="h-12 w-12 rounded-full" />
+                  <Skeleton className="h-8 w-16" />
+                </div>
+                <Skeleton className="h-8 w-48" />
+                <Skeleton className="h-16 w-full" />
+              </div>
+              <div className="space-y-3">
+                <Skeleton className="h-6 w-32" />
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 w-full">
+                  {[1, 2, 3, 4].map((index) => (
+                    <Skeleton key={index} className="h-20 w-full rounded-lg" />
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <ChatInput defaultMessage={defaultMessage} onSubmit={handleSubmit} isSending={isCreatingSession} />
+      </>
     );
   }
 
@@ -79,10 +99,10 @@ export default function AgentChatHomePage() {
                     <Avatar className="h-12 w-12 bg-background border flex justify-center items-center">
                       <AgentChatSvg />
                     </Avatar>
-                    <span className="text-gray-400 text-xs">
+                    <span className="text-gray-400 text-xs text-right">
                       Builder
                       <br />
-                      @xiyuan_hu
+                      {agent?.created_by_display_name}
                     </span>
                   </div>
                   <Large>{agent?.name}</Large>

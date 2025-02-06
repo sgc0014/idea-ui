@@ -13,6 +13,7 @@ export interface Agent {
   created_on: string;
   updated_by: string;
   updated_on: string;
+  created_by_display_name: string;
   agent_icon_uri: string;
   langflow_flow_id: string;
   is_active: boolean;

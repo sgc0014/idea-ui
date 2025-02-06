@@ -1,6 +1,6 @@
 import { Avatar } from "@/components/ui/avatar";
 import { cn } from "@/lib/utils";
-import { Check, ChevronDown, ChevronUp, CircleCheckBig, Loader2 } from "lucide-react";
+import { Check, ChevronDown, ChevronUp, CircleCheckBig } from "lucide-react";
 import Image from "next/image";
 import { useState } from "react";
 import AgentChatSvg from "../../public/images/agentChatSvg";
@@ -18,13 +18,15 @@ type Message = {
     completed: boolean;
   }[];
   image?: string;
+  originalMessage?: string;
 };
 
 interface ChatMessagesProps {
   messages: Message[];
+  onRegenerate?: (message: string) => void;
 }
 
-export function ChatMessages({ messages }: ChatMessagesProps) {
+export function ChatMessages({ messages, onRegenerate }: ChatMessagesProps) {
   const [expandedSteps, setExpandedSteps] = useState<Record<string, boolean>>({});
 
   const toggleSteps = (messageId: string) => {
@@ -46,7 +48,7 @@ export function ChatMessages({ messages }: ChatMessagesProps) {
           ) : (
             <Avatar className={cn("h-8 w-8 bg-gray-500")} />
           )}
-          <div className="rounded-xl p-4 pt-0 flex-1">
+          <div className="rounded-xl p-4 pt-0 pl-2 flex-1">
             {message.role === "assistant" && message.steps && message.steps.length > 0 && (
               <div className="mb-4 p-4 w-full rounded-xl border border-gray-20 hover:cursor-pointer" onClick={() => toggleSteps(message.id)}>
                 <Button variant="ghost" size="sm" className="w-full flex justify-between items-center p-0 h-auto hover:bg-transparent">
@@ -84,8 +86,7 @@ export function ChatMessages({ messages }: ChatMessagesProps) {
             )}
 
             {message.status === "thinking" && (
-              <div className="flex items-center gap-2 text-sm text-gray-500">
-                <Loader2 className="h-4 w-4 animate-spin" />
+              <div className="inline-flex animate-text-gradient bg-gradient-to-r from-[#ACACAC] via-[#363636] to-[#ACACAC] bg-[200%_auto] text-center text-transparent font-medium bg-clip-text mt-3">
                 Thinking...
               </div>
             )}
@@ -112,7 +113,16 @@ export function ChatMessages({ messages }: ChatMessagesProps) {
               <div className="space-y-4">
                 <div className="text-red-500 text-sm">Hmm...something seems to have gone wrong.</div>
                 <div className="text-sm text-gray-500">There was an error generating a response</div>
-                <Button variant="outline" size="sm">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => {
+                    if (onRegenerate && message.originalMessage) {
+                      onRegenerate(message.originalMessage);
+                    }
+                  }}
+                  disabled={!onRegenerate || !message.originalMessage}
+                >
                   Regenerate
                 </Button>
               </div>

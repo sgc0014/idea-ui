@@ -2,8 +2,8 @@ import { ChatInput } from "@/components/chat-input";
 import { ChatMessages } from "@/components/chat-messages";
 import AgentsLayout from "@/components/layouts/agents-layout";
 import AgentChatLayout from "@/components/layouts/chat-layout";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useGetConversation, useSendMessage } from "@/hooks/data-fetching/useConversation";
-import { Loader2 } from "lucide-react";
 import { useRouter } from "next/router";
 import { ReactElement, useEffect, useRef, useState } from "react";
 
@@ -46,7 +46,7 @@ export default function AgentChatPage() {
       setSkipInitialFetch(false);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [router.query.message, messages.length]);
+  }, []);
 
   useEffect(() => {
     if (conversationData?.data?.conversations.conversation) {
@@ -110,7 +110,22 @@ export default function AgentChatPage() {
       }
     } catch (error) {
       console.log("error", error);
-      setMessages((prev) => prev.map((msg) => (msg.status === "thinking" ? { ...msg, status: "error", content: "Failed to get response" } : msg)));
+      setMessages((prev) =>
+        prev.map((msg) =>
+          msg.status === "thinking" ? { ...msg, status: "error", content: "Failed to get response", originalMessage: message } : msg
+        )
+      );
+    } finally {
+      const { message: _, ...restQuery } = router.query;
+      console.log("_", _);
+      router.replace(
+        {
+          pathname: router.pathname,
+          query: restQuery
+        },
+        undefined,
+        { shallow: true }
+      );
     }
   };
 
@@ -127,8 +142,42 @@ export default function AgentChatPage() {
 
   if (chatsLoading) {
     return (
-      <div className="h-full flex items-center justify-center">
-        <Loader2 className="animate-spin size-12" />
+      <div className="flex flex-col h-full overflow-hidden">
+        <div className="flex-1 overflow-y-auto mb-4">
+          <div className="max-w-3xl mx-auto p-5 px-0">
+            <div className="flex flex-col gap-7">
+              {[1, 2, 3].map((index) => (
+                <div key={index} className="flex flex-col gap-4">
+                  <div className="flex gap-4 items-start">
+                    <Skeleton className="h-8 w-8 rounded-full" />
+                    <div className="space-y-2 flex-1">
+                      <Skeleton className="h-4 w-24" />
+                      <div className="space-y-2">
+                        <Skeleton className="h-4 w-3/4" />
+                        <Skeleton className="h-4 w-1/2" />
+                      </div>
+                    </div>
+                  </div>
+                  <div className="flex gap-4 items-start">
+                    <Skeleton className="h-8 w-8 rounded-full" />
+                    <div className="space-y-2 flex-1">
+                      <Skeleton className="h-4 w-24" />
+                      <div className="space-y-2">
+                        <Skeleton className="h-4 w-2/3" />
+                        <Skeleton className="h-4 w-3/4" />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+        <div className="">
+          <div className="max-w-3xl mx-auto">
+            <ChatInput onSubmit={handleSubmit} isSending={isSending} />
+          </div>
+        </div>
       </div>
     );
   }
@@ -138,7 +187,16 @@ export default function AgentChatPage() {
       <div className="flex-1 overflow-y-auto mb-4">
         <div className="max-w-3xl mx-auto p-5 px-0">
           <div className="flex flex-col gap-7">
-            <ChatMessages messages={messages} />
+            {messages.length === 0 ? (
+              <div className="flex flex-col gap-7 items-center justify-center h-full">
+                <div className="text-center space-y-4">
+                  <h2 className="text-2xl font-semibold">Start a conversation</h2>
+                  <p className="text-gray-500">Send a message to begin chatting with the agent</p>
+                </div>
+              </div>
+            ) : (
+              <ChatMessages messages={messages} onRegenerate={handleSubmit} />
+            )}
           </div>
         </div>
       </div>

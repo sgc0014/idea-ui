@@ -5,7 +5,6 @@ export default function AgentsLayout({ children }: { children: React.ReactNode }
     <div>
       <div className="min-h-screen flex w-full ">
         <AgentsSidebar />
-
         {children}
       </div>
     </div>

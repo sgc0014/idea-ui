@@ -1,7 +1,9 @@
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Agent } from "@/hooks/data-fetching/useAgent";
 import {
   ColumnDef,
   flexRender,
@@ -12,28 +14,25 @@ import {
   SortingState,
   useReactTable
 } from "@tanstack/react-table";
+import { Row } from "@tanstack/table-core";
 import { ChevronLeft, ChevronRight, SearchIcon, Trash2 } from "lucide-react";
 import React from "react";
-import { Agent } from "@/hooks/data-fetching/useAgent";
-import { Row } from "@tanstack/table-core";
-import {Dialog, DialogContent, DialogTrigger} from "@/components/ui/dialog";
 
 interface DataTableProps<TData extends Agent, TValue> {
-  columns: ColumnDef<TData, TValue>[],
-  data: TData[],
-  isLoading?: boolean,
-  searchPlaceholder?: string,
-  meta?: { onSelectionChange: (selectedRows: Agent[]) => void }
+  columns: ColumnDef<TData, TValue>[];
+  data: TData[];
+  isLoading?: boolean;
+  searchPlaceholder?: string;
+  meta?: { onSelectionChange: (selectedRows: Agent[]) => void };
 }
 
 export function DataTable<TData extends Agent, TValue>({
-                                           columns,
-                                           data,
-                                           isLoading,
-                                           searchPlaceholder = "Search",
-                                           meta
-                                         }: DataTableProps<TData, TValue>) {
-
+  columns,
+  data,
+  isLoading,
+  searchPlaceholder = "Search",
+  meta
+}: DataTableProps<TData, TValue>) {
   const [sorting, setSorting] = React.useState<SortingState>([]);
   const [globalFilter, setGlobalFilter] = React.useState("");
   const [rowSelection, setRowSelection] = React.useState({});
@@ -73,9 +72,7 @@ export function DataTable<TData extends Agent, TValue>({
   }, [selectedRows, meta]);
 
   const handleDeleteAgents = () => {
-    const filteredData = tableData.filter(
-      (agent) => !selectedRows.some((selected) => selected.id === agent.id)
-    );
+    const filteredData = tableData.filter((agent) => !selectedRows.some((selected) => selected.id === agent.id));
 
     setTableData(filteredData);
     setDeleteDialogOpen(false);
@@ -85,7 +82,7 @@ export function DataTable<TData extends Agent, TValue>({
     <div>
       <div className="flex justify-between">
         <div className="flex items-center gap-2 border border-input w-full max-w-xl rounded-full h-10 px-2">
-          <SearchIcon/>
+          <SearchIcon />
           <Input
             placeholder={searchPlaceholder}
             value={globalFilter ?? ""}
@@ -95,23 +92,16 @@ export function DataTable<TData extends Agent, TValue>({
         </div>
         <Dialog open={isDeleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
           <DialogTrigger asChild>
-            <Button
-              variant="outline"
-              className="text-error"
-              onClick={() => setDeleteDialogOpen(true)}
-              disabled={!selectedRows.length}
-            >
+            <Button variant="outline" className="text-error" onClick={() => setDeleteDialogOpen(true)} disabled={!selectedRows.length}>
               <Trash2 />
               Delete
             </Button>
           </DialogTrigger>
-          <DialogContent  className="flex flex-col items-center w-96 p-0 py-4">
+          <DialogContent className="flex flex-col items-center w-96 p-0 py-4">
             <h3 className="text-lg font-semibold">Delete Agent?</h3>
-            <p className="text-sm text-muted-foreground">
-              Are you sure you want to delete the selected agent(s)?
-            </p>
+            <p className="text-sm text-muted-foreground">Are you sure you want to delete the selected agent(s)?</p>
             <div className="flex justify-end gap-2 mt-8">
-              <Button variant="outline"  onClick={() => setDeleteDialogOpen(false)}>
+              <Button variant="outline" onClick={() => setDeleteDialogOpen(false)}>
                 Cancel
               </Button>
               <Button variant="destructive" onClick={handleDeleteAgents}>
@@ -136,11 +126,11 @@ export function DataTable<TData extends Agent, TValue>({
           </TableHeader>
           <TableBody>
             {isLoading ? (
-              Array.from({length: 2}).map((_, index) => (
+              Array.from({ length: 2 }).map((_, index) => (
                 <TableRow key={index}>
                   {columns.map((_, cellIndex) => (
                     <TableCell key={cellIndex}>
-                      <Skeleton className="h-6 w-full"/>
+                      <Skeleton className="h-6 w-full" />
                     </TableCell>
                   ))}
                 </TableRow>
@@ -171,7 +161,7 @@ export function DataTable<TData extends Agent, TValue>({
           onClick={() => table.previousPage()}
           disabled={!table.getCanPreviousPage()}
         >
-          <ChevronLeft/>
+          <ChevronLeft />
           Previous
         </Button>
         <div className="border border-input bg-background py-1 px-3 rounded">{table.getPageCount()}</div>
@@ -183,7 +173,7 @@ export function DataTable<TData extends Agent, TValue>({
           disabled={!table.getCanNextPage()}
         >
           Next
-          <ChevronRight/>
+          <ChevronRight />
         </Button>
       </div>
     </div>

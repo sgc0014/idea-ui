@@ -222,7 +222,6 @@ function SidebarComponent({ ...props }: React.ComponentProps<typeof Sidebar>) {
                           agent={agent}
                           onRename={handleRename}
                           onDelete={handleDelete}
-                          addNewChat={addNewChat}
                         />
                       </div>
                     </DialogContent>
@@ -234,7 +233,7 @@ function SidebarComponent({ ...props }: React.ComponentProps<typeof Sidebar>) {
                         size="icon"
                         variant="ghost"
                         className="rounded-full h-6 w-6"
-                        // disabled={isCreatingSession} onClick={addNewChat}
+                        disabled={isCreatingSession} onClick={addNewChat}
                       >
                         {isCreatingSession ? (
                           <div className="animate-spin h-4 w-4 border-2 border-primary border-t-transparent rounded-full" />
@@ -259,7 +258,11 @@ function SidebarComponent({ ...props }: React.ComponentProps<typeof Sidebar>) {
               {isCollapsed && (
                 <Link href={`/dashboard/agents/${agent?.id}/chat`}>
                   <Tooltip message="New Chat" side="right">
-                    <SidebarMenuButton className="flex items-center justify-center group relative">
+
+                    <SidebarMenuButton
+                      className="flex items-center justify-center group relative"
+                      disabled={isCreatingSession}
+                      onClick={addNewChat}>
                       <MessageCirclePlus className="h-4 w-4" />
                     </SidebarMenuButton>
                   </Tooltip>
@@ -430,7 +433,6 @@ function SearchList({
   agent: any;
   onRename: (chat: Chat) => void;
   onDelete: (chat: Chat) => void;
-  addNewChat: (e: any) => void;
   searchQuery: string;
 }) {
   const [hoveredChatId, setHoveredChatId] = React.useState<string | null>(null);

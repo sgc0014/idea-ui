@@ -6,6 +6,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useGetConversation, useSendMessage } from "@/hooks/data-fetching/useConversation";
 import { useRouter } from "next/router";
 import { ReactElement, useEffect, useRef, useState } from "react";
+import ChatStepsSidebar from "@/components/ui/chat-steps-sidebar";
 
 export default function AgentChatPage() {
   const router = useRouter();
@@ -20,6 +21,7 @@ export default function AgentChatPage() {
       image?: string;
     }>
   >([]);
+  const [agentStepData, setAgentStepData] = useState({name: "", output: ""});
 
   const urlMessageRef = useRef<string>("");
   const [skipInitialFetch, setSkipInitialFetch] = useState(true);
@@ -28,6 +30,11 @@ export default function AgentChatPage() {
 
   useEffect(() => {
     const message = router.query.message;
+
+    if (!message) {
+      setSkipInitialFetch(false);
+    }
+
     if (typeof message === "string" && message && messages.length === 0) {
       urlMessageRef.current = decodeURIComponent(message);
       console.log("urlMessageRef.current before", urlMessageRef.current);
@@ -42,11 +49,12 @@ export default function AgentChatPage() {
       //   { shallow: true }
       // );
     }
-    if (!message) {
-      setSkipInitialFetch(false);
-    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  useEffect(() => {
+
+  }, [agentStepData]);
 
   useEffect(() => {
     if (conversationData?.data?.conversations.conversation) {
@@ -64,12 +72,14 @@ export default function AgentChatPage() {
             role: "assistant" as const,
             steps: conv.agent_response.agent_steps.map((step) => ({
               name: step.step_name,
-              completed: true
+              completed: true,
+              output: step.step_output,
             }))
           }
         ])
         .flat();
       setMessages(formattedMessages);
+      console.log(formattedMessages);
     }
   }, [conversationData]);
 
@@ -183,29 +193,33 @@ export default function AgentChatPage() {
   }
 
   return (
-    <div className="flex flex-col h-full overflow-hidden">
-      <div className="flex-1 overflow-y-auto mb-4">
-        <div className="max-w-3xl mx-auto p-5 px-0">
-          <div className="flex flex-col gap-7">
-            {messages.length === 0 ? (
-              <div className="flex flex-col gap-7 items-center justify-center h-full">
-                <div className="text-center space-y-4">
-                  <h2 className="text-2xl font-semibold">Start a conversation</h2>
-                  <p className="text-gray-500">Send a message to begin chatting with the agent</p>
+    <div className="flex h-full justify-between">
+      <div className="flex flex-col h-full w-full overflow-hidden">
+        <div className="flex-1 overflow-y-auto mb-4">
+          <div className="max-w-3xl mx-auto p-5 px-0">
+            <div className="flex flex-col gap-7">
+              {messages.length === 0 ? (
+                <div className="flex flex-col gap-7 items-center justify-center h-full">
+                  <div className="text-center space-y-4">
+                    <h2 className="text-2xl font-semibold">Start a conversation</h2>
+                    <p className="text-gray-500">Send a message to begin chatting with the agent</p>
+                  </div>
                 </div>
-              </div>
-            ) : (
-              <ChatMessages messages={messages} onRegenerate={handleSubmit} />
-            )}
+              ) : (
+                <ChatMessages messages={messages} setAgentStepData={setAgentStepData} onRegenerate={handleSubmit}/>
+              )}
+            </div>
+          </div>
+        </div>
+        <div className="">
+          <div className="max-w-3xl mx-auto">
+            <ChatInput onSubmit={handleSubmit} isSending={isSending}/>
           </div>
         </div>
       </div>
-      <div className="">
-        <div className="max-w-3xl mx-auto">
-          <ChatInput onSubmit={handleSubmit} isSending={isSending} />
-        </div>
-      </div>
+      {agentStepData.output && <ChatStepsSidebar agentStepData={agentStepData} setAgentStepData={setAgentStepData} />}
     </div>
+
   );
 }
 

@@ -1,6 +1,6 @@
 import { Avatar } from "@/components/ui/avatar";
 import { cn } from "@/lib/utils";
-import {ArrowUpRight, Check, ChevronDown, ChevronUp, CircleCheckBig} from "lucide-react";
+import { ArrowUpRight, Check, ChevronDown, ChevronUp, CircleCheckBig } from "lucide-react";
 import Image from "next/image";
 import { useState } from "react";
 import AgentChatSvg from "../../public/images/agentChatSvg";
@@ -25,7 +25,7 @@ type Message = {
 interface ChatMessagesProps {
   messages: Message[];
   onRegenerate?: (message: string) => void;
-  setAgentStepData: ({name, output}: {name: string, output: string}) => void;
+  setAgentStepData?: ({ name, output }: { name: string; output: string }) => void;
 }
 
 export function ChatMessages({ messages, onRegenerate, setAgentStepData }: ChatMessagesProps) {
@@ -34,7 +34,7 @@ export function ChatMessages({ messages, onRegenerate, setAgentStepData }: ChatM
   const toggleSteps = (messageId: string) => {
     setExpandedSteps((prev) => ({
       ...prev,
-      [messageId]: !prev[messageId],
+      [messageId]: !prev[messageId]
     }));
   };
 
@@ -52,14 +52,12 @@ export function ChatMessages({ messages, onRegenerate, setAgentStepData }: ChatM
           )}
           <div className="rounded-xl p-4 pt-0 pl-2 flex-1">
             {message.role === "assistant" && message.steps && message.steps.length > 0 && (
-              <div
-                className="mb-4 p-4 w-full rounded-xl border border-gray-20 hover:cursor-pointer"
-                onClick={() => toggleSteps(message.id)}
-              >
+              <div className="mb-4 p-4 w-full rounded-xl border border-gray-20 hover:cursor-pointer">
                 <Button
                   variant="ghost"
                   size="sm"
                   className="w-full flex justify-between items-center p-0 h-auto hover:bg-transparent"
+                  onClick={() => toggleSteps(message.id)}
                 >
                   <div className="flex justify-start items-center gap-3">
                     <CircleCheckBig size={14} color="#10b981" />
@@ -67,23 +65,22 @@ export function ChatMessages({ messages, onRegenerate, setAgentStepData }: ChatM
                       Steps ({message.steps.length}/{message.steps.length})
                     </Small>
                   </div>
-                  {expandedSteps[message.id] ? (
-                    <ChevronUp className="h-5 w-5 text-gray-500" />
-                  ) : (
-                    <ChevronDown className="h-5 w-5 text-gray-500" />
-                  )}
+                  {expandedSteps[message.id] ? <ChevronUp className="h-5 w-5 text-gray-500" /> : <ChevronDown className="h-5 w-5 text-gray-500" />}
                 </Button>
                 {expandedSteps[message.id] && (
                   <div className="mt-3 space-y-2">
                     {message.steps.map((step, index) => {
-
                       const agentStepData = { name: step.name, output: step.output || "" };
-                      console.log(agentStepData);
+
                       return (
-                        <div className="flex justify-between mr-4" key={index}>
-                          <ExtraSmall
-                            className="flex items-center gap-2 text-gray-900 ml-6 font-normal"
-                          >
+                        <div
+                          className="flex justify-between mr-4"
+                          key={index}
+                          onClick={() => {
+                            setAgentStepData?.(agentStepData);
+                          }}
+                        >
+                          <ExtraSmall className="flex items-center gap-2 text-gray-900 ml-6 font-normal">
                             {step.completed ? (
                               <CircleCheckBig size={14} color="#10b981" />
                             ) : (
@@ -91,13 +88,7 @@ export function ChatMessages({ messages, onRegenerate, setAgentStepData }: ChatM
                             )}
                             {step.name}
                           </ExtraSmall>
-                          {step.output && (
-                            <ArrowUpRight
-                              size={16}
-                              className="text-gray-400 hover:text-gray-500"
-                              onClick={() => setAgentStepData(agentStepData)}
-                            />
-                          )}
+                          {step.output && <ArrowUpRight size={16} className="text-gray-400 hover:text-gray-500" />}
                         </div>
                       );
                     })}
@@ -107,20 +98,11 @@ export function ChatMessages({ messages, onRegenerate, setAgentStepData }: ChatM
             )}
             {message.image && (
               <div className="mb-2">
-                <Image
-                  src={message.image}
-                  alt="Preview"
-                  className="h-20 w-20 object-cover rounded-lg"
-                  width={20}
-                  height={20}
-                />
+                <Image src={message.image} alt="Preview" className="h-20 w-20 object-cover rounded-lg" width={20} height={20} />
               </div>
             )}
             {message.content && (
-              <div
-                className={`text-sm sm:text-base leading-6 ${styles.chatContent}`}
-                dangerouslySetInnerHTML={{ __html: message.content }}
-              />
+              <div className={`text-sm sm:text-base leading-6 ${styles.chatContent}`} dangerouslySetInnerHTML={{ __html: message.content }} />
             )}
             {message.status === "thinking" && (
               <div className="inline-flex animate-text-gradient bg-gradient-to-r from-[#ACACAC] via-[#363636] to-[#ACACAC] bg-[200%_auto] text-center text-transparent font-medium bg-clip-text mt-3">
@@ -168,4 +150,3 @@ export function ChatMessages({ messages, onRegenerate, setAgentStepData }: ChatM
     </div>
   );
 }
-

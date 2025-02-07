@@ -2,11 +2,11 @@ import { ChatInput } from "@/components/chat-input";
 import { ChatMessages } from "@/components/chat-messages";
 import AgentsLayout from "@/components/layouts/agents-layout";
 import AgentChatLayout from "@/components/layouts/chat-layout";
+import ChatStepsSidebar from "@/components/ui/chat-steps-sidebar";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useGetConversation, useSendMessage } from "@/hooks/data-fetching/useConversation";
 import { useRouter } from "next/router";
 import { ReactElement, useEffect, useRef, useState } from "react";
-import ChatStepsSidebar from "@/components/ui/chat-steps-sidebar";
 
 export default function AgentChatPage() {
   const router = useRouter();
@@ -21,7 +21,7 @@ export default function AgentChatPage() {
       image?: string;
     }>
   >([]);
-  const [agentStepData, setAgentStepData] = useState({name: "", output: ""});
+  const [agentStepData, setAgentStepData] = useState({ name: "", output: "" });
 
   const urlMessageRef = useRef<string>("");
   const [skipInitialFetch, setSkipInitialFetch] = useState(true);
@@ -37,7 +37,7 @@ export default function AgentChatPage() {
 
     if (typeof message === "string" && message && messages.length === 0) {
       urlMessageRef.current = decodeURIComponent(message);
-      console.log("urlMessageRef.current before", urlMessageRef.current);
+
       handleSubmit(decodeURIComponent(message));
       // const { message: _, ...restQuery } = router.query;
       // router.replace(
@@ -52,9 +52,7 @@ export default function AgentChatPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  useEffect(() => {
-
-  }, [agentStepData]);
+  useEffect(() => {}, [agentStepData]);
 
   useEffect(() => {
     if (conversationData?.data?.conversations.conversation) {
@@ -73,13 +71,12 @@ export default function AgentChatPage() {
             steps: conv.agent_response.agent_steps.map((step) => ({
               name: step.step_name,
               completed: true,
-              output: step.step_output,
+              output: step.step_output
             }))
           }
         ])
         .flat();
       setMessages(formattedMessages);
-      console.log(formattedMessages);
     }
   }, [conversationData]);
 
@@ -113,7 +110,8 @@ export default function AgentChatPage() {
           role: "assistant" as const,
           steps: response.data.agent_steps.map((step) => ({
             name: step.step_name,
-            completed: true
+            completed: true,
+            output: step.step_output
           }))
         };
         setMessages((prev) => prev.map((msg) => (msg.status === "thinking" ? assistantResponse : msg)));
@@ -206,20 +204,19 @@ export default function AgentChatPage() {
                   </div>
                 </div>
               ) : (
-                <ChatMessages messages={messages} setAgentStepData={setAgentStepData} onRegenerate={handleSubmit}/>
+                <ChatMessages messages={messages} setAgentStepData={setAgentStepData} onRegenerate={handleSubmit} />
               )}
             </div>
           </div>
         </div>
         <div className="">
           <div className="max-w-3xl mx-auto">
-            <ChatInput onSubmit={handleSubmit} isSending={isSending}/>
+            <ChatInput onSubmit={handleSubmit} isSending={isSending} />
           </div>
         </div>
       </div>
       {agentStepData.output && <ChatStepsSidebar agentStepData={agentStepData} setAgentStepData={setAgentStepData} />}
     </div>
-
   );
 }
 

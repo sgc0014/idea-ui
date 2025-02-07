@@ -53,7 +53,6 @@ export function useGetSSORedirectUrl() {
   const searchParams = useSearchParams();
 
   const getSSOUrl = (provider: string) => {
-    console.log("searchParams", searchParams.get("realm"));
     const realms = searchParams.get("realm") || "ideaboxai";
     const iamUrl = process.env.NEXT_PUBLIC_IAM_URL || "https://iam.ideaboxai.com";
     const baseUrl = `${iamUrl}/realms/${realms}/protocol/openid-connect/auth`;

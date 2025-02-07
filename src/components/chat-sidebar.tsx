@@ -258,7 +258,6 @@ function SidebarComponent({ ...props }: React.ComponentProps<typeof Sidebar>) {
               {isCollapsed && (
                 <Link href={`/dashboard/agents/${agent?.id}/chat`}>
                   <Tooltip message="New Chat" side="right">
-
                     <SidebarMenuButton
                       className="flex items-center justify-center group relative"
                       disabled={isCreatingSession}

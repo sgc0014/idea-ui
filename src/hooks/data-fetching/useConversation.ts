@@ -32,7 +32,6 @@ interface SendMessageData {
 }
 
 export const useGetConversation = (agentId: string, sessionId: string, skip: boolean = false) => {
-  console.log("setSkipInitialFetch", skip);
   return useQuery<MainResponse<GetConversations>, Error>({
     queryKey: ["conversation", agentId, sessionId],
     queryFn: () => get(`/agent/${agentId}/session/${sessionId}/conversation`),

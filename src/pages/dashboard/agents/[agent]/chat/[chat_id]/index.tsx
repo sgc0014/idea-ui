@@ -26,7 +26,7 @@ export default function AgentChatPage() {
   const urlMessageRef = useRef<string>("");
   const [skipInitialFetch, setSkipInitialFetch] = useState(true);
   const { data: conversationData, isLoading: chatsLoading } = useGetConversation(agentId as string, sessionId as string, skipInitialFetch);
-  const { mutateAsync: sendMessage, isPending: isSending } = useSendMessage(agentId as string, sessionId as string);
+  const { mutateAsync: sendMessage, isPending: isSending, cancelRequest } = useSendMessage(agentId as string, sessionId as string);
 
   useEffect(() => {
     const message = router.query.message;
@@ -117,12 +117,23 @@ export default function AgentChatPage() {
         setMessages((prev) => prev.map((msg) => (msg.status === "thinking" ? assistantResponse : msg)));
       }
     } catch (error) {
-      console.log("error", error);
-      setMessages((prev) =>
-        prev.map((msg) =>
-          msg.status === "thinking" ? { ...msg, status: "error", content: "Failed to get response", originalMessage: message } : msg
-        )
-      );
+      if ((error as any).name === "AbortError") {
+        console.log("The query has cancelled by user", error);
+
+        setMessages((prev) =>
+          prev.map((msg) =>
+            msg.status === "thinking" ? { ...msg, status: "running", content: "Message has cancelled", originalMessage: message } : msg
+          )
+        );
+      } else {
+        console.log("error", error);
+
+        setMessages((prev) =>
+          prev.map((msg) =>
+            msg.status === "thinking" ? { ...msg, status: "error", content: "Failed to get response", originalMessage: message } : msg
+          )
+        );
+      }
     } finally {
       const { message: _, ...restQuery } = router.query;
       console.log("_", _);
@@ -183,7 +194,7 @@ export default function AgentChatPage() {
         </div>
         <div className="">
           <div className="max-w-3xl mx-auto">
-            <ChatInput onSubmit={handleSubmit} isSending={isSending} />
+            <ChatInput onSubmit={handleSubmit} cancelRequest={cancelRequest} isSending={isSending} />
           </div>
         </div>
       </div>
@@ -211,7 +222,7 @@ export default function AgentChatPage() {
         </div>
         <div className="">
           <div className="max-w-3xl mx-auto">
-            <ChatInput onSubmit={handleSubmit} isSending={isSending} />
+            <ChatInput onSubmit={handleSubmit} cancelRequest={cancelRequest} isSending={isSending} />
           </div>
         </div>
       </div>

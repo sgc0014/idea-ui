@@ -8,11 +8,11 @@ import styles from "../styles/ui/chat-table.module.css";
 import { Button } from "./ui/button";
 import { ExtraSmall, Small } from "./ui/typography";
 
-type Message = {
+export type Message = {
   id: string;
   content: string;
   role: "user" | "assistant";
-  status?: "thinking" | "running" | "error";
+  status?: "thinking" | "running" | "error" | "cancelled";
   steps?: {
     name: string;
     completed: boolean;
@@ -50,7 +50,7 @@ export function ChatMessages({ messages, onRegenerate, setAgentStepData }: ChatM
           ) : (
             <Avatar className={cn("h-8 w-8 bg-gray-500")} />
           )}
-          <div className="rounded-xl p-4 pt-0 pl-2 flex-1">
+          <div className={cn("rounded-xl p-4 pt-0 pl-2 flex-1", message.status === "cancelled" && "mt-2")}>
             {message.role === "assistant" && message.steps && message.steps.length > 0 && (
               <div className="mb-4 p-4 w-full rounded-xl border border-gray-20 hover:cursor-pointer">
                 <Button

@@ -40,7 +40,27 @@ export const useGetConversation = (agentId: string, sessionId: string, skip: boo
 };
 
 export const useSendMessage = (agentId: string, sessionId: string) => {
-  return useMutation<MainResponse<AgentResponse>, Error, SendMessageData>({
-    mutationFn: (data) => post(`/agent/${agentId}/session/${sessionId}/conversation`, data)
+  let controller: AbortController | null = null;
+
+  const mutation = useMutation<MainResponse<AgentResponse>, Error, SendMessageData>({
+    mutationFn: async (data) => {
+      controller = new AbortController();
+
+      return await post(`/agent/${agentId}/session/${sessionId}/conversation`, data, {
+        signal: controller.signal,
+      });
+    },
+    onSettled: () => {
+      controller = null;
+    },
   });
+
+  const cancelRequest = () => {
+    if (controller) {
+      controller.abort();
+      console.log("The message query has cancelled by user!");
+    }
+  };
+
+  return { ...mutation, cancelRequest };
 };

@@ -1,17 +1,18 @@
 import { Button } from "@/components/ui/button";
 import { Tooltip } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
-import { ArrowUp, Mic, Paperclip, X } from "lucide-react";
+import {ArrowUp, Mic, Paperclip, Square, X} from "lucide-react";
 import Image from "next/image";
 import { FormEvent, useEffect, useRef, useState } from "react";
 
 interface ChatInputProps {
   onSubmit: (message: string, image?: File) => void;
+  cancelRequest: () => void;
   defaultMessage?: string;
   isSending?: boolean;
 }
 
-export function ChatInput({ onSubmit, defaultMessage, isSending }: ChatInputProps) {
+export function ChatInput({ onSubmit, cancelRequest, defaultMessage, isSending }: ChatInputProps) {
   const [inputText, setInputText] = useState(defaultMessage || "");
 
   useEffect(() => {
@@ -176,17 +177,31 @@ export function ChatInput({ onSubmit, defaultMessage, isSending }: ChatInputProp
                 <Mic size={20} />
               </Button>
             </Tooltip>
-            <Tooltip message={<p>Send</p>}>
-              <Button
-                type="submit"
-                size="icon"
-                disabled={!inputText.trim() || isSending}
-                variant="default"
-                className="rounded-full h-8 w-8 flex items-center justify-center"
-              >
-                <ArrowUp size={20} className="text-background" />
-              </Button>
-            </Tooltip>
+            {isSending ? (
+              <Tooltip message={<p>Stop</p>}>
+                <Button
+                  type="button"
+                  size="icon"
+                  variant="outline"
+                  className="rounded-full bg-white h-8 w-8 flex items-center justify-center hover:text-error"
+                  onClick={cancelRequest}
+                >
+                  <Square size={16}/>
+                </Button>
+              </Tooltip>
+            ):(
+              <Tooltip message={<p>Send</p>}>
+                <Button
+                  type="submit"
+                  size="icon"
+                  disabled={!inputText.trim() || isSending}
+                  variant="default"
+                  className="rounded-full h-8 w-8 flex items-center justify-center"
+                >
+                  <ArrowUp size={20} className="text-background" />
+                </Button>
+              </Tooltip>
+            )}
           </div>
         </div>
       </form>

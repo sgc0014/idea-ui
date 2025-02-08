@@ -1,5 +1,5 @@
 import { ChatInput } from "@/components/chat-input";
-import { ChatMessages } from "@/components/chat-messages";
+import { ChatMessages, Message } from "@/components/chat-messages";
 import AgentsLayout from "@/components/layouts/agents-layout";
 import AgentChatLayout from "@/components/layouts/chat-layout";
 import ChatStepsSidebar from "@/components/ui/chat-steps-sidebar";
@@ -11,16 +11,7 @@ import { ReactElement, useEffect, useRef, useState } from "react";
 export default function AgentChatPage() {
   const router = useRouter();
   const { chat_id: sessionId, agent: agentId } = router.query;
-  const [messages, setMessages] = useState<
-    Array<{
-      id: string;
-      content: string;
-      role: "user" | "assistant";
-      status?: "thinking" | "running" | "error";
-      steps?: { name: string; completed: boolean }[];
-      image?: string;
-    }>
-  >([]);
+  const [messages, setMessages] = useState<Array<Message>>([]);
   const [agentStepData, setAgentStepData] = useState({ name: "", output: "" });
 
   const urlMessageRef = useRef<string>("");
@@ -122,7 +113,7 @@ export default function AgentChatPage() {
 
         setMessages((prev) =>
           prev.map((msg) =>
-            msg.status === "thinking" ? { ...msg, status: "running", content: "Message has cancelled", originalMessage: message } : msg
+            msg.status === "thinking" ? { ...msg, status: "cancelled", content: "Message has cancelled", originalMessage: message } : msg
           )
         );
       } else {

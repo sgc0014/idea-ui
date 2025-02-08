@@ -31,13 +31,27 @@ export const useGetSessions = (agentId: string) => {
 };
 
 export const useCreateSession = (agentId: string) => {
-  const queryClient = useQueryClient();
-  return useMutation<MainResponse<Session>, Error, CreateSessionData>({
-    mutationFn: (data) => post(`/agent/${agentId}/session`, data),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["sessions", agentId] });
+  let controller: AbortController | null = null;
+  const mutation = useMutation<MainResponse<Session>, Error, CreateSessionData>({
+    mutationFn: async (data) => {
+      controller = new AbortController();
+      return await post(`/agent/${agentId}/session`, data, {
+        signal: controller.signal
+      });
+    },
+    onSettled: () => {
+      controller = null;
     }
   });
+
+  const cancelRequest = () => {
+    if (controller) {
+      controller.abort();
+      console.log("The session creation has been cancelled by user!");
+    }
+  };
+
+  return { ...mutation, cancelRequest, isPending: mutation.isPending };
 };
 
 export const useUpdateSession = (agentId: string) => {

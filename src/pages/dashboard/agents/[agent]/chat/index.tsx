@@ -1,5 +1,5 @@
 import { ChatInput } from "@/components/chat-input";
-import { ChatMessages } from "@/components/chat-messages";
+import { ChatMessages, Message } from "@/components/chat-messages";
 import AgentsLayout from "@/components/layouts/agents-layout";
 import AgentChatLayout from "@/components/layouts/chat-layout";
 import { Avatar } from "@/components/ui/avatar";
@@ -22,9 +22,9 @@ export default function AgentChatHomePage() {
 
   const agent = agentResponse?.data;
 
-  const { mutate: createSession, isPending: isCreatingSession } = useCreateSession(agent?.id || "");
+  const { mutateAsync: createSession, isPending: isCreatingSession, cancelRequest: cancelSessionCreation } = useCreateSession(agent?.id || "");
 
-  const [messages, setMessages] = useState<Array<{ id: string; content: string; role: "user" | "assistant"; status?: "thinking" }>>([]);
+  const [messages, setMessages] = useState<Array<Message>>([]);
 
   const handleSubmit = async (message: string, image?: File) => {
     const newMessage = {
@@ -46,14 +46,32 @@ export default function AgentChatHomePage() {
     if (agent?.id) {
       const newSessionName = generateSessionNameFromMessage(message);
 
-      createSession(
-        { session_name: newSessionName },
-        {
-          onSuccess: (response) => {
-            router.push(`/dashboard/agents/${agent.id}/chat/${response.data.id}?message=${encodeURIComponent(message)}`);
+      try {
+        await createSession(
+          { session_name: newSessionName },
+          {
+            onSuccess: (response) => {
+              router.push(`/dashboard/agents/${agent.id}/chat/${response.data.id}?message=${encodeURIComponent(message)}`);
+            }
           }
+        );
+      } catch (error) {
+        if ((error as any).name === "AbortError") {
+          console.log("The session creation has been cancelled by user inside submit", error);
+          setMessages((prev) =>
+            prev.map((msg) =>
+              msg.status === "thinking" ? { ...msg, status: "cancelled", content: "Message has cancelled", originalMessage: message } : msg
+            )
+          );
+        } else {
+          console.log("error", error);
+          setMessages((prev) =>
+            prev.map((msg) =>
+              msg.status === "thinking" ? { ...msg, status: "error", content: "Failed to get response", originalMessage: message } : msg
+            )
+          );
         }
-      );
+      }
     }
   };
 
@@ -82,7 +100,7 @@ export default function AgentChatHomePage() {
             </div>
           </div>
         </div>
-        <ChatInput defaultMessage={defaultMessage} onSubmit={handleSubmit} isSending={isCreatingSession} />
+        <ChatInput defaultMessage={defaultMessage} onSubmit={handleSubmit} isSending={isCreatingSession} cancelRequest={cancelSessionCreation} />
       </>
     );
   }
@@ -133,7 +151,7 @@ export default function AgentChatHomePage() {
         </div>
       </div>
 
-      <ChatInput defaultMessage={defaultMessage} onSubmit={handleSubmit} isSending={isCreatingSession} />
+      <ChatInput defaultMessage={defaultMessage} onSubmit={handleSubmit} isSending={isCreatingSession} cancelRequest={cancelSessionCreation} />
     </>
   );
 }

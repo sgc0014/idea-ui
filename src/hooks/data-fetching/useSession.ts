@@ -1,5 +1,6 @@
 import { del, get, post, put } from "@/lib/http-client";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useRouter } from "next/router";
 import { MainResponse } from "./types";
 
 export interface Session {
@@ -32,6 +33,8 @@ export const useGetSessions = (agentId: string) => {
 
 export const useCreateSession = (agentId: string) => {
   let controller: AbortController | null = null;
+  const queryClient = useQueryClient();
+
   const mutation = useMutation<MainResponse<Session>, Error, CreateSessionData>({
     mutationFn: async (data) => {
       controller = new AbortController();
@@ -41,6 +44,9 @@ export const useCreateSession = (agentId: string) => {
     },
     onSettled: () => {
       controller = null;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["sessions", agentId] });
     }
   });
 
@@ -66,10 +72,12 @@ export const useUpdateSession = (agentId: string) => {
 
 export const useDeleteSession = (agentId: string) => {
   const queryClient = useQueryClient();
+  const router = useRouter();
   return useMutation<void, Error, string>({
     mutationFn: (sessionId) => del(`/agent/${agentId}/session/${sessionId}`),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["sessions", agentId] });
+      router.push(`/dashboard/agents/${agentId}/chat`);
     }
   });
 };

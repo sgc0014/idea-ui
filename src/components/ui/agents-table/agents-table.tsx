@@ -2,36 +2,32 @@ import { ColumnDef } from "@tanstack/react-table";
 import { ArrowUpDown } from "lucide-react";
 import { DataTable } from "./data-table";
 
-import { Button } from "@/components/ui/button";
-import { Agent } from "@/hooks/data-fetching/useAgent";
-import Link from "next/link";
-import * as React from "react";
-import AgentSvg from "../../../../public/images/agentSvg";
-import { Checkbox } from "@/components/ui/checkbox";
-import CreatedByCell from "@/components/ui/agents-table/CreatedByCell";
 import ActionsCell from "@/components/ui/agents-table/ActionsCell";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Agent } from "@/hooks/data-fetching/useAgent";
+import { Avatar } from "@radix-ui/react-avatar";
+import Link from "next/link";
+import AgentSvg from "../../../../public/images/agentSvg";
+import { Small } from "../typography";
 
 export const columns: ColumnDef<Agent>[] = [
-    {
-      id: "select",
-      header: ({ table }) => (
-        <Checkbox
-          className="mt-1"
-          checked={table.getIsAllPageRowsSelected() || (table.getIsSomePageRowsSelected() && "indeterminate")}
-          onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
-          aria-label="Select all"
-        />
-      ),
-      cell: ({ row }) =>
-        <Checkbox
-          checked={row.getIsSelected()}
-          onCheckedChange={(value) => row.toggleSelected(!!value)}
-          aria-label="Select row"
-          className="mt-1"
-        />,
-      enableSorting: false,
-      enableHiding: false
-    },
+  {
+    id: "select",
+    header: ({ table }) => (
+      <Checkbox
+        className="mt-1"
+        checked={table.getIsAllPageRowsSelected() || (table.getIsSomePageRowsSelected() && "indeterminate")}
+        onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
+        aria-label="Select all"
+      />
+    ),
+    cell: ({ row }) => (
+      <Checkbox checked={row.getIsSelected()} onCheckedChange={(value) => row.toggleSelected(!!value)} aria-label="Select row" className="mt-1" />
+    ),
+    enableSorting: false,
+    enableHiding: false
+  },
   {
     accessorKey: "name",
     header: ({ column }) => {
@@ -85,9 +81,17 @@ export const columns: ColumnDef<Agent>[] = [
     }
   },
   {
-    accessorKey: "created_by",
+    accessorKey: "created_by_display_name",
     header: "Created By",
-    cell: () => <CreatedByCell />
+    cell: ({ row }) => {
+      console.log("row", row, row.getValue("created_by_display_name"));
+      return (
+        <div className="flex items-center justify-start gap-2">
+          <Avatar className="h-4 w-4 rounded-full bg-primary"></Avatar>
+          <Small className="truncate">{row.getValue("created_by_display_name") || "User"}</Small>
+        </div>
+      );
+    }
   },
   {
     id: "actions",
@@ -96,10 +100,10 @@ export const columns: ColumnDef<Agent>[] = [
 ];
 
 export function AgentsTable({
-                              agents,
-                              isFetching,
-                              onSelectionChange,
-                            }: {
+  agents,
+  isFetching,
+  onSelectionChange
+}: {
   agents: Agent[];
   isFetching?: boolean;
   onSelectionChange?: (selectedRows: Agent[]) => void;
@@ -112,7 +116,7 @@ export function AgentsTable({
         isLoading={isFetching}
         searchPlaceholder="Search for agent"
         meta={{
-          onSelectionChange: onSelectionChange || (() => {}),
+          onSelectionChange: onSelectionChange || (() => {})
         }}
       />
     </div>

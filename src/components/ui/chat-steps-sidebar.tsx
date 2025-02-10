@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
-import { ScrollArea } from "@/components/ui/scrollArea";
 import { X } from "lucide-react";
+import styles from "../../styles/ui/chat-table.module.css"
 
 interface ChatStepsSidebarProps {
   agentStepData: {
@@ -12,20 +12,21 @@ interface ChatStepsSidebarProps {
 
 const ChatStepsSidebar = ({ agentStepData, setAgentStepData }: ChatStepsSidebarProps) => {
   return (
-    <div className="border rounded-xl mt-4 overflow-hidden p-3 w-[600px]">
-      <div className="flex justify-between items-center mb-3">
-        <strong>{agentStepData?.name}</strong>
+    <div className="border rounded-xl mt-4 overflow-hidden p-2 max-w-[400px]">
+      <div className="flex justify-between mb-3">
+        <strong className="break-words overflow-hidden">{agentStepData?.name}</strong>
         <Button
           variant="ghost"
-          onClick={() => setAgentStepData({ name: "", output: "" })}
-          className="rounded-full h-4 w-4 hover:bg-transparent text-gray-600"
+          onClick={() => setAgentStepData({name: "", output: ""})}
+          className="h-4 w-4 hover:bg-transparent text-gray-600 mt-1"
         >
-          <X />
+          <X/>
         </Button>
       </div>
-      <ScrollArea className="h-[calc(100vh-200px)]">
-        <div dangerouslySetInnerHTML={{ __html: agentStepData?.output || "" }} />
-      </ScrollArea>
+      <div
+        className={`overflow-y-auto max-h-[748px] ${styles.chatContent}
+        scrollbar-thin scrollbar-thumb-rounded-full scrollbar-thumb-gray-300 scrollbar-track-transparent`}
+        dangerouslySetInnerHTML={{__html: agentStepData?.output || ""}}/>
     </div>
   );
 };

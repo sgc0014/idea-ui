@@ -52,12 +52,13 @@ export function ChatMessages({ messages, onRegenerate, setAgentStepData }: ChatM
           )}
           <div className={cn("rounded-xl p-4 pt-0 pl-2 flex-1", message.status === "cancelled" && "mt-2")}>
             {message.role === "assistant" && message.steps && message.steps.length > 0 && (
-              <div className="mb-4 p-4 w-full rounded-xl border border-gray-20 hover:cursor-pointer">
+              <div
+                onClick={() => toggleSteps(message.id)}
+                className="mb-4 p-4 w-full rounded-xl border border-gray-20 hover:cursor-pointer">
                 <Button
                   variant="ghost"
                   size="sm"
                   className="w-full flex justify-between items-center p-0 h-auto hover:bg-transparent"
-                  onClick={() => toggleSteps(message.id)}
                 >
                   <div className="flex justify-start items-center gap-3">
                     <CircleCheckBig size={14} color="#10b981" />
@@ -76,7 +77,8 @@ export function ChatMessages({ messages, onRegenerate, setAgentStepData }: ChatM
                         <div
                           className="flex justify-between mr-4"
                           key={index}
-                          onClick={() => {
+                          onClick={(e) => {
+                            e.stopPropagation();
                             setAgentStepData?.(agentStepData);
                           }}
                         >

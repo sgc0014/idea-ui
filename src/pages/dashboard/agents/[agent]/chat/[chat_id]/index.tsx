@@ -193,7 +193,7 @@ export default function AgentChatPage() {
   }
 
   return (
-    <div className="flex h-full justify-between">
+    <div className="flex h-full gap-16">
       <div className="flex flex-col h-full w-full overflow-hidden">
         <div className="flex-1 overflow-y-auto mb-4">
           <div className="max-w-3xl mx-auto p-5 px-0">

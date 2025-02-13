@@ -7,8 +7,8 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Agent } from "@/hooks/data-fetching/useAgent";
 import { Avatar } from "@radix-ui/react-avatar";
+import Image from "next/image";
 import Link from "next/link";
-import AgentSvg from "../../../../public/images/agentSvg";
 import { Small } from "../typography";
 
 export const columns: ColumnDef<Agent>[] = [
@@ -41,7 +41,8 @@ export const columns: ColumnDef<Agent>[] = [
     cell: ({ row }) => {
       return (
         <div className="flex items-center gap-3">
-          <AgentSvg />
+          <Image src={row?.original.agent_icon_uri || ""} alt="Agent Icon" width={24} height={24} />
+
           <Link href={`/dashboard/agents/${row.original.id}/chat`}>
             <span className="font-medium hover:underline">{row.getValue("name")}</span>
           </Link>
@@ -84,7 +85,6 @@ export const columns: ColumnDef<Agent>[] = [
     accessorKey: "created_by_display_name",
     header: "Created By",
     cell: ({ row }) => {
-      console.log("row", row, row.getValue("created_by_display_name"));
       return (
         <div className="flex items-center justify-start gap-2">
           <Avatar className="h-4 w-4 rounded-full bg-primary"></Avatar>

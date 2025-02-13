@@ -1,13 +1,15 @@
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { ChatSidebar } from "@/components/chat-sidebar";
 import { EditAgentDialog } from "@/components/edit-agent/edit-agent-dialog";
-import { useGetAgent } from "@/hooks/data-fetching/useAgent";
+import { useGetAgent, useGetAgentConfig } from "@/hooks/data-fetching/useAgent";
 import { useRouter } from "next/router";
 
 export default function AgentChatLayout({ children }: { children: React.ReactNode }) {
   const router = useRouter();
 
   const { data: agentResponse } = useGetAgent(router.query.agent as string);
+
+  useGetAgentConfig(router.query.agent as string);
 
   const agent = agentResponse?.data;
   return (

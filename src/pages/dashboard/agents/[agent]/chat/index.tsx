@@ -2,7 +2,6 @@ import { ChatInput } from "@/components/chat-input";
 import { ChatMessages, Message } from "@/components/chat-messages";
 import AgentsLayout from "@/components/layouts/agents-layout";
 import AgentChatLayout from "@/components/layouts/chat-layout";
-import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Large, Small } from "@/components/ui/typography";
@@ -10,9 +9,9 @@ import { useGetAgent } from "@/hooks/data-fetching/useAgent";
 import { useCreateSession } from "@/hooks/data-fetching/useSession";
 import { generateSessionNameFromMessage } from "@/lib/session-utils";
 import { cn } from "@/lib/utils";
+import Image from "next/image";
 import { useRouter } from "next/router";
 import { ReactElement, useState } from "react";
-import AgentChatSvg from "../../../../../../public/images/agentChatSvg";
 
 export default function AgentChatHomePage() {
   const router = useRouter();
@@ -114,9 +113,9 @@ export default function AgentChatHomePage() {
               <>
                 <div className="border border-gray-300 p-3 rounded-xl gap-3 flex flex-col">
                   <div className="flex justify-between items-center">
-                    <Avatar className="h-12 w-12 bg-background border flex justify-center items-center">
-                      <AgentChatSvg />
-                    </Avatar>
+                    <div className="w-10 h-10 bg-gray-100 rounded-full border border-gray-200 flex items-center justify-center">
+                      <Image src={agent?.agent_icon_uri || ""} alt="Agent Icon" width={24} height={24} />
+                    </div>
                     <span className="text-gray-400 text-xs text-right">
                       Builder
                       <br />

@@ -3,18 +3,48 @@ import { Textarea } from "@/components/ui/textarea";
 import { AgentConfig, useGetAgent } from "@/hooks/data-fetching/useAgent";
 import Image from "next/image";
 import { useRouter } from "next/router";
+import { Skeleton } from "../ui/skeleton";
 import { Large, Small } from "../ui/typography";
 
 interface AgentProfileProps {
   agentConfig?: Partial<AgentConfig>;
   onConfigChange: (updatedConfig: Partial<AgentConfig>) => void;
+  isLoading?: boolean;
 }
 
-export default function AgentProfile({ agentConfig, onConfigChange }: AgentProfileProps) {
+export default function AgentProfile({ agentConfig, onConfigChange, isLoading = false }: AgentProfileProps) {
   const router = useRouter();
   const { data: agentResponse } = useGetAgent(router.query.agent as string);
 
   const agent = agentResponse?.data;
+
+  if (isLoading) {
+    return (
+      <div className="space-y-8 p-6">
+        <div className="flex items-center gap-3">
+          <Skeleton className="w-10 h-10 rounded-full" />
+          <Skeleton className="h-6 w-32" />
+        </div>
+
+        <div className="space-y-4">
+          <div className="space-y-2">
+            <Label className="text-gray-500 text-sm">Language Model</Label>
+            <Skeleton className="h-5 w-40" />
+          </div>
+
+          <div className="space-y-2">
+            <Label className="text-gray-500 text-sm">Agent Description</Label>
+            <Skeleton className="h-[72px] w-full" />
+          </div>
+
+          <div className="space-y-2">
+            <Label className="text-gray-500 text-sm">Agent Instruction</Label>
+            <Skeleton className="h-[96px] w-full" />
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-8 p-6">
@@ -28,22 +58,17 @@ export default function AgentProfile({ agentConfig, onConfigChange }: AgentProfi
       <div className="space-y-4">
         <div className="space-y-2">
           <Label className="text-gray-500 text-sm">Language Model</Label>
-          {/* <Input value="GPT-4o" readOnly /> */}
           <Small className="light:text-black">{agentConfig?.config?.llms.join(", ")}</Small>
         </div>
 
         <div className="space-y-2">
           <Label className="text-gray-500 text-sm">Agent Description</Label>
-          {agentConfig?.config?.is_ideaboxai_template_agent ? (
-            <Small className="light:text-black">{agentConfig?.description}</Small>
-          ) : (
-            <Textarea
-              className="bg-transparent"
-              value={agentConfig?.description}
-              rows={3}
-              onChange={(e) => onConfigChange({ ...agentConfig, description: e.target.value })}
-            />
-          )}
+          <Textarea
+            className="bg-transparent"
+            value={agentConfig?.description}
+            rows={3}
+            onChange={(e) => onConfigChange({ ...agentConfig, description: e.target.value })}
+          />
         </div>
 
         <div className="space-y-2">
@@ -63,11 +88,6 @@ export default function AgentProfile({ agentConfig, onConfigChange }: AgentProfi
           />
         </div>
       </div>
-
-      {/* <div className="flex justify-end gap-2">
-        <Button variant="outline">Discard</Button>
-        <Button>Save</Button>
-      </div> */}
     </div>
   );
 }

@@ -19,7 +19,7 @@ export function EditAgentDialog() {
 
   const router = useRouter();
 
-  const { data: agentConfigResponse } = useGetAgentConfig(router.query.agent as string);
+  const { data: agentConfigResponse, isLoading: configLoading } = useGetAgentConfig(router.query.agent as string);
 
   const agentConfig = agentConfigResponse?.data;
 
@@ -81,7 +81,7 @@ export function EditAgentDialog() {
 
             <div className="flex-1 overflow-auto min-h-0">
               {activeSection === "profile" ? (
-                <AgentProfile agentConfig={editedAgentConfig} onConfigChange={setEditedAgentConfig} />
+                <AgentProfile agentConfig={editedAgentConfig} onConfigChange={setEditedAgentConfig} isLoading={configLoading} />
               ) : (
                 <KnowledgeBase />
               )}

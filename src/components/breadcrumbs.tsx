@@ -7,7 +7,7 @@ export function Breadcrumbs({
   routes,
   ...props
 }: React.ComponentProps<typeof Breadcrumb> & {
-  routes?: { name: string; href: string }[];
+  routes?: { name: string; href: string; isLoading?: boolean }[];
 }) {
   return (
     <Breadcrumb {...props}>
@@ -16,13 +16,13 @@ export function Breadcrumbs({
           if (index === routes.length - 1) {
             return (
               <BreadcrumbItem key={index}>
-                <BreadcrumbPage>{route.name ? <Small>{route.name}</Small> : <Skeleton className="h-4 w-56 bg-gray-300" />}</BreadcrumbPage>
+                <BreadcrumbPage>{route.isLoading ? <Skeleton className="h-4 w-56 bg-gray-200" /> : <Small>{route.name}</Small>}</BreadcrumbPage>
               </BreadcrumbItem>
             );
           }
           return (
             <BreadcrumbItem key={index}>
-              {route.name ? <Link href={route.href}>{route.name}</Link> : <Skeleton className="h-4 w-56 bg-gray-300" />}
+              {route.isLoading ? <Skeleton className="h-4 w-56 bg-gray-200" /> : <Link href={route.href}>{route.name}</Link>}
               <BreadcrumbSeparator />
             </BreadcrumbItem>
           );

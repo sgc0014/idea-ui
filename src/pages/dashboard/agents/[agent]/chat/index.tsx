@@ -1,15 +1,12 @@
+import AgentDescription from "@/components/agent/agent-description";
 import { ChatInput } from "@/components/chat-input";
 import { ChatMessages, Message } from "@/components/chat-messages";
 import AgentsLayout from "@/components/layouts/agents-layout";
 import AgentChatLayout from "@/components/layouts/chat-layout";
-import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
-import { Large, Small } from "@/components/ui/typography";
 import { useGetAgent } from "@/hooks/data-fetching/useAgent";
 import { useCreateSession } from "@/hooks/data-fetching/useSession";
 import { generateSessionNameFromMessage } from "@/lib/session-utils";
 import { cn } from "@/lib/utils";
-import Image from "next/image";
 import { useRouter } from "next/router";
 import { ReactElement, useState } from "react";
 
@@ -80,22 +77,7 @@ export default function AgentChatHomePage() {
         <div className="flex-1 p-4 flex items-center">
           <div className="max-w-3xl mx-auto w-full">
             <div className="p-5 px-0 flex flex-col gap-7">
-              <div className="border border-gray-300 p-3 rounded-xl gap-3 flex flex-col">
-                <div className="flex justify-between items-center">
-                  <Skeleton className="h-12 w-12 rounded-full" />
-                  <Skeleton className="h-8 w-16" />
-                </div>
-                <Skeleton className="h-8 w-48" />
-                <Skeleton className="h-16 w-full" />
-              </div>
-              <div className="space-y-3">
-                <Skeleton className="h-6 w-32" />
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 w-full">
-                  {[1, 2, 3, 4].map((index) => (
-                    <Skeleton key={index} className="h-20 w-full rounded-lg" />
-                  ))}
-                </div>
-              </div>
+              <AgentDescription isLoading={true} setDefaultMessage={setDefaultMessage} />
             </div>
           </div>
         </div>
@@ -110,37 +92,7 @@ export default function AgentChatHomePage() {
         <div className="max-w-3xl mx-auto w-full">
           <div className="p-5 px-0 flex flex-col gap-7">
             {messages.length === 0 ? (
-              <>
-                <div className="border border-gray-300 p-3 rounded-xl gap-3 flex flex-col">
-                  <div className="flex justify-between items-center">
-                    <div className="w-10 h-10 bg-gray-100 rounded-full border border-gray-200 flex items-center justify-center">
-                      <Image src={agent?.agent_icon_uri || ""} alt="Agent Icon" width={24} height={24} />
-                    </div>
-                    <span className="text-gray-400 text-xs text-right">
-                      Builder
-                      <br />
-                      {agent?.created_by_display_name}
-                    </span>
-                  </div>
-                  <Large>{agent?.name}</Large>
-                  <Small className="text-gray-700">{agent?.description}</Small>
-                </div>
-                <div className="space-y-3">
-                  <Small className="font-medium">You might ask...</Small>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 w-full">
-                    {agent?.sample_prompts?.map((promptObj, index) => (
-                      <Button
-                        key={index}
-                        variant="outline"
-                        className="text-xs sm:text-sm min-w-[166px] h-auto whitespace-normal px-2 py-4 bg-gray-50 rounded-lg border border-gray-300 text-left items-start"
-                        onClick={() => setDefaultMessage(promptObj.prompt)}
-                      >
-                        <Small className="leading-6">{promptObj.prompt}</Small>
-                      </Button>
-                    ))}
-                  </div>
-                </div>
-              </>
+              <AgentDescription agent={agent} setDefaultMessage={setDefaultMessage} />
             ) : (
               <div className="flex flex-col gap-7">
                 <ChatMessages messages={messages} />

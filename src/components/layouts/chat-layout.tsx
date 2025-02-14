@@ -7,7 +7,7 @@ import { useRouter } from "next/router";
 export default function AgentChatLayout({ children }: { children: React.ReactNode }) {
   const router = useRouter();
 
-  const { data: agentResponse } = useGetAgent(router.query.agent as string);
+  const { data: agentResponse, isLoading } = useGetAgent(router.query.agent as string);
 
   useGetAgentConfig(router.query.agent as string);
 
@@ -26,7 +26,8 @@ export default function AgentChatLayout({ children }: { children: React.ReactNod
               },
               {
                 name: agent?.name || "",
-                href: `/dashboard/agents/${agent?.id}`
+                href: `/dashboard/agents/${agent?.id}`,
+                isLoading
               }
             ]}
           />

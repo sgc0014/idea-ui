@@ -16,6 +16,10 @@ export interface Agent {
   agent_icon_uri: string;
   langflow_flow_id: string;
   is_active: boolean;
+
+  // Remove these two fields from the interface
+  language_model?: string;
+  instruction?: string;
 }
 
 export interface AgentConfig {
@@ -46,7 +50,7 @@ export const useGetAgent = (agentId: string) => {
   return useQuery<MainResponse<Agent>, Error>({
     queryKey: ["agent", agentId],
     queryFn: () => get(`/agent/${agentId}/summary`),
-    enabled: !!agentId
+    enabled: !!agentId && agentId !== "new"
   });
 };
 

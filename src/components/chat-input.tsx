@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { Tooltip } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
-import {ArrowUp, Mic, Paperclip, Square, X} from "lucide-react";
+import { ArrowUp, Mic, Paperclip, Square, X } from "lucide-react";
 import Image from "next/image";
 import { FormEvent, useEffect, useRef, useState } from "react";
 
@@ -186,10 +186,10 @@ export function ChatInput({ onSubmit, cancelRequest, defaultMessage, isSending }
                   className="rounded-full bg-white h-8 w-8 flex items-center justify-center hover:text-error"
                   onClick={cancelRequest}
                 >
-                  <Square size={16}/>
+                  <Square size={16} />
                 </Button>
               </Tooltip>
-            ):(
+            ) : (
               <Tooltip message={<p>Send</p>}>
                 <Button
                   type="submit"

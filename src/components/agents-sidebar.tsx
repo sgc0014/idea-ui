@@ -104,26 +104,27 @@ export function SidebarComponent({ ...props }: React.ComponentProps<typeof Sideb
       <SidebarContent className="p-2">
         <SidebarMenu>
           <SidebarMenuItem className={cn(state === "collapsed" && "flex items-center justify-center")}>
-            <Tooltip side="right" message={<Small>Agents</Small>} render={state === "collapsed"}>
-              <SidebarMenuButton
-                onClick={() => {
-                  // if (state === "collapsed") {
-                  //   toggleSidebar();
-                  //   setIsAgentsExpanded(true);
-                  // }
-                  // setIsAgentsExpanded(!isAgentsExpanded);
-                  router.push("/dashboard/agents");
-                }}
-                className={cn(
-                  "h-9 p-2 rounded-md justify-start items-center gap-2 inline-flex overflow-hidden",
-                  isAgentsActive && "bg-gray-300 hover:bg-gray-300 dark:bg-primary/30 hover:dark:bg-primary/40"
-                )}
-              >
-                <AgentSvg />
-                <Small>Agents</Small>
-                {/* <ChevronDown className={`ml-auto transition-transform duration-200 ${isAgentsExpanded ? "rotate-180" : ""}`} /> */}
-              </SidebarMenuButton>
-            </Tooltip>
+            <Link href={`/dashboard/agents`}>
+              <Tooltip side="right" message={<Small>Agents</Small>} render={state === "collapsed"}>
+                <SidebarMenuButton
+                  // onClick={() => {
+                  //   if (state === "collapsed") {
+                  //     toggleSidebar();
+                  //     setIsAgentsExpanded(true);
+                  //   }
+                  //   setIsAgentsExpanded(!isAgentsExpanded);
+                  // }}
+                  className={cn(
+                    "h-9 p-2 rounded-md justify-start items-center gap-2 inline-flex overflow-hidden",
+                    isAgentsActive && "bg-gray-300 hover:bg-gray-300 dark:bg-primary/30 hover:dark:bg-primary/40"
+                  )}
+                >
+                  <AgentSvg />
+                  <Small>Agents</Small>
+                  {/* <ChevronDown className={`ml-auto transition-transform duration-200 ${isAgentsExpanded ? "rotate-180" : ""}`} /> */}
+                </SidebarMenuButton>
+              </Tooltip>
+            </Link>
           </SidebarMenuItem>
           {/* {isAgentsExpanded && (
             <div className="py-3">

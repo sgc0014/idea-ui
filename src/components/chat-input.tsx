@@ -82,6 +82,10 @@ export function ChatInput({ onSubmit, cancelRequest, defaultMessage, isSending }
       <form
         onSubmit={(e: FormEvent) => {
           e.preventDefault();
+          if (isSending) {
+            return;
+          }
+
           if (inputText.trim() || selectedImage) {
             onSubmit(inputText, selectedImage || undefined);
             setInputText("");

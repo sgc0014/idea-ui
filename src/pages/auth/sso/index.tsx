@@ -36,7 +36,7 @@ export default function SSO() {
               sameSite: "strict"
             });
 
-            router.push(`/?realm=${realm}`);
+            router.push(`/`);
             toast({
               title: "Login successful",
               variant: "default"

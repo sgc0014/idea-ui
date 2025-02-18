@@ -24,6 +24,8 @@ export const P = createComponent<HTMLParagraphElement>("p", "leading-7 [&:not(:f
 
 export const Large = createComponent<HTMLDivElement>("div", "text-lg font-semibold", "Large");
 
+export const Base = createComponent<HTMLParagraphElement>("p", "text-base font-normal leading-tight", "Small");
+
 export const Small = createComponent<HTMLParagraphElement>("p", "text-sm font-normal leading-tight", "Small");
 
 export const ExtraSmall = createComponent<HTMLParagraphElement>("p", "text-gray-600 text-xs font-medium leading-none", "Small");

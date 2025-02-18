@@ -7,7 +7,7 @@ import { useRouter } from "next/router";
 import { useState } from "react";
 import styles from "../styles/ui/chat-table.module.css";
 import { Button } from "./ui/button";
-import { ExtraSmall, Small } from "./ui/typography";
+import { Base, Small } from "./ui/typography";
 
 export type Message = {
   id: string;
@@ -62,14 +62,14 @@ export function ChatMessages({ messages, onRegenerate, setAgentStepData }: ChatM
                 <Button variant="ghost" size="sm" className="w-full flex justify-between items-center p-0 h-auto hover:bg-transparent">
                   <div className="flex justify-start items-center gap-3">
                     <CircleCheckBig size={14} color="#10b981" />
-                    <Small className="font-medium text-gray-900">
+                    <Base className="font-medium text-gray-900">
                       Steps ({message.steps.length}/{message.steps.length})
-                    </Small>
+                    </Base>
                   </div>
                   {expandedSteps[message.id] ? <ChevronUp className="h-5 w-5 text-gray-500" /> : <ChevronDown className="h-5 w-5 text-gray-500" />}
                 </Button>
                 {expandedSteps[message.id] && (
-                  <div className="mt-3 space-y-2">
+                  <div className="mt-3 space-y-3">
                     {message.steps.map((step, index) => {
                       const agentStepData = { name: step.name, output: step.output || "" };
 
@@ -82,14 +82,14 @@ export function ChatMessages({ messages, onRegenerate, setAgentStepData }: ChatM
                             setAgentStepData?.(agentStepData);
                           }}
                         >
-                          <ExtraSmall className="flex items-center gap-2 text-gray-900 ml-6 font-normal">
+                          <Small className="flex items-center gap-2 text-gray-900 ml-6 font-normal">
                             {step.completed ? (
                               <CircleCheckBig size={14} color="#10b981" />
                             ) : (
                               <div className="h-4 w-4 rounded-full border-2 border-gray-300" />
                             )}
                             {step.name}
-                          </ExtraSmall>
+                          </Small>
                           {step.output && <ArrowUpRight size={16} className="text-gray-400 hover:text-gray-500" />}
                         </div>
                       );

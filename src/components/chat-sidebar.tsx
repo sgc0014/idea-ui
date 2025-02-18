@@ -17,7 +17,6 @@ import {
 import { ExtraSmall, Small } from "@/components/ui/typography";
 import { useGetAgent } from "@/hooks/data-fetching/useAgent";
 import { useCreateSession, useDeleteSession, useGetSessions, useUpdateSession } from "@/hooks/data-fetching/useSession";
-import { generateUniqueSessionName } from "@/lib/session-utils";
 import { cn } from "@/lib/utils";
 import { MessageCirclePlus, MoreVertical, Pencil, Search, Trash } from "lucide-react";
 import { Inter } from "next/font/google";
@@ -47,6 +46,7 @@ function SidebarComponent({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const [selectedChat, setSelectedChat] = React.useState<Chat | null>(null);
   const [newTitle, setNewTitle] = React.useState("");
   const [searchQuery, setSearchQuery] = React.useState("");
+  const [tempChat, setTempChat] = React.useState<Chat | null>(null);
 
   const router = useRouter();
 
@@ -70,21 +70,17 @@ function SidebarComponent({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const addNewChat = (e: any) => {
     e.preventDefault();
     if (agent?.id) {
-      const existingSessions = sessionsData?.data.agent_sessions || [];
-      const newSessionName = generateUniqueSessionName(existingSessions);
-
-      createSession(
-        { session_name: newSessionName },
-        {
-          onSuccess: (response) => {
-            router.push(`/dashboard/agents/${agent.id}/chat/${response.data.id}`);
-          }
-        }
-      );
+      const tempChatSession = {
+        id: "temp-" + Date.now().toString(),
+        title: "New Chat",
+        group: "Today"
+      };
+      setTempChat(tempChatSession);
+      router.push(`/dashboard/agents/${agent.id}/chat`);
     }
   };
 
-  const { mutate: createSession, isPending: isCreatingSession } = useCreateSession(agent?.id || "");
+  const { isPending: isCreatingSession } = useCreateSession(agent?.id || "");
   const { data: sessionsData, isLoading: chatsLoading } = useGetSessions(agent?.id || "");
   const { mutate: updateSession, isPending: isRenamingSession } = useUpdateSession(agent?.id || "");
   const { mutate: deleteSession, isPending: isDeletingSession } = useDeleteSession(agent?.id || "");
@@ -148,11 +144,16 @@ function SidebarComponent({ ...props }: React.ComponentProps<typeof Sidebar>) {
     const startOfLastWeek = new Date(startOfThisWeek);
     startOfLastWeek.setDate(startOfThisWeek.getDate() - 7);
 
-    // Calculate start of "Older" period (anything before last week)
-    const startOfOlder = new Date(startOfLastWeek);
-    startOfOlder.setDate(startOfLastWeek.getDate() - 7);
+    // Initialize result with predefined group order
+    const result: Record<string, Array<Chat>> = {
+      Today: [],
+      Yesterday: [],
+      "This week": [],
+      "Last week": [],
+      Older: []
+    };
 
-    return sortedSessions.reduce((acc, session) => {
+    sortedSessions.forEach((session) => {
       // Convert UTC time to local browser time
       const date = new Date(session.updated_on);
 
@@ -168,16 +169,34 @@ function SidebarComponent({ ...props }: React.ComponentProps<typeof Sidebar>) {
         group = "Last week";
       }
 
-      if (!acc[group]) acc[group] = [];
-      acc[group].push({
+      result[group].push({
         id: session.id,
         title: session.session_name,
         group
       });
+    });
 
-      return acc;
-    }, {} as Record<string, Array<Chat>>);
-  }, [sessionsData?.data.agent_sessions]);
+    // Add temporary chat if it exists
+    if (tempChat) {
+      result[tempChat.group] = [tempChat, ...result[tempChat.group]];
+    }
+
+    // Remove empty groups
+    Object.keys(result).forEach((key) => {
+      if (result[key].length === 0) {
+        delete result[key];
+      }
+    });
+
+    return result;
+  }, [sessionsData?.data.agent_sessions, tempChat]);
+
+  React.useEffect(() => {
+    // Only clear tempChat when navigating to a specific chat, not when creating a new one
+    if (router.query.chat_id && !router.query.chat_id.toString().startsWith("temp-")) {
+      setTempChat(null);
+    }
+  }, [router.query.chat_id]);
 
   const isCollapsed = !isMobile && state === "collapsed";
 
@@ -229,12 +248,7 @@ function SidebarComponent({ ...props }: React.ComponentProps<typeof Sidebar>) {
 
                   <Link href={`/dashboard/agents/${agent?.id}/chat`}>
                     <Tooltip side="bottom" message={<p>New Chat</p>}>
-                      <Button
-                        size="icon"
-                        variant="ghost"
-                        className="rounded-full h-6 w-6"
-                        disabled={isCreatingSession} onClick={addNewChat}
-                      >
+                      <Button size="icon" variant="ghost" className="rounded-full h-6 w-6" disabled={isCreatingSession} onClick={addNewChat}>
                         {isCreatingSession ? (
                           <div className="animate-spin h-4 w-4 border-2 border-primary border-t-transparent rounded-full" />
                         ) : (
@@ -258,10 +272,7 @@ function SidebarComponent({ ...props }: React.ComponentProps<typeof Sidebar>) {
               {isCollapsed && (
                 <Link href={`/dashboard/agents/${agent?.id}/chat`}>
                   <Tooltip message="New Chat" side="right">
-                    <SidebarMenuButton
-                      className="flex items-center justify-center group relative"
-                      disabled={isCreatingSession}
-                      onClick={addNewChat}>
+                    <SidebarMenuButton className="flex items-center justify-center group relative" disabled={isCreatingSession} onClick={addNewChat}>
                       <MessageCirclePlus className="h-4 w-4" />
                     </SidebarMenuButton>
                   </Tooltip>
@@ -377,7 +388,8 @@ function ChatList({
                     variant="ghost"
                     className={cn(
                       "w-full justify-between rounded-lg py-1 mb-1 gap-0",
-                      sessionId === chat.id && "bg-gray-300 hover:bg-gray-300 dark:bg-primary/30 hover:dark:bg-primary/40"
+                      (sessionId === chat.id || chat.id.startsWith("temp-")) &&
+                        "bg-gray-300 hover:bg-gray-300 dark:bg-primary/30 hover:dark:bg-primary/40"
                     )}
                     onMouseEnter={() => setHoveredChatId(chat.id)}
                     onMouseLeave={() => setHoveredChatId(null)}

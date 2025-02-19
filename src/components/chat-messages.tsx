@@ -1,12 +1,13 @@
 import { Avatar } from "@/components/ui/avatar";
 import { useGetAgent } from "@/hooks/data-fetching/useAgent";
 import { cn } from "@/lib/utils";
-import { ArrowUpRight, Check, ChevronDown, ChevronUp, CircleCheckBig } from "lucide-react";
+import { ArrowUpRight, Check, ChevronDown, ChevronUp, CircleCheckBig, Copy, Download, Loader2 } from "lucide-react";
 import Image from "next/image";
 import { useRouter } from "next/router";
 import { useState } from "react";
 import styles from "../styles/ui/chat-table.module.css";
 import { Button } from "./ui/button";
+import { Tooltip } from "./ui/tooltip";
 import { Base, Small } from "./ui/typography";
 
 export type Message = {
@@ -31,6 +32,8 @@ interface ChatMessagesProps {
 
 export function ChatMessages({ messages, onRegenerate, setAgentStepData }: ChatMessagesProps) {
   const [expandedSteps, setExpandedSteps] = useState<Record<string, boolean>>({});
+  const [isExporting, setIsExporting] = useState(false);
+  const [copiedMessageId, setCopiedMessageId] = useState<string | null>(null);
 
   const router = useRouter();
   const { data: agentResponse } = useGetAgent(router.query.agent as string);
@@ -42,6 +45,87 @@ export function ChatMessages({ messages, onRegenerate, setAgentStepData }: ChatM
       ...prev,
       [messageId]: !prev[messageId]
     }));
+  };
+
+  const handleExportTable = async (content: string) => {
+    setIsExporting(true);
+    const parser = new DOMParser();
+    const doc = parser.parseFromString(content, "text/html");
+    const tables = doc.getElementsByTagName("table");
+
+    if (tables.length > 0) {
+      const csvRows = [];
+      const table = tables[0];
+
+      // Get headers
+      const headers: any[] = [];
+      const headerCells = table.querySelectorAll("th");
+      headerCells.forEach((cell: any) => headers.push(`"${cell.textContent.trim()}"`));
+      if (headers.length > 0) csvRows.push(headers.join(","));
+
+      // Get data rows
+      const rows = table.querySelectorAll("tr");
+      rows.forEach((row) => {
+        const dataCells = row.querySelectorAll("td");
+        if (dataCells.length > 0) {
+          const rowData: any[] = [];
+          dataCells.forEach((cell: any) => rowData.push(`"${cell.textContent.trim()}"`));
+          csvRows.push(rowData.join(","));
+        }
+      });
+
+      // Create and download CSV file
+      const csvContent = csvRows.join("\n");
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const link = document.createElement("a");
+      const url = URL.createObjectURL(blob);
+      link.setAttribute("href", url);
+      link.setAttribute("download", "table_data.csv");
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+    setIsExporting(false);
+  };
+
+  const handleCopyContent = async (content: string, messageId: string) => {
+    const tempDiv = document.createElement("div");
+    tempDiv.innerHTML = content;
+
+    // Add border styles to table elements
+    const tables = tempDiv.getElementsByTagName("table");
+    for (const table of tables) {
+      table.style.borderCollapse = "collapse";
+      table.style.width = "100%";
+
+      const cells = table.getElementsByTagName("td");
+      const headers = table.getElementsByTagName("th");
+
+      [...cells, ...headers].forEach((cell) => {
+        cell.style.border = "1px solid black";
+        cell.style.padding = "8px";
+      });
+    }
+
+    const textContent = tempDiv.textContent || tempDiv.innerText || "";
+    const htmlContent = tempDiv.innerHTML;
+
+    try {
+      // Create a clipboard item with both text and HTML formats
+      const clipboardItem = new ClipboardItem({
+        "text/plain": new Blob([textContent], { type: "text/plain" }),
+        "text/html": new Blob([htmlContent], { type: "text/html" })
+      });
+
+      await navigator.clipboard.write([clipboardItem]);
+    } catch (err) {
+      // Fallback to text-only copy if rich copy fails
+      console.log("error while copying", err);
+      await navigator.clipboard.writeText(textContent);
+    }
+
+    setCopiedMessageId(messageId);
+    setTimeout(() => setCopiedMessageId(null), 1000);
   };
 
   return (
@@ -104,7 +188,36 @@ export function ChatMessages({ messages, onRegenerate, setAgentStepData }: ChatM
               </div>
             )}
             {message.content && (
-              <div className={`text-sm sm:text-base leading-6 ${styles.chatContent}`} dangerouslySetInnerHTML={{ __html: message.content }} />
+              <div className="space-y-2">
+                <div className={`text-sm sm:text-base leading-6 ${styles.chatContent}`} dangerouslySetInnerHTML={{ __html: message.content }} />
+                {message.role === "assistant" && (
+                  <div className="flex items-center gap-2 mt-2">
+                    {message.content.includes("<table") && (
+                      <Tooltip message={<p>Export table</p>} side="bottom">
+                        <Button
+                          variant="outline"
+                          size="icon"
+                          className="h-8 w-8 rounded-full bg-white dark:bg-[#0d0d0d]"
+                          disabled={isExporting}
+                          onClick={() => handleExportTable(message.content)}
+                        >
+                          {isExporting ? <Loader2 className="h-5 w-5 animate-spin" /> : <Download className="h-5 w-5" />}
+                        </Button>
+                      </Tooltip>
+                    )}
+                    <Tooltip message={<p>Copy</p>} side="bottom">
+                      <Button
+                        variant="outline"
+                        size="icon"
+                        className="h-8 w-8 rounded-full bg-white dark:bg-[#0d0d0d]"
+                        onClick={() => message.content && handleCopyContent(message.content, message.id)}
+                      >
+                        {copiedMessageId === message.id ? <Check className="h-5 w-5" /> : <Copy className="h-5 w-5" />}
+                      </Button>
+                    </Tooltip>
+                  </div>
+                )}
+              </div>
             )}
             {message.status === "thinking" && (
               <div className="inline-flex animate-text-gradient bg-gradient-to-r from-[#ACACAC] via-[#363636] to-[#ACACAC] bg-[200%_auto] text-center text-transparent font-medium bg-clip-text mt-2">

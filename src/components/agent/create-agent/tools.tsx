@@ -1,64 +1,36 @@
 import { Button } from "@/components/ui/button";
+import CustomDrawer from "@/components/ui/custom-drawer";
 import { Input } from "@/components/ui/input";
-import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
-import { Switch } from "@/components/ui/switch";
+import InputWithLabel from "@/components/ui/input-with-label";
 import { Tooltip } from "@/components/ui/tooltip";
 import { ExtraSmall, Small } from "@/components/ui/typography";
 import { cn } from "@/lib/utils";
 import { Database, Globe, HardDrive, Mail, Plus, Search, Settings, X } from "lucide-react";
 import { useState } from "react";
+import toolsConfig from "./tools-config.json";
 
-const AVAILABLE_TOOLS = [
-  {
-    id: "kb-search",
-    name: "Knowledge Base Search",
-    type: "Knowledge Base",
-    icon: Database,
-    description: "Search through your knowledge base for relevant information"
-  },
-  {
-    id: "web-search",
-    name: "Web Search",
-    type: "Search Engine",
-    icon: Globe,
-    description: "Search the web for real-time information and data"
-  },
-  {
-    id: "get-markdown",
-    name: "Get Markdown",
-    type: "Search Engine",
-    icon: Globe,
-    description: "Extract and process markdown content from web pages"
-  },
-  {
-    id: "news-search",
-    name: "News Search",
-    type: "Search Engine",
-    icon: Globe,
-    description: "Search for latest news articles and updates"
-  },
-  {
-    id: "job-search",
-    name: "Job Search",
-    type: "Search Engine",
-    icon: Globe,
-    description: "Search for job listings and career opportunities"
-  },
-  {
-    id: "google-drive",
-    name: "Google Drive",
-    type: "Drive",
-    icon: HardDrive,
-    description: "Access and manage files in your Google Drive"
-  },
-  {
-    id: "send-gmail",
-    name: "Send Gmail",
-    type: "Gmail",
-    icon: Mail,
-    description: "Send emails through your Gmail account"
-  }
-];
+type IconType = typeof Database | typeof Globe | typeof HardDrive | typeof Mail;
+
+type Tool = {
+  id: string;
+  name: string;
+  type: string;
+  icon: string;
+  description?: string;
+  configs?: any[];
+};
+
+const iconMap: Record<string, IconType> = {
+  Database,
+  Globe,
+  HardDrive,
+  Mail
+};
+
+const AVAILABLE_TOOLS = toolsConfig.tools.map((tool: Tool) => ({
+  ...tool,
+  icon: iconMap[tool.icon]
+}));
 
 interface ToolsFormProps {
   onToolSelect?: (toolId: string) => void;
@@ -69,6 +41,7 @@ const ToolsForm = ({ onToolSelect }: ToolsFormProps) => {
   const [selectedTools, setSelectedTools] = useState<string[]>([]);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [selectedToolForSettings, setSelectedToolForSettings] = useState<any>(null);
+  const [toolConfigs, setToolConfigs] = useState<Record<string, Record<string, any>>>({});
 
   const filteredTools = AVAILABLE_TOOLS.filter((tool) => tool.name.toLowerCase().includes(searchValue.toLowerCase()));
 
@@ -89,6 +62,31 @@ const ToolsForm = ({ onToolSelect }: ToolsFormProps) => {
 
   const handleToolRemove = (toolId: string) => {
     setSelectedTools(selectedTools.filter((id) => id !== toolId));
+    const updatedConfigs = { ...toolConfigs };
+    delete updatedConfigs[toolId];
+    setToolConfigs(updatedConfigs);
+  };
+
+  const handleConfigChange = (configId: string, value: any) => {
+    if (selectedToolForSettings) {
+      setToolConfigs((prev) => ({
+        ...prev,
+        [selectedToolForSettings.id]: {
+          ...prev[selectedToolForSettings.id],
+          [configId]: value
+        }
+      }));
+    }
+  };
+
+  const handleSave = () => {
+    if (selectedToolForSettings) {
+      console.log({
+        toolId: selectedToolForSettings.id,
+        configs: toolConfigs[selectedToolForSettings.id] || {}
+      });
+      setIsSettingsOpen(false);
+    }
   };
 
   const getSelectedToolsInfo = () => {
@@ -96,7 +94,7 @@ const ToolsForm = ({ onToolSelect }: ToolsFormProps) => {
   };
 
   return (
-    <>
+    <div>
       <Small className="text-gray-400 mt-4">Add tools to enhance your AI agent.</Small>
 
       <div className="space-y-4 mt-6 flex flex-col h-[calc(100vh-250px)]">
@@ -191,63 +189,45 @@ const ToolsForm = ({ onToolSelect }: ToolsFormProps) => {
         </div>
       </div>
 
-      <Sheet open={isSettingsOpen} onOpenChange={setIsSettingsOpen}>
-        <SheetContent className="max-w-[500px] flex flex-col h-full px-2">
-          <SheetHeader className="px-2 space-y-2">
+      <CustomDrawer isOpen={isSettingsOpen} onClose={() => setIsSettingsOpen(false)}>
+        <div className="flex flex-col h-full">
+          <div className="px-6 py-4 border-b">
             <div className="flex items-center gap-2">
               <div className="bg-gray-200 p-1 rounded-full">
                 {selectedToolForSettings?.icon && <selectedToolForSettings.icon className="h-3 w-3" />}
               </div>
-              <SheetTitle>{selectedToolForSettings?.name}</SheetTitle>
+              <h2 className="text-lg font-semibold">{selectedToolForSettings?.name}</h2>
             </div>
-            <Small className="text-gray-500">{selectedToolForSettings?.description}</Small>
-          </SheetHeader>
-          <div className="space-y-6 flex-1 overflow-y-auto px-2">
-            <div className="space-y-2">
-              <label className="text-sm font-medium">Tavily API Key</label>
-              <Input type="text" placeholder="Type something..." className="bg-transparent" />
-            </div>
-
-            <div className="space-y-2">
-              <label className="text-sm font-medium">Search Query</label>
-              <Input type="text" placeholder="Type something..." className="bg-transparent" />
-            </div>
-
-            <div className="space-y-2">
-              <label className="text-sm font-medium">Search Depth</label>
-              <Input type="text" placeholder="Type something..." className="bg-transparent" />
-            </div>
-
-            <div className="space-y-2">
-              <label className="text-sm font-medium">Search Topic</label>
-              <Input type="text" placeholder="Type something..." className="bg-transparent" />
-            </div>
-
-            <div className="space-y-2">
-              <label className="text-sm font-medium">Max Results</label>
-              <Input type="number" placeholder="0" className="bg-transparent" />
-            </div>
-
-            <div className="flex items-center justify-between">
-              <label className="text-sm font-medium">Include Images</label>
-              <Switch />
-            </div>
-
-            <div className="flex items-center justify-between">
-              <label className="text-sm font-medium">Include Answer</label>
-              <Switch />
-            </div>
+            <Small className="text-gray-500 mt-1">{selectedToolForSettings?.description}</Small>
           </div>
 
-          <div className="flex items-center justify-end gap-2 mt-8 pt-4 border-t sticky bottom-0 bg-background">
-            <Button variant="outline" onClick={() => setIsSettingsOpen(false)}>
-              Cancel
-            </Button>
-            <Button>Save</Button>
+          <div className="flex-1 overflow-y-auto p-6 space-y-6">
+            {selectedToolForSettings?.configs.map((config: any) => (
+              <InputWithLabel
+                key={config.id}
+                label={config.label}
+                type={config.type}
+                isRequired={config.is_required === "true"}
+                tooltip={config.tooltip}
+                pattern={config.regex_validation}
+                options={config.options}
+                value={toolConfigs[selectedToolForSettings.id]?.[config.id]}
+                onChange={(value) => handleConfigChange(config.id, value)}
+              />
+            ))}
           </div>
-        </SheetContent>
-      </Sheet>
-    </>
+
+          <div className="p-6 py-4 border-t mt-auto">
+            <div className="flex justify-end gap-2">
+              <Button variant="ghost" onClick={() => setIsSettingsOpen(false)}>
+                Cancel
+              </Button>
+              <Button onClick={handleSave}>Save</Button>
+            </div>
+          </div>
+        </div>
+      </CustomDrawer>
+    </div>
   );
 };
 

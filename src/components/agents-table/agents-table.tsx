@@ -1,29 +1,32 @@
 import { ColumnDef } from "@tanstack/react-table";
 import { ArrowUpDown } from "lucide-react";
-import { DataTable } from "./data-table";
+import { DataTable } from "../ui/data-table";
 
-import ActionsCell from "@/components/ui/agents-table/ActionsCell";
+import ActionsCell from "@/components/agents-table/ActionsCell";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Agent } from "@/hooks/data-fetching/useAgent";
 import { Avatar } from "@radix-ui/react-avatar";
 import Image from "next/image";
 import Link from "next/link";
-import { Small } from "../typography";
+import { Small } from "../ui/typography";
+import { cn } from "@/lib/utils";
 
 export const columns: ColumnDef<Agent>[] = [
   {
     id: "select",
     header: ({ table }) => (
       <Checkbox
-        className="mt-1"
+        className={cn("mt-1 opacity-0 group-hover:opacity-100", table.getIsAllPageRowsSelected() && "opacity-100")}
         checked={table.getIsAllPageRowsSelected() || (table.getIsSomePageRowsSelected() && "indeterminate")}
         onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
         aria-label="Select all"
       />
     ),
     cell: ({ row }) => (
-      <Checkbox checked={row.getIsSelected()} onCheckedChange={(value) => row.toggleSelected(!!value)} aria-label="Select row" className="mt-1" />
+      <Checkbox checked={row.getIsSelected()} onCheckedChange={(value) => row.toggleSelected(!!value)} aria-label="Select row"
+                className={cn("mt-1 opacity-0 group-hover:opacity-100", row.getIsSelected() && "opacity-100")}
+      />
     ),
     enableSorting: false,
     enableHiding: false
@@ -115,6 +118,7 @@ export function AgentsTable({
         data={agents}
         isLoading={isFetching}
         searchPlaceholder="Search for agent"
+        tableContentName="Agent"
         meta={{
           onSelectionChange: onSelectionChange || (() => {})
         }}

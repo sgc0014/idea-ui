@@ -1,5 +1,5 @@
 import AgentsLayout from "@/components/layouts/agents-layout";
-import { AgentsTable } from "@/components/ui/agents-table/agents-table";
+import { AgentsTable } from "@/components/agents-table/agents-table";
 import { Button } from "@/components/ui/button";
 import { H3 } from "@/components/ui/typography";
 import { useGetAgents } from "@/hooks/data-fetching/useAgent";

@@ -15,7 +15,7 @@ import {
   useReactTable
 } from "@tanstack/react-table";
 import { Row } from "@tanstack/table-core";
-import { ChevronLeft, ChevronRight, SearchIcon, Trash2 } from "lucide-react";
+import {ChevronLeft, ChevronRight, Search, Trash2} from "lucide-react";
 import React from "react";
 
 interface DataTableProps<TData extends Agent, TValue> {
@@ -23,6 +23,7 @@ interface DataTableProps<TData extends Agent, TValue> {
   data: TData[];
   isLoading?: boolean;
   searchPlaceholder?: string;
+  tableContentName?: string;
   meta?: { onSelectionChange: (selectedRows: Agent[]) => void };
 }
 
@@ -31,6 +32,7 @@ export function DataTable<TData extends Agent, TValue>({
   data,
   isLoading,
   searchPlaceholder = "Search",
+  tableContentName,
   meta
 }: DataTableProps<TData, TValue>) {
   const [sorting, setSorting] = React.useState<SortingState>([]);
@@ -71,8 +73,8 @@ export function DataTable<TData extends Agent, TValue>({
     meta?.onSelectionChange?.(selectedRows);
   }, [selectedRows, meta]);
 
-  const handleDeleteAgents = () => {
-    const filteredData = tableData.filter((agent) => !selectedRows.some((selected) => selected.id === agent.id));
+  const handleDelete = () => {
+    const filteredData = tableData.filter((item) => !selectedRows.some((selected) => selected.id === item.id));
 
     setTableData(filteredData);
     setDeleteDialogOpen(false);
@@ -81,30 +83,32 @@ export function DataTable<TData extends Agent, TValue>({
   return (
     <div>
       <div className="flex justify-between">
-        <div className="flex items-center gap-2 border border-input w-full max-w-xl rounded-full h-10 px-2">
-          <SearchIcon />
-          <Input
-            placeholder={searchPlaceholder}
-            value={globalFilter ?? ""}
-            onChange={(event) => setGlobalFilter(event.target.value)}
-            className="border-none focus-visible:ring-0 focus-visible:ring-offset-0 p-0 px-0.5 h-auto w-full"
-          />
-        </div>
+          <div className="relative w-full max-w-xl">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-6 w-6 text-gray-600"/>
+            <Input
+              type="search"
+              placeholder={searchPlaceholder}
+              className="pl-11 rounded-full bg-white dark:bg-background placeholder:text-sm"
+              value={globalFilter ?? ""}
+              onChange={(e) => setGlobalFilter(e.target.value)}
+            />
+          </div>
         <Dialog open={isDeleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
           <DialogTrigger asChild>
-            <Button variant="outline" className="text-error" onClick={() => setDeleteDialogOpen(true)} disabled={!selectedRows.length}>
-              <Trash2 />
+            <Button variant="outline" className="text-error" onClick={() => setDeleteDialogOpen(true)}
+                    disabled={!selectedRows.length}>
+              <Trash2/>
               Delete
             </Button>
           </DialogTrigger>
           <DialogContent className="flex flex-col items-center w-96 p-0 py-4">
-            <h3 className="text-lg font-semibold">Delete Agent?</h3>
-            <p className="text-sm text-muted-foreground">Are you sure you want to delete the selected agent(s)?</p>
+            <h3 className="text-lg font-semibold">Delete {tableContentName}?</h3>
+            <p className="text-sm text-muted-foreground">Are you sure you want to delete the selected {tableContentName}(s)?</p>
             <div className="flex justify-end gap-2 mt-8">
               <Button variant="outline" onClick={() => setDeleteDialogOpen(false)}>
                 Cancel
               </Button>
-              <Button variant="destructive" onClick={handleDeleteAgents}>
+              <Button variant="destructive" onClick={handleDelete}>
                 Delete
               </Button>
             </div>
@@ -115,7 +119,7 @@ export function DataTable<TData extends Agent, TValue>({
         <Table className="border-b">
           <TableHeader>
             {table.getHeaderGroups().map((headerGroup) => (
-              <TableRow key={headerGroup.id}>
+              <TableRow className="group" key={headerGroup.id}>
                 {headerGroup.headers.map((header) => (
                   <TableHead key={header.id}>
                     {header.isPlaceholder ? null : flexRender(header.column.columnDef.header, header.getContext())}
@@ -137,7 +141,7 @@ export function DataTable<TData extends Agent, TValue>({
               ))
             ) : table.getRowModel().rows?.length ? (
               table.getRowModel().rows.map((row) => (
-                <TableRow key={row.id} data-state={row.getIsSelected() && "selected"}>
+                <TableRow className="group" key={row.id} data-state={row.getIsSelected() && "selected"}>
                   {row.getVisibleCells().map((cell) => (
                     <TableCell key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</TableCell>
                   ))}

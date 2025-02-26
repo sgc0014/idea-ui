@@ -21,7 +21,7 @@ import { SidebarProvider } from "@/components/ui/sidebar";
 import { ExtraSmall, Small } from "@/components/ui/typography";
 import { Agent } from "@/hooks/data-fetching/useAgent";
 import { cn } from "@/lib/utils";
-import { decodeAuthToken } from "@/utilities/decodeAuthToken";
+import { decode_auth_token } from "@/utilities/decode_auth_token";
 import { useTheme } from "next-themes";
 import Link from "next/link";
 import { useRouter } from "next/router";
@@ -53,7 +53,7 @@ export function SidebarComponent({ ...props }: React.ComponentProps<typeof Sideb
   const isAgentsActive = router.pathname.includes("/dashboard/agents");
 
   React.useEffect(() => {
-    const user = decodeAuthToken();
+    const user = decode_auth_token();
     setUserDetails(user);
   }, []);
 

@@ -10,7 +10,7 @@ import GeneralAgentForm from "@/components/agent/create-agent/general";
 import KnowledgeBaseForm from "@/components/agent/create-agent/knowledge";
 import SampleQuestions from "@/components/agent/create-agent/sample-questions";
 import ToolsForm from "@/components/agent/create-agent/tools";
-import { decodeAuthToken } from "@/utilities/decodeAuthToken";
+import { decode_auth_token } from "@/utilities/decode_auth_token";
 import { useRouter } from "next/router";
 import { ReactElement, useEffect, useState } from "react";
 
@@ -45,7 +45,7 @@ export default function AgentPage() {
   }, [agent]);
 
   useEffect(() => {
-    const user = decodeAuthToken();
+    const user = decode_auth_token();
     setAgentState((agent) => ({ ...agent, created_by_display_name: user?.name }));
   }, []);
 

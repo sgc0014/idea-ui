@@ -4,3 +4,9 @@ export interface MainResponse<Data> {
   code: number;
   data: Data;
 }
+export interface NoDataResponse {
+  message: string;
+  status_code: number;
+  code: number;
+}
+

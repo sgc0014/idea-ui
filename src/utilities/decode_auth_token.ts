@@ -7,7 +7,7 @@ interface UserDetails {
   tenant: string;
 }
 
-export function decodeAuthToken(): UserDetails | null {
+export function decode_auth_token(): UserDetails | null {
   const token = getAuthToken();
   if (!token) return null;
 

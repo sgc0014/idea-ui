@@ -3,47 +3,79 @@ import { Input } from "@/components/ui/input";
 import { H3, Small } from "@/components/ui/typography";
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
-import CubesBgComponent from "@/components/ui/cubes-bg-component";
+import React from "react";
+import { useForgotPassword } from "@/hooks/data-fetching/useForgotPassword";
+import { useRouter } from "next/router";
+import { cn } from "@/lib/utils";
+import MainWrapper from "@/components/ui/auth/main-wrapper";
 
 export default function ForgotPassword() {
+  const { mutate: forgotPassword, isPending } = useForgotPassword();
+  const router = useRouter();
+  const [error, setError] = React.useState("");
+  const [email, setEmail] = React.useState("");
+
+  const isDisabled = !!error || !email.trim().length;
+
+
+  const handleFormSubmission = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+
+    setError("");
+
+    const formData = new FormData(event.currentTarget);
+    const email = formData.get("email") as string;
+
+    forgotPassword({ email },
+      {
+        onSuccess: () => {
+          router.push({
+            pathname: "/auth/verify-code",
+            query: { email },
+          });
+        },
+        onError: (error) => {
+          setError(error.message);
+        }
+      })
+  };
 
   return (
-    <div className="min-h-screen relative overflow-hidden flex items-center justify-center p-4 bg-gradient-to-br from-[#e6d9fc] via-[#f5f5ff] to-[#d6e4ff] dark:bg-gradient-to-br dark:from-[#1b102d] dark:via-[#121212] dark:to-[#1a2340]">
-      <H3 className="absolute top-7 left-12 z-40">IdeaBoxAI</H3>
-      <CubesBgComponent />
-      <div className="w-full max-w-md space-y-8 bg-white/90 dark:bg-[#131929] p-8 rounded-xl shadow-[0px_0px_20px_0px_rgba(47,43,76,0.10)] z-10">
-        <div className="text-center space-y-2">
-          <H3>Forget your password?</H3>
-          <Small className="text-gray-800">
-            Enter your email address, and we&apos;ll help you in resetting your
-            password
-          </Small>
-        </div>
-
-        <form className="space-y-6">
-          <div className="space-y-2 mb-5">
-            <label className="text-sm">Email</label>
-            <Input
-              type="email"
-              className="bg-transparent"
-              placeholder="Please enter your email"
-            />
-          </div>
-
-          <Link href={"/auth/verify-code"}>
-            <Button className="w-full">Continue</Button>
-          </Link>
-
-          <Link
-            type="button"
-            href={"/auth/login"}
-            className="flex items-center justify-center gap-2"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            Back to Sign In
-          </Link>
-        </form>
+    <MainWrapper>
+      <div className="text-center space-y-2">
+        <H3>Forget your password?</H3>
+        <Small className="text-gray-800">
+          Enter your email address, and we&apos;ll help you in resetting your
+          password
+        </Small>
       </div>
-    </div>
+
+      <form onSubmit={handleFormSubmission} className="space-y-6">
+        <div className="space-y-2">
+          <label className="text-sm">Email</label>
+          <Input
+            type="email"
+            name="email"
+            onFocus={() => setError("")}
+            onChange={(e) => setEmail(e.target.value)}
+            className={cn(
+              "bg-transparent",
+              error && "border-error",
+            )}
+            placeholder="Please enter your email"
+          />
+          {error && <span className="text-error text-xs">{error}</span>}
+        </div>
+        <Button type="submit" className="w-full" isLoading={isPending} disabled={isDisabled}>Continue</Button>
+        <Link
+          type="button"
+          href={"/auth/login"}
+          className="flex items-center justify-center gap-2"
+        >
+          <ArrowLeft className="h-4 w-4" />
+          Back to Sign In
+        </Link>
+      </form>
+    </MainWrapper>
   );
 }

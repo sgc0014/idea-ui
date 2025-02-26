@@ -5,7 +5,8 @@ import { ArrowUpRight, Check, ChevronDown, ChevronUp, CircleCheckBig, Copy, Down
 import Image from "next/image";
 import { useRouter } from "next/router";
 import { useState } from "react";
-import styles from "../styles/ui/chat-table.module.css";
+import styles from "../styles/ui/chat-content.module.css";
+import textStyles from "../styles/ui/text.module.css";
 import { Button } from "./ui/button";
 import { Tooltip } from "./ui/tooltip";
 import { Base, Small } from "./ui/typography";
@@ -220,7 +221,7 @@ export function ChatMessages({ messages, onRegenerate, setAgentStepData }: ChatM
               </div>
             )}
             {message.status === "thinking" && (
-              <div className="inline-flex animate-text-gradient bg-gradient-to-r from-[#ACACAC] via-[#363636] to-[#ACACAC] bg-[200%_auto] text-center text-transparent font-medium bg-clip-text mt-2">
+              <div className={`inline-flex ${textStyles.text_animation} text-center font-medium mt-2`}>
                 Thinking...
               </div>
             )}

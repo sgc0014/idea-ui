@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { X } from "lucide-react";
-import styles from "../../styles/ui/chat-table.module.css";
+import styles from "../../styles/ui/chat-content.module.css";
 
 interface ChatStepsSidebarProps {
   agentStepData: {

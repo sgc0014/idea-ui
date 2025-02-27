@@ -113,12 +113,27 @@ export function ChatInput({ onSubmit, cancelRequest, defaultMessage, isSending }
               </Button>
             </div>
           )}
-          <input
-            type="text"
+          <textarea
             placeholder="Ask anything..."
-            className="w-full bg-gray-50 placeholder:text-gray-500 focus:outline-none text-sm sm:text-base"
+            className="w-full bg-gray-50 placeholder:text-gray-500 focus:outline-none text-sm sm:text-base resize-none min-h-[24px] max-h-[100px]"
             value={inputText}
-            onChange={(e) => setInputText(e.target.value)}
+            onChange={(e) => {
+              e.target.style.height = "auto";
+              e.target.style.height = e.target.scrollHeight + "px";
+              setInputText(e.target.value);
+            }}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && !e.shiftKey) {
+                e.preventDefault();
+                if (!isSending && (inputText.trim() || selectedImage)) {
+                  onSubmit(inputText, selectedImage || undefined);
+                  setInputText("");
+                  setSelectedImage(null);
+                  setImagePreview(null);
+                }
+              }
+            }}
+            rows={1}
           />
         </div>
 

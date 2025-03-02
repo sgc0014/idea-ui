@@ -75,7 +75,7 @@ const InputWithLabel = ({
         return (
           <Select required={isRequired} onValueChange={onChange}>
             <SelectTrigger className={className || ""}>
-              <SelectValue placeholder={`Select ${label.toLowerCase()}`} className="text-gray-600 placeholder:text-gray-600" />
+              <SelectValue placeholder={`Select ${label.toLowerCase()}`} className="text-gray-500 placeholder:text-gray-500" />
             </SelectTrigger>
             <SelectContent>
               {options?.map((option) => (
@@ -105,7 +105,7 @@ const InputWithLabel = ({
   return (
     <div className="space-y-2">
       <div className="flex items-center gap-2">
-        <label className="text-sm font-medium flex">
+        <label className="text-sm font-medium text-text flex">
           {label}
           {isRequired && <span className="text-red-500 text-xl ml-0.5 leading-none">*</span>}
         </label>

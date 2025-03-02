@@ -17,7 +17,7 @@ export default function AgentChatLayout({ children }: { children: React.ReactNod
       <ChatSidebar />
 
       <div className="flex-1 h-screen overflow-hidden">
-        <header className="px-6 py-2 border-b border-b-sidebar-border bg-sidebar flex justify-between w-full z-30">
+        <header className="px-6 py-2 border-b border-b-sidebar-border bg-background-first flex justify-between w-full z-30">
           <Breadcrumbs
             routes={[
               {
@@ -35,7 +35,7 @@ export default function AgentChatLayout({ children }: { children: React.ReactNod
           <EditAgentDialog />
         </header>
 
-        <main className="flex flex-col h-[calc(100%-44px)] overflow-hidden bg-white dark:bg-background ">
+        <main className="flex flex-col h-[calc(100%-44px)] overflow-hidden bg-background-second ">
           <div className="px-6 pt-3 pb-16 rounded-xl flex-1 flex flex-col overflow-hidden">{children}</div>
         </main>
       </div>

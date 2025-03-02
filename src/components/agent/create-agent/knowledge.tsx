@@ -2,6 +2,8 @@ import { Input } from "@/components/ui/input";
 import { ExtraSmall, Small } from "@/components/ui/typography";
 import { ChevronRight, FileText, Folder, Search, Upload as UploadIcon, X } from "lucide-react";
 import { useState } from "react";
+import { Label } from "@/components/ui/label";
+import { Button } from "@/components/ui/button";
 
 const INVOICES = [
   { id: "q4-2024", name: "Invoices 2024 - Q4", type: "folder" },
@@ -42,13 +44,13 @@ const KnowledgeBaseForm = () => {
 
       <div className="space-y-4 mt-6">
         <div className="relative">
-          <label className="text-sm">Sources</label>
+          <Label>Sources</Label>
           <div className="relative mt-2">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-6 w-6 text-gray-600" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-6 w-6 text-gray-500" />
             <Input
               type="search"
               placeholder="Search for Sources"
-              className="pl-11 rounded-full bg-white dark:bg-background placeholder:text-sm"
+              className="pl-11 rounded-full bg-background-second placeholder:text-sm"
               value={searchValue}
               onChange={(e) => setSearchValue(e.target.value)}
             />
@@ -57,7 +59,7 @@ const KnowledgeBaseForm = () => {
 
         <div className="overflow-y-auto max-h-[300px] flex-1 space-y-1">
           {filteredInvoices.map((invoice) => (
-            <button key={invoice.id} className="w-full flex items-center justify-between px-4 py-2 hover:bg-gray-100 rounded-md text-sm">
+            <Button variant="ghost" key={invoice.id} className="w-full flex justify-between px-4 py-2 hover:bg-gray-100">
               <div className="flex items-center gap-2">
                 {invoice.type === "folder" ? (
                   <Folder className="h-4 w-4 text-muted-foreground" />
@@ -67,7 +69,7 @@ const KnowledgeBaseForm = () => {
                 <span>{invoice.name}</span>
               </div>
               {invoice.type === "folder" && <ChevronRight className="h-4 w-4 text-muted-foreground" />}
-            </button>
+            </Button>
           ))}
         </div>
 
@@ -162,7 +164,7 @@ function Upload() {
       <Small className="font-medium">Add Source</Small>
 
       <div
-        className={`border-2 border-dashed rounded-lg py-4 px-6 text-center transition-colors cursor-pointer bg-white dark:bg-background  ${
+        className={`border-2 border-dashed rounded-lg py-4 px-6 text-center text-text transition-colors cursor-pointer bg-background-second  ${
           isDragging ? "border-primary bg-gray-200" : ""
         }`}
         onDragEnter={handleDragEnter}

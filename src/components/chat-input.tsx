@@ -1,4 +1,5 @@
 import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
 import { Tooltip } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import { ArrowUp, Mic, Paperclip, Square, X } from "lucide-react";
@@ -93,7 +94,7 @@ export function ChatInput({ onSubmit, cancelRequest, defaultMessage, isSending }
             setImagePreview(null);
           }
         }}
-        className="flex flex-col gap-4"
+        className="flex flex-col gap-2"
       >
         <div className="space-y-2">
           {imagePreview && (
@@ -113,9 +114,9 @@ export function ChatInput({ onSubmit, cancelRequest, defaultMessage, isSending }
               </Button>
             </div>
           )}
-          <textarea
+          <Textarea
             placeholder="Ask anything..."
-            className="w-full bg-gray-50 placeholder:text-gray-500 focus:outline-none text-sm sm:text-base resize-none min-h-[24px] max-h-[100px]"
+            className="w-full bg-gray-50 sm:text-base resize-none min-h-[24px] max-h-[100px] border-none focus-visible:ring-0 focus-visible:ring-offset-0"
             value={inputText}
             onChange={(e) => {
               e.target.style.height = "auto";
@@ -173,7 +174,7 @@ export function ChatInput({ onSubmit, cancelRequest, defaultMessage, isSending }
             <Tooltip
               message={
                 recognitionError ? (
-                  <p className="text-red-500">{recognitionError}</p>
+                  <p className="text-error">{recognitionError}</p>
                 ) : !isSpeechSupported ? (
                   <p>Speech recognition not supported</p>
                 ) : (
@@ -202,7 +203,7 @@ export function ChatInput({ onSubmit, cancelRequest, defaultMessage, isSending }
                   type="button"
                   size="icon"
                   variant="outline"
-                  className="rounded-full bg-white h-8 w-8 flex items-center justify-center hover:text-error"
+                  className="rounded-full bg-white dark:bg-[#0d0d0d] h-8 w-8 flex items-center justify-center hover:text-error"
                   onClick={cancelRequest}
                 >
                   <Square size={16} />
@@ -217,7 +218,7 @@ export function ChatInput({ onSubmit, cancelRequest, defaultMessage, isSending }
                   variant="default"
                   className="rounded-full h-8 w-8 flex items-center justify-center"
                 >
-                  <ArrowUp size={20} className="text-background" />
+                  <ArrowUp size={20} className="text-background-second" />
                 </Button>
               </Tooltip>
             )}

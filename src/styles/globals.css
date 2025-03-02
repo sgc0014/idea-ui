@@ -8,8 +8,6 @@ body {
 
 @layer base {
   :root {
-    --card: 0 0% 100%;
-    --card-foreground: 240 10% 3.9%;
     --popover: 0 0% 100%;
     --popover-foreground: 240 10% 3.9%;
     --muted: 240 4.8% 95.9%;
@@ -29,31 +27,39 @@ body {
     --radius: 0.5rem;
 
     /* Main Colors */
-    --primary: 247 28% 23%;
-    --primary-foreground: 0 0% 98%;
-    --secondary: 247 36% 29%;
-    --secondary-foreground: 0 0% 9%;
-
-    --brand-primary: 247 28% 23%;
-    --brand-secondary: 247 36% 29%;
-    --brand-tertiary: 247 12% 29%;
-
+    --brand-primary: 236 84% 57%;
+    --brand-secondary: 195 99% 55%;
+    --brand-tertiary: 226 100% 61%;
+    
     --background: 210 20% 98%;
+    --background-first: 240 6% 98%;
+    --background-second: 0 0% 100%;
     --foreground: 0 0% 0%;
+    
+    --background-hover: 225 13% 94%;
+    --background-active: 236, 84%,57%, 20%;
+    --primary: 236 84% 57%;
+    --primary-lighter: 236 84% 64%;
+    --primary-foreground: 0 0% 98%;
+    --secondary: 195 99% 55%;
+    --secondary20: 236 84% 57% 20%;
+    --secondary-foreground: 0 0% 98%;
+    --tertiary: 226 100% 61%;
+    --text: 0 0% 0%;
 
     --success: 160 84% 39%;
     --error: 0 72% 51%;
+    
     /* Gray Scale */
     --gray-50: 210 20% 98%;
-    --gray-100: 220 14% 96%;
-    --gray-200: 220 13% 91%;
+    --gray-100: 225 13% 94%;
+    --gray-200: 240 6% 90%;
     --gray-300: 216 12% 84%;
     --gray-400: 218 11% 65%;
     --gray-500: 220 9% 46%;
-    --gray-600: 216 6% 40%;
     --gray-700: 217 19% 27%;
-    --gray-800: 216 6% 24%;
     --gray-900: 221 39% 11%;
+    
     --sidebar-background: 210 20% 98%;
     --sidebar-foreground: 240 5.3% 26.1%;
     --sidebar-primary: 240 5.9% 10%;
@@ -64,8 +70,6 @@ body {
     --sidebar-ring: 217.2 91.2% 59.8%;
   }
   .dark {
-    --card: 240 10% 3.9%;
-    --card-foreground: 0 0% 98%;
     --popover: 240 10% 3.9%;
     --popover-foreground: 0 0% 98%;
     --muted: 240 3.7% 15.9%;
@@ -84,34 +88,39 @@ body {
     --chart-5: 340 75% 55%;
 
     /* Main Colors */
-    --brand-primary: 258 100% 82%;
-    --brand-secondary: 258 68% 73%;
-    --brand-tertiary: 258 22% 85%;
+    --brand-primary: 195 99% 55%;
+    --brand-secondary: 236 84% 57%;
+    --brand-tertiary: 226 100% 61%;
 
-    --background: 0 0% 11%;
-    --foreground: 0 0% 98%;
-
-    --primary: 258 100% 82%;
-    --primary-foreground: 0 0% 9%;
-    --secondary: 0 0% 14.9%;
+    --background: 0 0% 9%;
+    --background-first: 0 0% 9%;
+    --background-second: 0 0% 11%;
+    --foreground: 0 0% 11%;
+    
+    --background-hover: 216 6% 16%;
+    --background-active: 236, 84%, 57%, 20%;
+    --primary: 195 99% 55%;
+    --primary-darker: 195 99% 47%;
+    --primary-foreground: 0 0% 11%;
+    --secondary: 236 84% 57%;
+    --secondary20: 236 84% 57% 20%;
     --secondary-foreground: 0 0% 98%;
-    --secondary20: 258 68% 73% 20%;
-    --tertiary: 258 22% 85%;
+    --tertiary: 226 100% 61%;
+    --text: 0 0% 100%;
 
     --success: 160 84% 39%;
     --error: 0 72% 51%;
 
     /* Dark mode gray scale - inverted from light mode */
-    --gray-900: 210 20% 98%;
-    --gray-800: 220 14% 96%;
-    --gray-700: 220 13% 91%;
-    --gray-600: 216 12% 84%;
-    --gray-500: 218 11% 65%;
-    --gray-400: 220 9% 46%;
+    --gray-900: 220 13% 91%;
+    --gray-700: 216 12% 84%;
+    --gray-500: 216 6% 64%;
+    --gray-400: 216 6% 48%;
     --gray-300: 216 6% 40%;
-    --gray-200: 217 19% 27%;
+    --gray-200: 216 6% 32%;
     --gray-100: 216 6% 24%;
     --gray-50: 216 6% 16%;
+    
     --sidebar-background: 0 0% 9%;
     --sidebar-foreground: 240 4.8% 95.9%;
     --sidebar-primary: 224.3 76.3% 48%;
@@ -136,18 +145,9 @@ body {
 
 @layer base {
   * {
-    @apply border-border;
-  }
-  body {
-    @apply bg-background text-foreground;
-  }
-}
-
-@layer base {
-  * {
     @apply border-border outline-ring/50;
   }
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background-second text-foreground;
   }
 }

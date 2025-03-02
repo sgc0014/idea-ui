@@ -8,6 +8,7 @@ import { useForgotPassword } from "@/hooks/data-fetching/useForgotPassword";
 import { useRouter } from "next/router";
 import { cn } from "@/lib/utils";
 import MainWrapper from "@/components/ui/auth/main-wrapper";
+import { Label } from "@/components/ui/label";
 
 export default function ForgotPassword() {
   const { mutate: forgotPassword, isPending } = useForgotPassword();
@@ -43,8 +44,8 @@ export default function ForgotPassword() {
   return (
     <MainWrapper>
       <div className="text-center space-y-2">
-        <H3>Forget your password?</H3>
-        <Small className="text-gray-800">
+        <H3>Forgot your password?</H3>
+        <Small className="text-gray-700">
           Enter your email address, and we&apos;ll help you in resetting your
           password
         </Small>
@@ -52,7 +53,7 @@ export default function ForgotPassword() {
 
       <form onSubmit={handleFormSubmission} className="space-y-6">
         <div className="space-y-2">
-          <label className="text-sm">Email</label>
+          <Label>Email</Label>
           <Input
             type="email"
             name="email"
@@ -70,7 +71,7 @@ export default function ForgotPassword() {
         <Link
           type="button"
           href={"/auth/login"}
-          className="flex items-center justify-center gap-2"
+          className="flex items-center justify-center gap-2 text-text"
         >
           <ArrowLeft className="h-4 w-4" />
           Back to Sign In

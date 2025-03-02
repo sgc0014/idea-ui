@@ -32,7 +32,7 @@ const CustomDrawer = ({ isOpen, onClose, children, showOverlay = false, position
             animate={{ x: 0 }}
             exit={{ x: position === "right" ? "100%" : "-100%" }}
             transition={{ type: "spring", damping: 30, stiffness: 300 }}
-            className={cn("fixed top-0 h-full bg-white dark:bg-[#1d1d1d] shadow-lg z-50", position === "right" ? "right-0" : "left-0")}
+            className={cn("fixed top-0 h-full bg-background-second shadow-lg z-50", position === "right" ? "right-0" : "left-0")}
             style={{ width }}
           >
             {children}

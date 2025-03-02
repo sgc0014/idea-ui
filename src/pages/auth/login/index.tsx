@@ -2,7 +2,7 @@
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { H3, Small } from "@/components/ui/typography";
+import { Base } from "@/components/ui/typography";
 import { useGetSSORedirectUrl, useLogin } from "@/hooks/data-fetching/useAuth";
 import { toast } from "@/hooks/use-toast";
 import Cookies from "js-cookie";
@@ -12,6 +12,10 @@ import { useRouter } from "next/router";
 import React, { useState } from "react";
 import MainWrapper from "@/components/ui/auth/main-wrapper";
 import EyePasswordComponent from "@/components/ui/eyePasswordComponent";
+import LoginPageLogoDark from "../../../../public/images/loginPageLogoDark";
+import LoginPageLogoLight from "../../../../public/images/loginPageLogoLight";
+import { useTheme } from "next-themes";
+import { Label } from "@/components/ui/label";
 
 export default function Login() {
   const [showPassword, setShowPassword] = useState(false);
@@ -20,6 +24,8 @@ export default function Login() {
   const { mutate: login, isPending } = useLogin();
   const getSSOUrl = useGetSSORedirectUrl();
   const router = useRouter();
+  const { theme } = useTheme();
+
   const handleSSOLogin = (provider: "google" | "microsoft") => {
     setSsoLoading(provider);
   };
@@ -54,43 +60,46 @@ export default function Login() {
   };
 
   return (
-    <MainWrapper isLoginPage={true}>
-      <div className="text-center space-y-2">
-        <H3>IdeaBoxAI</H3>
-        <Small className="text-gray-800">Login or register with your email</Small>
+    <MainWrapper hasLogo={false}>
+      <div className="flex flex-col items-center text-center space-y-2">
+        {theme === "light"
+          ?(<LoginPageLogoLight/>)
+          :(<LoginPageLogoDark/>)
+        }
+        <Base className="text-gray-400 dark:text-gray-700">Login or register with your email</Base>
       </div>
       <form onSubmit={handleLogin} className="space-y-4">
         <div className="space-y-2">
-          <label className="text-sm">Email</label>
-          <Input type="email" placeholder="Please enter your email" className="bg-transparent" name="email" />
+          <Label>Email</Label>
+          <Input type="email" placeholder="Please enter your email" name="email" className="bg-background-second"/>
         </div>
 
         <div className="space-y-2">
-          <label className="text-sm">Password</label>
+          <Label>Password</Label>
           <div className="relative">
-            <Input type={showPassword ? "text" : "password"} placeholder="Please enter your password" className="bg-transparent" name="password" />
+            <Input type={showPassword ? "text" : "password"} placeholder="Please enter your password" className="bg-background-second" name="password" />
             <EyePasswordComponent showPassword={showPassword} clickHandler={() => setShowPassword(!showPassword)} />
           </div>
         </div>
 
         <div className="text-right">
-          <button type="button" className="text-sm">
+          <button type="button" className="text-sm text-text">
             <Link className="hover:underline" href="/auth/forgot-password">
               Forget Password?
             </Link>
           </button>
         </div>
 
-        <Button className="w-full" type="submit" isLoading={isPending}>
+        <Button variant="gradient" className="w-full" type="submit" isLoading={isPending}>
           Sign In
         </Button>
 
         <div className="relative">
           <div className="absolute inset-0 flex items-center">
-            <span className="w-full border-t border-gray-300 dark:border-gray-600" />
+            <span className="w-full border-t border-gray-300" />
           </div>
           <div className="relative flex justify-center text-xs">
-            <span className="bg-white/90 dark:bg-[#131929] px-2 text-gray-500 dark:text-gray-600">Or</span>
+            <span className="bg-background-second dark:bg-background-first px-6 text-gray-400">Or</span>
           </div>
         </div>
 

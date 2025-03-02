@@ -13,6 +13,7 @@ import ToolsForm from "@/components/agent/create-agent/tools";
 import { decode_auth_token } from "@/utilities/decode_auth_token";
 import { useRouter } from "next/router";
 import { ReactElement, useEffect, useState } from "react";
+import CreateAgentSvg from "../../../../../public/images/createAgentSvg";
 
 export default function AgentPage() {
   const router = useRouter();
@@ -67,7 +68,7 @@ export default function AgentPage() {
   return (
     <div className="flex-1 h-screen overflow-hidden">
       <div className="w-full">
-        <header className="px-6 py-2 border-b border-b-sidebar-border bg-sidebar flex justify-between w-full z-30">
+        <header className="px-6 py-2 border-b border-b-sidebar-border bg-background-first flex justify-between w-full z-30">
           <Breadcrumbs
             routes={[
               {
@@ -98,7 +99,7 @@ export default function AgentPage() {
 
       <div className="flex h-full">
         {/* Left side */}
-        <div className="flex-1 min-w-0 flex flex-col pb-20 px-4 bg-white dark:bg-background ">
+        <div className="flex-1 min-w-0 flex flex-col pb-20 px-4 bg-background-second">
           <div className={"p-4 flex items-center flex-1"}>
             <div className="max-w-3xl mx-auto w-full">
               <div className="p-5 px-0 flex flex-col gap-7">
@@ -122,9 +123,12 @@ export default function AgentPage() {
         </div>
 
         {/* Right side */}
-        <div className="flex-1 border-l border-l-sidebar-border overflow-y-auto ">
+        <div className="flex-1 border-l border-l-sidebar-border overflow-y-auto bg-background-first">
           <div className="p-4 pb-20 space-y-6">
-            <Button className="w-full">⚡ Upgrade to Automation</Button>
+            <Button className="w-full">
+              <CreateAgentSvg />
+              Upgrade to Automation
+            </Button>
 
             <Tabs value={activeTab} onValueChange={setActiveTab}>
               <TabsList className="w-full justify-start h-auto p-0 bg-transparent gap-6">

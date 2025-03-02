@@ -7,10 +7,10 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Agent } from "@/hooks/data-fetching/useAgent";
 import { Avatar } from "@radix-ui/react-avatar";
-import Image from "next/image";
 import Link from "next/link";
 import { Small } from "../ui/typography";
 import { cn } from "@/lib/utils";
+import AgentSvg from "../../../public/images/agentSvg";
 
 export const columns: ColumnDef<Agent>[] = [
   {
@@ -35,7 +35,7 @@ export const columns: ColumnDef<Agent>[] = [
     accessorKey: "name",
     header: ({ column }) => {
       return (
-        <Button className="pl-0" variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}>
+        <Button className="pl-0 text-gray-900" variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}>
           Agent Name
           <ArrowUpDown className="ml-2 h-4 w-4" />
         </Button>
@@ -44,10 +44,9 @@ export const columns: ColumnDef<Agent>[] = [
     cell: ({ row }) => {
       return (
         <div className="flex items-center gap-3">
-          <Image src={row?.original.agent_icon_uri || ""} alt="Agent Icon" width={24} height={24} />
-
+          <AgentSvg width={16} height={16} />
           <Link href={`/dashboard/agents/${row.original.id}/chat`}>
-            <span className="font-medium hover:underline">{row.getValue("name")}</span>
+            <span className="font-medium hover:underline text-gray-900">{row.getValue("name")}</span>
           </Link>
         </div>
       );
@@ -55,14 +54,16 @@ export const columns: ColumnDef<Agent>[] = [
   },
   {
     accessorKey: "description",
-    header: "Description",
-    cell: ({ row }) => <div className="text-sm text-muted-foreground max-w-[300px] truncate">{row.getValue("description")}</div>
+    header: () => {
+      return <span className="text-gray-900">Description</span>
+    },
+    cell: ({ row }) => <div className="text-sm text-gray-900 max-w-[300px] truncate">{row.getValue("description")}</div>
   },
   {
     accessorKey: "updated_on",
     header: ({ column }) => {
       return (
-        <Button variant="ghost" className="pl-0" onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}>
+        <Button variant="ghost" className="pl-0 text-gray-900" onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}>
           Last Modified
           <ArrowUpDown className="ml-2 h-4 w-4" />
         </Button>
@@ -71,7 +72,7 @@ export const columns: ColumnDef<Agent>[] = [
     cell: ({ row }) => {
       const date = new Date(row.getValue("updated_on"));
       return (
-        <div className="text-sm text-muted-foreground">
+        <div className="text-sm text-gray-900">
           {date.toLocaleDateString("en-US", {
             year: "numeric",
             month: "short",
@@ -86,12 +87,14 @@ export const columns: ColumnDef<Agent>[] = [
   },
   {
     accessorKey: "created_by_display_name",
-    header: "Created By",
+    header: () => {
+      return <span className="text-gray-900">Created By</span>
+    },
     cell: ({ row }) => {
       return (
         <div className="flex items-center justify-start gap-2">
           <Avatar className="h-4 w-4 rounded-full bg-primary"></Avatar>
-          <Small className="truncate">{row.getValue("created_by_display_name") || "User"}</Small>
+          <Small className="truncate text-gray-900">{row.getValue("created_by_display_name") || "User"}</Small>
         </div>
       );
     }

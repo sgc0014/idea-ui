@@ -15,7 +15,7 @@ const CubesBgComponent = () => {
   const CubesBgBottomLightSvg = dynamicImport("cubesBgBottomLightSvg");
 
   const topClasses: string = "absolute -top-36 -left-6";
-  const bottomClasses: string = "absolute -bottom-48 -right-12";
+  const bottomClasses: string = "absolute -bottom-56 -right-12";
 
   const { theme } = useTheme();
   return (

@@ -15,20 +15,32 @@ export default {
           }
         }
       },
+      backgroundImage: {
+        'gradient': 'linear-gradient(90deg, hsl(236 84% 57%), hsl(195 99% 55%))',
+      },
       colors: {
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
         ring: "hsl(var(--ring))",
-        background: "hsl(var(--background))",
         foreground: "hsl(var(--foreground))",
+        text: "hsl(var(--text))",
         brand: {
           primary: "hsl(var(--brand-primary))",
           secondary: "hsl(var(--brand-secondary))",
           tertiary: "hsl(var(--brand-tertiary))"
         },
+        background:{
+          DEFAULT: "hsl(var(--background))",
+          first: "hsl(var(--background-first))",
+          second: "hsl(var(--background-second))",
+          active: "hsla(var(--background-active))",
+          hover: "hsla(var(--background-hover))",
+        },
         primary: {
           DEFAULT: "hsl(var(--primary))",
-          foreground: "hsl(var(--primary-foreground))"
+          foreground: "hsl(var(--primary-foreground))",
+          lighter: "hsl(var(--primary-lighter))",
+          darker: "hsl(var(--primary-darker))",
         },
         secondary: {
           DEFAULT: "hsl(var(--secondary))",
@@ -52,10 +64,6 @@ export default {
           DEFAULT: "hsl(var(--popover))",
           foreground: "hsl(var(--popover-foreground))"
         },
-        card: {
-          DEFAULT: "hsl(var(--card))",
-          foreground: "hsl(var(--card-foreground))"
-        },
         gray: {
           "50": "hsl(var(--gray-50))",
           "100": "hsl(var(--gray-100))",
@@ -63,9 +71,7 @@ export default {
           "300": "hsl(var(--gray-300))",
           "400": "hsl(var(--gray-400))",
           "500": "hsl(var(--gray-500))",
-          "600": "hsl(var(--gray-600))",
           "700": "hsl(var(--gray-700))",
-          "800": "hsl(var(--gray-800))",
           "900": "hsl(var(--gray-900))"
         },
         chart: {

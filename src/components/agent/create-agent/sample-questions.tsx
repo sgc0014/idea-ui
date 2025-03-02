@@ -4,6 +4,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { ExtraSmall, Small } from "@/components/ui/typography";
 import { Minus, Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
+import {Label} from "@/components/ui/label";
 
 interface Question {
   id: string;
@@ -53,19 +54,20 @@ const SampleQuestions = ({ onQuestionsChange }: SampleQuestionsProps) => {
       </Button>
 
       {showForm && (
-        <div className="border rounded-lg p-4 space-y-4 bg-white dark:bg-background">
+        <div className="border rounded-lg p-4 space-y-4 bg-background-second">
           <div className="space-y-2">
-            <label className="text-sm font-medium">Question Title</label>
-            <Input placeholder="Question" value={title} onChange={(e) => setTitle(e.target.value)} className="bg-transparent" />
+            <Label>Question Title</Label>
+            <Input placeholder="Question" value={title} onChange={(e) => setTitle(e.target.value)}
+                   className="bg-transparent" />
           </div>
 
           <div className="space-y-2">
-            <label className="text-sm font-medium">Question ({content.length}/1000)</label>
+            <Label>Question ({content.length}/1000)</Label>
             <Textarea
               placeholder="Write your question sample"
               value={content}
               onChange={(e) => setContent(e.target.value)}
-              className="w-full min-h-[100px] p-2 rounded-md border border-input bg-transparent "
+              className="min-h-[100px] p-2"
               maxLength={1000}
             />
           </div>

@@ -25,6 +25,7 @@ import { decode_auth_token } from "@/utilities/decode_auth_token";
 import { useTheme } from "next-themes";
 import Link from "next/link";
 import { useRouter } from "next/router";
+import AgentLogoSvg from "../../public/images/agentLogoSvg";
 import AgentSvg from "../../public/images/agentSvg";
 import { Avatar } from "./ui/avatar";
 import { Skeleton } from "./ui/skeleton";
@@ -70,10 +71,10 @@ export function SidebarComponent({ ...props }: React.ComponentProps<typeof Sideb
               <Box>
                 <Link href="/dashboard/agents">
                   <div className="flex items-center gap-2">
-                    <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center text-white">I</div>
+                    <AgentLogoSvg />
                     <div>
                       <h2 className="font-semibold">IdeaboxAI</h2>
-                      <p className="text-sm text-gray-600">Enterprise</p>
+                      <p className="text-sm text-gray-500">Enterprise</p>
                     </div>
                   </div>
                 </Link>
@@ -105,7 +106,7 @@ export function SidebarComponent({ ...props }: React.ComponentProps<typeof Sideb
         <SidebarMenu>
           <SidebarMenuItem className={cn(state === "collapsed" && "flex items-center justify-center")}>
             <Link href={`/dashboard/agents`}>
-              <Tooltip side="right" message={<Small>Agents</Small>} render={state === "collapsed"}>
+              <Tooltip side="right" message={<p>Agents</p>} render={state === "collapsed"}>
                 <SidebarMenuButton
                   // onClick={() => {
                   //   if (state === "collapsed") {
@@ -116,10 +117,10 @@ export function SidebarComponent({ ...props }: React.ComponentProps<typeof Sideb
                   // }}
                   className={cn(
                     "h-9 p-2 rounded-md justify-start items-center gap-2 inline-flex overflow-hidden",
-                    isAgentsActive && "bg-gray-300 hover:bg-gray-300 dark:bg-primary/30 hover:dark:bg-primary/40"
+                    isAgentsActive && "bg-background-active"
                   )}
                 >
-                  <AgentSvg />
+                  <AgentSvg isActive={isAgentsActive} />
                   <Small>Agents</Small>
                   {/* <ChevronDown className={`ml-auto transition-transform duration-200 ${isAgentsExpanded ? "rotate-180" : ""}`} /> */}
                 </SidebarMenuButton>

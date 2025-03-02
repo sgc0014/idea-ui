@@ -12,13 +12,14 @@ interface ChatStepsSidebarProps {
 
 const ChatStepsSidebar = ({ agentStepData, setAgentStepData }: ChatStepsSidebarProps) => {
   return (
-    <div className="border border-gray-300 rounded-xl mt-4 overflow-hidden p-2 w-[570px]">
+    <div className="border border-gray-300 text-text rounded-xl mt-4 overflow-hidden p-2 w-[570px]">
       <div className="flex justify-between mb-3">
         <strong className="break-words overflow-hidden">{agentStepData?.name}</strong>
         <Button
+          size="icon"
           variant="ghost"
           onClick={() => setAgentStepData({ name: "", output: "" })}
-          className="h-4 w-4 hover:bg-transparent text-gray-600 mt-1"
+          className="h-2 w-2 p-2 opacity-70 hover:opacity-100 rounded-sm hover:bg-transparent mt-1 focus:ring-2 focus:ring-primary focus:ring-offset-2"
         >
           <X />
         </Button>

@@ -7,6 +7,7 @@ import { Agent } from "@/hooks/data-fetching/useAgent";
 import { Pencil, Upload } from "lucide-react";
 import { useRef, useState } from "react";
 import AgentSvg from "../../../../public/images/agentSvg";
+import { Label } from "@/components/ui/label"
 
 const GeneralAgentForm = ({ agent, handleInputChange }: { agent?: Partial<Agent>; handleInputChange: (field: string, value: string) => void }) => {
   return (
@@ -15,14 +16,14 @@ const GeneralAgentForm = ({ agent, handleInputChange }: { agent?: Partial<Agent>
 
       <div className="space-y-4 mt-6">
         <div className="space-y-2">
-          <label className="text-sm">Avatar</label>
+          <Label>Avatar</Label>
           <AvatarUpload />
         </div>
 
         <div className="space-y-2">
-          <label className="text-sm">Name</label>
+          <Label>Name</Label>
           <Input
-            className="bg-white dark:bg-background"
+            className="bg-background-second"
             placeholder="New Agent"
             value={agent?.name}
             onChange={(e) => handleInputChange("name", e.target.value)}
@@ -30,16 +31,16 @@ const GeneralAgentForm = ({ agent, handleInputChange }: { agent?: Partial<Agent>
         </div>
 
         <div className="space-y-2">
-          <label className="text-sm">Language Model</label>
+          <Label>Language Model</Label>
           <Select defaultValue={agent?.language_model || ""} onValueChange={(value) => handleInputChange("languageModel", value)}>
-            <SelectTrigger className="bg-white dark:bg-background">
+            <SelectTrigger>
               <SelectValue placeholder="Select a language model" />
             </SelectTrigger>
-            <SelectContent className="bg-white dark:bg-background">
-              <SelectItem className="bg-white dark:bg-background" value="gpt4">
+            <SelectContent className="bg-background-second">
+              <SelectItem value="gpt4">
                 GPT-4
               </SelectItem>
-              <SelectItem className="bg-white dark:bg-background" value="gpt35">
+              <SelectItem value="gpt35">
                 GPT-3.5
               </SelectItem>
             </SelectContent>
@@ -47,20 +48,20 @@ const GeneralAgentForm = ({ agent, handleInputChange }: { agent?: Partial<Agent>
         </div>
 
         <div className="space-y-2">
-          <label className="text-sm">Agent Description</label>
+          <Label>Agent Description</Label>
           <Textarea
             placeholder="Describe the purpose and capabilities of your agent..."
-            className="min-h-[100px] bg-white dark:bg-background"
+            className="min-h-[100px]"
             value={agent?.description}
             onChange={(e) => handleInputChange("description", e.target.value)}
           />
         </div>
 
         <div className="space-y-2">
-          <label className="text-sm">Agent Instruction</label>
+          <Label>Agent Instruction</Label>
           <Textarea
             placeholder="Guide your agent..."
-            className="min-h-[100px] bg-white dark:bg-background"
+            className="min-h-[100px]"
             value={agent?.instruction}
             onChange={(e) => handleInputChange("instruction", e.target.value)}
           />
@@ -124,7 +125,7 @@ function AvatarUpload() {
             // eslint-disable-next-line @next/next/no-img-element
             <img src={selectedImage} alt="Agent avatar" className="w-10 h-10 rounded-full object-cover" />
           ) : (
-            <AgentSvg className="w-10 h-10" />
+            <AgentSvg width={40} height={40} />
           )}
           <div className="absolute inset-0 flex items-center justify-center bg-black/40 rounded-full opacity-0 group-hover:opacity-100 transition-opacity">
             <Pencil className="w-5 h-5 text-white" />

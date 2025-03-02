@@ -84,11 +84,11 @@ export function DataTable<TData extends Agent, TValue>({
     <div>
       <div className="flex justify-between">
           <div className="relative w-full max-w-xl">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-6 w-6 text-gray-600"/>
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-6 w-6 text-text"/>
             <Input
               type="search"
               placeholder={searchPlaceholder}
-              className="pl-11 rounded-full bg-white dark:bg-background placeholder:text-sm"
+              className="pl-11 rounded-full bg-transparent placeholder:text-sm"
               value={globalFilter ?? ""}
               onChange={(e) => setGlobalFilter(e.target.value)}
             />
@@ -119,7 +119,10 @@ export function DataTable<TData extends Agent, TValue>({
         <Table className="border-b">
           <TableHeader>
             {table.getHeaderGroups().map((headerGroup) => (
-              <TableRow className="group" key={headerGroup.id}>
+              <TableRow className="group"
+                        key={headerGroup.id}
+                        data-state={table.getIsAllPageRowsSelected() && "selectedAll"}>
+
                 {headerGroup.headers.map((header) => (
                   <TableHead key={header.id}>
                     {header.isPlaceholder ? null : flexRender(header.column.columnDef.header, header.getContext())}
@@ -141,7 +144,8 @@ export function DataTable<TData extends Agent, TValue>({
               ))
             ) : table.getRowModel().rows?.length ? (
               table.getRowModel().rows.map((row) => (
-                <TableRow className="group" key={row.id} data-state={row.getIsSelected() && "selected"}>
+                <TableRow className="group"
+                  key={row.id} data-state={row.getIsSelected() && "selected"}>
                   {row.getVisibleCells().map((cell) => (
                     <TableCell key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</TableCell>
                   ))}
@@ -159,7 +163,7 @@ export function DataTable<TData extends Agent, TValue>({
       </div>
       <div className="flex items-center justify-end space-x-2 py-4">
         <Button
-          className="text-gray-400 hover:bg-transparent"
+          className="hover:bg-transparent"
           variant="ghost"
           size="sm"
           onClick={() => table.previousPage()}
@@ -168,9 +172,9 @@ export function DataTable<TData extends Agent, TValue>({
           <ChevronLeft />
           Previous
         </Button>
-        <div className="border border-input bg-background py-1 px-3 rounded">{table.getPageCount()}</div>
+        <div className="border border-input bg-background-first py-1 px-3.5 rounded text-text">{table.getPageCount()}</div>
         <Button
-          className="text-gray-400 hover:bg-transparent"
+          className="hover:bg-transparent"
           variant="ghost"
           size="sm"
           onClick={() => table.nextPage()}

@@ -54,7 +54,7 @@ export default function SSO() {
 
   return (
     <div className="h-screen w-screen flex items-center justify-center">
-      <Loader2 className="animate-spin size-12" />
+      <Loader2 className="animate-spin size-12 text-text" />
     </div>
   );
 }

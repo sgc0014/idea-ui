@@ -7,7 +7,7 @@ import {
   DropdownMenuTrigger
 } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
-import { MoreHorizontal } from "lucide-react";
+import { MoreVertical, Settings2, Trash2 } from "lucide-react";
 import {useToast} from "@/hooks/use-toast";
 import { Agent, useDeleteAgent } from "@/hooks/data-fetching/useAgent";
 import { Row } from "@tanstack/table-core";
@@ -56,15 +56,17 @@ const ActionsCell = ({row}: {row: Row<Agent>})  => {
                 className={cn("h-8 w-8 p-0 opacity-0 group-hover:opacity-100", row.getIsSelected() && "opacity-100")}
         >
           <span className="sr-only">Open menu</span>
-          <MoreHorizontal className="h-4 w-4"/>
+          <MoreVertical className="h-4 w-4 text-text"/>
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-[160px]">
         <DropdownMenuItem onClick={handleEdit} className="gap-2">
+          <Settings2/>
           <span>Edit</span>
         </DropdownMenuItem>
         <DropdownMenuSeparator/>
         <DropdownMenuItem onClick={handleDelete} className="text-destructive gap-2">
+          <Trash2/>
           <span>Delete</span>
         </DropdownMenuItem>
       </DropdownMenuContent>

@@ -14,7 +14,7 @@ export const H1 = createComponent<HTMLHeadingElement>("h1", "scroll-m-20 text-4x
 
 export const H2 = createComponent<HTMLHeadingElement>("h2", "scroll-m-20 border-b py-2 text-3xl font-semibold tracking-tight first:mt-0", "H2");
 
-export const H3 = createComponent<HTMLHeadingElement>("h3", "scroll-m-20 text-2xl font-semibold tracking-tight", "H3");
+export const H3 = createComponent<HTMLHeadingElement>("h3", "scroll-m-20 text-2xl font-semibold tracking-tight text-text", "H3");
 
 export const H4 = createComponent<HTMLHeadingElement>("h4", "scroll-m-20 text-xl font-semibold tracking-tight", "H4");
 
@@ -22,13 +22,13 @@ export const Lead = createComponent<HTMLParagraphElement>("p", "text-xl text-mut
 
 export const P = createComponent<HTMLParagraphElement>("p", "leading-7 [&:not(:first-child)]:mt-6", "P");
 
-export const Large = createComponent<HTMLDivElement>("div", "text-lg font-semibold", "Large");
+export const Large = createComponent<HTMLDivElement>("div", "text-lg font-semibold text-text", "Large");
 
 export const Base = createComponent<HTMLParagraphElement>("p", "text-base font-normal leading-tight", "Small");
 
-export const Small = createComponent<HTMLParagraphElement>("p", "text-sm font-normal leading-tight", "Small");
+export const Small = createComponent<HTMLParagraphElement>("p", "text-sm font-normal leading-tight text-text", "Small");
 
-export const ExtraSmall = createComponent<HTMLParagraphElement>("p", "text-gray-600 text-xs font-medium leading-none", "Small");
+export const ExtraSmall = createComponent<HTMLParagraphElement>("p", "text-gray-500 text-xs font-medium leading-none", "Small");
 
 export const Muted = createComponent<HTMLSpanElement>("span", "text-sm text-muted-foreground", "Muted");
 

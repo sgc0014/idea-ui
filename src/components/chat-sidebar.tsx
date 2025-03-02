@@ -18,7 +18,7 @@ import { ExtraSmall, Small } from "@/components/ui/typography";
 import { useGetAgent } from "@/hooks/data-fetching/useAgent";
 import { useCreateSession, useDeleteSession, useGetSessions, useUpdateSession } from "@/hooks/data-fetching/useSession";
 import { cn } from "@/lib/utils";
-import { MessageCirclePlus, MoreVertical, Pencil, Search, Trash } from "lucide-react";
+import {MessageCirclePlus, MoreHorizontal, MoreVertical, Pencil, Search, Trash} from "lucide-react";
 import { Inter } from "next/font/google";
 import Link from "next/link";
 import { useRouter } from "next/router";
@@ -26,6 +26,7 @@ import * as React from "react";
 import ChatSvg from "../../public/images/chatSvg";
 import { Skeleton } from "./ui/skeleton";
 import { Tooltip } from "./ui/tooltip";
+import { VisuallyHidden } from "@radix-ui/react-visually-hidden";
 
 const inter = Inter({ subsets: ["latin"] });
 
@@ -208,7 +209,7 @@ function SidebarComponent({ ...props }: React.ComponentProps<typeof Sidebar>) {
             <SidebarMenuItem className={cn(isCollapsed && "flex items-center justify-center")}>
               {isCollapsed && (
                 <Tooltip side="right" message={<p>Expand</p>}>
-                  <SidebarTrigger />
+                  <SidebarTrigger className="mt-0.5"/>
                 </Tooltip>
               )}
             </SidebarMenuItem>
@@ -227,12 +228,13 @@ function SidebarComponent({ ...props }: React.ComponentProps<typeof Sidebar>) {
                       </DialogTrigger>
                     </Tooltip>
 
-                    <DialogContent className={`${inter.className} max-w-full p-0 pt-1 pb-1 h-96`} style={{ width: "715px" }}>
+                    <DialogContent className={`${inter.className} max-w-full p-0 h-96 overflow-hidden`} style={{ width: "715px" }}>
+                      <VisuallyHidden><DialogTitle/></VisuallyHidden>
                       <Input
                         placeholder="Search history..."
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
-                        className="max-w-full min-h-14 p-2 border-0 border-b border-b-input rounded-none rounded-t-md focus-visible:outline-0 focus-visible:ring-0 focus-visible:ring-offset-0"
+                        className="max-w-full min-h-14 p-2 border-0 border-b border-b-input rounded-none focus-visible:outline-0 focus-visible:ring-0 focus-visible:ring-offset-0"
                       />
                       <div className="pl-2 overflow-y-auto scrollbar-thin scrollbar-thumb-rounded-full scrollbar-track-rounded-full scrollbar-thumb-gray-300 scrollbar-track-background">
                         <SearchList
@@ -315,7 +317,7 @@ function SidebarComponent({ ...props }: React.ComponentProps<typeof Sidebar>) {
           <DialogHeader>
             <DialogTitle>Delete Chat?</DialogTitle>
           </DialogHeader>
-          <p>This will permanently delete the chat and cannot be recovered.</p>
+          <p className="text-text">This will permanently delete the chat and cannot be recovered.</p>
           <DialogFooter>
             <Button variant="outline" onClick={() => setDeleteDialogOpen(false)} disabled={isDeletingSession}>
               Cancel
@@ -389,7 +391,7 @@ function ChatList({
                     className={cn(
                       "w-full justify-between rounded-lg py-1 mb-1 gap-0",
                       (sessionId === chat.id || chat.id.startsWith("temp-")) &&
-                        "bg-gray-300 hover:bg-gray-300 dark:bg-primary/30 hover:dark:bg-primary/40"
+                        "bg-background-active"
                     )}
                     onMouseEnter={() => setHoveredChatId(chat.id)}
                     onMouseLeave={() => setHoveredChatId(null)}
@@ -402,12 +404,12 @@ function ChatList({
                           <Button
                             size="icon"
                             variant="ghost"
-                            className="h-6 w-6 rounded-full flex-shrink-0"
+                            className="h-6 w-6 rounded-full flex-shrink-0 hover:text-primary"
                             style={{
                               visibility: hoveredChatId === chat.id ? "visible" : "hidden"
                             }}
                           >
-                            <MoreVertical className="h-4 w-4" />
+                            <MoreHorizontal className="h-4 w-4" />
                           </Button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent>
@@ -484,7 +486,7 @@ function SearchList({
       {Object.entries(filteredGroupedChats).map(([group, groupChats]) => (
         <div key={group}>
           <div className="mb-2">
-            <ExtraSmall className="pl-3">{group}</ExtraSmall>
+            <ExtraSmall className="pl-3 text-text">{group}</ExtraSmall>
           </div>
           <div className="relative">
             <div className="space-y-1">

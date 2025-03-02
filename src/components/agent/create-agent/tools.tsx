@@ -3,11 +3,12 @@ import CustomDrawer from "@/components/ui/custom-drawer";
 import { Input } from "@/components/ui/input";
 import InputWithLabel from "@/components/ui/input-with-label";
 import { Tooltip } from "@/components/ui/tooltip";
-import { ExtraSmall, Small } from "@/components/ui/typography";
+import {ExtraSmall, Large, Small} from "@/components/ui/typography";
 import { cn } from "@/lib/utils";
 import { Database, Globe, HardDrive, Mail, Plus, Search, Settings, X } from "lucide-react";
 import { useState } from "react";
 import toolsConfig from "./tools-config.json";
+import {Label} from "@/components/ui/label";
 
 type IconType = typeof Database | typeof Globe | typeof HardDrive | typeof Mail;
 
@@ -99,16 +100,16 @@ const ToolsForm = ({ onToolSelect }: ToolsFormProps) => {
 
       <div className="space-y-4 mt-6 flex flex-col h-[calc(100vh-250px)]">
         <div className="relative space-y-2 flex-shrink-0">
-          <label className="text-sm font-medium">Tools ({selectedTools.length}/5)</label>
+          <Label>Tools ({selectedTools.length}/5)</Label>
           {selectedTools.length === 0 ? (
             <Small className="text-gray-400">No tools added</Small>
           ) : (
             <div className="space-y-2">
               {getSelectedToolsInfo().map((tool) => (
-                <div key={tool?.id} className="flex items-center justify-between p-2 pr-6 rounded-lg border border-gray-300">
+                <div key={tool?.id} className="flex items-center justify-between p-2 pr-6 rounded-lg border border-gray-300 bg-background-second">
                   <div className="flex items-center gap-2">
-                    {tool?.icon && <tool.icon className="h-4 w-4" />}
-                    <Small className="font-medium">{tool?.name}</Small>
+                    {tool?.icon && <tool.icon className="h-4 w-4 text-text" />}
+                    <Small className="font-mediumt">{tool?.name}</Small>
                   </div>
                   <div className="flex items-center">
                     <Button
@@ -133,13 +134,13 @@ const ToolsForm = ({ onToolSelect }: ToolsFormProps) => {
         </div>
 
         <div className="relative flex-shrink-0">
-          <label className="text-sm font-medium">Add Tools</label>
+          <Label>Add Tools</Label>
           <div className="relative mt-2">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-6 w-6 text-gray-600" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-6 w-6 text-gray-500" />
             <Input
               type="search"
               placeholder="Search for Tools"
-              className="pl-11 rounded-full bg-white dark:bg-background placeholder:text-sm"
+              className="pl-11 rounded-full bg-background-second placeholder:text-sm"
               value={searchValue}
               onChange={(e) => setSearchValue(e.target.value)}
             />
@@ -153,9 +154,9 @@ const ToolsForm = ({ onToolSelect }: ToolsFormProps) => {
               {tools.map((tool) => {
                 const isDisabled = selectedTools.includes(tool.id) || selectedTools.length >= 5;
                 return (
-                  <div key={tool.id} className="flex items-center justify-between p-2 pr-6 rounded-lg border border-gray-300">
+                  <div key={tool.id} className="flex items-center justify-between p-2 pr-6 rounded-lg border border-gray-300 bg-background-second">
                     <div className="flex items-center gap-2">
-                      <tool.icon className="h-4 w-4" />
+                      <tool.icon className="h-4 w-4 text-text" />
                       <Small className="font-medium">{tool.name}</Small>
                     </div>
                     <Tooltip message={<p>Maximum 5 tools allowed</p>} render={selectedTools.length >= 5 && !selectedTools.includes(tool.id)}>
@@ -172,11 +173,11 @@ const ToolsForm = ({ onToolSelect }: ToolsFormProps) => {
                         disabled={isDisabled}
                       >
                         {selectedTools.includes(tool.id) ? (
-                          <ExtraSmall className="font-medium text-gray-900">Added</ExtraSmall>
+                          <ExtraSmall className="text-text">Added</ExtraSmall>
                         ) : (
                           <div className="flex items-center">
-                            <Plus className="font-medium text-gray-900 h-4 w-4" />
-                            <ExtraSmall className="font-medium text-gray-900">Add</ExtraSmall>
+                            <Plus className="font-medium text-text h-4 w-4" />
+                            <ExtraSmall className="text-text">Add</ExtraSmall>
                           </div>
                         )}
                       </Button>
@@ -193,10 +194,10 @@ const ToolsForm = ({ onToolSelect }: ToolsFormProps) => {
         <div className="flex flex-col h-full">
           <div className="px-6 py-4 border-b">
             <div className="flex items-center gap-2">
-              <div className="bg-gray-200 p-1 rounded-full">
+              <div className="bg-gray-300 p-1 rounded-full">
                 {selectedToolForSettings?.icon && <selectedToolForSettings.icon className="h-3 w-3" />}
               </div>
-              <h2 className="text-lg font-semibold">{selectedToolForSettings?.name}</h2>
+              <Large>{selectedToolForSettings?.name}</Large>
             </div>
             <Small className="text-gray-500 mt-1">{selectedToolForSettings?.description}</Small>
           </div>
@@ -204,6 +205,7 @@ const ToolsForm = ({ onToolSelect }: ToolsFormProps) => {
           <div className="flex-1 overflow-y-auto p-6 space-y-6">
             {selectedToolForSettings?.configs.map((config: any) => (
               <InputWithLabel
+                className="bg-background-first"
                 key={config.id}
                 label={config.label}
                 type={config.type}

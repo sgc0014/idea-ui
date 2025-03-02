@@ -34,24 +34,23 @@ export function EditAgentDialog() {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button variant="outline" className="bg-card">
+        <Button variant="outline" className="bg-background-first">
           <Settings2 size={20} />
           Edit
         </Button>
       </DialogTrigger>
-      <DialogContent className={`${inter.className} max-w-4xl p-0 gap-0 h-[586px]`}>
-        <div className="grid grid-cols-[170px,1fr] h-[586px]">
+      <DialogContent className={`${inter.className} max-w-4xl p-0 gap-0 overflow-hidden`}>
+        <div className="grid grid-cols-[170px,1fr]">
           {/* Sidebar */}
-          <div className="p-3 pt-6 space-y-1 h-[586px] flex flex-col gap-12 dark:bg-neutral-900">
+          <div className="p-3 pt-6 space-y-1 h-[586px] flex flex-col gap-12 bg-background-first">
             <div className="flex items-center gap-2 mb-8">
-              {/* <div className="w-5 h-5 border rounded" /> */}
-              <AgentSvg className="w-5 h-5" />
-              <span className="font-semibold">Agent</span>
+              <AgentSvg width={20} height={20} />
+              <span className="font-semibold text-text">Agent</span>
             </div>
             <div>
               <button
                 onClick={() => setActiveSection("profile")}
-                className={`w-full text-gray-500 text-left py-2 rounded-md flex items-center gap-1 ${activeSection === "profile" && "text-gray-900"}`}
+                className={`w-full text-gray-500 text-left py-2 rounded-md flex items-center gap-1 ${activeSection === "profile" && "text-text"}`}
               >
                 <ChevronRight className={`h-4 w-4 ${activeSection !== "profile" && "opacity-0"}`} />
                 <Small>Agent Profile</Small>
@@ -61,17 +60,17 @@ export function EditAgentDialog() {
                 onClick={() => setActiveSection("knowledge")}
                 className={`w-full text-gray-500 text-left py-2 rounded-md flex items-center gap-1 ${
                   !editedAgentConfig?.config?.is_knowledge_base_enabled && "cursor-not-allowed"
-                } ${activeSection === "knowledge" && "text-gray-900"}`}
+                } ${activeSection === "knowledge" && "text-text"}`}
               >
                 <ChevronRight className={`h-4 w-4 ${activeSection !== "knowledge" && "opacity-0"}`} />
                 {/* {activeSection === "knowledge" && <ChevronRight className="h-4 w-4" />} */}
-                <Small>Knowledge Base</Small>
+                <Small className="text-gray-500">Knowledge Base</Small>
               </button>
             </div>
           </div>
 
           {/* Main Content */}
-          <div className="flex flex-col h-[586px] bg-white dark:bg-[#1d1d1d]">
+          <div className="flex flex-col h-[586px] bg-background-second">
             <div className="flex items-center justify-between p-4 shrink-0">
               <h2 className="text-xl font-semibold">Edit Agent</h2>
               {/* <Button variant="ghost" size="icon" onClick={() => setOpen(false)}>

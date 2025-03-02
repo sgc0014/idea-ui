@@ -8,6 +8,7 @@ import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { useForgotPassword, useVerifyCode } from "@/hooks/data-fetching/useForgotPassword";
 import { useRouter } from "next/router";
+import {Label} from "@/components/ui/label";
 
 export default function VerifyCode() {
   const { mutate: verifyCode, isPending } = useVerifyCode();
@@ -102,7 +103,7 @@ export default function VerifyCode() {
     <MainWrapper>
       <div className="text-center space-y-2">
         <H3>Check Your Email</H3>
-        <Small className="text-gray-800">
+        <Small className="text-gray-700">
           We&apos;ve sent a verification code to your email. Enter the code
           below to reset your password.
         </Small>
@@ -110,7 +111,7 @@ export default function VerifyCode() {
 
       <form onSubmit={handleFormSubmission} className="space-y-6">
         <div className="space-y-2">
-          <label className="text-sm">Code</label>
+          <Label>Code</Label>
           <Input
             type="number"
             name="code"
@@ -126,14 +127,14 @@ export default function VerifyCode() {
         {error
           ? <div className="flex gap-2 text-sm text-right ml-auto w-fit items-center">
               <span className="text-error text-xs">{error}</span>
-              <Button onClick={sendCodeAgain} type="button" variant="link" disabled={timer > 0} className="p-0 h-fit text-foreground underline">
+              <Button onClick={sendCodeAgain} type="button" variant="link" disabled={timer > 0} className="p-0 h-fit text-gray-700 underline">
                 Send again
                  {timer > 0 ? `(${timer}s)` : ""}
               </Button>
             </div>
           : <div className="flex gap-2 text-sm text-right text-gray-500 ml-auto w-fit items-center">
             <span>Didn&apos;t receive it?</span>
-            <Button type="button" variant="link" onClick={sendCodeAgain} disabled={timer > 0} className="p-0 h-fit text-foreground underline">
+            <Button type="button" variant="link" onClick={sendCodeAgain} disabled={timer > 0} className="p-0 h-fit text-gray-700 underline">
               Send again
                {timer > 0 ? `(${timer}s)` : ""}
             </Button>
@@ -141,7 +142,7 @@ export default function VerifyCode() {
         }
         </div>
         <div className="flex gap-4">
-        <Button type="button" variant="ghost" className="text-sm">
+        <Button type="button" variant="ghost">
           <Link href="/auth/forgot-password" className="text-sm w-full">
             Back
           </Link>
@@ -151,7 +152,7 @@ export default function VerifyCode() {
 
       <Button
         variant="ghost"
-        className="flex items-center justify-center gap-2 w-full"
+        className="w-full"
       >
         <ArrowLeft className="h-4 w-4" />
         <Link href="/auth/login">Back to Sign In</Link>

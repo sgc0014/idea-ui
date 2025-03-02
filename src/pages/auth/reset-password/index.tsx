@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+ import React, { useEffect } from "react";
 import { useResetPassword } from "@/hooks/data-fetching/useForgotPassword";
 import { useRouter } from "next/router";
 
@@ -10,6 +10,7 @@ import Link from "next/link";
 import { validate_new_password } from "@/utilities/validate_new_password";
 import MainWrapper from "@/components/ui/auth/main-wrapper";
 import EyePasswordComponent from "@/components/ui/eyePasswordComponent";
+ import {Label} from "@/components/ui/label";
 
 export default function ResetPassword() {
   const { mutate: resetPassword, isPending } = useResetPassword();
@@ -24,7 +25,7 @@ export default function ResetPassword() {
   const [numberOk, setNumberOk] = React.useState(false);
 
   const passwordMatch = newPassword === confirmNewPassword;
-  const isFieldsEmpty = !newPassword.trim().length && !confirmNewPassword.trim().length;
+  const isFieldsEmpty = !newPassword.length && !confirmNewPassword.length;
   const isFormValid = lengthOk && uppercaseOk && numberOk && passwordMatch;
   const isDisabled = !isFormValid || !newPassword.trim().length || !confirmNewPassword.trim().length;
 
@@ -39,10 +40,10 @@ export default function ResetPassword() {
     setUppercaseOk(passwordValidation.uppercaseOk);
     setNumberOk(passwordValidation.numberOk);
 
-    if (isFormValid || isFieldsEmpty) {
+    if (isFormValid || isFieldsEmpty || !confirmNewPassword.length) {
       setError("");
     }
-  }, [newPassword, passwordMatch, isFormValid, isFieldsEmpty]);
+  }, [newPassword, passwordMatch, isFormValid, isFieldsEmpty, confirmNewPassword]);
 
   const handleFormSubmission = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -71,9 +72,8 @@ export default function ResetPassword() {
       <H3 className="text-center">Reset your password</H3>
       <form onSubmit={handleFormSubmission} className="space-y-6">
         <div className="space-y-2 mb-5">
-
           <div className="space-y-2">
-            <label className="text-sm">New Password</label>
+            <Label>New Password</Label>
             <div className="relative">
               <Input
                 type={showPassword ? "text" : "password"}
@@ -88,7 +88,7 @@ export default function ResetPassword() {
           </div>
 
           {isFieldsEmpty
-            ? <ul className="text-xs space-y-2">
+            ? <ul className="text-xs space-y-2 text-gray-700">
                 <li>&ndash; Use at least 8 characters</li>
                 <li>&ndash; Include at least one uppercase letter</li>
                 <li>&ndash; Include at least one number</li>
@@ -116,7 +116,7 @@ export default function ResetPassword() {
           }
 
           <div className="pt-2 space-y-2">
-            <label className="text-sm">Confirm New Password</label>
+            <Label>Confirm New Password</Label>
             <div className="relative">
               <Input
                 type={showPassword ? "text" : "password"}
@@ -133,8 +133,8 @@ export default function ResetPassword() {
         </div>
 
         <div className="flex gap-4">
-          <Button type="button" variant="ghost" className="text-sm">
-            <Link href="/auth/verify-code" className="text-sm w-full">
+          <Button type="button" variant="ghost">
+            <Link href="/auth/verify-code">
               Back
             </Link>
           </Button>
@@ -143,7 +143,7 @@ export default function ResetPassword() {
         <Link
           type="button"
           href={"/auth/login"}
-          className="flex items-center justify-center gap-2"
+          className="flex items-center justify-center gap-2 text-text"
         >
         <ArrowLeft className="h-4 w-4"/>
           Back to Sign In

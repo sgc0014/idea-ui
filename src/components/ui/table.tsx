@@ -30,7 +30,7 @@ const TableBody = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <tbody
     ref={ref}
-    className={cn("[&_tr:last-child]:border-0", className)}
+    className={className}
     {...props}
   />
 ))
@@ -58,7 +58,9 @@ const TableRow = React.forwardRef<
   <tr
     ref={ref}
     className={cn(
-      "border-b transition-colors hover:bg-muted/50 data-[state=selected]:bg-muted",
+      "border-b border-l-transparent border-s-2 transition-colors hover:bg-background-hover",
+      "data-[state=selected]:bg-background-active data-[state=selected]:border-l-primary-lighter data-[state=selected]:dark:border-l-primary-darker",
+      "data-[state=selectedAll]:bg-background-hover",
       className
     )}
     {...props}
@@ -99,7 +101,7 @@ const TableCaption = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <caption
     ref={ref}
-    className={cn("mt-4 text-sm text-muted-foreground", className)}
+    className={cn("mt-4 text-sm text-text", className)}
     {...props}
   />
 ))

@@ -1,9 +1,11 @@
 import { Skeleton } from "@/components/ui/skeleton";
 import { Agent } from "@/hooks/data-fetching/useAgent";
 import { Avatar } from "@radix-ui/react-avatar";
-import AgentChatSvg from "../../../public/images/agentChatSvg";
+import AgentChatSvgDark from "../../../public/images/agentChatSvgDark";
+import AgentChatSvgLight from "../../../public/images/agentChatSvgLight";
 import { Button } from "../ui/button";
 import { Large, Small } from "../ui/typography";
+import { useTheme } from "next-themes";
 
 interface AgentDescriptionProps {
   agent?: Agent;
@@ -12,6 +14,8 @@ interface AgentDescriptionProps {
 }
 
 const AgentDescription: React.FC<AgentDescriptionProps> = ({ agent, setDefaultMessage, isLoading }) => {
+  const { theme } = useTheme();
+
   if (isLoading) {
     return (
       <>
@@ -40,7 +44,9 @@ const AgentDescription: React.FC<AgentDescriptionProps> = ({ agent, setDefaultMe
       <div className="border border-gray-300 p-3 rounded-xl gap-3 flex flex-col">
         <div className="flex justify-between items-center">
           <Avatar className="h-12 w-12 bg-background border flex justify-center items-center rounded-full">
-            <AgentChatSvg />
+            {theme === "dark"
+              ?(<AgentChatSvgDark />)
+              :(<AgentChatSvgLight />)}
           </Avatar>
           <span className="text-gray-400 text-xs text-right">
             Builder
@@ -59,7 +65,8 @@ const AgentDescription: React.FC<AgentDescriptionProps> = ({ agent, setDefaultMe
               <Button
                 key={index}
                 variant="outline"
-                className="text-xs sm:text-sm min-w-[166px] h-auto whitespace-normal px-2 py-4 bg-gray-50 rounded-lg border border-gray-300 text-left items-start"
+                className="text-xs text-gray-700 sm:text-sm min-w-[166px] h-auto whitespace-normal px-2 py-4 bg-gray-50
+                 rounded-lg border border-gray-300 text-left items-start"
                 onClick={() => setDefaultMessage(promptObj.prompt)}
               >
                 <Small className="leading-6">{promptObj.prompt}</Small>

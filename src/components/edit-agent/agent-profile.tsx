@@ -1,6 +1,8 @@
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { AgentConfig } from "@/hooks/data-fetching/useAgent";
+import { AgentConfig, useGetAgent } from "@/hooks/data-fetching/useAgent";
+import Image from "next/image";
+import { useRouter } from "next/router";
 import AgentLogoSvg from "../../../public/images/agentLogoSvg";
 import { Skeleton } from "../ui/skeleton";
 import { Large, Small } from "../ui/typography";
@@ -12,6 +14,11 @@ interface AgentProfileProps {
 }
 
 export default function AgentProfile({ agentConfig, onConfigChange, isLoading = false }: AgentProfileProps) {
+  const router = useRouter();
+  const { data: agentResponse } = useGetAgent(router.query.agent as string);
+
+  const agent = agentResponse?.data;
+
   if (isLoading) {
     return (
       <div className="space-y-8 p-6">
@@ -43,9 +50,17 @@ export default function AgentProfile({ agentConfig, onConfigChange, isLoading = 
   return (
     <div className="space-y-8 p-6">
       <div className="flex items-center gap-3">
-        <div className="w-10 h-10 rounded-full overflow-hidden">
-          <AgentLogoSvg width={40} height={40} />
-        </div>
+        <>
+          {agent?.agent_icon_uri ? (
+            <div className="w-10 h-10 bg-gray-100 rounded-full border border-gray-200 flex items-center justify-center">
+              <Image src={agent?.agent_icon_uri || ""} alt="Agent Icon" width={24} height={24} />
+            </div>
+          ) : (
+            <div className="w-10 h-10 rounded-full overflow-hidden">
+              <AgentLogoSvg width={40} height={40} />
+            </div>
+          )}
+        </>
         <Large className="light:text-black">{agentConfig?.name}</Large>
       </div>
 

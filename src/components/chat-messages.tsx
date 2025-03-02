@@ -1,7 +1,9 @@
 import { Avatar } from "@/components/ui/avatar";
+import { useGetAgent } from "@/hooks/data-fetching/useAgent";
 import { cn } from "@/lib/utils";
 import { ArrowUpRight, Check, ChevronDown, ChevronUp, CircleCheckBig, Copy, Download, Loader2 } from "lucide-react";
 import Image from "next/image";
+import { useRouter } from "next/router";
 import { useState } from "react";
 import AgentLogoSvg from "../../public/images/agentLogoSvg";
 import styles from "../styles/ui/chat-content.module.css";
@@ -34,6 +36,11 @@ export function ChatMessages({ messages, onRegenerate, setAgentStepData }: ChatM
   const [expandedSteps, setExpandedSteps] = useState<Record<string, boolean>>({});
   const [isExporting, setIsExporting] = useState(false);
   const [copiedMessageId, setCopiedMessageId] = useState<string | null>(null);
+
+  const router = useRouter();
+  const { data: agentResponse } = useGetAgent(router.query.agent as string);
+
+  const agent = agentResponse?.data;
 
   const toggleSteps = (messageId: string) => {
     setExpandedSteps((prev) => ({
@@ -129,9 +136,17 @@ export function ChatMessages({ messages, onRegenerate, setAgentStepData }: ChatM
         <div key={message.id} className={cn("flex gap-3 mx-auto justify-start w-full")}>
           <div className="flex items-center"></div>
           {message.role === "assistant" ? (
-            <div className="w-10 h-10 rounded-full overflow-hidden">
-              <AgentLogoSvg width={40} height={40} />
-            </div>
+            <>
+              {agent?.agent_icon_uri ? (
+                <div className="w-10 h-10 bg-gray-100 rounded-full border border-gray-200 flex items-center justify-center">
+                  <Image src={agent?.agent_icon_uri} alt="Agent Icon" width={24} height={24} />
+                </div>
+              ) : (
+                <div className="w-10 h-10 rounded-full overflow-hidden">
+                  <AgentLogoSvg width={40} height={40} />
+                </div>
+              )}
+            </>
           ) : (
             <Avatar className={cn("h-8 w-8 bg-gray-500")} />
           )}

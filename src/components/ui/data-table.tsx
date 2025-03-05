@@ -1,4 +1,6 @@
 import { Button } from "@/components/ui/button";
+import DeleteDialog from "@/components/ui/deleteDialog";
+import SearchComponent from "@/components/ui/search-component";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Agent } from "@/hooks/data-fetching/useAgent";
@@ -13,10 +15,8 @@ import {
   useReactTable
 } from "@tanstack/react-table";
 import { Row } from "@tanstack/table-core";
-import {ChevronLeft, ChevronRight, Trash2} from "lucide-react";
+import { ChevronLeft, ChevronRight, Trash2 } from "lucide-react";
 import React from "react";
-import SearchComponent from "@/components/ui/search-component";
-import DeleteDialog from "@/components/ui/deleteDialog";
 
 interface DataTableProps<TData extends Agent, TValue> {
   columns: ColumnDef<TData, TValue>[];
@@ -32,7 +32,7 @@ export function DataTable<TData extends Agent, TValue>({
   data,
   isLoading,
   searchPlaceholder = "Search",
-  tableContentName,
+  tableContentName = "",
   meta
 }: DataTableProps<TData, TValue>) {
   const [sorting, setSorting] = React.useState<SortingState>([]);
@@ -84,7 +84,7 @@ export function DataTable<TData extends Agent, TValue>({
     <div>
       <div className="flex justify-between">
         <SearchComponent className="max-w-xl w-full" placeholder={searchPlaceholder} value={globalFilter} onChange={setGlobalFilter} />
-        {selectedRows.length !== 0 &&
+        {selectedRows.length !== 0 && (
           <>
             <Button variant="outline" className="text-error" onClick={() => setDeleteDialogOpen(true)}>
               <Trash2 />
@@ -97,16 +97,13 @@ export function DataTable<TData extends Agent, TValue>({
               setIsDeleteDialogOpen={setDeleteDialogOpen}
             />
           </>
-        }
+        )}
       </div>
       <div className="mt-10">
         <Table className="border-b">
           <TableHeader>
             {table.getHeaderGroups().map((headerGroup) => (
-              <TableRow className="group"
-                        key={headerGroup.id}
-                        data-state={table.getIsAllPageRowsSelected() && "selectedAll"}>
-
+              <TableRow className="group" key={headerGroup.id} data-state={table.getIsAllPageRowsSelected() && "selectedAll"}>
                 {headerGroup.headers.map((header) => (
                   <TableHead key={header.id}>
                     {header.isPlaceholder ? null : flexRender(header.column.columnDef.header, header.getContext())}
@@ -128,8 +125,7 @@ export function DataTable<TData extends Agent, TValue>({
               ))
             ) : table.getRowModel().rows?.length ? (
               table.getRowModel().rows.map((row) => (
-                <TableRow className="group"
-                  key={row.id} data-state={row.getIsSelected() && "selected"}>
+                <TableRow className="group" key={row.id} data-state={row.getIsSelected() && "selected"}>
                   {row.getVisibleCells().map((cell) => (
                     <TableCell key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</TableCell>
                   ))}
@@ -157,13 +153,7 @@ export function DataTable<TData extends Agent, TValue>({
           Previous
         </Button>
         <div className="border border-input bg-background-first py-1 px-3.5 rounded text-text">{table.getPageCount()}</div>
-        <Button
-          className="hover:bg-transparent"
-          variant="ghost"
-          size="sm"
-          onClick={() => table.nextPage()}
-          disabled={!table.getCanNextPage()}
-        >
+        <Button className="hover:bg-transparent" variant="ghost" size="sm" onClick={() => table.nextPage()} disabled={!table.getCanNextPage()}>
           Next
           <ChevronRight />
         </Button>

@@ -152,7 +152,7 @@ export function DataTable<TData extends Agent, TValue>({
           <ChevronLeft />
           Previous
         </Button>
-        <div className="border border-input bg-background-first py-1 px-3.5 rounded text-text">{table.getPageCount()}</div>
+        <div className="border border-input bg-background-first py-1 px-3.5 rounded text-text">{`${table.getState().pagination.pageIndex + 1}`}</div>
         <Button className="hover:bg-transparent" variant="ghost" size="sm" onClick={() => table.nextPage()} disabled={!table.getCanNextPage()}>
           Next
           <ChevronRight />

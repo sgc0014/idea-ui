@@ -4,65 +4,30 @@ import { ChatInput } from "@/components/chat-input";
 import AgentsLayout from "@/components/layouts/agents-layout";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Agent, useGetAgent } from "@/hooks/data-fetching/useAgent";
+import { AgentProvider, useAgent } from "@/contexts/agent-context";
 
 import GeneralAgentForm from "@/components/agent/create-agent/general";
 import KnowledgeBaseForm from "@/components/agent/create-agent/knowledge";
 import SampleQuestions from "@/components/agent/create-agent/sample-questions";
 import ToolsForm from "@/components/agent/create-agent/tools";
-import { decode_auth_token } from "@/utilities/decode_auth_token";
 import { useRouter } from "next/router";
-import { ReactElement, useEffect, useState } from "react";
-import SettingsSvg from "../../../../../public/images/settingsSvg";
+import { ReactElement, useState } from "react";
 
 export default function AgentPage() {
+  return (
+    <AgentProvider>
+      <AgentPageContent />
+    </AgentProvider>
+  );
+}
+
+function AgentPageContent() {
   const router = useRouter();
-
   const [activeTab, setActiveTab] = useState("general");
-  const { data: agentResponse, isLoading } = useGetAgent(router.query.agent as string);
-
-  const [sampleQuestions, setSampleQuestions] = useState<Array<{ prompt: string }>>([]);
-
-  const agent = agentResponse?.data;
-
-  const [agentState, setAgentState] = useState<Partial<Agent>>({
-    name: agent?.name || "New Agent",
-    description: agent?.description || "",
-    instruction: agent?.instruction || "",
-    language_model: agent?.language_model || "gpt4",
-    created_by_display_name: ""
-  });
-
-  useEffect(() => {
-    if (agent) {
-      setAgentState({
-        name: agent.name || "",
-        description: agent.description || "",
-        instruction: agent.instruction || "",
-        language_model: agent.language_model || "gpt4",
-        created_by_display_name: agent.created_by_display_name
-      });
-    }
-  }, [agent]);
-
-  useEffect(() => {
-    const user = decode_auth_token();
-    setAgentState((agent) => ({ ...agent, created_by_display_name: user?.name }));
-  }, []);
-
-  const handleInputChange = (field: string, value: string) => {
-    setAgentState((prev) => ({
-      ...prev,
-      [field]: value
-    }));
-  };
+  const { agentState, isAgentsCreating, isAgentsFetching, handleSave } = useAgent();
 
   const handleSubmit = (message: string) => {
     console.log(message);
-  };
-
-  const handleSampleQuestionsChange = (questions: Array<{ id: string; title: string; content: string }>) => {
-    setSampleQuestions(questions.map((q) => ({ prompt: q.content })));
   };
 
   return (
@@ -76,9 +41,9 @@ export default function AgentPage() {
                 href: "/dashboard/agents"
               },
               {
-                name: agentState.name || "",
+                name: agentState?.agent_name || "",
                 href: "/dashboard/agents/new",
-                isLoading
+                isLoading: isAgentsFetching
               }
             ]}
           />
@@ -92,7 +57,9 @@ export default function AgentPage() {
             >
               Cancel
             </Button>
-            <Button onClick={() => {}}>Save</Button>
+            <Button onClick={handleSave} isLoading={isAgentsCreating}>
+              Save
+            </Button>
           </div>
         </header>
       </div>
@@ -105,14 +72,13 @@ export default function AgentPage() {
               <div className="p-5 px-0 flex flex-col gap-7">
                 <AgentDescription
                   agent={{
-                    ...(agent! || {}),
-                    name: agentState.name || "",
-                    description: agentState.description || "",
-                    created_by_display_name: agentState.created_by_display_name || "",
-                    sample_prompts: sampleQuestions
+                    name: agentState.agent_name || "",
+                    description: agentState.agent_description || "",
+                    sample_prompts: agentState.sample_questions?.map((q) => ({ prompt: q })) || [],
+                    created_by_display_name: ""
                   }}
                   setDefaultMessage={() => {}}
-                  isLoading={isLoading}
+                  isLoading={isAgentsFetching}
                 />
               </div>
             </div>
@@ -125,21 +91,25 @@ export default function AgentPage() {
         {/* Right side */}
         <div className="flex-1 border-l border-l-sidebar-border overflow-y-auto bg-background-first">
           <div className="p-4 pb-20 space-y-6">
-            <Button className="w-full">
-              <SettingsSvg />
+            {/* <Button className="w-full">
+              <CreateAgentSvg />
               Upgrade to Automation
-            </Button>
+            </Button> */}
 
             <Tabs value={activeTab} onValueChange={setActiveTab}>
               <TabsList className="w-full justify-start h-auto p-0 bg-transparent gap-6">
                 <TabsTrigger value="general">General</TabsTrigger>
-                <TabsTrigger value="knowledge">Knowledge</TabsTrigger>
-                <TabsTrigger value="tools">Tools</TabsTrigger>
+                <TabsTrigger value="knowledge" disabled={!agentState?.is_knowledge_base_enabled}>
+                  Knowledge
+                </TabsTrigger>
+                <TabsTrigger value="tools" disabled={agentState.is_ideaboxai_template_agent}>
+                  Tools
+                </TabsTrigger>
                 <TabsTrigger value="sample">Sample Questions</TabsTrigger>
               </TabsList>
 
               <TabsContent value="general" className="space-y-6">
-                <GeneralAgentForm handleInputChange={handleInputChange} agent={agentState} />
+                <GeneralAgentForm />
               </TabsContent>
 
               <TabsContent value="knowledge" className="space-y-6">
@@ -149,7 +119,7 @@ export default function AgentPage() {
                 <ToolsForm />
               </TabsContent>
               <TabsContent value="sample">
-                <SampleQuestions onQuestionsChange={handleSampleQuestionsChange} />
+                <SampleQuestions />
               </TabsContent>
             </Tabs>
           </div>

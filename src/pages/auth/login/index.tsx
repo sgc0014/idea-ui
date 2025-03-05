@@ -44,8 +44,7 @@ export default function Login() {
 
           router.push(`/`);
           toast({
-            title: "Login successful",
-            variant: "default"
+            title: "Login successful"
           });
         },
         onError: (error) => {

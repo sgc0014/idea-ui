@@ -1,15 +1,60 @@
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import { TextareaWithGenerate } from "@/components/ui/textarea-with-generate";
 import { Small } from "@/components/ui/typography";
-import { Agent } from "@/hooks/data-fetching/useAgent";
+import { useAgent } from "@/contexts/agent-context";
+import { useGenerateAgentInstruction, useGetLLMs } from "@/hooks/data-fetching/useAgentMeta";
+import { toast } from "@/hooks/use-toast";
 import { Pencil, Upload } from "lucide-react";
 import { useRef, useState } from "react";
-import { Label } from "@/components/ui/label"
+
+import { Skeleton } from "@/components/ui/skeleton";
 import BigAgentSvg from "../../../../public/images/bigAgentSvg";
 
-const GeneralAgentForm = ({ agent, handleInputChange }: { agent?: Partial<Agent>; handleInputChange: (field: string, value: string) => void }) => {
+const GeneralAgentForm = () => {
+  const { agentState, handleInputChange, isAgentsFetching } = useAgent();
+  const {
+    mutateAsync: generateInstruction,
+    isPending: isGeneratingInstruction,
+    cancelRequest: cancelGenerateInstruction
+  } = useGenerateAgentInstruction();
+  const { data: llmsData } = useGetLLMs();
+  const llms = llmsData?.data.llms;
+
+  const handleGenerateInstruction = async () => {
+    if (!agentState?.agent_name || !agentState?.agent_description) {
+      toast({
+        title: "Enter both name and description to generate instruction",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    try {
+      const response = await generateInstruction({
+        agent_name: agentState?.agent_name,
+        agent_description: agentState?.agent_description,
+        draft_instruction: agentState?.agent_instruction || ""
+      });
+      if (response?.data.generated_instruction) {
+        handleInputChange("agent_instruction", response?.data.generated_instruction);
+      }
+    } catch (error) {
+      if ((error as any)?.name === "AbortError") {
+        console.log("Instruction generation cancelled");
+      } else {
+        console.log("Failed to generate instruction:", error);
+      }
+    }
+  };
+
+  if (isAgentsFetching) {
+    return <GeneralFormSkeleton />;
+  }
+
   return (
     <>
       <Small className="text-gray-400 mt-4">Provide your AI Agent with basic instructions.</Small>
@@ -25,24 +70,28 @@ const GeneralAgentForm = ({ agent, handleInputChange }: { agent?: Partial<Agent>
           <Input
             className="bg-background-second"
             placeholder="New Agent"
-            value={agent?.name}
-            onChange={(e) => handleInputChange("name", e.target.value)}
+            value={agentState?.agent_name}
+            disabled={agentState.is_ideaboxai_template_agent}
+            onChange={(e) => handleInputChange("agent_name", e.target.value)}
           />
         </div>
 
         <div className="space-y-2">
-          <Label>Language Model</Label>
-          <Select defaultValue={agent?.language_model || ""} onValueChange={(value) => handleInputChange("languageModel", value)}>
+          <label className="text-sm">Language Model</label>
+          <Select
+            value={agentState?.llm_id || ""}
+            onValueChange={(value) => handleInputChange("llm_id", value)}
+            disabled={agentState.is_ideaboxai_template_agent}
+          >
             <SelectTrigger>
               <SelectValue placeholder="Select a language model" />
             </SelectTrigger>
             <SelectContent className="bg-background-second">
-              <SelectItem value="gpt4">
-                GPT-4
-              </SelectItem>
-              <SelectItem value="gpt35">
-                GPT-3.5
-              </SelectItem>
+              {llms?.map((llm) => (
+                <SelectItem key={llm.id} value={llm.id}>
+                  {llm.display_name}
+                </SelectItem>
+              ))}
             </SelectContent>
           </Select>
         </div>
@@ -52,18 +101,21 @@ const GeneralAgentForm = ({ agent, handleInputChange }: { agent?: Partial<Agent>
           <Textarea
             placeholder="Describe the purpose and capabilities of your agent..."
             className="min-h-[100px]"
-            value={agent?.description}
-            onChange={(e) => handleInputChange("description", e.target.value)}
+            value={agentState?.agent_description}
+            onChange={(e) => handleInputChange("agent_description", e.target.value)}
           />
         </div>
 
         <div className="space-y-2">
-          <Label>Agent Instruction</Label>
-          <Textarea
+          <Label className="text-sm">Agent Instruction</Label>
+          <TextareaWithGenerate
             placeholder="Guide your agent..."
             className="min-h-[100px]"
-            value={agent?.instruction}
-            onChange={(e) => handleInputChange("instruction", e.target.value)}
+            value={agentState?.agent_instruction}
+            onChange={(e) => handleInputChange("agent_instruction", e.target.value)}
+            onGenerateClick={handleGenerateInstruction}
+            onCancelClick={cancelGenerateInstruction}
+            isGenerating={isGeneratingInstruction}
           />
         </div>
       </div>
@@ -71,11 +123,13 @@ const GeneralAgentForm = ({ agent, handleInputChange }: { agent?: Partial<Agent>
   );
 };
 
+export default GeneralAgentForm;
+
 function AvatarUpload() {
-  const [selectedImage, setSelectedImage] = useState<string | null>(null);
   const [isDragging, setIsDragging] = useState(false);
   const [open, setOpen] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const { agentState, setAgentState } = useAgent();
 
   const handleFileSelect = (file: File) => {
     if (!file.type.startsWith("image/")) {
@@ -90,7 +144,13 @@ function AvatarUpload() {
 
     const reader = new FileReader();
     reader.onload = (e) => {
-      setSelectedImage(e.target?.result as string);
+      const base64String = (e.target?.result as string)?.split(",")[1] || "";
+
+      setAgentState({
+        ...agentState,
+        agent_profile_pic: base64String,
+        agent_profile_pic_extension: `.${file.type.split("/")[1]}`
+      });
       setOpen(false); // Close popover after successful upload
     };
     reader.readAsDataURL(file);
@@ -119,14 +179,22 @@ function AvatarUpload() {
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger asChild>
+      <PopoverTrigger asChild disabled={agentState.is_ideaboxai_template_agent}>
         <div className="group relative w-16 h-16 rounded-full border flex items-center justify-center bg-gray-200 cursor-pointer hover:bg-gray-300 transition-colors">
-          {selectedImage ? (
+          {agentState.agent_profile_pic ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={selectedImage} alt="Agent avatar" className="w-10 h-10 rounded-full object-cover" />
+            <img
+              src={`data:${agentState.agent_profile_pic_extension || "image/png"};base64,${agentState.agent_profile_pic}`}
+              alt="Agent avatar"
+              className="w-10"
+            />
+          ) : agentState.agent_icon_uri ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={agentState.agent_icon_uri} alt="Agent avatar" className="w-10" />
           ) : (
             <BigAgentSvg width={40} height={40} />
           )}
+
           <div className="absolute inset-0 flex items-center justify-center bg-black/40 rounded-full opacity-0 group-hover:opacity-100 transition-opacity">
             <Pencil className="w-5 h-5 text-white" />
           </div>
@@ -172,4 +240,36 @@ function AvatarUpload() {
   );
 }
 
-export default GeneralAgentForm;
+function GeneralFormSkeleton() {
+  return (
+    <>
+      <Small className="text-gray-400 mt-4">Provide your AI Agent with basic instructions.</Small>
+      <div className="space-y-4 mt-6">
+        <div className="space-y-2">
+          <Label>Avatar</Label>
+          <Skeleton className="w-16 h-16 rounded-full" />
+        </div>
+
+        <div className="space-y-2">
+          <Label>Name</Label>
+          <Skeleton className="h-10 w-full" />
+        </div>
+
+        <div className="space-y-2">
+          <Label className="text-sm">Language Model</Label>
+          <Skeleton className="h-10 w-full" />
+        </div>
+
+        <div className="space-y-2">
+          <Label>Agent Description</Label>
+          <Skeleton className="h-[100px] w-full" />
+        </div>
+
+        <div className="space-y-2">
+          <Label className="text-sm">Agent Instruction</Label>
+          <Skeleton className="h-[100px] w-full" />
+        </div>
+      </div>
+    </>
+  );
+}

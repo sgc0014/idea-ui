@@ -67,7 +67,7 @@ export default function AgentProfile({ agentConfig, onConfigChange, isLoading = 
       <div className="space-y-4">
         <div className="space-y-2">
           <Label className="text-gray-500 text-sm">Language Model</Label>
-          <Small className="light:text-black">{agentConfig?.config?.llms.join(", ")}</Small>
+          <Small className="">{agentConfig?.config?.llms.join(", ")}</Small>
         </div>
 
         <div className="space-y-2">

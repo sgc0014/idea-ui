@@ -1,48 +1,85 @@
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { ExtraSmall, Small } from "@/components/ui/typography";
-import { Minus, Plus, Trash2 } from "lucide-react";
+import { Label } from "@/components/ui/label";
+import { Skeleton } from "@/components/ui/skeleton";
+import { TextareaWithGenerate } from "@/components/ui/textarea-with-generate";
+import { Small } from "@/components/ui/typography";
+import { useAgent } from "@/contexts/agent-context";
+import { useGenerateSampleQuestion } from "@/hooks/data-fetching/useAgentMeta";
+import { toast } from "@/hooks/use-toast";
+import { MessageCircleQuestion, Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
-import {Label} from "@/components/ui/label";
 
-interface Question {
-  id: string;
-  title: string;
-  content: string;
-}
-
-interface SampleQuestionsProps {
-  onQuestionsChange: (questions: Question[]) => void;
-}
-
-const SampleQuestions = ({ onQuestionsChange }: SampleQuestionsProps) => {
-  const [questions, setQuestions] = useState<Question[]>([]);
+const SampleQuestions = () => {
+  const { agentState, setAgentState, isAgentsFetching } = useAgent();
   const [showForm, setShowForm] = useState(false);
-  const [title, setTitle] = useState("");
-  const [content, setContent] = useState("");
+  const [question, setQuestion] = useState("");
+
+  const { mutateAsync: generateQuestion, isPending: isGeneratingQuestion, cancelRequest: cancelGenerateQuestion } = useGenerateSampleQuestion();
+
+  const handleGenerateQuestion = async () => {
+    if (!agentState?.agent_name || !agentState?.agent_description || !agentState?.agent_instruction) {
+      toast({
+        title: "Enter agent name, description and instruction to generate sample questions",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    try {
+      const response = await generateQuestion({
+        agent_name: agentState.agent_name,
+        agent_description: agentState.agent_description,
+        agent_instruction: agentState.agent_instruction,
+        current_draft_question: question,
+        other_sample_questions: agentState.sample_questions || []
+      });
+
+      if (response?.data.sample_question) {
+        setQuestion(response.data.sample_question);
+      }
+    } catch (error) {
+      if ((error as any)?.name === "AbortError") {
+        console.log("Question generation cancelled");
+      } else {
+        console.log("Failed to generate question:", error);
+      }
+    }
+  };
 
   const handleSave = () => {
-    if (title.trim() && content.trim()) {
-      const newQuestion: Question = {
-        id: Math.random().toString(36).substr(2, 9),
-        title: title.trim(),
-        content: content.trim()
+    if (question.trim()) {
+      const newQuestion = {
+        id: `question-${agentState.sample_questions?.length || 0}`,
+        question: question.trim()
       };
-      const updatedQuestions = [...questions, newQuestion];
-      setQuestions(updatedQuestions);
-      onQuestionsChange(updatedQuestions);
-      setTitle("");
-      setContent("");
+      const updatedQuestions = [...(agentState.sample_questions?.map((q, index) => ({ id: `question-${index}`, question: q })) || []), newQuestion];
+      setAgentState({
+        ...agentState,
+        sample_questions: updatedQuestions.map((q) => q.question)
+      });
+      setQuestion("");
       setShowForm(false);
     }
   };
 
   const handleDelete = (id: string) => {
-    const updatedQuestions = questions.filter((q) => q.id !== id);
-    setQuestions(updatedQuestions);
-    onQuestionsChange(updatedQuestions);
+    const currentQuestions = agentState.sample_questions?.map((q, index) => ({ id: `question-${index}`, question: q })) || [];
+    const updatedQuestions = currentQuestions.filter((q) => q.id !== id);
+    setAgentState({
+      ...agentState,
+      sample_questions: updatedQuestions.map((q) => q.question)
+    });
   };
+
+  const questions =
+    agentState.sample_questions?.map((q, index) => ({
+      id: `question-${index}`,
+      question: q
+    })) || [];
+
+  if (isAgentsFetching) {
+    return <SampleQuestionsSkeleton />;
+  }
 
   return (
     <div className="space-y-4">
@@ -56,19 +93,16 @@ const SampleQuestions = ({ onQuestionsChange }: SampleQuestionsProps) => {
       {showForm && (
         <div className="border rounded-lg p-4 space-y-4 bg-background-second">
           <div className="space-y-2">
-            <Label>Question Title</Label>
-            <Input placeholder="Question" value={title} onChange={(e) => setTitle(e.target.value)}
-                   className="bg-transparent" />
-          </div>
-
-          <div className="space-y-2">
-            <Label>Question ({content.length}/1000)</Label>
-            <Textarea
+            <Label>Question ({question.length}/1000)</Label>
+            <TextareaWithGenerate
               placeholder="Write your question sample"
-              value={content}
-              onChange={(e) => setContent(e.target.value)}
-              className="min-h-[100px] p-2"
+              value={question}
+              onChange={(e) => setQuestion(e.target.value)}
+              className="min-h-[100px]"
               maxLength={1000}
+              onGenerateClick={handleGenerateQuestion}
+              onCancelClick={cancelGenerateQuestion}
+              isGenerating={isGeneratingQuestion}
             />
           </div>
 
@@ -82,24 +116,25 @@ const SampleQuestions = ({ onQuestionsChange }: SampleQuestionsProps) => {
       )}
 
       {questions.length > 0 && (
-        <div className="space-y-2">
+        <div
+          className={`space-y-2 overflow-y-auto scrollbar-thin scrollbar-thumb-rounded-full scrollbar-thumb-gray-300 scrollbar-track-transparent pr-2 ${
+            showForm ? "max-h-[calc(100vh-485px)]" : "max-h-[calc(100vh-250px)]"
+          }`}
+        >
           {questions.map((question) => (
-            <div key={question.id} className="flex items-start justify-between p-4 rounded-lg border border-gray-300">
-              <div className="flex gap-3 items-start flex-1 min-w-0">
-                <div className="bg-gray-200 p-1 rounded-full flex items-center justify-center flex-shrink-0">
-                  <Minus className="w-3 h-3 -rotate-[60deg]" />
-                </div>
+            <div key={question.id} className="group flex items-start justify-between p-4 rounded-lg border border-gray-300">
+              <div className="flex gap-3 items-center  flex-1 min-w-0">
+                <MessageCircleQuestion className="w-4 h-4 flex-shrink-0" />
 
                 <div className="space-y-1 min-w-0">
-                  <Small className="font-medium break-words">{question.title}</Small>
-                  <ExtraSmall className="text-gray-500 break-words">{question.content}</ExtraSmall>
+                  <Small className="text-gray-500 break-words">{question.question}</Small>
                 </div>
               </div>
               <Button
                 size="icon"
                 variant="ghost"
                 onClick={() => handleDelete(question.id)}
-                className="h-7 text-red-600 hover:text-red-600 flex-shrink-0"
+                className="h-4 hover:bg-transparent flex-shrink-0 opacity-0 group-hover:opacity-100 transition-opacity"
               >
                 <Trash2 className="h-4 w-4" />
               </Button>
@@ -107,6 +142,29 @@ const SampleQuestions = ({ onQuestionsChange }: SampleQuestionsProps) => {
           ))}
         </div>
       )}
+    </div>
+  );
+};
+
+const SampleQuestionsSkeleton = () => {
+  return (
+    <div className="space-y-4">
+      <Skeleton className="h-5 w-96" />
+
+      <Skeleton className="h-10 w-52" />
+
+      <div className="space-y-2">
+        {Array.from({ length: 3 }).map((_, index) => (
+          <div key={index} className="group flex items-start justify-between p-4 rounded-lg border border-gray-300">
+            <div className="flex gap-3 items-center flex-1 min-w-0">
+              <Skeleton className="w-4 h-4 flex-shrink-0" />
+              <div className="space-y-1 min-w-0 flex-1">
+                <Skeleton className="h-4 w-3/4" />
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
     </div>
   );
 };

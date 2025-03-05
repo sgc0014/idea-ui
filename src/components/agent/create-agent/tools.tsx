@@ -1,97 +1,167 @@
 import { Button } from "@/components/ui/button";
 import CustomDrawer from "@/components/ui/custom-drawer";
 import InputWithLabel from "@/components/ui/input-with-label";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Tooltip } from "@/components/ui/tooltip";
-import {ExtraSmall, Large, Small} from "@/components/ui/typography";
+import { ExtraSmall, Small } from "@/components/ui/typography";
+
+import { Label } from "@/components/ui/label";
+
+import { useAgent } from "@/contexts/agent-context";
+import { MainResponse } from "@/hooks/data-fetching/types";
+import { SavedTool } from "@/hooks/data-fetching/useAgent";
+import { Tool, ToolConfig, ToolManifest, useGetTools } from "@/hooks/data-fetching/useAgentMeta";
+import { get } from "@/lib/http-client";
+import queryClient from "@/lib/query-client";
 import { cn } from "@/lib/utils";
-import { Database, Globe, HardDrive, Mail, Plus, Settings, X } from "lucide-react";
-import React, { useState } from "react";
-import toolsConfig from "./tools-config.json";
-import {Label} from "@/components/ui/label";
+import { Plus, Settings, X } from "lucide-react";
+
 import SearchComponent from "@/components/ui/search-component";
 
-type IconType = typeof Database | typeof Globe | typeof HardDrive | typeof Mail;
+import Image from "next/image";
+import { useEffect, useState } from "react";
 
-type Tool = {
-  id: string;
-  name: string;
-  type: string;
-  icon: string;
-  description?: string;
-  configs?: any[];
-};
-
-const iconMap: Record<string, IconType> = {
-  Database,
-  Globe,
-  HardDrive,
-  Mail
-};
-
-const AVAILABLE_TOOLS = toolsConfig.tools.map((tool: Tool) => ({
-  ...tool,
-  icon: iconMap[tool.icon]
-}));
-
-interface ToolsFormProps {
-  onToolSelect?: (toolId: string) => void;
-}
-
-const ToolsForm = ({ onToolSelect }: ToolsFormProps) => {
+const ToolsForm = () => {
+  const { agentState, setAgentState } = useAgent();
   const [searchValue, setSearchValue] = useState("");
-  const [selectedTools, setSelectedTools] = useState<string[]>([]);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
-  const [selectedToolForSettings, setSelectedToolForSettings] = useState<any>(null);
-  const [toolConfigs, setToolConfigs] = useState<Record<string, Record<string, any>>>({});
+  const [selectedToolForSettings, setSelectedToolForSettings] = useState<Tool | null>(null);
+  const [toolConfigs, setToolConfigs] = useState<SavedTool[]>([]);
+  const [toolManifests, setToolManifests] = useState<Record<string, ToolConfig[]>>({});
 
-  const filteredTools = AVAILABLE_TOOLS.filter((tool) => tool.name.toLowerCase().includes(searchValue.toLowerCase()));
+  const { data: availableToolsData, isLoading: isToolsLoading } = useGetTools();
 
-  const groupedTools = filteredTools.reduce((acc, tool) => {
-    if (!acc[tool.type]) {
-      acc[tool.type] = [];
+  const availableTools = availableToolsData?.data.tools;
+
+  useEffect(() => {
+    if (availableTools?.length) {
+      availableTools.forEach((tool) => {
+        if (tool.is_config_required) {
+          queryClient.fetchQuery({
+            queryKey: ["toolManifest", tool.id],
+            queryFn: () =>
+              get(`/agent/tool/${tool.id}`).then((response: unknown) => {
+                const toolManifest = (response as MainResponse<ToolManifest> | undefined)?.data?.tool_manifest?.configs || [];
+
+                setToolManifests((prev) => ({
+                  ...prev,
+                  [tool.id]: toolManifest
+                }));
+
+                const agentToolConfigs = agentState.tools?.find((t) => t.tool_id === tool.id)?.configs || [];
+                setToolConfigs((prev) => [
+                  ...prev,
+                  {
+                    tool_id: tool.id,
+                    configs: agentToolConfigs.length
+                      ? agentToolConfigs
+                      : toolManifest?.map((config) => ({
+                          key: config.id,
+                          value: ""
+                        })) || []
+                  }
+                ]);
+              })
+          });
+        }
+      });
     }
-    acc[tool.type].push(tool);
-    return acc;
-  }, {} as Record<string, typeof AVAILABLE_TOOLS>);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [availableTools]);
 
-  const handleToolSelect = (toolId: string) => {
-    if (!selectedTools.includes(toolId)) {
-      setSelectedTools([...selectedTools, toolId]);
-      onToolSelect?.(toolId);
+  const filteredTools = availableTools?.filter((tool) => tool.name.toLowerCase().includes(searchValue.toLowerCase()));
+
+  const groupedTools =
+    filteredTools?.reduce((acc, tool) => {
+      if (!acc[tool.tool_group]) {
+        acc[tool.tool_group] = [];
+      }
+      acc[tool.tool_group].push(tool);
+      return acc;
+    }, {} as Record<string, typeof filteredTools>) || {};
+
+  const handleToolSelect = (selectedTool: Tool) => {
+    const tool = agentState.tools?.find((tool) => tool.tool_id === selectedTool.id);
+    if (!tool?.tool_id) {
+      setAgentState({
+        ...agentState,
+        tools: [
+          ...(agentState.tools || []),
+          {
+            tool_id: selectedTool.id,
+            configs: []
+          }
+        ]
+      });
     }
   };
 
   const handleToolRemove = (toolId: string) => {
-    setSelectedTools(selectedTools.filter((id) => id !== toolId));
-    const updatedConfigs = { ...toolConfigs };
-    delete updatedConfigs[toolId];
-    setToolConfigs(updatedConfigs);
+    setAgentState({
+      ...agentState,
+      tools: agentState.tools?.filter((tool) => tool.tool_id !== toolId) || []
+    });
   };
 
   const handleConfigChange = (configId: string, value: any) => {
     if (selectedToolForSettings) {
-      setToolConfigs((prev) => ({
-        ...prev,
-        [selectedToolForSettings.id]: {
-          ...prev[selectedToolForSettings.id],
-          [configId]: value
+      const updatedConfigs = toolConfigs.map((tool) => {
+        if (tool.tool_id === selectedToolForSettings.id) {
+          return {
+            ...tool,
+            configs: tool.configs.map((config) => {
+              if (config.key === configId) {
+                return {
+                  ...config,
+                  value
+                };
+              }
+              return config;
+            })
+          };
         }
-      }));
+        return tool;
+      });
+      setToolConfigs(updatedConfigs);
     }
   };
 
   const handleSave = () => {
     if (selectedToolForSettings) {
-      console.log({
-        toolId: selectedToolForSettings.id,
-        configs: toolConfigs[selectedToolForSettings.id] || {}
+      const updatedTools = agentState.tools?.map((tool) => {
+        if (tool.tool_id === selectedToolForSettings.id) {
+          return {
+            ...tool,
+            configs: toolConfigs.find((t) => t.tool_id === tool.tool_id)?.configs || []
+          };
+        }
+        return tool;
+      });
+
+      setAgentState({
+        ...agentState,
+        tools: updatedTools
       });
       setIsSettingsOpen(false);
     }
   };
 
+  const handleClose = () => {
+    setToolConfigs((prev) =>
+      prev.map((tool) => ({
+        ...tool,
+        configs: tool.configs.map((config) => ({
+          ...config,
+          value: ""
+        }))
+      }))
+    );
+    setSelectedToolForSettings(null);
+    setIsSettingsOpen(false);
+  };
+
   const getSelectedToolsInfo = () => {
-    return selectedTools.map((id) => AVAILABLE_TOOLS.find((tool) => tool.id === id)).filter(Boolean);
+    return (agentState.tools || []).map((tool) => availableTools?.find((t) => t.id === tool.tool_id)).filter(Boolean);
   };
 
   return (
@@ -100,35 +170,41 @@ const ToolsForm = ({ onToolSelect }: ToolsFormProps) => {
 
       <div className="space-y-4 mt-6 flex flex-col h-[calc(100vh-250px)]">
         <div className="relative space-y-2 flex-shrink-0">
-          <Label>Tools ({selectedTools.length}/5)</Label>
-          {selectedTools.length === 0 ? (
+          <Label>Tools ({agentState.tools?.length || 0}/5)</Label>
+          {!agentState.tools?.length ? (
             <Small className="text-gray-400">No tools added</Small>
           ) : (
             <div className="space-y-2">
-              {getSelectedToolsInfo().map((tool) => (
-                <div key={tool?.id} className="flex items-center justify-between p-2 pr-6 rounded-lg border border-gray-300 bg-background-second">
-                  <div className="flex items-center gap-2">
-                    {tool?.icon && <tool.icon className="h-4 w-4 text-text" />}
-                    <Small className="font-mediumt">{tool?.name}</Small>
+              {isToolsLoading ? (
+                <SelectedToolsSkeleton itemsCount={agentState.tools?.length} />
+              ) : (
+                getSelectedToolsInfo().map((tool) => (
+                  <div key={tool?.id} className="flex items-center justify-between p-2 pr-6 rounded-lg border border-gray-300 bg-background-second">
+                    <div className="flex items-center gap-2">
+                      {/* {tool?.icon && <tool.icon className="h-4 w-4" />} */}
+                      <Image src={tool?.tool_icon_uri || ""} alt="Tool Icon" width={24} height={24} />
+                      <Small className="font-medium">{tool?.name}</Small>
+                    </div>
+                    <div className="flex items-center">
+                      <Button
+                        size="icon"
+                        variant="ghost"
+                        className="h-7"
+                        onClick={() => {
+                          setSelectedToolForSettings(tool || null);
+                          setIsSettingsOpen(true);
+                        }}
+                        disabled={!tool?.is_config_required}
+                      >
+                        <Settings />
+                      </Button>
+                      <Button size="icon" variant="ghost" onClick={() => handleToolRemove(tool?.id || "")} className="h-7">
+                        <X />
+                      </Button>
+                    </div>
                   </div>
-                  <div className="flex items-center">
-                    <Button
-                      size="icon"
-                      variant="ghost"
-                      className="h-7"
-                      onClick={() => {
-                        setSelectedToolForSettings(tool);
-                        setIsSettingsOpen(true);
-                      }}
-                    >
-                      <Settings />
-                    </Button>
-                    <Button size="icon" variant="ghost" onClick={() => handleToolRemove(tool?.id || "")} className="h-7">
-                      <X />
-                    </Button>
-                  </div>
-                </div>
-              ))}
+                ))
+              )}
             </div>
           )}
         </div>
@@ -145,87 +221,161 @@ const ToolsForm = ({ onToolSelect }: ToolsFormProps) => {
         </div>
 
         <div className="overflow-y-auto flex-1 space-y-6 min-h-0">
-          {Object.entries(groupedTools).map(([type, tools]) => (
-            <div key={type} className="space-y-2">
-              <ExtraSmall className="text-gray-500 font-medium">{type}</ExtraSmall>
-              {tools.map((tool) => {
-                const isDisabled = selectedTools.includes(tool.id) || selectedTools.length >= 5;
-                return (
-                  <div key={tool.id} className="flex items-center justify-between p-2 pr-6 rounded-lg border border-gray-300 bg-background-second">
-                    <div className="flex items-center gap-2">
-                      <tool.icon className="h-4 w-4 text-text" />
-                      <Small className="font-medium">{tool.name}</Small>
+          {isToolsLoading ? (
+            <ToolsSkeleton />
+          ) : (
+            Object.entries(groupedTools).map(([type, tools]) => (
+              <div key={type} className="space-y-2">
+                <ExtraSmall className="text-gray-500 font-medium">{type}</ExtraSmall>
+                {tools.map((tool) => {
+                  const isToolAdded = !!agentState.tools?.find((t) => t.tool_id === tool.id)?.tool_id;
+                  const isDisabled = isToolAdded || (agentState.tools?.length || 0) >= 5;
+                  return (
+                    <div key={tool.id} className="flex items-center justify-between p-2 pr-6 rounded-lg border border-gray-300 bg-background-second">
+                      <div className="flex items-center gap-2">
+                        {/* <tool.icon className="h-4 w-4" /> */}
+                        <Image src={tool?.tool_icon_uri || ""} alt="Tool Icon" width={24} height={24} />
+                        <Small className="font-medium">{tool.name}</Small>
+                      </div>
+                      <Tooltip message={<p>Maximum 5 tools allowed</p>} render={(agentState.tools?.length || 0) >= 5 && !isToolAdded}>
+                        <Button
+                          asChild
+                          variant="secondary"
+                          size="sm"
+                          onClick={() => {
+                            if (!isDisabled) {
+                              handleToolSelect(tool);
+                            }
+                          }}
+                          className={cn("rounded-full gap-2 py-1 h-7 cursor-pointer", isDisabled && "cursor-not-allowed opacity-50")}
+                          disabled={isDisabled}
+                        >
+                          {isToolAdded ? (
+                            <ExtraSmall className="text-text">Added</ExtraSmall>
+                          ) : (
+                            <div className="flex items-center">
+                              <Plus className="font-medium text-text h-4 w-4" />
+                              <ExtraSmall className="text-text">Add</ExtraSmall>
+                            </div>
+                          )}
+                        </Button>
+                      </Tooltip>
                     </div>
-                    <Tooltip message={<p>Maximum 5 tools allowed</p>} render={selectedTools.length >= 5 && !selectedTools.includes(tool.id)}>
-                      <Button
-                        asChild
-                        variant="secondary"
-                        size="sm"
-                        onClick={() => {
-                          if (!isDisabled) {
-                            handleToolSelect(tool.id);
-                          }
-                        }}
-                        className={cn("rounded-full gap-2 py-1 h-7 cursor-pointer", isDisabled && "cursor-not-allowed opacity-50")}
-                        disabled={isDisabled}
-                      >
-                        {selectedTools.includes(tool.id) ? (
-                          <ExtraSmall className="text-text">Added</ExtraSmall>
-                        ) : (
-                          <div className="flex items-center">
-                            <Plus className="font-medium text-text h-4 w-4" />
-                            <ExtraSmall className="text-text">Add</ExtraSmall>
-                          </div>
-                        )}
-                      </Button>
-                    </Tooltip>
-                  </div>
-                );
-              })}
-            </div>
-          ))}
+                  );
+                })}
+              </div>
+            ))
+          )}
         </div>
       </div>
 
-      <CustomDrawer isOpen={isSettingsOpen} onClose={() => setIsSettingsOpen(false)}>
-        <div className="flex flex-col h-full">
-          <div className="px-6 py-4 border-b">
-            <div className="flex items-center gap-2">
-              <div className="bg-gray-300 p-1 rounded-full">
-                {selectedToolForSettings?.icon && <selectedToolForSettings.icon className="h-3 w-3" />}
-              </div>
-              <Large>{selectedToolForSettings?.name}</Large>
-            </div>
-            <Small className="text-gray-500 mt-1">{selectedToolForSettings?.description}</Small>
-          </div>
+      <ConfigDrawer
+        isOpen={isSettingsOpen}
+        onClose={handleClose}
+        selectedTool={selectedToolForSettings}
+        onConfigChange={handleConfigChange}
+        onSave={handleSave}
+        toolConfigs={toolConfigs}
+        toolManifest={selectedToolForSettings ? toolManifests[selectedToolForSettings.id] : undefined}
+      />
+    </div>
+  );
+};
 
-          <div className="flex-1 overflow-y-auto p-6 space-y-6">
-            {selectedToolForSettings?.configs.map((config: any) => (
-              <InputWithLabel
-                className="bg-background-first"
-                key={config.id}
-                label={config.label}
-                type={config.type}
-                isRequired={config.is_required === "true"}
-                tooltip={config.tooltip}
-                pattern={config.regex_validation}
-                options={config.options}
-                value={toolConfigs[selectedToolForSettings.id]?.[config.id]}
-                onChange={(value) => handleConfigChange(config.id, value)}
-              />
-            ))}
-          </div>
+interface ConfigDrawerProps {
+  isOpen: boolean;
+  onClose: () => void;
+  selectedTool: Tool | null;
+  toolConfigs: SavedTool[];
+  onConfigChange: (configId: string, value: any) => void;
+  onSave: () => void;
+  toolManifest?: ToolConfig[];
+}
 
-          <div className="p-6 py-4 border-t mt-auto">
-            <div className="flex justify-end gap-2">
-              <Button variant="ghost" onClick={() => setIsSettingsOpen(false)}>
-                Cancel
-              </Button>
-              <Button onClick={handleSave}>Save</Button>
+function ConfigDrawer({ isOpen, onClose, selectedTool, toolConfigs, onConfigChange, onSave, toolManifest }: ConfigDrawerProps) {
+  const configValues = toolConfigs.find((tool) => tool.tool_id === selectedTool?.id)?.configs || [];
+
+  return (
+    <CustomDrawer isOpen={isOpen} onClose={onClose}>
+      <div className="flex flex-col h-full">
+        <div className="px-6 py-4 border-b">
+          <div className="flex items-center gap-2">
+            <div className="bg-gray-200 p-1 rounded-full">
+              <Image src={selectedTool?.tool_icon_uri || ""} alt="Tool Icon" width={24} height={24} />
             </div>
+            <h2 className="text-lg font-semibold">{selectedTool?.name}</h2>
+          </div>
+          <Small className="text-gray-500 mt-1">{selectedTool?.description}</Small>
+        </div>
+
+        <div className="flex-1 overflow-y-auto p-6 space-y-6">
+          {configValues?.map((configValue) => {
+            // get the selected value for the config
+            const config = toolManifest?.find((c) => c.id === configValue.key);
+            if (config) {
+              return (
+                <InputWithLabel
+                  key={config.id}
+                  label={config.label}
+                  type={config.type}
+                  isRequired={config.is_required === "true"}
+                  tooltip={config.tooltip}
+                  pattern={config.regex_validation}
+                  options={config.options}
+                  onChange={(value) => onConfigChange(config.id, value)}
+                  value={configValue.value}
+                />
+              );
+            }
+          })}
+        </div>
+
+        <div className="p-6 py-4 border-t mt-auto">
+          <div className="flex justify-end gap-2">
+            <Button variant="ghost" onClick={onClose}>
+              Cancel
+            </Button>
+            <Button onClick={onSave}>Save</Button>
           </div>
         </div>
-      </CustomDrawer>
+      </div>
+    </CustomDrawer>
+  );
+}
+
+const SelectedToolsSkeleton = ({ itemsCount = 2 }: { itemsCount?: number }) => {
+  return (
+    <div>
+      {Array.from({ length: itemsCount }).map((_, itemIndex) => (
+        <div key={itemIndex} className="flex items-center justify-between p-2 pr-6 rounded-lg border border-gray-300">
+          <div className="flex items-center gap-2">
+            <Skeleton className="h-4 w-4" />
+            <Skeleton className="h-4 w-32" />
+          </div>
+          <Skeleton className="h-7 w-16 rounded-full" />
+        </div>
+      ))}
+    </div>
+  );
+};
+
+const ToolsSkeleton = () => {
+  return (
+    <div className="space-y-6">
+      {Array.from({ length: 2 }).map((_, groupIndex) => (
+        <div key={groupIndex} className="space-y-2">
+          <Skeleton className="h-4 w-24" />
+          {Array.from({ length: 3 }).map((_, itemIndex) => (
+            <div key={itemIndex} className="flex items-center justify-between p-2 pr-6 rounded-lg border border-gray-300">
+              <div className="flex items-center gap-2">
+                <Skeleton className="h-4 w-4" />
+                <Skeleton className="h-4 w-32" />
+              </div>
+              <Skeleton className="h-7 w-16 rounded-full" />
+            </div>
+          ))}
+        </div>
+      ))}
     </div>
   );
 };

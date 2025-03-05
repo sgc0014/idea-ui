@@ -36,11 +36,11 @@ export default function SSO() {
               sameSite: "strict"
             });
 
-            router.push(`/`);
-            toast({
-              title: "Login successful",
-              variant: "default"
-            });
+            router.push(`/`).then(() =>
+              toast({
+                title: "Login successful"
+              })
+            );
           },
           onError: (error) => {
             // Handle error (already handled in mutation, but can add additional handling)

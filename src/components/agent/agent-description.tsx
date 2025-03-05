@@ -8,7 +8,7 @@ import { Large, Small } from "../ui/typography";
 import { useTheme } from "next-themes";
 
 interface AgentDescriptionProps {
-  agent?: Agent;
+  agent?: Partial<Agent>;
   setDefaultMessage: (message: string) => void;
   isLoading?: boolean;
 }
@@ -57,7 +57,7 @@ const AgentDescription: React.FC<AgentDescriptionProps> = ({ agent, setDefaultMe
         <Large>{agent?.name}</Large>
         <Small className="text-gray-700">{agent?.description}</Small>
       </div>
-      {agent?.sample_prompts.length ? (
+      {agent?.sample_prompts?.length ? (
         <div className="space-y-3">
           <Small className="font-medium">You might ask...</Small>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 w-full">

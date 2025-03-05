@@ -1,9 +1,9 @@
+import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
+import SearchComponent from "@/components/ui/search-component";
 import { ExtraSmall, Small } from "@/components/ui/typography";
 import { ChevronRight, FileText, Folder, Upload as UploadIcon, X } from "lucide-react";
 import React, { useState } from "react";
-import { Label } from "@/components/ui/label";
-import { Button } from "@/components/ui/button";
-import SearchComponent from "@/components/ui/search-component";
 
 const INVOICES = [
   { id: "q4-2024", name: "Invoices 2024 - Q4", type: "folder" },
@@ -29,14 +29,19 @@ interface UploadedFile {
   preview: string;
 }
 
-// interface KnowledgeBaseFormProps {
-//   onSourceSelect?: (source: string) => void;
-// }
-
 const KnowledgeBaseForm = () => {
+  // const { agentState } = useAgent();
   const [searchValue, setSearchValue] = useState("");
 
   const filteredInvoices = INVOICES.filter((invoice) => invoice.name.toLowerCase().includes(searchValue.toLowerCase()));
+
+  // if (!agentState?.is_knowledge_base_enabled) {
+  //   return (
+  //     <div className="flex flex-col items-center justify-center h-full py-8">
+  //       <Small className="text-gray-400">Knowledge base is not enabled for this agent.</Small>
+  //     </div>
+  //   );
+  // }
 
   return (
     <>
@@ -53,7 +58,6 @@ const KnowledgeBaseForm = () => {
             onChange={setSearchValue}
           />
         </div>
-
 
         <div className="overflow-y-auto max-h-[300px] flex-1 space-y-1">
           {filteredInvoices.map((invoice) => (
@@ -98,114 +102,70 @@ function Upload() {
     e.stopPropagation();
   };
 
-  const validateFileType = (file: File) => {
-    const validTypes = ["text/csv", "application/pdf", "image/png"];
-    return validTypes.includes(file.type);
-  };
-
-  const createFilePreview = (file: File): Promise<string> => {
-    return new Promise((resolve) => {
-      if (file.type.startsWith("image/")) {
-        const reader = new FileReader();
-        reader.onloadend = () => resolve(reader.result as string);
-        reader.readAsDataURL(file);
-      } else {
-        resolve("");
-      }
-    });
-  };
-
-  const handleFiles = async (files: FileList | null) => {
-    if (!files) return;
-
-    for (const file of Array.from(files)) {
-      if (validateFileType(file)) {
-        const preview = await createFilePreview(file);
-        const newFile: UploadedFile = {
-          id: Math.random().toString(36).substr(2, 9),
-          name: file.name,
-          type: file.type,
-          size: file.size,
-          preview
-        };
-        setUploadedFiles((prev) => [...prev, newFile]);
-      } else {
-        console.error("Invalid file type:", file.name);
-      }
-    }
-  };
-
   const handleDrop = (e: React.DragEvent) => {
     e.preventDefault();
     e.stopPropagation();
     setIsDragging(false);
-    handleFiles(e.dataTransfer.files);
+
+    const files = Array.from(e.dataTransfer.files);
+    handleFiles(files);
   };
 
   const handleFileInput = (e: React.ChangeEvent<HTMLInputElement>) => {
-    handleFiles(e.target.files);
+    if (e.target.files) {
+      const files = Array.from(e.target.files);
+      handleFiles(files);
+    }
+  };
+
+  const handleFiles = (files: File[]) => {
+    const newFiles = files.map((file) => ({
+      id: Math.random().toString(36).substr(2, 9),
+      name: file.name,
+      type: file.type,
+      size: file.size,
+      preview: URL.createObjectURL(file)
+    }));
+
+    setUploadedFiles((prev) => [...prev, ...newFiles]);
   };
 
   const removeFile = (id: string) => {
     setUploadedFiles((prev) => prev.filter((file) => file.id !== id));
   };
 
-  const formatFileSize = (bytes: number): string => {
-    if (bytes === 0) return "0 Bytes";
-    const k = 1024;
-    const sizes = ["Bytes", "KB", "MB", "GB"];
-    const i = Math.floor(Math.log(bytes) / Math.log(k));
-    return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + " " + sizes[i];
-  };
   return (
-    <div className="space-y-3 h-fit">
-      <Small className="font-medium">Add Source</Small>
-
+    <div className="space-y-4">
       <div
-        className={`border-2 border-dashed rounded-lg py-4 px-6 text-center text-text transition-colors cursor-pointer bg-background-second  ${
-          isDragging ? "border-primary bg-gray-200" : ""
-        }`}
+        className={`border-2 border-dashed rounded-lg p-4 text-center ${isDragging ? "border-primary bg-primary/5" : "border-gray-300"}`}
         onDragEnter={handleDragEnter}
-        onDragOver={handleDragOver}
         onDragLeave={handleDragLeave}
+        onDragOver={handleDragOver}
         onDrop={handleDrop}
-        onClick={() => document.getElementById("file-upload")?.click()}
       >
-        <input type="file" id="file-upload" className="hidden" multiple accept=".csv,.pdf,.png" onChange={handleFileInput} />
-        <div className="mx-auto rounded-lg flex items-center justify-center">
-          <UploadIcon className="w-5 h-5" />
+        <div className="flex flex-col items-center justify-center gap-2">
+          <UploadIcon className="h-8 w-8 text-gray-400" />
+          <div className="text-sm text-gray-600">
+            <span className="font-semibold">Click to upload</span> or drag and drop
+          </div>
+          <ExtraSmall className="text-gray-400">PDF, DOC, TXT up to 10MB</ExtraSmall>
         </div>
-        <div className="space-y-4 mt-2">
-          <Small>Drop files here or browse files</Small>
-          <ExtraSmall className="text-gray-500">Supported file format: CSV, PDF, PNG</ExtraSmall>
-        </div>
+        <input type="file" className="hidden" onChange={handleFileInput} multiple />
       </div>
 
       {uploadedFiles.length > 0 && (
         <div className="space-y-2">
-          <h4 className="text-sm font-medium">Uploaded Files</h4>
-          <div className="space-y-2">
-            {uploadedFiles.map((file) => (
-              <div key={file.id} className="p-3 border rounded-lg">
-                <div className="flex items-center justify-between mb-2">
-                  <div className="flex items-center gap-2">
-                    <FileText className="h-4 w-4 text-muted-foreground" />
-                    <span className="text-sm font-medium">{file.name}</span>
-                  </div>
-                  <button onClick={() => removeFile(file.id)} className="text-muted-foreground hover:text-foreground">
-                    <X className="h-4 w-4" />
-                  </button>
-                </div>
-                {file.preview && file.type.startsWith("image/") && (
-                  <div className="relative aspect-video mb-2">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={file.preview} alt={file.name} className="rounded border object-cover w-full h-full" />
-                  </div>
-                )}
-                <div className="text-xs text-muted-foreground">{formatFileSize(file.size)}</div>
+          {uploadedFiles.map((file) => (
+            <div key={file.id} className="flex items-center justify-between p-2 bg-gray-50 rounded-md">
+              <div className="flex items-center gap-2">
+                <FileText className="h-4 w-4" />
+                <span className="text-sm">{file.name}</span>
               </div>
-            ))}
-          </div>
+              <button onClick={() => removeFile(file.id)}>
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+          ))}
         </div>
       )}
     </div>

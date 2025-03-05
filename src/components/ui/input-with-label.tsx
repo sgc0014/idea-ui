@@ -5,10 +5,12 @@ import { Eye, EyeOff, Info } from "lucide-react";
 import { useState } from "react";
 import { MultiSelect } from "./multi-select";
 import NumberInput from "./number-input";
+import { Textarea } from "./textarea";
 
+export type InputType = "text" | "textarea" | "password" | "number" | "dropdown" | "multi_select" | "user_config_properties";
 interface InputWithLabelProps {
   label: string;
-  type: "text" | "password" | "number" | "dropdown" | "multi_select" | "user_config_properties";
+  type: InputType;
   isRequired?: boolean;
   tooltip?: string;
   placeholder?: string;
@@ -71,6 +73,17 @@ const InputWithLabel = ({
         );
       case "number":
         return <NumberInput placeholder={placeholder} className={className} required={isRequired} value={value} onChange={onChange} />;
+      case "textarea":
+        return (
+          <Textarea
+            placeholder={placeholder || `Enter ${label.toLowerCase()}`}
+            className={`bg-transparent ${className || ""}`}
+            // pattern={pattern}
+            required={isRequired}
+            value={value || ""}
+            onChange={(e) => onChange?.(e.target.value)}
+          />
+        );
       case "dropdown":
         return (
           <Select required={isRequired} onValueChange={onChange}>

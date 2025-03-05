@@ -1,6 +1,6 @@
 import React from 'react';
 
-const AgentLogoSvg = ({width=32, height=32}) => {
+const LogoSvg = ({width=32, height=32}) => {
   return (
     <svg xmlns="http://www.w3.org/2000/svg" width={width} height={height} viewBox="0 0 32 32" fill="none">
       <path d="M0 8C0 3.58172 3.58172 0 8 0H24C28.4183 0 32 3.58172 32 8V24C32 28.4183 28.4183 32 24 32H8C3.58172 32 0 28.4183 0 24V8Z" fill="url(#paint0_linear_2939_121585)"/>
@@ -15,4 +15,4 @@ const AgentLogoSvg = ({width=32, height=32}) => {
   );
 };
 
-export default AgentLogoSvg;
+export default LogoSvg;

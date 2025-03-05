@@ -3,7 +3,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { AgentConfig, useGetAgent } from "@/hooks/data-fetching/useAgent";
 import Image from "next/image";
 import { useRouter } from "next/router";
-import AgentLogoSvg from "../../../public/images/agentLogoSvg";
+import LogoSvg from "../../../public/images/logoSvg";
 import { Skeleton } from "../ui/skeleton";
 import { Large, Small } from "../ui/typography";
 
@@ -57,7 +57,7 @@ export default function AgentProfile({ agentConfig, onConfigChange, isLoading = 
             </div>
           ) : (
             <div className="w-10 h-10 rounded-full overflow-hidden">
-              <AgentLogoSvg width={40} height={40} />
+              <LogoSvg width={40} height={40} />
             </div>
           )}
         </>

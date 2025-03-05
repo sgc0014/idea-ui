@@ -5,7 +5,7 @@ import { ArrowUpRight, Check, ChevronDown, ChevronUp, CircleCheckBig, Copy, Down
 import Image from "next/image";
 import { useRouter } from "next/router";
 import { useState } from "react";
-import AgentLogoSvg from "../../public/images/agentLogoSvg";
+import LogoSvg from "../../public/images/logoSvg";
 import styles from "../styles/ui/chat-content.module.css";
 import textStyles from "../styles/ui/text.module.css";
 import { Button } from "./ui/button";
@@ -143,7 +143,7 @@ export function ChatMessages({ messages, onRegenerate, setAgentStepData }: ChatM
                 </div>
               ) : (
                 <div className="w-10 h-10 rounded-full overflow-hidden">
-                  <AgentLogoSvg width={40} height={40} />
+                  <LogoSvg width={40} height={40} />
                 </div>
               )}
             </>
@@ -155,8 +155,8 @@ export function ChatMessages({ messages, onRegenerate, setAgentStepData }: ChatM
               <div onClick={() => toggleSteps(message.id)} className="mb-4 p-4 w-full rounded-xl border border-gray-20 hover:cursor-pointer">
                 <Button variant="ghost" size="sm" className="w-full flex justify-between items-center p-0 h-auto hover:bg-transparent">
                   <div className="flex justify-start items-center gap-3">
-                    <CircleCheckBig size={14} color="#10b981" />
-                    <Base className="font-medium text-gray-900">
+                    <CircleCheckBig size={14} className="text-success" />
+                    <Base className="font-medium text-text">
                       Steps ({message.steps.length}/{message.steps.length})
                     </Base>
                   </div>
@@ -176,15 +176,15 @@ export function ChatMessages({ messages, onRegenerate, setAgentStepData }: ChatM
                             setAgentStepData?.(agentStepData);
                           }}
                         >
-                          <Small className="flex items-center gap-2 text-gray-900 ml-6 font-normal">
+                          <Small className="flex items-center gap-2 ml-6 font-normal">
                             {step.completed ? (
-                              <CircleCheckBig size={14} color="#10b981" />
+                              <CircleCheckBig size={14} className="text-success"/>
                             ) : (
                               <div className="h-4 w-4 rounded-full border-2 border-gray-300" />
                             )}
                             {step.name}
                           </Small>
-                          {step.output && <ArrowUpRight size={16} className="text-gray-400 hover:text-gray-500" />}
+                          {step.output && <ArrowUpRight size={16} className="text-gray-400 hover:text-primary" />}
                         </div>
                       );
                     })}

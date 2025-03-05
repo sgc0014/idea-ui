@@ -1,9 +1,9 @@
-import { Input } from "@/components/ui/input";
 import { ExtraSmall, Small } from "@/components/ui/typography";
-import { ChevronRight, FileText, Folder, Search, Upload as UploadIcon, X } from "lucide-react";
-import { useState } from "react";
+import { ChevronRight, FileText, Folder, Upload as UploadIcon, X } from "lucide-react";
+import React, { useState } from "react";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
+import SearchComponent from "@/components/ui/search-component";
 
 const INVOICES = [
   { id: "q4-2024", name: "Invoices 2024 - Q4", type: "folder" },
@@ -45,17 +45,15 @@ const KnowledgeBaseForm = () => {
       <div className="space-y-4 mt-6">
         <div className="relative">
           <Label>Sources</Label>
-          <div className="relative mt-2">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-6 w-6 text-gray-500" />
-            <Input
-              type="search"
-              placeholder="Search for Sources"
-              className="pl-11 rounded-full bg-background-second placeholder:text-sm"
-              value={searchValue}
-              onChange={(e) => setSearchValue(e.target.value)}
-            />
-          </div>
+          <SearchComponent
+            className="mt-2"
+            inputClassName="bg-background-second"
+            placeholder="Search for Sources"
+            value={searchValue}
+            onChange={setSearchValue}
+          />
         </div>
+
 
         <div className="overflow-y-auto max-h-[300px] flex-1 space-y-1">
           {filteredInvoices.map((invoice) => (

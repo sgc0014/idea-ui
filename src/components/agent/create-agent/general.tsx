@@ -6,8 +6,8 @@ import { Small } from "@/components/ui/typography";
 import { Agent } from "@/hooks/data-fetching/useAgent";
 import { Pencil, Upload } from "lucide-react";
 import { useRef, useState } from "react";
-import AgentSvg from "../../../../public/images/agentSvg";
 import { Label } from "@/components/ui/label"
+import BigAgentSvg from "../../../../public/images/bigAgentSvg";
 
 const GeneralAgentForm = ({ agent, handleInputChange }: { agent?: Partial<Agent>; handleInputChange: (field: string, value: string) => void }) => {
   return (
@@ -125,7 +125,7 @@ function AvatarUpload() {
             // eslint-disable-next-line @next/next/no-img-element
             <img src={selectedImage} alt="Agent avatar" className="w-10 h-10 rounded-full object-cover" />
           ) : (
-            <AgentSvg width={40} height={40} />
+            <BigAgentSvg width={40} height={40} />
           )}
           <div className="absolute inset-0 flex items-center justify-center bg-black/40 rounded-full opacity-0 group-hover:opacity-100 transition-opacity">
             <Pencil className="w-5 h-5 text-white" />

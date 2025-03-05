@@ -18,7 +18,7 @@ import { ExtraSmall, Small } from "@/components/ui/typography";
 import { useGetAgent } from "@/hooks/data-fetching/useAgent";
 import { useCreateSession, useDeleteSession, useGetSessions, useUpdateSession } from "@/hooks/data-fetching/useSession";
 import { cn } from "@/lib/utils";
-import {MessageCirclePlus, MoreHorizontal, MoreVertical, Pencil, Search, Trash} from "lucide-react";
+import {MessageCirclePlus, MoreHorizontal, Pencil, Search, Trash2} from "lucide-react";
 import { Inter } from "next/font/google";
 import Link from "next/link";
 import { useRouter } from "next/router";
@@ -234,7 +234,7 @@ function SidebarComponent({ ...props }: React.ComponentProps<typeof Sidebar>) {
                         placeholder="Search history..."
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
-                        className="max-w-full min-h-14 p-2 border-0 border-b border-b-input rounded-none focus-visible:outline-0 focus-visible:ring-0 focus-visible:ring-offset-0"
+                        className="max-w-full min-h-14 p-2 border-0 border-b border-b-input rounded-none focus-visible:border-0 focus-visible:border-b focus-visible:border-b-input"
                       />
                       <div className="pl-2 overflow-y-auto scrollbar-thin scrollbar-thumb-rounded-full scrollbar-track-rounded-full scrollbar-thumb-gray-300 scrollbar-track-background">
                         <SearchList
@@ -409,16 +409,16 @@ function ChatList({
                               visibility: hoveredChatId === chat.id ? "visible" : "hidden"
                             }}
                           >
-                            <MoreHorizontal className="h-4 w-4" />
+                            <MoreHorizontal/>
                           </Button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent>
                           <DropdownMenuItem onClick={() => onRename(chat)}>
-                            <Pencil className="mr-2 h-4 w-4" />
+                            <Pencil />
                             Rename
                           </DropdownMenuItem>
-                          <DropdownMenuItem onClick={() => onDelete(chat)}>
-                            <Trash className="mr-2 h-4 w-4" />
+                          <DropdownMenuItem onClick={() => onDelete(chat)} className="text-error">
+                            <Trash2 />
                             Delete
                           </DropdownMenuItem>
                         </DropdownMenuContent>
@@ -516,16 +516,16 @@ function SearchList({
                                 visibility: hoveredChatId === chat.id ? "visible" : "hidden"
                               }}
                             >
-                              <MoreVertical className="h-4 w-4" />
+                              <MoreHorizontal/>
                             </Button>
                           </DropdownMenuTrigger>
                           <DropdownMenuContent>
                             <DropdownMenuItem onClick={() => onRename(chat)}>
-                              <Pencil className="mr-2 h-4 w-4" />
+                              <Pencil/>
                               Rename
                             </DropdownMenuItem>
                             <DropdownMenuItem onClick={() => onDelete(chat)}>
-                              <Trash className="mr-2 h-4 w-4" />
+                              <Trash2 className="text-error"/>
                               Delete
                             </DropdownMenuItem>
                           </DropdownMenuContent>

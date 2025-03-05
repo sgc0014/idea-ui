@@ -13,7 +13,7 @@ import ToolsForm from "@/components/agent/create-agent/tools";
 import { decode_auth_token } from "@/utilities/decode_auth_token";
 import { useRouter } from "next/router";
 import { ReactElement, useEffect, useState } from "react";
-import CreateAgentSvg from "../../../../../public/images/createAgentSvg";
+import SettingsSvg from "../../../../../public/images/settingsSvg";
 
 export default function AgentPage() {
   const router = useRouter();
@@ -126,7 +126,7 @@ export default function AgentPage() {
         <div className="flex-1 border-l border-l-sidebar-border overflow-y-auto bg-background-first">
           <div className="p-4 pb-20 space-y-6">
             <Button className="w-full">
-              <CreateAgentSvg />
+              <SettingsSvg />
               Upgrade to Automation
             </Button>
 

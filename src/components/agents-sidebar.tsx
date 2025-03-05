@@ -25,8 +25,8 @@ import { decode_auth_token } from "@/utilities/decode_auth_token";
 import { useTheme } from "next-themes";
 import Link from "next/link";
 import { useRouter } from "next/router";
-import AgentLogoSvg from "../../public/images/agentLogoSvg";
-import AgentSvg from "../../public/images/agentSvg";
+import LogoSvg from "../../public/images/logoSvg";
+import SmallAgentSvg from "../../public/images/smallAgentSvg";
 import { Avatar } from "./ui/avatar";
 import { Skeleton } from "./ui/skeleton";
 import { Tooltip } from "./ui/tooltip";
@@ -71,7 +71,7 @@ export function SidebarComponent({ ...props }: React.ComponentProps<typeof Sideb
               <Box>
                 <Link href="/dashboard/agents">
                   <div className="flex items-center gap-2">
-                    <AgentLogoSvg />
+                    <LogoSvg />
                     <div>
                       <h2 className="font-semibold">IdeaboxAI</h2>
                       <p className="text-sm text-gray-500">Enterprise</p>
@@ -120,7 +120,7 @@ export function SidebarComponent({ ...props }: React.ComponentProps<typeof Sideb
                     isAgentsActive && "bg-background-active"
                   )}
                 >
-                  <AgentSvg isActive={isAgentsActive} />
+                  <SmallAgentSvg />
                   <Small>Agents</Small>
                   {/* <ChevronDown className={`ml-auto transition-transform duration-200 ${isAgentsExpanded ? "rotate-180" : ""}`} /> */}
                 </SidebarMenuButton>

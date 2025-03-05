@@ -1,6 +1,6 @@
 import React from 'react';
 
-const CreateAgentSvg = () => {
+const SettingsSvg = () => {
   return (
     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 17 16" fill="none">
       <path
@@ -17,4 +17,4 @@ const CreateAgentSvg = () => {
   )
 };
 
-export default CreateAgentSvg;
+export default SettingsSvg;

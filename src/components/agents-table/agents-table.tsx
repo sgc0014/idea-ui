@@ -10,7 +10,8 @@ import { Avatar } from "@radix-ui/react-avatar";
 import Link from "next/link";
 import { Small } from "../ui/typography";
 import { cn } from "@/lib/utils";
-import AgentSvg from "../../../public/images/agentSvg";
+import SmallAgentSvg from "../../../public/images/smallAgentSvg";
+import * as React from "react";
 
 export const columns: ColumnDef<Agent>[] = [
   {
@@ -44,7 +45,7 @@ export const columns: ColumnDef<Agent>[] = [
     cell: ({ row }) => {
       return (
         <div className="flex items-center gap-3">
-          <AgentSvg width={16} height={16} />
+          <SmallAgentSvg width={16} height={12} />
           <Link href={`/dashboard/agents/${row.original.id}/chat`}>
             <span className="font-medium hover:underline text-gray-900">{row.getValue("name")}</span>
           </Link>

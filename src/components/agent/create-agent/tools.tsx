@@ -1,14 +1,14 @@
 import { Button } from "@/components/ui/button";
 import CustomDrawer from "@/components/ui/custom-drawer";
-import { Input } from "@/components/ui/input";
 import InputWithLabel from "@/components/ui/input-with-label";
 import { Tooltip } from "@/components/ui/tooltip";
 import {ExtraSmall, Large, Small} from "@/components/ui/typography";
 import { cn } from "@/lib/utils";
-import { Database, Globe, HardDrive, Mail, Plus, Search, Settings, X } from "lucide-react";
-import { useState } from "react";
+import { Database, Globe, HardDrive, Mail, Plus, Settings, X } from "lucide-react";
+import React, { useState } from "react";
 import toolsConfig from "./tools-config.json";
 import {Label} from "@/components/ui/label";
+import SearchComponent from "@/components/ui/search-component";
 
 type IconType = typeof Database | typeof Globe | typeof HardDrive | typeof Mail;
 
@@ -135,16 +135,13 @@ const ToolsForm = ({ onToolSelect }: ToolsFormProps) => {
 
         <div className="relative flex-shrink-0">
           <Label>Add Tools</Label>
-          <div className="relative mt-2">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-6 w-6 text-gray-500" />
-            <Input
-              type="search"
-              placeholder="Search for Tools"
-              className="pl-11 rounded-full bg-background-second placeholder:text-sm"
-              value={searchValue}
-              onChange={(e) => setSearchValue(e.target.value)}
-            />
-          </div>
+          <SearchComponent
+            className="mt-2"
+            inputClassName="bg-background-second"
+            placeholder="Search for Tools"
+            value={searchValue}
+            onChange={setSearchValue}
+          />
         </div>
 
         <div className="overflow-y-auto flex-1 space-y-6 min-h-0">

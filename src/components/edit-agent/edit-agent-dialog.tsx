@@ -5,10 +5,10 @@ import { ChevronRight, Settings2 } from "lucide-react";
 import { Inter } from "next/font/google";
 import { useRouter } from "next/router";
 import { useEffect, useState } from "react";
-import AgentSvg from "../../../public/images/agentSvg";
 import { Small } from "../ui/typography";
 import AgentProfile from "./agent-profile";
 import KnowledgeBase from "./knowledge-base";
+import BigAgentSvg from "../../../public/images/bigAgentSvg";
 
 const inter = Inter({ subsets: ["latin"] });
 
@@ -44,7 +44,7 @@ export function EditAgentDialog() {
           {/* Sidebar */}
           <div className="p-3 pt-6 space-y-1 h-[586px] flex flex-col gap-12 bg-background-first">
             <div className="flex items-center gap-2 mb-8">
-              <AgentSvg width={20} height={20} />
+              <BigAgentSvg />
               <span className="font-semibold text-text">Agent</span>
             </div>
             <div>

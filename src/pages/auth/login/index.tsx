@@ -12,10 +12,8 @@ import { useRouter } from "next/router";
 import React, { useState } from "react";
 import MainWrapper from "@/components/ui/auth/main-wrapper";
 import EyePasswordComponent from "@/components/ui/eyePasswordComponent";
-import LoginPageLogoDark from "../../../../public/images/loginPageLogoDark";
-import LoginPageLogoLight from "../../../../public/images/loginPageLogoLight";
-import { useTheme } from "next-themes";
 import { Label } from "@/components/ui/label";
+import LoginLogoComponent from "@/components/ui/auth/login-logo-component";
 
 export default function Login() {
   const [showPassword, setShowPassword] = useState(false);
@@ -24,7 +22,6 @@ export default function Login() {
   const { mutate: login, isPending } = useLogin();
   const getSSOUrl = useGetSSORedirectUrl();
   const router = useRouter();
-  const { theme } = useTheme();
 
   const handleSSOLogin = (provider: "google" | "microsoft") => {
     setSsoLoading(provider);
@@ -62,10 +59,7 @@ export default function Login() {
   return (
     <MainWrapper hasLogo={false}>
       <div className="flex flex-col items-center text-center space-y-2">
-        {theme === "light"
-          ?(<LoginPageLogoLight/>)
-          :(<LoginPageLogoDark/>)
-        }
+        <LoginLogoComponent/>
         <Base className="text-gray-400 dark:text-gray-700">Login or register with your email</Base>
       </div>
       <form onSubmit={handleLogin} className="space-y-4">

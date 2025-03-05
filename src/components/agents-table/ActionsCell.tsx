@@ -8,15 +8,20 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
 import { MoreVertical, Settings2, Trash2 } from "lucide-react";
-import {useToast} from "@/hooks/use-toast";
+import { useToast } from "@/hooks/use-toast";
 import { Agent, useDeleteAgent } from "@/hooks/data-fetching/useAgent";
 import { Row } from "@tanstack/table-core";
 import { cn } from "@/lib/utils";
+import DeleteDialog from "@/components/ui/deleteDialog";
 
 const ActionsCell = ({row}: {row: Row<Agent>})  => {
-  const {toast} = useToast();
-  const {mutate: deleteAgent} = useDeleteAgent();
+  const { toast } = useToast();
+  const { mutate: deleteAgent } = useDeleteAgent();
+
   // const { mutate: updateAgent } = useUpdateAgent();
+  const [isDeleteDialogOpen, setDeleteDialogOpen] = React.useState(false);
+  const [isDropdownOpen, setIsDropdownOpen] = React.useState(false);
+
 
   const agent = row.original;
 
@@ -25,7 +30,7 @@ const ActionsCell = ({row}: {row: Row<Agent>})  => {
   }
 
   const handleDelete = () => {
-    if (confirm("Are you sure you want to delete this agent?")) {
+    {
       deleteAgent(agent.id, {
         onSuccess: () => {
           toast({
@@ -50,27 +55,42 @@ const ActionsCell = ({row}: {row: Row<Agent>})  => {
   };
 
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button variant="ghost"
-                className={cn("h-8 w-8 p-0 opacity-0 group-hover:opacity-100", row.getIsSelected() && "opacity-100")}
-        >
-          <span className="sr-only">Open menu</span>
-          <MoreVertical className="h-4 w-4 text-text"/>
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-[160px]">
-        <DropdownMenuItem onClick={handleEdit} className="gap-2">
-          <Settings2/>
-          <span>Edit</span>
-        </DropdownMenuItem>
-        <DropdownMenuSeparator/>
-        <DropdownMenuItem onClick={handleDelete} className="text-destructive gap-2">
-          <Trash2/>
-          <span>Delete</span>
-        </DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
+    <>
+      <DropdownMenu open={isDropdownOpen} onOpenChange={setIsDropdownOpen}>
+        <DropdownMenuTrigger asChild>
+          <Button variant="ghost"
+                  className={cn("h-8 w-8 p-0 opacity-0 group-hover:opacity-100", row.getIsSelected() && "opacity-100")}
+          >
+            <span className="sr-only">Open menu</span>
+            <MoreVertical className="h-4 w-4 text-text"/>
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" className="w-[160px]">
+          <DropdownMenuItem onClick={handleEdit} className="gap-2">
+            <Settings2/>
+            <span>Edit</span>
+          </DropdownMenuItem>
+          <DropdownMenuSeparator/>
+          <DropdownMenuItem
+            className="text-destructive gap-2"
+            onClick={() => {
+              setDeleteDialogOpen(true);
+              setIsDropdownOpen(false)}}
+          >
+            <Trash2/>
+            <span>Delete</span>
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+
+      <DeleteDialog
+        tableContentName="Agent"
+        nameToDelete={agent.name}
+        isDeleteDialogOpen={isDeleteDialogOpen}
+        setIsDeleteDialogOpen={setDeleteDialogOpen}
+        handleDelete={handleDelete}
+      />
+    </>
   );
 };
 

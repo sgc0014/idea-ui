@@ -161,10 +161,10 @@ export function ChatInput({ onSubmit, cancelRequest, defaultMessage, isSending }
               type="button"
               size="icon"
               variant="outline"
-              className="rounded-full h-8 w-8 bg-white dark:bg-[#0d0d0d]"
+              className="rounded-full h-8 w-8 bg-background-second [&_svg]:size-[20px]"
               onClick={() => fileInputRef.current?.click()}
             >
-              <Paperclip size={20} />
+              <Paperclip />
             </Button>
           </Tooltip>
 
@@ -187,14 +187,14 @@ export function ChatInput({ onSubmit, cancelRequest, defaultMessage, isSending }
                 size="icon"
                 variant="outline"
                 className={cn(
-                  "rounded-full h-8 w-8 bg-white dark:bg-[#0d0d0d]",
-                  isListening && "border-red-500 text-red-500",
+                  "rounded-full h-8 w-8 bg-background-second [&_svg]:size-[20px]",
+                  isListening && "border-error text-error",
                   !isSpeechSupported && "opacity-50 cursor-not-allowed"
                 )}
                 onClick={toggleListening}
                 disabled={!isSpeechSupported}
               >
-                <Mic size={20} />
+                <Mic />
               </Button>
             </Tooltip>
             {isSending ? (
@@ -203,22 +203,22 @@ export function ChatInput({ onSubmit, cancelRequest, defaultMessage, isSending }
                   type="button"
                   size="icon"
                   variant="outline"
-                  className="rounded-full bg-white dark:bg-[#0d0d0d] h-8 w-8 flex items-center justify-center hover:text-error"
+                  className="rounded-full bg-background-second h-8 w-8 flex items-center justify-center hover:text-error [&_svg]:size-[20px]"
                   onClick={cancelRequest}
                 >
-                  <Square size={16} />
+                  <Square />
                 </Button>
               </Tooltip>
             ) : (
               <Tooltip message={<p>Send</p>}>
                 <Button
-                  type="submit"
                   size="icon"
+                  type="submit"
                   disabled={!inputText.trim() || isSending}
                   variant="default"
-                  className="rounded-full h-8 w-8 flex items-center justify-center"
+                  className="rounded-full h-8 w-8 flex items-center justify-center [&_svg]:size-[20px]"
                 >
-                  <ArrowUp size={20} className="text-background-second" />
+                  <ArrowUp className="text-background-second"/>
                 </Button>
               </Tooltip>
             )}

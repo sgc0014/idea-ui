@@ -98,9 +98,9 @@ body {
     --foreground: 0 0% 11%;
     
     --background-hover: 216 6% 16%;
-    --background-active: 236, 84%, 57%, 20%;
+    --background-active: 195, 99%, 55%, 20%;
     --primary: 195 99% 55%;
-    --primary-darker: 195 99% 47%;
+    --primary-lighter: 195 99% 47%;
     --primary-foreground: 0 0% 11%;
     --secondary: 236 84% 57%;
     --secondary20: 236 84% 57% 20%;

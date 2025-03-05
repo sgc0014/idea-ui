@@ -1,6 +1,6 @@
-import { Input } from "@/components/ui/input";
-import { ChevronRight, FileText, Folder, Search, Upload, X } from "lucide-react";
-import { useState } from "react";
+import { ChevronRight, FileText, Folder, Upload, X } from "lucide-react";
+import React, { useState } from "react";
+import SearchComponent from "@/components/ui/search-component";
 
 const INVOICES = [
   { id: "q4-2024", name: "Invoices 2024 - Q4", type: "folder" },
@@ -113,15 +113,14 @@ export default function KnowledgeBase() {
   return (
     <div className="grid grid-cols-[1fr,1px,320px] gap-6 h-full p-6">
       <div className="flex flex-col h-full overflow-hidden">
-        <div className="relative mb-6 shrink-0">
-          <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
-          <Input
-            placeholder="Sources"
-            className="pl-9 rounded-none border-none focus-visible:border-none focus:border-none"
-            value={searchValue}
-            onChange={(e) => setSearchValue(e.target.value)}
-          />
-        </div>
+        <SearchComponent
+          className="mb-6 shrink-0"
+          iconClassName="top-2.5 h-4 w-4"
+          inputClassName="pl-9 rounded-none border-none focus-visible:border-none focus:border-none"
+          placeholder="Sources"
+          value={searchValue}
+          onChange={setSearchValue}
+        />
 
         <div className="overflow-y-auto flex-1 space-y-1">
           {filteredInvoices.map((invoice) => (

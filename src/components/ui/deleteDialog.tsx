@@ -6,7 +6,7 @@ interface Props {
   nameToDelete?: string;
   isDeleteDialogOpen: boolean;
   setIsDeleteDialogOpen: (isOpen: boolean) => void;
-  handleDelete: () => void;
+  handleDelete: () => Promise<void> | void;
   isDeleting?: boolean;
 }
 

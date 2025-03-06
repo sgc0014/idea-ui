@@ -43,7 +43,7 @@ function AgentPageContent() {
                 href: "/dashboard/agents"
               },
               {
-                name: agentState?.agent_name || "",
+                name: agentState?.agent_name || "New Agent",
                 href: "/dashboard/agents/new",
                 isLoading: isAgentsFetching
               }
@@ -74,10 +74,13 @@ function AgentPageContent() {
               <div className="p-5 px-0 flex flex-col gap-7">
                 <AgentDescription
                   agent={{
-                    name: agentState.agent_name || "",
+                    name: agentState.agent_name || "New Agent",
                     description: agentState.agent_description || "",
                     sample_prompts: agentState.sample_questions?.map((q) => ({ prompt: q })) || [],
-                    created_by_display_name: ""
+                    created_by_display_name: agentState.created_by_display_name || "",
+                    agent_icon_uri: agentState.agent_icon_uri || "",
+                    agent_profile_pic: agentState.agent_profile_pic,
+                    agent_profile_pic_type: agentState.agent_profile_pic_type
                   }}
                   setDefaultMessage={() => {}}
                   isLoading={isAgentsFetching}

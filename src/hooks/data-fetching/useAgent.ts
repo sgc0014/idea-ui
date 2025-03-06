@@ -1,4 +1,4 @@
-import { del, get, put } from "@/lib/http-client";
+import { del, get, post, put } from "@/lib/http-client";
 import queryClient from "@/lib/query-client";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { MainResponse } from "./types";
@@ -69,17 +69,37 @@ export const useGetAgent = (agentId: string) => {
 };
 
 export const useCreateUpdateAgent = () => {
-  return useMutation<Agent, Error, CreateAgentData>({
+  return useMutation<MainResponse<Agent>, Error, CreateAgentData>({
     mutationFn: (data) => put("/agent", data),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["agent"] });
+    onSuccess: (response) => {
+      console.log("response", response);
+      queryClient.invalidateQueries({ queryKey: ["agents"] });
+      queryClient.invalidateQueries({ queryKey: ["agent", response.data.id] });
     }
   });
 };
 
 export const useDeleteAgent = () => {
   return useMutation<void, Error, string>({
-    mutationFn: (id) => del(`/agent/${id}`)
+    mutationFn: (id) => del(`/agent/${id}`),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["agents"] });
+    }
+  });
+};
+
+export const useBulkDeleteAgent = () => {
+  return useMutation<
+    void,
+    Error,
+    {
+      agent_ids: string[];
+    }
+  >({
+    mutationFn: (data) => post(`/agent/bulk-delete`, data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["agents"] });
+    }
   });
 };
 

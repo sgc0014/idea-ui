@@ -25,6 +25,8 @@ interface DataTableProps<TData extends Agent, TValue> {
   searchPlaceholder?: string;
   tableContentName?: string;
   meta?: { onSelectionChange: (selectedRows: Agent[]) => void };
+  handleDelete?: (ids: string[]) => Promise<void>;
+  isDeleting?: boolean;
 }
 
 export function DataTable<TData extends Agent, TValue>({
@@ -33,7 +35,9 @@ export function DataTable<TData extends Agent, TValue>({
   isLoading,
   searchPlaceholder = "Search",
   tableContentName = "",
-  meta
+  meta,
+  handleDelete = async () => {},
+  isDeleting
 }: DataTableProps<TData, TValue>) {
   const [sorting, setSorting] = React.useState<SortingState>([]);
   const [globalFilter, setGlobalFilter] = React.useState("");
@@ -73,12 +77,7 @@ export function DataTable<TData extends Agent, TValue>({
     meta?.onSelectionChange?.(selectedRows);
   }, [selectedRows, meta]);
 
-  const handleDelete = () => {
-    const filteredData = tableData.filter((item) => !selectedRows.some((selected) => selected.id === item.id));
-
-    setTableData(filteredData);
-    setDeleteDialogOpen(false);
-  };
+  const isDeleteDisabled = selectedRows.some((selected) => selected.is_ideaboxai_template_agent);
 
   return (
     <div>
@@ -86,15 +85,21 @@ export function DataTable<TData extends Agent, TValue>({
         <SearchComponent className="max-w-xl w-full" placeholder={searchPlaceholder} value={globalFilter} onChange={setGlobalFilter} />
         {selectedRows.length !== 0 && (
           <>
-            <Button variant="outline" className="text-error" onClick={() => setDeleteDialogOpen(true)}>
+            <Button variant="outline" disabled={isDeleteDisabled} className="text-error" onClick={() => setDeleteDialogOpen(true)}>
               <Trash2 />
               Delete
             </Button>
             <DeleteDialog
               tableContentName={tableContentName}
-              handleDelete={handleDelete}
+              handleDelete={() => {
+                handleDelete(selectedRows.map((selected) => selected.id)).then(() => {
+                  table.setRowSelection({});
+                  setDeleteDialogOpen(false);
+                });
+              }}
               isDeleteDialogOpen={isDeleteDialogOpen}
               setIsDeleteDialogOpen={setDeleteDialogOpen}
+              isDeleting={isDeleting}
             />
           </>
         )}

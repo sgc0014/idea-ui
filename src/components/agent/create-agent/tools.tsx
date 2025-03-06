@@ -19,6 +19,7 @@ import { Plus, Settings, X } from "lucide-react";
 
 import SearchComponent from "@/components/ui/search-component";
 
+import { toast } from "@/hooks/use-toast";
 import Image from "next/image";
 import { useEffect, useState } from "react";
 
@@ -129,6 +130,25 @@ const ToolsForm = () => {
 
   const handleSave = () => {
     if (selectedToolForSettings) {
+      const configValues = toolConfigs.find((tool) => tool.tool_id === selectedToolForSettings.id)?.configs || [];
+      const manifest = toolManifests[selectedToolForSettings.id] || [];
+
+      const missingRequiredFields = manifest
+        .filter((config) => config.is_required === "true")
+        .filter((config) => {
+          const configValue = configValues.find((cv) => cv.key === config.id);
+          return !configValue?.value;
+        });
+
+      if (missingRequiredFields.length > 0) {
+        toast({
+          title: "Required fields missing",
+          description: `Please fill in all required fields: ${missingRequiredFields.map((f) => f.label).join(", ")}`,
+          variant: "destructive"
+        });
+        return;
+      }
+
       const updatedTools = agentState.tools?.map((tool) => {
         if (tool.tool_id === selectedToolForSettings.id) {
           return {
@@ -151,10 +171,7 @@ const ToolsForm = () => {
     setToolConfigs((prev) =>
       prev.map((tool) => ({
         ...tool,
-        configs: tool.configs.map((config) => ({
-          ...config,
-          value: ""
-        }))
+        configs: agentState.tools?.find((t) => t.tool_id === tool.tool_id)?.configs || tool.configs
       }))
     );
     setSelectedToolForSettings(null);
@@ -190,7 +207,7 @@ const ToolsForm = () => {
                       <Button
                         size="icon"
                         variant="icon_ghost"
-                        className="h-7"
+                        className="h-7 w-7"
                         onClick={() => {
                           setSelectedToolForSettings(tool || null);
                           setIsSettingsOpen(true);
@@ -199,7 +216,7 @@ const ToolsForm = () => {
                       >
                         <Settings />
                       </Button>
-                      <Button size="icon" variant="ghost" onClick={() => handleToolRemove(tool?.id || "")} className="h-7">
+                      <Button variant="icon_ghost" onClick={() => handleToolRemove(tool?.id || "")} className="h-7 w-7">
                         <X />
                       </Button>
                     </div>
@@ -241,24 +258,26 @@ const ToolsForm = () => {
                       <Tooltip message={<p>Maximum 5 tools allowed</p>} render={(agentState.tools?.length || 0) >= 5 && !isToolAdded}>
                         <Button
                           asChild
-                          variant="secondary"
-                          size="sm"
+                          variant="icon_ghost"
                           onClick={() => {
                             if (!isDisabled) {
                               handleToolSelect(tool);
                             }
                           }}
-                          className={cn("rounded-full gap-2 py-1 h-7 cursor-pointer", isDisabled && "cursor-not-allowed opacity-50")}
+                          className={cn("cursor-pointer bg-transparent h-7 w-7", isDisabled && "cursor-not-allowed opacity-50")}
                           disabled={isDisabled}
                         >
-                          {isToolAdded ? (
+                          <div className="flex items-center">
+                            <Plus className="font-medium text-text h-7 w-7" />
+                          </div>
+                          {/* {isToolAdded ? (
                             <ExtraSmall className="text-text">Added</ExtraSmall>
                           ) : (
                             <div className="flex items-center">
-                              <Plus className="font-medium text-text h-4 w-4" />
+                              <Plus className="font-medium text-text h-6 w-6" />
                               <ExtraSmall className="text-text">Add</ExtraSmall>
                             </div>
-                          )}
+                          )} */}
                         </Button>
                       </Tooltip>
                     </div>
@@ -346,7 +365,7 @@ function ConfigDrawer({ isOpen, onClose, selectedTool, toolConfigs, onConfigChan
 
 const SelectedToolsSkeleton = ({ itemsCount = 2 }: { itemsCount?: number }) => {
   return (
-    <div>
+    <div className="space-y-4">
       {Array.from({ length: itemsCount }).map((_, itemIndex) => (
         <div key={itemIndex} className="flex items-center justify-between p-2 pr-6 rounded-lg border border-gray-300">
           <div className="flex items-center gap-2">

@@ -1,21 +1,18 @@
 import { Skeleton } from "@/components/ui/skeleton";
+import { AgentContextState } from "@/contexts/agent-context";
 import { Agent } from "@/hooks/data-fetching/useAgent";
 import { Avatar } from "@radix-ui/react-avatar";
-import AgentChatSvgDark from "../../../public/images/agentChatSvgDark";
-import AgentChatSvgLight from "../../../public/images/agentChatSvgLight";
+import AgentSvg from "../../../public/images/agentSvg";
 import { Button } from "../ui/button";
 import { Large, Small } from "../ui/typography";
-import { useTheme } from "next-themes";
 
 interface AgentDescriptionProps {
-  agent?: Partial<Agent>;
+  agent?: Partial<Agent & AgentContextState>;
   setDefaultMessage: (message: string) => void;
   isLoading?: boolean;
 }
 
 const AgentDescription: React.FC<AgentDescriptionProps> = ({ agent, setDefaultMessage, isLoading }) => {
-  const { theme } = useTheme();
-
   if (isLoading) {
     return (
       <>
@@ -43,10 +40,16 @@ const AgentDescription: React.FC<AgentDescriptionProps> = ({ agent, setDefaultMe
     <>
       <div className="border border-gray-300 p-3 rounded-xl gap-3 flex flex-col">
         <div className="flex justify-between items-center">
-          <Avatar className="h-12 w-12 bg-background border flex justify-center items-center rounded-full">
-            {theme === "dark"
-              ?(<AgentChatSvgDark />)
-              :(<AgentChatSvgLight />)}
+          <Avatar className="h-12 w-12 bg-background-second border flex justify-center items-center rounded-full">
+            {agent?.agent_profile_pic ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={`data:${agent?.agent_profile_pic_type || "image/png"};base64,${agent?.agent_profile_pic}`} alt="Agent avatar" />
+            ) : agent?.agent_icon_uri ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={agent.agent_icon_uri} alt="Agent avatar" />
+            ) : (
+              <AgentSvg />
+            )}
           </Avatar>
           <span className="text-gray-400 text-xs text-right">
             Builder
@@ -60,13 +63,13 @@ const AgentDescription: React.FC<AgentDescriptionProps> = ({ agent, setDefaultMe
       {agent?.sample_prompts?.length ? (
         <div className="space-y-3">
           <Small className="font-medium">You might ask...</Small>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 w-full">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 auto-rows-auto gap-4 w-full">
             {agent?.sample_prompts?.map((promptObj, index) => (
               <Button
                 key={index}
                 variant="outline"
-                className="text-xs text-gray-700 sm:text-sm min-w-[166px] h-auto whitespace-normal px-2 py-4 bg-gray-50
-                 rounded-lg border border-gray-300 text-left items-start"
+                className="text-xs text-gray-700 sm:text-sm h-auto whitespace-normal px-2 py-4 bg-gray-50
+                 rounded-lg border border-gray-300 text-left items-start flex-grow"
                 onClick={() => setDefaultMessage(promptObj.prompt)}
               >
                 <Small className="leading-6">{promptObj.prompt}</Small>

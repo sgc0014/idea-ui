@@ -1,18 +1,16 @@
 import { Avatar } from "@/components/ui/avatar";
-import { useGetAgent } from "@/hooks/data-fetching/useAgent";
 import { cn } from "@/lib/utils";
+import textStyles from "@/styles/components/ui/text.module.css";
 import { ArrowUpRight, Check, ChevronDown, ChevronUp, CircleCheckBig, Copy, Download } from "lucide-react";
 import Image from "next/image";
-import { useRouter } from "next/router";
 import { useState } from "react";
-import LogoSvg from "../../public/images/logoSvg";
+import AgentSvg from "../../public/images/agentSvg";
+import Loader from "../../src/components/ui/loader";
 import styles from "../styles/components/chat-content.module.css";
-import textStyles from "@/styles/components/ui/text.module.css";
+import scrollStyles from "../styles/components/ui/scrollbar.module.css";
 import { Button } from "./ui/button";
 import { Tooltip } from "./ui/tooltip";
 import { Base, Small } from "./ui/typography";
-import Loader from "../../src/components/ui/loader";
-import scrollStyles from "../styles/components/ui/scrollbar.module.css";
 
 export type Message = {
   id: string;
@@ -38,11 +36,6 @@ export function ChatMessages({ messages, onRegenerate, setAgentStepData }: ChatM
   const [expandedSteps, setExpandedSteps] = useState<Record<string, boolean>>({});
   const [isExporting, setIsExporting] = useState(false);
   const [copiedMessageId, setCopiedMessageId] = useState<string | null>(null);
-
-  const router = useRouter();
-  const { data: agentResponse } = useGetAgent(router.query.agent as string);
-
-  const agent = agentResponse?.data;
 
   const toggleSteps = (messageId: string) => {
     setExpandedSteps((prev) => ({
@@ -139,36 +132,24 @@ export function ChatMessages({ messages, onRegenerate, setAgentStepData }: ChatM
           <div className="flex items-center"></div>
           {message.role === "assistant" ? (
             <>
-              {agent?.agent_icon_uri ? (
-                <div className="w-8 h-8 bg-transparent rounded-full border border-gray-200 flex items-center justify-center">
-                  <Image src={agent?.agent_icon_uri} alt="Agent Icon" width={32} height={32} />
-                </div>
-              ) : (
-                <div className="w-8 h-8 rounded-full overflow-hidden">
-                  <LogoSvg width={32} height={32}/>
-                </div>
-              )}
+              <Avatar className="h-10 w-10 bg-transparent border flex justify-center items-center rounded-full">
+                <AgentSvg animate={message.status === "thinking"} />
+              </Avatar>
             </>
           ) : (
-            <Avatar className={cn("h-8 w-8 bg-gray-500")}/>
+            <Avatar className={cn("h-10 w-10 bg-gray-500")} />
           )}
-          <div className={cn("rounded-xl p-4 pt-0 pl-2 flex-1")}>
+          <div className={cn("rounded-xl p-4 pt-0 pl-2 flex-1", message.role === "user" && "py-0 pt-1")}>
             {message.role === "assistant" && message.steps && message.steps.length > 0 && (
-              <div onClick={() => toggleSteps(message.id)}
-                   className="mb-4 p-4 w-full rounded-xl border border-gray-20 hover:cursor-pointer"
-              >
-                <Button variant="ghost" size="sm" className="w-full flex justify-between items-center p-0 h-auto hover:bg-transparent"
-                >
+              <div onClick={() => toggleSteps(message.id)} className="mb-4 p-4 w-full rounded-xl border border-gray-20 hover:cursor-pointer">
+                <Button variant="ghost" size="sm" className="w-full flex justify-between items-center p-0 h-auto hover:bg-transparent">
                   <div className="flex justify-start items-center gap-3">
                     <CircleCheckBig size={14} className="text-success" />
                     <Base className="font-medium text-text">
                       Steps ({message.steps.length}/{message.steps.length})
                     </Base>
                   </div>
-                  {expandedSteps[message.id]
-                    ? <ChevronUp className="h-5 w-5 text-gray-500" />
-                    : <ChevronDown className="h-5 w-5 text-gray-500" />
-                  }
+                  {expandedSteps[message.id] ? <ChevronUp className="h-5 w-5 text-gray-500" /> : <ChevronDown className="h-5 w-5 text-gray-500" />}
                 </Button>
 
                 {expandedSteps[message.id] && (
@@ -187,7 +168,7 @@ export function ChatMessages({ messages, onRegenerate, setAgentStepData }: ChatM
                         >
                           <Small className="flex items-center gap-2 ml-6 font-normal">
                             {step.completed ? (
-                              <CircleCheckBig size={14} className="text-success"/>
+                              <CircleCheckBig size={14} className="text-success" />
                             ) : (
                               <div className="h-4 w-4 rounded-full border-2 border-gray-300" />
                             )}
@@ -213,22 +194,13 @@ export function ChatMessages({ messages, onRegenerate, setAgentStepData }: ChatM
                   <div className="flex items-center gap-2 mt-2">
                     {message.content.includes("<table") && (
                       <Tooltip message={<p>Export table</p>} side="bottom">
-                        <Button
-                          variant="icon_rounded"
-                          size="icon"
-                          disabled={isExporting}
-                          onClick={() => handleExportTable(message.content)}
-                        >
+                        <Button variant="icon_rounded" size="icon" disabled={isExporting} onClick={() => handleExportTable(message.content)}>
                           {isExporting ? <Loader size={20} /> : <Download className="h-5 w-5" />}
                         </Button>
                       </Tooltip>
                     )}
                     <Tooltip message={<p>Copy</p>} side="bottom">
-                      <Button
-                        variant="icon_rounded"
-                        size="icon"
-                        onClick={() => message.content && handleCopyContent(message.content, message.id)}
-                      >
+                      <Button variant="icon_rounded" size="icon" onClick={() => message.content && handleCopyContent(message.content, message.id)}>
                         {copiedMessageId === message.id ? <Check className="h-5 w-5" /> : <Copy className="h-5 w-5" />}
                       </Button>
                     </Tooltip>

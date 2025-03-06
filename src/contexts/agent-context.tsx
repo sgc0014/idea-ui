@@ -1,4 +1,5 @@
 import { CreateAgentData, useCreateUpdateAgent, useGetAgent } from "@/hooks/data-fetching/useAgent";
+import { toast } from "@/hooks/use-toast";
 import { decode_auth_token } from "@/utilities/decode_auth_token";
 import { useRouter } from "next/router";
 import { ReactNode, createContext, useContext, useEffect, useState } from "react";
@@ -8,6 +9,8 @@ export interface AgentContextState extends Partial<CreateAgentData> {
   is_knowledge_base_enabled: boolean;
   is_ideaboxai_template_agent: boolean;
   agent_icon_uri?: string;
+  agent_profile_pic_type?: string;
+  draft_instruction?: string;
 }
 
 interface AgentContextType {
@@ -16,7 +19,7 @@ interface AgentContextType {
   isAgentsFetching: boolean;
   isAgentsCreating: boolean;
   isCreateAgent: boolean;
-  handleInputChange: (field: string, value: string) => void;
+  handleInputChange: (field: string, value: string | undefined) => void;
   handleSave: () => Promise<void>;
 }
 
@@ -34,7 +37,8 @@ const defaultAgentState: AgentContextState = {
   created_by_display_name: "",
   agent_icon_uri: "",
   is_knowledge_base_enabled: false,
-  is_ideaboxai_template_agent: false
+  is_ideaboxai_template_agent: false,
+  draft_instruction: ""
 };
 
 export function AgentProvider({ children }: { children: ReactNode }) {
@@ -68,33 +72,77 @@ export function AgentProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const user = decode_auth_token();
-    if (isCreateAgent) {
+    if (router.query.agent === "new") {
       setAgentState((prev) => ({ ...prev, created_by_display_name: user?.name || user?.email || "" }));
     }
-  }, [isCreateAgent]);
+  }, [router]);
 
-  const handleInputChange = (field: string, value: string) => {
+  const handleInputChange = (field: string, value: string | undefined) => {
     setAgentState((prev) => ({
       ...prev,
       [field]: value
     }));
   };
 
+  function validateAgent(agent: AgentContextState) {
+    const errors: { [key: string]: string } = {};
+
+    if (!agent.agent_name) {
+      errors.agent_name = "Agent name is required";
+    }
+
+    if (!agent.agent_description) {
+      errors.agent_description = "Agent description is required";
+    }
+
+    if (!agent.agent_instruction) {
+      errors.agent_instruction = "Agent instruction is required";
+    }
+
+    if (!agent.llm_id) {
+      errors.llm_id = "Language model is required";
+    }
+
+    return errors;
+  }
+
   const handleSave = async () => {
+    const errors = validateAgent(agentState);
+
+    if (Object.keys(errors).length > 0) {
+      const firstError = Object.values(errors)[0];
+      toast({
+        title: firstError,
+        variant: "destructive"
+      });
+      return;
+    }
     try {
-      if (isCreateAgent) {
-        // eslint-disable-next-line
-        const { agent_id, agent_icon_uri, is_knowledge_base_enabled, created_by_display_name, is_ideaboxai_template_agent, ...agentData } =
-          agentState;
-        await createUpdateAgent(agentData as CreateAgentData);
-      } else if (agentState.agent_id) {
-        // eslint-disable-next-line
-        const { is_knowledge_base_enabled, agent_icon_uri, created_by_display_name, is_ideaboxai_template_agent, ...agentData } = agentState;
-        await createUpdateAgent(agentData as CreateAgentData);
+      const agentData = {
+        agent_name: agentState.agent_name,
+        agent_description: agentState.agent_description,
+        agent_instruction: agentState.agent_instruction,
+        sample_questions: agentState.sample_questions || [],
+        llm_id: agentState.llm_id,
+        tools: agentState.tools || [],
+        agent_profile_pic: agentState.agent_profile_pic,
+        agent_profile_pic_extension: agentState.agent_profile_pic_extension
+      } as CreateAgentData;
+
+      if (!isCreateAgent && agentState.agent_id) {
+        agentData.agent_id = agentState.agent_id;
       }
-      router.push("/dashboard/agents");
+
+      await createUpdateAgent(agentData);
+      toast({
+        title: "Agent saved"
+      });
+      // router.push("/dashboard/agents");
     } catch (error) {
       console.error("Error saving agent:", error);
+      toast({
+        title: "Error while saving. Try again"
+      });
     }
   };
 

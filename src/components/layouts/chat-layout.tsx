@@ -1,8 +1,9 @@
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { ChatSidebar } from "@/components/chat-sidebar";
-import { EditAgentDialog } from "@/components/edit-agent/edit-agent-dialog";
 import { useGetAgent, useGetAgentConfig } from "@/hooks/data-fetching/useAgent";
+import { Settings2 } from "lucide-react";
 import { useRouter } from "next/router";
+import { Button } from "../ui/button";
 
 export default function AgentChatLayout({ children }: { children: React.ReactNode }) {
   const router = useRouter();
@@ -32,7 +33,20 @@ export default function AgentChatLayout({ children }: { children: React.ReactNod
             ]}
           />
 
-          <EditAgentDialog />
+          {/* <EditAgentDialog /> */}
+          <Button
+            variant="outline"
+            className="bg-background-first"
+            disabled={!agent?.id}
+            onClick={() => {
+              if (agent?.id) {
+                router.push(`/dashboard/agents/${agent?.id}`);
+              }
+            }}
+          >
+            <Settings2 size={20} />
+            Edit
+          </Button>
         </header>
 
         <main className="flex flex-col h-[calc(100%-44px)] overflow-hidden bg-background-second ">

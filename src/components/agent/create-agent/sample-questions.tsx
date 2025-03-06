@@ -6,14 +6,15 @@ import { Small } from "@/components/ui/typography";
 import { useAgent } from "@/contexts/agent-context";
 import { useGenerateSampleQuestion } from "@/hooks/data-fetching/useAgentMeta";
 import { toast } from "@/hooks/use-toast";
+import scrollStyles from "@/styles/components/ui/scrollbar.module.css";
 import { MessageCircleQuestion, Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
-import scrollStyles from "@/styles/components/ui/scrollbar.module.css";
 
 const SampleQuestions = () => {
   const { agentState, setAgentState, isAgentsFetching } = useAgent();
   const [showForm, setShowForm] = useState(false);
   const [question, setQuestion] = useState("");
+  const [draftQuestion, setDraftQuestion] = useState("");
 
   const { mutateAsync: generateQuestion, isPending: isGeneratingQuestion, cancelRequest: cancelGenerateQuestion } = useGenerateSampleQuestion();
 
@@ -38,6 +39,9 @@ const SampleQuestions = () => {
       if (response?.data.sample_question) {
         setQuestion(response.data.sample_question);
       }
+      if (response.data.current_draft_question) {
+        setDraftQuestion(response.data.current_draft_question);
+      }
     } catch (error) {
       if ((error as any)?.name === "AbortError") {
         console.log("Question generation cancelled");
@@ -59,6 +63,7 @@ const SampleQuestions = () => {
         sample_questions: updatedQuestions.map((q) => q.question)
       });
       setQuestion("");
+      setDraftQuestion("");
       setShowForm(false);
     }
   };
@@ -98,12 +103,20 @@ const SampleQuestions = () => {
             <TextareaWithGenerate
               placeholder="Write your question sample"
               value={question}
-              onChange={(e) => setQuestion(e.target.value)}
+              onChange={(e) => {
+                setQuestion(e.target.value);
+                setDraftQuestion("");
+              }}
               className="min-h-[100px]"
               maxLength={1000}
               onGenerateClick={handleGenerateQuestion}
               onCancelClick={cancelGenerateQuestion}
               isGenerating={isGeneratingQuestion}
+              previousValue={draftQuestion}
+              handleUndo={() => {
+                setQuestion(draftQuestion);
+                setDraftQuestion(question);
+              }}
             />
           </div>
 
@@ -118,7 +131,9 @@ const SampleQuestions = () => {
 
       {questions.length > 0 && (
         <div
-          className={`space-y-2 overflow-y-auto ${scrollStyles.scrollbarStyle} scrollbar-thin scrollbar-thumb-rounded-full scrollbar-thumb-gray-300 scrollbar-track-transparent pr-2 ${
+          className={`space-y-2 overflow-y-auto ${
+            scrollStyles.scrollbarStyle
+          } scrollbar-thin scrollbar-thumb-rounded-full scrollbar-thumb-gray-300 scrollbar-track-transparent pr-2 ${
             showForm ? "max-h-[calc(100vh-485px)]" : "max-h-[calc(100vh-250px)]"
           }`}
         >

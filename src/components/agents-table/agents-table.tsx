@@ -5,13 +5,10 @@ import { DataTable } from "../ui/data-table";
 import ActionsCell from "@/components/agents-table/ActionsCell";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Agent } from "@/hooks/data-fetching/useAgent";
-import { Avatar } from "@radix-ui/react-avatar";
-import Link from "next/link";
-import { Small } from "../ui/typography";
+import { Agent, useBulkDeleteAgent } from "@/hooks/data-fetching/useAgent";
 import { cn } from "@/lib/utils";
+import Link from "next/link";
 import SmallAgentSvg from "../../../public/images/smallAgentSvg";
-import * as React from "react";
 
 export const columns: ColumnDef<Agent>[] = [
   {
@@ -25,8 +22,11 @@ export const columns: ColumnDef<Agent>[] = [
       />
     ),
     cell: ({ row }) => (
-      <Checkbox checked={row.getIsSelected()} onCheckedChange={(value) => row.toggleSelected(!!value)} aria-label="Select row"
-                className={cn("mt-1 opacity-0 group-hover:opacity-100", row.getIsSelected() && "opacity-100")}
+      <Checkbox
+        checked={row.getIsSelected()}
+        onCheckedChange={(value) => row.toggleSelected(!!value)}
+        aria-label="Select row"
+        className={cn("mt-1 opacity-0 group-hover:opacity-100", row.getIsSelected() && "opacity-100")}
       />
     ),
     enableSorting: false,
@@ -56,7 +56,7 @@ export const columns: ColumnDef<Agent>[] = [
   {
     accessorKey: "description",
     header: () => {
-      return <span className="text-gray-900">Description</span>
+      return <span className="text-gray-900">Description</span>;
     },
     cell: ({ row }) => <div className="text-sm text-gray-900 max-w-[300px] truncate">{row.getValue("description")}</div>
   },
@@ -86,20 +86,20 @@ export const columns: ColumnDef<Agent>[] = [
       );
     }
   },
-  {
-    accessorKey: "created_by_display_name",
-    header: () => {
-      return <span className="text-gray-900">Created By</span>
-    },
-    cell: ({ row }) => {
-      return (
-        <div className="flex items-center justify-start gap-2">
-          <Avatar className="h-4 w-4 rounded-full bg-primary"></Avatar>
-          <Small className="truncate text-gray-900">{row.getValue("created_by_display_name") || "User"}</Small>
-        </div>
-      );
-    }
-  },
+  // {
+  //   accessorKey: "created_by_display_name",
+  //   header: () => {
+  //     return <span className="text-gray-900">Created By</span>;
+  //   },
+  //   cell: ({ row }) => {
+  //     return (
+  //       <div className="flex items-center justify-start gap-2">
+  //         <Avatar className="h-4 w-4 rounded-full bg-primary"></Avatar>
+  //         <Small className="truncate text-gray-900">{row.getValue("created_by_display_name") || "User"}</Small>
+  //       </div>
+  //     );
+  //   }
+  // },
   {
     id: "actions",
     cell: ({ row }) => <ActionsCell row={row} />
@@ -115,6 +115,11 @@ export function AgentsTable({
   isFetching?: boolean;
   onSelectionChange?: (selectedRows: Agent[]) => void;
 }) {
+  const { mutateAsync: bulkDelete, isPending: isDeleting } = useBulkDeleteAgent();
+
+  const handleDelete = async (ids: string[]) => {
+    await bulkDelete({ agent_ids: ids });
+  };
   return (
     <div>
       <DataTable
@@ -126,6 +131,8 @@ export function AgentsTable({
         meta={{
           onSelectionChange: onSelectionChange || (() => {})
         }}
+        handleDelete={handleDelete}
+        isDeleting={isDeleting}
       />
     </div>
   );

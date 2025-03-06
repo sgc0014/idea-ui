@@ -16,6 +16,7 @@ import {
 } from "@/components/ui/sidebar";
 
 import { Box } from "@/components/ui/box";
+import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { SidebarProvider } from "@/components/ui/sidebar";
 import { ExtraSmall, Small } from "@/components/ui/typography";
@@ -30,7 +31,6 @@ import SmallAgentSvg from "../../public/images/smallAgentSvg";
 import { Avatar } from "./ui/avatar";
 import { Skeleton } from "./ui/skeleton";
 import { Tooltip } from "./ui/tooltip";
-import { Button } from "@/components/ui/button";
 
 export function AgentsSidebar() {
   return (
@@ -109,6 +109,7 @@ export function SidebarComponent({ ...props }: React.ComponentProps<typeof Sideb
             <Link href={`/dashboard/agents`}>
               <Tooltip side="right" message={<p>Agents</p>} render={state === "collapsed"}>
                 <SidebarMenuButton
+                  size="default"
                   // onClick={() => {
                   //   if (state === "collapsed") {
                   //     toggleSidebar();
@@ -117,12 +118,15 @@ export function SidebarComponent({ ...props }: React.ComponentProps<typeof Sideb
                   //   setIsAgentsExpanded(!isAgentsExpanded);
                   // }}
                   className={cn(
-                    "h-9 p-2 rounded-md justify-start items-center gap-2 inline-flex overflow-hidden",
+                    "h-10 p-2 rounded-md justify-start items-center gap-2 inline-flex leading-6",
                     isAgentsActive && "bg-background-active"
                   )}
                 >
-                  <SmallAgentSvg />
+                  <div className={cn(state === "collapsed" && "ml-[-2px]")}>
+                    <SmallAgentSvg />
+                  </div>
                   <Small>Agents</Small>
+
                   {/* <ChevronDown className={`ml-auto transition-transform duration-200 ${isAgentsExpanded ? "rotate-180" : ""}`} /> */}
                 </SidebarMenuButton>
               </Tooltip>
@@ -164,7 +168,7 @@ export function SidebarComponent({ ...props }: React.ComponentProps<typeof Sideb
                     <Tooltip message={<p>Enable dark mode</p>}>
                       <Button size="icon_small" variant="icon" className="bg-transparent">
                         <span className="sr-only">Toggle theme</span>
-                        <Moon/>
+                        <Moon />
                       </Button>
                     </Tooltip>
                   </DropdownMenuItem>

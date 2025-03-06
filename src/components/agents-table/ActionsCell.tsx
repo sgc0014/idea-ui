@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import DeleteDialog from "@/components/ui/deleteDialog";
-import { Agent, useDeleteAgent } from "@/hooks/data-fetching/useAgent";
+import { Agent, useBulkDeleteAgent } from "@/hooks/data-fetching/useAgent";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 import { Row } from "@tanstack/table-core";
@@ -11,7 +11,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSepara
 
 const ActionsCell = ({ row }: { row: Row<Agent> }) => {
   const { toast } = useToast();
-  const { mutate: deleteAgent, isPending: isDeleting } = useDeleteAgent();
+  const { mutateAsync: deleteAgents, isPending: isDeleting } = useBulkDeleteAgent();
 
   // const { mutate: updateAgent } = useUpdateAgent();
   const [isDeleteDialogOpen, setDeleteDialogOpen] = React.useState(false);
@@ -25,9 +25,10 @@ const ActionsCell = ({ row }: { row: Row<Agent> }) => {
     return null;
   }
 
-  const handleDelete = () => {
-    {
-      deleteAgent(agent.id, {
+  const handleDelete = (ids: string[]) => {
+    return deleteAgents(
+      { agent_ids: ids },
+      {
         onSuccess: () => {
           toast({
             title: "Agent deleted successfully"
@@ -40,8 +41,8 @@ const ActionsCell = ({ row }: { row: Row<Agent> }) => {
             variant: "destructive"
           });
         }
-      });
-    }
+      }
+    );
   };
 
   const handleEdit = () => {
@@ -83,7 +84,11 @@ const ActionsCell = ({ row }: { row: Row<Agent> }) => {
         isDeleteDialogOpen={isDeleteDialogOpen}
         setIsDeleteDialogOpen={setDeleteDialogOpen}
         isDeleting={isDeleting}
-        handleDelete={handleDelete}
+        handleDelete={() => {
+          handleDelete([row.original.id]).then(() => {
+            setDeleteDialogOpen(false);
+          });
+        }}
       />
     </>
   );

@@ -1,17 +1,20 @@
+import { Textarea } from "@/components/ui/textarea";
 import * as React from "react";
 import GenerateStarsSvg from "../../../public/images/generateStarsSvg";
-import { Button } from "./button";
-import { Textarea } from "@/components/ui/textarea";
+import UndoSvg from "../../../public/images/undoSvg";
 import Loader from "../../../src/components/ui/loader";
+import { Button } from "./button";
 
 export interface TextareaWithGenerateProps extends React.TextareaHTMLAttributes<HTMLTextAreaElement> {
   onGenerateClick?: () => void;
   onCancelClick?: () => void;
   isGenerating?: boolean;
+  previousValue?: string;
+  handleUndo?: () => void;
 }
 
 const TextareaWithGenerate = React.forwardRef<HTMLTextAreaElement, TextareaWithGenerateProps>(
-  ({ className, onGenerateClick, onCancelClick, isGenerating, ...props }) => {
+  ({ className, onGenerateClick, onCancelClick, isGenerating, previousValue, handleUndo, ...props }) => {
     return (
       <div className="relative">
         <Textarea {...props} className={className} />
@@ -33,9 +36,17 @@ const TextareaWithGenerate = React.forwardRef<HTMLTextAreaElement, TextareaWithG
             <Button
               size="icon"
               variant="icon_rounded"
-              onClick={onGenerateClick}
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                if (previousValue) {
+                  handleUndo?.();
+                } else {
+                  onGenerateClick?.();
+                }
+              }}
             >
-              <GenerateStarsSvg />
+              {previousValue ? <UndoSvg /> : <GenerateStarsSvg />}
             </Button>
           )}
         </div>

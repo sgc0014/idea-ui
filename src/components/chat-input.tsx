@@ -160,8 +160,7 @@ export function ChatInput({ onSubmit, cancelRequest, defaultMessage, isSending }
             <Button
               type="button"
               size="icon"
-              variant="outline"
-              className="rounded-full h-8 w-8 bg-background-second [&_svg]:size-[20px]"
+              variant="icon_rounded"
               onClick={() => fileInputRef.current?.click()}
             >
               <Paperclip />
@@ -185,9 +184,8 @@ export function ChatInput({ onSubmit, cancelRequest, defaultMessage, isSending }
               <Button
                 type="button"
                 size="icon"
-                variant="outline"
+                variant="icon_rounded"
                 className={cn(
-                  "rounded-full h-8 w-8 bg-background-second [&_svg]:size-[20px]",
                   isListening && "border-error text-error",
                   !isSpeechSupported && "opacity-50 cursor-not-allowed"
                 )}
@@ -202,8 +200,8 @@ export function ChatInput({ onSubmit, cancelRequest, defaultMessage, isSending }
                 <Button
                   type="button"
                   size="icon"
-                  variant="outline"
-                  className="rounded-full bg-background-second h-8 w-8 flex items-center justify-center hover:text-error [&_svg]:size-[20px]"
+                  variant="icon_rounded"
+                  className="hover:text-error"
                   onClick={cancelRequest}
                 >
                   <Square />
@@ -215,10 +213,11 @@ export function ChatInput({ onSubmit, cancelRequest, defaultMessage, isSending }
                   size="icon"
                   type="submit"
                   disabled={!inputText.trim() || isSending}
-                  variant="default"
-                  className="rounded-full h-8 w-8 flex items-center justify-center [&_svg]:size-[20px]"
+                  variant="icon_rounded"
+                  className="bg-primary text-background-second hover:text-background-second hover:bg-primary hover:opacity-90
+                  disabled:bg-gray-300 disabled:text-background-second"
                 >
-                  <ArrowUp className="text-background-second"/>
+                  <ArrowUp/>
                 </Button>
               </Tooltip>
             )}

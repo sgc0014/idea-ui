@@ -18,7 +18,7 @@ export default function VerifyCode() {
   const [code, setCode] = React.useState("");
   const [timer, setTimer] = React.useState(0); //cooldown for Send again button (30s)
 
-  const isDisabled = !!error || !code.trim().length;
+  const isDisabled = !!error || !code.trim().length || isPending;
 
   const email = router.query.email as string;
 

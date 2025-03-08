@@ -30,6 +30,7 @@ import SmallAgentSvg from "../../public/images/smallAgentSvg";
 import { Avatar } from "./ui/avatar";
 import { Skeleton } from "./ui/skeleton";
 import { Tooltip } from "./ui/tooltip";
+import { Button } from "@/components/ui/button";
 
 export function AgentsSidebar() {
   return (
@@ -80,7 +81,7 @@ export function SidebarComponent({ ...props }: React.ComponentProps<typeof Sideb
                 </Link>
                 {state === "expanded" && (
                   <Tooltip message={<p>Minimize</p>}>
-                    <SidebarTrigger className="absolute right-0 top-[10px]" />
+                    <SidebarTrigger className="absolute right-0 top-[10px] hover:bg-transparent" />
                   </Tooltip>
                 )}
               </Box>
@@ -161,10 +162,10 @@ export function SidebarComponent({ ...props }: React.ComponentProps<typeof Sideb
                       Light Mode
                     </div>
                     <Tooltip message={<p>Enable dark mode</p>}>
-                      <button className="inline-flex items-center justify-center rounded-md border border-gray-200 bg-transparent h-6 w-6">
-                        <Moon width={16} height={16} />
+                      <Button size="icon_small" variant="icon" className="bg-transparent">
                         <span className="sr-only">Toggle theme</span>
-                      </button>
+                        <Moon/>
+                      </Button>
                     </Tooltip>
                   </DropdownMenuItem>
                 ) : (
@@ -174,10 +175,10 @@ export function SidebarComponent({ ...props }: React.ComponentProps<typeof Sideb
                       Dark Mode
                     </div>
                     <Tooltip message={<p>Enable light mode</p>}>
-                      <button className="inline-flex items-center justify-center rounded-md border border-gray-200 bg-transparent h-6 w-6">
-                        <Sun width={16} height={16} />
+                      <Button size="icon_small" variant="icon" className="bg-transparent">
+                        <Sun />
                         <span className="sr-only">Toggle theme</span>
-                      </button>
+                      </Button>
                     </Tooltip>
                   </DropdownMenuItem>
                 )}

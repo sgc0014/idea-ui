@@ -8,7 +8,6 @@ import {
   SidebarContent,
   SidebarHeader,
   SidebarMenu,
-  SidebarMenuButton,
   SidebarMenuItem,
   SidebarProvider,
   SidebarTrigger,
@@ -18,7 +17,7 @@ import { ExtraSmall, Small } from "@/components/ui/typography";
 import { useGetAgent } from "@/hooks/data-fetching/useAgent";
 import { useCreateSession, useDeleteSession, useGetSessions, useUpdateSession } from "@/hooks/data-fetching/useSession";
 import { cn } from "@/lib/utils";
-import {MessageCirclePlus, MoreHorizontal, Pencil, Search, Trash2} from "lucide-react";
+import { MessageCirclePlus, MoreHorizontal, Pencil, Search, Trash2 } from "lucide-react";
 import { Inter } from "next/font/google";
 import Link from "next/link";
 import { useRouter } from "next/router";
@@ -27,6 +26,7 @@ import ChatSvg from "../../public/images/chatSvg";
 import { Skeleton } from "./ui/skeleton";
 import { Tooltip } from "./ui/tooltip";
 import { VisuallyHidden } from "@radix-ui/react-visually-hidden";
+import scrollStyles from "../styles/components/ui/scrollbar.module.css";
 
 const inter = Inter({ subsets: ["latin"] });
 
@@ -218,12 +218,12 @@ function SidebarComponent({ ...props }: React.ComponentProps<typeof Sidebar>) {
             <SidebarMenuItem className={cn(isCollapsed && "flex items-center justify-center")}>
               <div className="flex items-center justify-between gap-2 group-data-[collapsible=icon]:hidden group-data-[state=collapsed]:px-5">
                 <ExtraSmall>Chats</ExtraSmall>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-6">
                   <Dialog>
                     <Tooltip message={<p>Search</p>}>
                       <DialogTrigger asChild>
-                        <Button size="icon" variant="ghost" className="rounded-full h-6 w-6">
-                          <Search className="h-4 w-4" />
+                        <Button size="icon_small" variant="icon_ghost">
+                          <Search />
                         </Button>
                       </DialogTrigger>
                     </Tooltip>
@@ -234,9 +234,10 @@ function SidebarComponent({ ...props }: React.ComponentProps<typeof Sidebar>) {
                         placeholder="Search history..."
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
-                        className="max-w-full min-h-14 p-2 border-0 border-b border-b-input rounded-none focus-visible:border-0 focus-visible:border-b focus-visible:border-b-input"
+                        className="max-w-full min-h-14 p-2 border-0 border-b border-b-input rounded-none bg-transparent
+                         focus-visible:border-0 focus-visible:border-b focus-visible:border-b-input"
                       />
-                      <div className="pl-2 overflow-y-auto scrollbar-thin scrollbar-thumb-rounded-full scrollbar-track-rounded-full scrollbar-thumb-gray-300 scrollbar-track-background">
+                      <div className={cn("px-2 overflow-y-auto", scrollStyles.scrollbarStyle)}>
                         <SearchList
                           searchQuery={searchQuery}
                           groupedChats={groupedChats}
@@ -250,7 +251,7 @@ function SidebarComponent({ ...props }: React.ComponentProps<typeof Sidebar>) {
 
                   <Link href={`/dashboard/agents/${agent?.id}/chat`}>
                     <Tooltip side="bottom" message={<p>New Chat</p>}>
-                      <Button size="icon" variant="ghost" className="rounded-full h-6 w-6" disabled={isCreatingSession} onClick={addNewChat}>
+                      <Button size="icon_small" variant="icon_ghost" disabled={isCreatingSession} onClick={addNewChat}>
                         {isCreatingSession ? (
                           <div className="animate-spin h-4 w-4 border-2 border-primary border-t-transparent rounded-full" />
                         ) : (
@@ -274,9 +275,13 @@ function SidebarComponent({ ...props }: React.ComponentProps<typeof Sidebar>) {
               {isCollapsed && (
                 <Link href={`/dashboard/agents/${agent?.id}/chat`}>
                   <Tooltip message="New Chat" side="right">
-                    <SidebarMenuButton className="flex items-center justify-center group relative" disabled={isCreatingSession} onClick={addNewChat}>
-                      <MessageCirclePlus className="h-4 w-4" />
-                    </SidebarMenuButton>
+                    <Button variant="icon_ghost"
+                            size="icon_small"
+                            onClick={addNewChat}
+                            disabled={isCreatingSession}
+                    >
+                      <MessageCirclePlus />
+                    </Button>
                   </Tooltip>
                 </Link>
               )}
@@ -486,7 +491,7 @@ function SearchList({
       {Object.entries(filteredGroupedChats).map(([group, groupChats]) => (
         <div key={group}>
           <div className="mb-2">
-            <ExtraSmall className="pl-3 text-text">{group}</ExtraSmall>
+            <ExtraSmall className="pl-3">{group}</ExtraSmall>
           </div>
           <div className="relative">
             <div className="space-y-1">
@@ -503,7 +508,7 @@ function SearchList({
                     >
                       <Box>
                         <div className="flex gap-2">
-                          <ChatSvg />
+                          <ChatSvg hover={hoveredChatId === chat.id}/>
                           <Small>{chat.title}</Small>
                         </div>
                         <DropdownMenu>
@@ -516,7 +521,7 @@ function SearchList({
                                 visibility: hoveredChatId === chat.id ? "visible" : "hidden"
                               }}
                             >
-                              <MoreHorizontal/>
+                              <MoreHorizontal className={hoveredChatId === chat.id ? "text-primary" : ""}/>
                             </Button>
                           </DropdownMenuTrigger>
                           <DropdownMenuContent>

@@ -27,7 +27,7 @@ export default function ResetPassword() {
   const passwordMatch = newPassword === confirmNewPassword;
   const isFieldsEmpty = !newPassword.length && !confirmNewPassword.length;
   const isFormValid = lengthOk && uppercaseOk && numberOk && passwordMatch;
-  const isDisabled = !isFormValid || !newPassword.trim().length || !confirmNewPassword.trim().length;
+  const isDisabled = !isFormValid || !newPassword.trim().length || !confirmNewPassword.trim().length || isPending;
 
   useEffect(() => {
     if (!passwordMatch) {

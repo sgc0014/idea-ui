@@ -1,8 +1,9 @@
+import * as React from "react";
 import { getAuthToken } from "@/lib/http-client";
 import { redirectWithQueryParam } from "@/lib/routing-utils";
-import { Loader2 } from "lucide-react";
 import { useRouter } from "next/router";
 import { useEffect } from "react";
+import Loader from "../../src/components/ui/loader";
 
 export default function Home() {
   const router = useRouter();
@@ -16,7 +17,7 @@ export default function Home() {
 
   return (
     <div className="h-screen w-screen flex items-center justify-center">
-      <Loader2 className="animate-spin size-12 text-text" />
+      <Loader />
     </div>
   );
 }

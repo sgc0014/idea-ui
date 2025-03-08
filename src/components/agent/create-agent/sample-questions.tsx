@@ -8,6 +8,7 @@ import { useGenerateSampleQuestion } from "@/hooks/data-fetching/useAgentMeta";
 import { toast } from "@/hooks/use-toast";
 import { MessageCircleQuestion, Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
+import scrollStyles from "@/styles/components/ui/scrollbar.module.css";
 
 const SampleQuestions = () => {
   const { agentState, setAgentState, isAgentsFetching } = useAgent();
@@ -117,7 +118,7 @@ const SampleQuestions = () => {
 
       {questions.length > 0 && (
         <div
-          className={`space-y-2 overflow-y-auto scrollbar-thin scrollbar-thumb-rounded-full scrollbar-thumb-gray-300 scrollbar-track-transparent pr-2 ${
+          className={`space-y-2 overflow-y-auto ${scrollStyles.scrollbarStyle} scrollbar-thin scrollbar-thumb-rounded-full scrollbar-thumb-gray-300 scrollbar-track-transparent pr-2 ${
             showForm ? "max-h-[calc(100vh-485px)]" : "max-h-[calc(100vh-250px)]"
           }`}
         >
@@ -134,7 +135,7 @@ const SampleQuestions = () => {
                 size="icon"
                 variant="ghost"
                 onClick={() => handleDelete(question.id)}
-                className="h-4 hover:bg-transparent flex-shrink-0 opacity-0 group-hover:opacity-100 transition-opacity"
+                className="h-4 hover:bg-transparent flex-shrink-0 opacity-0 group-hover:opacity-100 transition-opacity hover:text-error"
               >
                 <Trash2 className="h-4 w-4" />
               </Button>

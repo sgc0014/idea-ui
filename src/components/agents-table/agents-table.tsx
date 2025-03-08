@@ -47,7 +47,7 @@ export const columns: ColumnDef<Agent>[] = [
         <div className="flex items-center gap-3">
           <SmallAgentSvg width={16} height={12} />
           <Link href={`/dashboard/agents/${row.original.id}/chat`}>
-            <span className="font-medium hover:underline text-gray-900">{row.getValue("name")}</span>
+            <span className="font-medium hover:underline hover:text-primary text-gray-900">{row.getValue("name")}</span>
           </Link>
         </div>
       );

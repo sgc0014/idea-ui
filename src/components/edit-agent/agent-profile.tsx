@@ -66,12 +66,12 @@ export default function AgentProfile({ agentConfig, onConfigChange, isLoading = 
 
       <div className="space-y-4">
         <div className="space-y-2">
-          <Label className="text-gray-500 text-sm">Language Model</Label>
+          <Label className="text-gray-500">Language Model</Label>
           <Small className="">{agentConfig?.config?.llms.join(", ")}</Small>
         </div>
 
         <div className="space-y-2">
-          <Label className="text-gray-500 text-sm">Agent Description</Label>
+          <Label className="text-gray-500">Agent Description</Label>
           <Textarea
             className="bg-transparent"
             value={agentConfig?.description}
@@ -81,7 +81,7 @@ export default function AgentProfile({ agentConfig, onConfigChange, isLoading = 
         </div>
 
         <div className="space-y-2">
-          <Label className="text-gray-500 text-sm">Agent Instruction</Label>
+          <Label className="text-gray-500">Agent Instruction</Label>
           <Textarea
             className="bg-transparent"
             value={agentConfig?.config?.agent_instruction}

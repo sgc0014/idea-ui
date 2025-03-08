@@ -1,6 +1,8 @@
 import { ChevronRight, FileText, Folder, Upload, X } from "lucide-react";
 import React, { useState } from "react";
 import SearchComponent from "@/components/ui/search-component";
+import scrollStyles from "@/styles/components/ui/scrollbar.module.css";
+import { cn } from "@/lib/utils";
 
 const INVOICES = [
   { id: "q4-2024", name: "Invoices 2024 - Q4", type: "folder" },
@@ -122,7 +124,7 @@ export default function KnowledgeBase() {
           onChange={setSearchValue}
         />
 
-        <div className="overflow-y-auto flex-1 space-y-1">
+        <div className={cn("overflow-y-auto flex-1 space-y-1", scrollStyles.scrollbarStyle)}>
           {filteredInvoices.map((invoice) => (
             <button key={invoice.id} className="w-full flex items-center justify-between px-4 py-2 hover:bg-gray-100 rounded-md text-sm">
               <div className="flex items-center gap-2">

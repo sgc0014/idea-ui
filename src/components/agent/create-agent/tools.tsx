@@ -4,6 +4,7 @@ import InputWithLabel from "@/components/ui/input-with-label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tooltip } from "@/components/ui/tooltip";
 import { ExtraSmall, Small } from "@/components/ui/typography";
+import scrollStyles from "@/styles/components/ui/scrollbar.module.css";
 
 import { Label } from "@/components/ui/label";
 
@@ -185,10 +186,10 @@ const ToolsForm = () => {
                       <Image src={tool?.tool_icon_uri || ""} alt="Tool Icon" width={24} height={24} />
                       <Small className="font-medium">{tool?.name}</Small>
                     </div>
-                    <div className="flex items-center">
+                    <div className="flex items-center gap-1">
                       <Button
                         size="icon"
-                        variant="ghost"
+                        variant="icon_ghost"
                         className="h-7"
                         onClick={() => {
                           setSelectedToolForSettings(tool || null);
@@ -220,7 +221,7 @@ const ToolsForm = () => {
           />
         </div>
 
-        <div className="overflow-y-auto flex-1 space-y-6 min-h-0">
+        <div className={cn("overflow-y-auto flex-1 space-y-6 min-h-0", scrollStyles.scrollbarStyle)}>
           {isToolsLoading ? (
             <ToolsSkeleton />
           ) : (
@@ -308,7 +309,7 @@ function ConfigDrawer({ isOpen, onClose, selectedTool, toolConfigs, onConfigChan
           <Small className="text-gray-500 mt-1">{selectedTool?.description}</Small>
         </div>
 
-        <div className="flex-1 overflow-y-auto p-6 space-y-6">
+        <div className={cn("flex-1 overflow-y-auto p-6 space-y-6", scrollStyles.scrollbarStyle)}>
           {configValues?.map((configValue) => {
             // get the selected value for the config
             const config = toolManifest?.find((c) => c.id === configValue.key);

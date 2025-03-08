@@ -14,6 +14,7 @@ import MainWrapper from "@/components/ui/auth/main-wrapper";
 import EyePasswordComponent from "@/components/ui/eyePasswordComponent";
 import { Label } from "@/components/ui/label";
 import LoginLogoComponent from "@/components/ui/auth/login-logo-component";
+import {Loader2} from "lucide-react";
 
 export default function Login() {
   const [showPassword, setShowPassword] = useState(false);
@@ -83,7 +84,8 @@ export default function Login() {
           </button>
         </div>
 
-        <Button variant="gradient" className="w-full" type="submit" isLoading={isPending}>
+        <Button variant="gradient" className="w-full" type="submit">
+          {isPending && <Loader2 size={16} className="animate-spin text-white"/>}
           Sign In
         </Button>
 

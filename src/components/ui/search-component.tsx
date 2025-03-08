@@ -1,9 +1,9 @@
 import React from 'react';
-import { Search } from "lucide-react";
+import { Search, X } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 
-interface SearchComponentProps {
+interface Props {
   placeholder?: string;
   className?: string;
   inputClassName?: string;
@@ -12,17 +12,22 @@ interface SearchComponentProps {
   onChange: (value: string) => void;
 }
 
-const SearchComponent = ({className, inputClassName, iconClassName, placeholder, onChange, value}: SearchComponentProps) => {
+const SearchComponent = ({className, inputClassName, iconClassName, placeholder, onChange, value = ""}: Props) => {
   return (
     <div className={cn("relative", className)}>
-      <Search className={cn("absolute left-3 top-1/2 -translate-y-1/2 h-6 w-6 text-text", iconClassName)} />
+      <Search className={cn("absolute top-1/2 -translate-y-1/2 left-2 text-text", iconClassName)} />
       <Input
-        type="search"
+        type="text"
         placeholder={placeholder}
-        className={cn("pl-11 rounded-full bg-transparent placeholder:text-sm hover:border-primary-lighter", inputClassName)}
-        value={value ?? ""}
+        className={cn("px-9 rounded-full bg-transparent placeholder:text-sm hover:border-primary-lighter", inputClassName)}
+        value={value}
         onChange={(e) => onChange(e.target.value)}
       />
+      {value && (
+        <X className={cn("absolute top-1/2 -translate-y-1/2 right-2 cursor-pointer h-6 w-6 text-text", iconClassName)}
+           onClick={() => onChange("")}
+        />
+      )}
     </div>
   );
 };

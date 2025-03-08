@@ -5,6 +5,7 @@ import AgentsLayout from "@/components/layouts/agents-layout";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { AgentProvider, useAgent } from "@/contexts/agent-context";
+import scrollStyles from "@/styles/components/ui/scrollbar.module.css";
 
 import GeneralAgentForm from "@/components/agent/create-agent/general";
 import KnowledgeBaseForm from "@/components/agent/create-agent/knowledge";
@@ -12,6 +13,7 @@ import SampleQuestions from "@/components/agent/create-agent/sample-questions";
 import ToolsForm from "@/components/agent/create-agent/tools";
 import { useRouter } from "next/router";
 import { ReactElement, useState } from "react";
+import {cn} from "@/lib/utils";
 
 export default function AgentPage() {
   return (
@@ -89,7 +91,7 @@ function AgentPageContent() {
         </div>
 
         {/* Right side */}
-        <div className="flex-1 border-l border-l-sidebar-border overflow-y-auto bg-background-first">
+        <div className={cn("flex-1 border-l border-l-sidebar-border overflow-y-auto bg-background-first", scrollStyles.scrollbarStyle)}>
           <div className="p-4 pb-20 space-y-6">
             {/* <Button className="w-full">
               <CreateAgentSvg />

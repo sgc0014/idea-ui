@@ -1,10 +1,11 @@
+import * as React from "react";
 import { useSSOCallback } from "@/hooks/data-fetching/useAuth";
 import { toast } from "@/hooks/use-toast";
 import Cookies from "js-cookie";
-import { Loader2 } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { useRouter } from "next/router";
 import { useEffect } from "react";
+import Loader from "../../../components/ui/loader";
 
 export default function SSO() {
   const searchParams = useSearchParams();
@@ -54,7 +55,7 @@ export default function SSO() {
 
   return (
     <div className="h-screen w-screen flex items-center justify-center">
-      <Loader2 className="animate-spin size-12 text-text" />
+      <Loader />
     </div>
   );
 }

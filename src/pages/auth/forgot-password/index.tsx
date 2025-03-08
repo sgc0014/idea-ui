@@ -16,7 +16,7 @@ export default function ForgotPassword() {
   const [error, setError] = React.useState("");
   const [email, setEmail] = React.useState("");
 
-  const isDisabled = !!error || !email.trim().length;
+  const isDisabled = !!error || !email.trim().length || isPending;
 
 
   const handleFormSubmission = (event: React.FormEvent<HTMLFormElement>) => {
@@ -67,7 +67,11 @@ export default function ForgotPassword() {
           />
           {error && <span className="text-error text-xs">{error}</span>}
         </div>
-        <Button type="submit" className="w-full" isLoading={isPending} disabled={isDisabled}>Continue</Button>
+        <Button variant="default"
+                type="submit" className="w-full"
+                isLoading={isPending}
+                disabled={isDisabled}>Continue
+        </Button>
         <Link
           type="button"
           href={"/auth/login"}

@@ -7,6 +7,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useGetConversation, useSendMessage } from "@/hooks/data-fetching/useConversation";
 import { useRouter } from "next/router";
 import { ReactElement, useEffect, useRef, useState } from "react";
+import scrollStyles from "@/styles/components/ui/scrollbar.module.css";
+import {cn} from "@/lib/utils";
 
 export default function AgentChatPage() {
   const router = useRouter();
@@ -158,7 +160,7 @@ export default function AgentChatPage() {
   if (chatsLoading) {
     return (
       <div className="flex flex-col h-full overflow-hidden">
-        <div className="flex-1 overflow-y-auto mb-4">
+        <div className={cn("flex-1 overflow-y-auto mb-4", scrollStyles.scrollbarStyle)}>
           <div className="max-w-3xl mx-auto p-5 px-0">
             <div className="flex flex-col gap-7">
               {[1, 2, 3].map((index) => (
@@ -200,7 +202,7 @@ export default function AgentChatPage() {
   return (
     <div className="flex h-full gap-6">
       <div className="flex flex-col h-full w-full overflow-hidden">
-        <div className="flex-1 overflow-y-auto mb-4">
+        <div className={cn("flex-1 overflow-y-auto mb-4", scrollStyles.scrollbarStyle)}>
           <div className="max-w-3xl mx-auto p-5 px-0">
             <div className="flex flex-col gap-7">
               {messages.length === 0 ? (

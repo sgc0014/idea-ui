@@ -1,5 +1,5 @@
 import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select/select";
 import { Tooltip } from "@/components/ui/tooltip";
 import { Eye, EyeOff, Info } from "lucide-react";
 import { useState } from "react";
@@ -120,11 +120,11 @@ const InputWithLabel = ({
       <div className="flex items-center gap-2">
         <label className="text-sm font-medium text-text flex">
           {label}
-          {isRequired && <span className="text-red-500 text-xl ml-0.5 leading-none">*</span>}
+          {isRequired && <span className="text-error text-xl ml-0.5 leading-none">*</span>}
         </label>
         {tooltip && (
           <Tooltip message={<p>{tooltip}</p>}>
-            <Info className="text-gray-500 w-4 h-4 hover:cursor-pointer" />
+            <Info className="text-gray-500 w-4 h-4 hover:cursor-pointer hover:text-primary" />
           </Tooltip>
         )}
       </div>

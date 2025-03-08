@@ -1,6 +1,8 @@
 import { Button } from "@/components/ui/button";
 import { X } from "lucide-react";
-import styles from "../../styles/ui/chat-content.module.css";
+import styles from "../../styles/components/chat-content.module.css";
+import scrollStyles from "../../styles/components/ui/scrollbar.module.css";
+import { cn } from "@/lib/utils";
 
 interface ChatStepsSidebarProps {
   agentStepData: {
@@ -25,8 +27,7 @@ const ChatStepsSidebar = ({ agentStepData, setAgentStepData }: ChatStepsSidebarP
         </Button>
       </div>
       <div
-        className={`overflow-y-auto max-h-[748px] ${styles.chatContent}
-        scrollbar-thin scrollbar-thumb-rounded-full scrollbar-thumb-gray-300 scrollbar-track-transparent`}
+        className={cn("overflow-y-auto max-h-[748px]", styles.chatContent, scrollStyles.scrollbarStyle)}
         dangerouslySetInnerHTML={{ __html: agentStepData?.output || "" }}
       />
     </div>

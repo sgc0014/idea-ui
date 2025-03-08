@@ -1,7 +1,7 @@
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select/select";
 import { Textarea } from "@/components/ui/textarea";
 import { TextareaWithGenerate } from "@/components/ui/textarea-with-generate";
 import { Small } from "@/components/ui/typography";
@@ -10,9 +10,9 @@ import { useGenerateAgentInstruction, useGetLLMs } from "@/hooks/data-fetching/u
 import { toast } from "@/hooks/use-toast";
 import { Pencil, Upload } from "lucide-react";
 import { useRef, useState } from "react";
-
 import { Skeleton } from "@/components/ui/skeleton";
 import BigAgentSvg from "../../../../public/images/bigAgentSvg";
+import { cn } from "@/lib/utils";
 
 const GeneralAgentForm = () => {
   const { agentState, handleInputChange, isAgentsFetching } = useAgent();
@@ -77,14 +77,14 @@ const GeneralAgentForm = () => {
         </div>
 
         <div className="space-y-2">
-          <label className="text-sm">Language Model</label>
+          <Label>Language Model</Label>
           <Select
             value={agentState?.llm_id || ""}
             onValueChange={(value) => handleInputChange("llm_id", value)}
             disabled={agentState.is_ideaboxai_template_agent}
           >
-            <SelectTrigger>
-              <SelectValue placeholder="Select a language model" />
+            <SelectTrigger className={cn(!agentState?.llm_id && "text-gray-400")}>
+              <SelectValue placeholder="Select a language model"/>
             </SelectTrigger>
             <SelectContent className="bg-background-second">
               {llms?.map((llm) => (

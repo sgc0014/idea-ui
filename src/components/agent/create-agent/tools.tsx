@@ -205,7 +205,7 @@ const ToolsForm = () => {
                     </div>
                     <div className="flex items-center gap-1">
                       <Button
-                        size="icon"
+                        size="icon_small"
                         variant="icon_ghost"
                         className="h-7 w-7"
                         onClick={() => {
@@ -216,7 +216,7 @@ const ToolsForm = () => {
                       >
                         <Settings />
                       </Button>
-                      <Button variant="icon_ghost" onClick={() => handleToolRemove(tool?.id || "")} className="h-7 w-7">
+                      <Button variant="icon_ghost" size="icon_small" onClick={() => handleToolRemove(tool?.id || "")}>
                         <X />
                       </Button>
                     </div>
@@ -257,19 +257,16 @@ const ToolsForm = () => {
                       </div>
                       <Tooltip message={<p>Maximum 5 tools allowed</p>} render={(agentState.tools?.length || 0) >= 5 && !isToolAdded}>
                         <Button
-                          asChild
+                          size="icon_small"
                           variant="icon_ghost"
                           onClick={() => {
                             if (!isDisabled) {
                               handleToolSelect(tool);
                             }
                           }}
-                          className={cn("cursor-pointer bg-transparent h-7 w-7", isDisabled && "cursor-not-allowed opacity-50")}
                           disabled={isDisabled}
                         >
-                          <div className="flex items-center">
-                            <Plus className="font-medium text-text h-7 w-7" />
-                          </div>
+                          <Plus />
                           {/* {isToolAdded ? (
                             <ExtraSmall className="text-text">Added</ExtraSmall>
                           ) : (

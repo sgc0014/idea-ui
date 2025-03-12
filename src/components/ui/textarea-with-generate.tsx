@@ -4,6 +4,7 @@ import GenerateStarsSvg from "../../../public/images/generateStarsSvg";
 import UndoSvg from "../../../public/images/undoSvg";
 import Loader from "../../../src/components/ui/loader";
 import { Button } from "./button";
+import { Tooltip } from "./tooltip";
 
 export interface TextareaWithGenerateProps extends React.TextareaHTMLAttributes<HTMLTextAreaElement> {
   onGenerateClick?: () => void;
@@ -33,21 +34,23 @@ const TextareaWithGenerate = React.forwardRef<HTMLTextAreaElement, TextareaWithG
               Cancel
             </Button>
           ) : (
-            <Button
-              size="icon"
-              variant="icon_rounded"
-              onClick={(e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                if (previousValue) {
-                  handleUndo?.();
-                } else {
-                  onGenerateClick?.();
-                }
-              }}
-            >
-              {previousValue ? <UndoSvg /> : <GenerateStarsSvg />}
-            </Button>
+            <Tooltip message={previousValue ? <p>Undo</p> : <p>AI Improve</p>}>
+              <Button
+                size="icon"
+                variant="icon_rounded"
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  if (previousValue) {
+                    handleUndo?.();
+                  } else {
+                    onGenerateClick?.();
+                  }
+                }}
+              >
+                {previousValue ? <UndoSvg /> : <GenerateStarsSvg />}
+              </Button>
+            </Tooltip>
           )}
         </div>
       </div>

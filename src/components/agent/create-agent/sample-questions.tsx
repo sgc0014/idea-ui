@@ -93,7 +93,7 @@ const SampleQuestions = () => {
 
       <Button variant="secondary" className="flex items-center" onClick={() => setShowForm(true)} disabled={showForm}>
         <Plus className="h-4 w-4" />
-        Add Sample Question
+        Add Question
       </Button>
 
       {showForm && (
@@ -138,21 +138,26 @@ const SampleQuestions = () => {
           }`}
         >
           {questions.map((question) => (
-            <div key={question.id} className="group flex items-start justify-between p-4 rounded-lg border border-gray-300">
-              <div className="flex gap-3 items-center  flex-1 min-w-0">
-                <MessageCircleQuestion className="w-4 h-4 flex-shrink-0" />
+            <div
+              key={question.id}
+              className="group flex items-center justify-between p-2 hover:bg-background-hover rounded-lg border border-gray-300"
+            >
+              <div className="flex gap-3 items-center flex-1 min-w-0">
+                <div className="p-1 bg-background-hover rounded-full ">
+                  <MessageCircleQuestion className="text-primary w-4 h-4 flex-shrink-0" />
+                </div>
 
                 <div className="space-y-1 min-w-0">
-                  <Small className="text-gray-500 break-words">{question.question}</Small>
+                  <Small className="break-words">{question.question}</Small>
                 </div>
               </div>
               <Button
                 size="icon"
                 variant="ghost"
                 onClick={() => handleDelete(question.id)}
-                className="h-4 hover:bg-transparent flex-shrink-0 opacity-0 group-hover:opacity-100 transition-opacity hover:text-error"
+                className="w-6 h-6 hover:bg-transparent flex-shrink-0 opacity-0 group-hover:opacity-100 transition-opacity hover:text-error"
               >
-                <Trash2 className="h-4 w-4" />
+                <Trash2 className="" />
               </Button>
             </div>
           ))}

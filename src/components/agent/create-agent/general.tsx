@@ -58,8 +58,6 @@ const GeneralAgentForm = () => {
     }
   };
 
-  console.log("agentState", agentState);
-
   if (isAgentsFetching || llmsLoading) {
     return <GeneralFormSkeleton />;
   }

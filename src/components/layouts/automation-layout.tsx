@@ -1,0 +1,98 @@
+import { Breadcrumbs } from "@/components/breadcrumbs";
+import { Button } from "@/components/ui/button";
+import { useRouter } from "next/router";
+import { RotateCcw, Play, Save } from "lucide-react";
+import { Switch } from "@/components/ui/switch";
+import { AutomationSidebar } from "../automation/automation-sidebar/automation-sidebar";
+import { Header } from "../ui/header";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import HistorySvg from "../icons/history-svg";
+
+export default function AutomationLayout({ children }: { children: React.ReactNode }) {
+  const router = useRouter();
+  const automationId = router.query.automation as string;
+
+  const breadcrumbs = (
+    <Breadcrumbs
+      routes={[
+        {
+          name: "Automation",
+          href: "/dashboard/automation"
+        },
+        {
+          name: "New Automation",
+          href: `/dashboard/automation/${automationId}`,
+        }
+      ]}
+    />
+  );
+
+  const headerCenter = (
+    <div className="flex items-center gap-6 h-9">
+      <Tabs defaultValue="canvas" className="w-[305px]">
+        <TabsList className="h-[36px] w-full bg-primary-lighter/30 p-1 gap-1 rounded-[4px]">
+          <TabsTrigger 
+            value="canvas"
+            className="h-7 w-[148.5px] rounded-[4px] data-[state=active]:bg-primary-lighter data-[state=active]:text-white data-[state=inactive]:text-gray-500 data-[state=inactive]:hover:bg-primary-lighter/10 data-[state=inactive]:text-white after:content-none"
+          >
+            Canvas
+          </TabsTrigger>
+          <TabsTrigger 
+            value="runLogs"
+            className="h-7 w-[148.5px] rounded-[4px] data-[state=active]:bg-primary-lighter data-[state=active]:text-white data-[state=inactive]:text-gray-500 data-[state=inactive]:hover:bg-primary-lighter/10 data-[state=inactive]:text-white after:content-none"
+          >
+            Run Logs
+          </TabsTrigger>
+        </TabsList>
+      </Tabs>
+      <Switch />
+    </div>
+  );
+
+  const actions = (
+    <div className="flex items-center gap-4">
+      <Button 
+        variant="outline" 
+        size="icon"
+        className="w-8 h-8 rounded-full border-[0.8px] bg-white hover:bg-gray-50"
+      >
+        <HistorySvg className="text-gray-900" />
+      </Button>
+
+      <Button 
+        variant="default"
+        className="h-10 px-4 gap-2.5 bg-primary-lighter hover:bg-primary/90 text-white rounded-md"
+      >
+        <Play className="h-4 w-4" />
+        Run
+      </Button>
+
+      <Button 
+        variant="outline"
+        className="h-10 px-4 gap-2.5 bg-white border border-gray-200 hover:bg-gray-50 rounded-md"
+      >
+        <Save className="h-4 w-4" />
+        Save
+      </Button>
+    </div>
+  );
+
+  return (
+    <>
+      <AutomationSidebar />
+      <div className="flex-1 h-screen overflow-hidden">
+        <Header 
+          start={breadcrumbs}
+          center={headerCenter}
+          end={actions}
+        />
+
+        <main className="flex flex-col h-[calc(100%-44px)] overflow-hidden bg-background-second">
+          <div className="px-6 pt-3 pb-16 rounded-xl flex-1 flex flex-col overflow-hidden">
+            {children}
+          </div>
+        </main>
+      </div>
+    </>
+  );
+} 

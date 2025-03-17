@@ -7,59 +7,7 @@ import { cn } from "@/lib/utils";
 import Link from "next/link";
 import { Switch } from "@/components/ui/switch";
 import { Avatar } from "@/components/ui/avatar";
-
-export interface Automation {
-  id: string;
-  name: string;
-  last_executed: string | null;
-  last_modified: string;
-  run_status: 'scheduled' | 'error' | 'inactive';
-  created_by: {
-    name: string;
-    avatar?: string;
-  };
-  is_active: boolean;
-}
-
-// Mock data - remove this when APIs are binded
-const mockAutomations: Automation[] = [
-  {
-    id: "1",
-    name: "Invoice Management",
-    last_executed: "2024-01-24T11:23:00",
-    last_modified: "2024-01-24T11:23:00",
-    run_status: 'scheduled',
-    created_by: {
-      name: "Xiyuan HU",
-      avatar: "/avatars/xiyuan.png"
-    },
-    is_active: true
-  },
-  {
-    id: "2",
-    name: "Invoice Management",
-    last_executed: "2024-01-24T11:23:00",
-    last_modified: "2024-01-24T11:23:00",
-    run_status: 'inactive',
-    created_by: {
-      name: "Xiyuan HU",
-      avatar: "/avatars/xiyuan.png"
-    },
-    is_active: false
-  },
-  {
-    id: "3",
-    name: "Inventory Management",
-    last_executed: null,
-    last_modified: "2024-01-24T11:23:00",
-    run_status: 'error',
-    created_by: {
-      name: "Xiyuan HU",
-      avatar: "/avatars/xiyuan.png"
-    },
-    is_active: false
-  },
-];
+import { Automation } from "@/hooks/data-fetching/use-automation";
 
 export const columns: ColumnDef<Automation>[] = [
   {
@@ -205,7 +153,7 @@ export const columns: ColumnDef<Automation>[] = [
 ];
 
 export function AutomationTable({
-  automations = mockAutomations,
+  automations,
   isFetching,
   onSelectionChange
 }: {

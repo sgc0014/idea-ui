@@ -3,13 +3,17 @@ import { Button } from "@/components/ui/button";
 import { H3 } from "@/components/ui/typography";
 import { Plus } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { ReactElement } from "react";
+import { ReactElement, useEffect, useState } from "react";
 import AutomationSvg from "../../../../public/images/AutomationSvg";
 import { AutomationTable } from "@/components/automation-table/automation-table";
+import { Automation } from "@/hooks/data-fetching/use-automation";
 
 export default function AutomationPage() {
   const router = useRouter();
+
+
   // Mock data - remove this when APIs are binded
+  const [mockLoading, setMockLoading] = useState<boolean>(true); // Mock loading state
   const mockAutomations: Automation[] = [
     {
       id: "1",
@@ -49,6 +53,13 @@ export default function AutomationPage() {
     },
   ];  
 
+  useEffect(() => {
+    setTimeout(() => {
+      setMockLoading(false);
+    }, 2000);
+  }, []);
+
+
   return (
     <div className="flex-1 h-screen p-6 py-10">
       <div className="flex justify-between mb-6 items-center">
@@ -62,7 +73,7 @@ export default function AutomationPage() {
           Create New
         </Button>
       </div>
-      <AutomationTable automations={mockAutomations}/>
+      <AutomationTable automations={mockAutomations} isFetching={mockLoading} />
     </div>
   );
 }

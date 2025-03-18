@@ -13,7 +13,7 @@ function AutomationHomeContent() {
       <TabsContent value="canvas" className="h-full">
         <AutomationCanvas />
       </TabsContent>
-      <TabsContent value="runLogs">
+      <TabsContent value="runLogs" className="w-full h-full p-6">
         Run Logs Content
       </TabsContent>
     </Tabs>

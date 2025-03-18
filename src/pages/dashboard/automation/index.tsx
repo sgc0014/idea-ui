@@ -5,12 +5,11 @@ import { Plus } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { ReactElement, useEffect, useState } from "react";
 import AutomationSvg from "../../../../public/images/AutomationSvg";
-import { AutomationTable } from "@/components/automation-table/automation-table";
+import { AutomationTable } from "@/components/automation/automation-table";
 import { Automation } from "@/hooks/data-fetching/use-automation";
 
 export default function AutomationPage() {
   const router = useRouter();
-
 
   // Mock data - remove this when APIs are binded
   const [mockLoading, setMockLoading] = useState<boolean>(true); // Mock loading state

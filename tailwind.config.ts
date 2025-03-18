@@ -80,6 +80,15 @@ export default {
           "4": "hsl(var(--chart-4))",
           "5": "hsl(var(--chart-5))"
         },
+        automation: {
+          node:{
+            "1": "hsl(var(--automation-node-1))",
+            "2": "hsl(var(--automation-node-2))",
+            "3": "hsl(var(--automation-node-3))",
+            "4": "hsl(var(--automation-node-4))",
+            "5": "hsl(var(--automation-node-5))"
+          }
+        },
         sidebar: {
           DEFAULT: "hsl(var(--sidebar-background))",
           foreground: "hsl(var(--sidebar-foreground))",

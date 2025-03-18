@@ -68,6 +68,13 @@ body {
     --sidebar-accent-foreground: 240 5.9% 10%;
     --sidebar-border: 220 13% 91%;
     --sidebar-ring: 217.2 91.2% 59.8%;
+
+    --automation-trigger-bg: 120 100% 80%;
+    --automation-trigger-border: 120 100% 80%;
+    --automation-trigger-text: 90 100% 30%;
+    --automation-action-bg: 195 100% 80%;
+    --automation-action-border: 195 100% 80%;
+    --automation-action-text: 195 100% 30%;
   }
   .dark {
     --popover: 240 10% 3.9%;
@@ -129,6 +136,13 @@ body {
     --sidebar-accent-foreground: 240 4.8% 95.9%;
     --sidebar-border: 240 3.7% 15.9%;
     --sidebar-ring: 217.2 91.2% 59.8%;
+
+    --automation-trigger-bg: 120 100% 80%;
+    --automation-trigger-border: 120 100% 80%;
+    --automation-trigger-text: 90 100% 30%;
+    --automation-action-bg: 195 100% 80%;
+    --automation-action-border: 195 100% 80%;
+    --automation-action-text: 195 100% 30%;
   }
 }
 

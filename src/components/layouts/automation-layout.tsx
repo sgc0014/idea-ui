@@ -94,7 +94,7 @@ export default function AutomationLayout({ children }: AutomationLayoutProps) {
         />
 
         <main className="flex flex-col h-[calc(100%-44px)] overflow-hidden bg-background-second">
-          <div className="px-6 pt-3 pb-16 rounded-xl flex-1 flex flex-col overflow-hidden">
+          <div className="pb-8 rounded-xl flex-1 flex flex-col overflow-hidden">
             {children}
           </div>
         </main>

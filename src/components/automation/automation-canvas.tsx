@@ -1,40 +1,30 @@
-import ReactFlow, { Background, Controls, MiniMap, Node, Edge } from 'reactflow';
+import ReactFlow, { Background, Controls, Node, Edge } from 'reactflow';
 import 'reactflow/dist/style.css';
+import { TriggerNode } from './nodes/trigger-node';
+import { ActionNode } from './nodes/action-node';
+import { PlusEdge } from './edges/plus-edge';
 
-interface TriggerNodeData {
-  label: string;
-  schedule: string;
-  time: string;
-}
+const nodeTypes = {
+  trigger: TriggerNode,
+  action: ActionNode,
+};
 
-interface ActionNodeData {
-  label: string;
-  service: string;
-  action: string;
-}
+const edgeTypes = {
+  plus: PlusEdge,
+};
 
-const initialNodes: Node<TriggerNodeData | ActionNodeData>[] = [
+const initialNodes: Node[] = [
   {
     id: '1',
-    type: 'input',
-    data: {
-      label: 'Trigger',
-      schedule: 'Every Week',
-      time: 'Tuesday, 16:00,CET',
-    },
+    type: 'trigger',
     position: { x: 250, y: 25 },
-    className: 'bg-green-50 rounded-md border border-green-200 p-4'
+    data: {}
   },
   {
     id: '2',
-    type: 'default',
-    data: {
-      label: 'Action',
-      service: 'Google Drive',
-      action: 'Bulk download from folder',
-    },
-    position: { x: 250, y: 150 },
-    className: 'bg-blue-50 rounded-md border border-blue-200 p-4'
+    type: 'action',
+    position: { x: 250, y: 200 },
+    data: {}
   }
 ];
 
@@ -43,21 +33,28 @@ const initialEdges: Edge[] = [
     id: 'e1-2',
     source: '1',
     target: '2',
+    type: 'plus',
     animated: true,
+    style: { strokeWidth: 2 }
   }
 ];
 
 export function AutomationCanvas() {
   return (
-    <div className="w-full h-full">
+    <div className="w-full h-full bg-gray-50">
       <ReactFlow
         nodes={initialNodes}
         edges={initialEdges}
+        nodeTypes={nodeTypes}
+        edgeTypes={edgeTypes}
         fitView
+        defaultEdgeOptions={{
+          type: 'plus',
+          animated: true,
+        }}
       >
         <Background />
         <Controls />
-        <MiniMap />
       </ReactFlow>
     </div>
   );

@@ -1,16 +1,22 @@
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { Button } from "@/components/ui/button";
 import { useRouter } from "next/router";
-import { RotateCcw, Play, Save } from "lucide-react";
+import { Play, Save } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
 import { AutomationSidebar } from "../automation/automation-sidebar/automation-sidebar";
 import { Header } from "../ui/header";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import HistorySvg from "../icons/history-svg";
+import { useAutomation } from "@/contexts/automation-context";
 
-export default function AutomationLayout({ children }: { children: React.ReactNode }) {
+interface AutomationLayoutProps {
+  children: React.ReactNode;
+}
+
+export default function AutomationLayout({ children }: AutomationLayoutProps) {
   const router = useRouter();
   const automationId = router.query.automation as string;
+  const { selectedTab, setSelectedTab } = useAutomation();
 
   const breadcrumbs = (
     <Breadcrumbs
@@ -29,7 +35,7 @@ export default function AutomationLayout({ children }: { children: React.ReactNo
 
   const headerCenter = (
     <div className="flex items-center gap-6 h-9">
-      <Tabs defaultValue="canvas" className="w-[305px]">
+      <Tabs value={selectedTab} onValueChange={setSelectedTab} className="w-[305px]">
         <TabsList className="h-[36px] w-full bg-primary-lighter/30 p-1 gap-1 rounded-[4px]">
           <TabsTrigger 
             value="canvas"

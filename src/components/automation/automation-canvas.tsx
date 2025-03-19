@@ -3,6 +3,7 @@ import 'reactflow/dist/style.css';
 import { TriggerNode } from './nodes/trigger-node';
 import { ActionNode } from './nodes/action-node';
 import { PlusEdge } from './edges/plus-edge';
+import { useEffect, useState } from 'react';
 
 const nodeTypes = {
   trigger: TriggerNode,
@@ -40,6 +41,16 @@ const initialEdges: Edge[] = [
 ];
 
 export function AutomationCanvas() {
+
+  const [viewport, setViewport] = useState({ x: 200, y: 150, zoom: 1 });
+
+  useEffect(() => {
+    const width = window.innerWidth / 2;
+    const height = window.innerHeight / 2;
+    setViewport({ x: width, y: height, zoom: 1 });
+  }, []);
+
+
   return (
     <div className="w-full h-full bg-gray-50">
       <ReactFlow
@@ -47,7 +58,7 @@ export function AutomationCanvas() {
         edges={initialEdges}
         nodeTypes={nodeTypes}
         edgeTypes={edgeTypes}
-        fitView
+        defaultViewport={viewport}
         defaultEdgeOptions={{
           type: 'plus',
           animated: true,

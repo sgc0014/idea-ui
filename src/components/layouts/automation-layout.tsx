@@ -36,16 +36,16 @@ export default function AutomationLayout({ children }: AutomationLayoutProps) {
   const headerCenter = (
     <div className="flex items-center gap-6 h-9">
       <Tabs value={selectedTab} onValueChange={setSelectedTab} className="w-[305px]">
-        <TabsList className="h-[36px] w-full bg-primary-lighter/30 p-1 gap-1 rounded-[4px]">
+        <TabsList className="h-[36px] w-full bg-gray-300 p-1 gap-1 rounded-[4px]">
           <TabsTrigger 
             value="canvas"
-            className="h-7 w-[148.5px] rounded-[4px] data-[state=active]:bg-primary-lighter data-[state=active]:text-white data-[state=inactive]:text-gray-500 data-[state=inactive]:hover:bg-primary-lighter/10 data-[state=inactive]:text-white after:content-none"
+            className="h-7 w-[148.5px] rounded-[4px] data-[state=active]:bg-primary data-[state=active]:text-white data-[state=inactive]:text-gray-500 data-[state=inactive]:hover:bg-gray-200 data-[state=inactive]:text-text/40 after:content-none"
           >
             Canvas
           </TabsTrigger>
           <TabsTrigger 
             value="runLogs"
-            className="h-7 w-[148.5px] rounded-[4px] data-[state=active]:bg-primary-lighter data-[state=active]:text-white data-[state=inactive]:text-gray-500 data-[state=inactive]:hover:bg-primary-lighter/10 data-[state=inactive]:text-white after:content-none"
+            className="h-7 w-[148.5px] rounded-[4px] data-[state=active]:bg-primary data-[state=active]:text-white data-[state=inactive]:text-gray-500 data-[state=inactive]:hover:bg-gray-200 data-[state=inactive]:text-text/40 after:content-none"
           >
             Run Logs
           </TabsTrigger>
@@ -67,7 +67,7 @@ export default function AutomationLayout({ children }: AutomationLayoutProps) {
 
       <Button 
         variant="default"
-        className="h-10 px-4 gap-2.5 bg-primary-lighter hover:bg-primary/90 text-white rounded-md"
+        className="h-10 px-4 gap-2.5 bg-primary hover:bg-primary/90 text-white rounded-md"
       >
         <Play className="h-4 w-4" />
         Run

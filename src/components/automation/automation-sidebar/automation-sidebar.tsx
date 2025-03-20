@@ -21,6 +21,8 @@ import { ChevronDown } from "lucide-react";
 import { useState } from "react";
 import { nodeIcons } from "@/hooks/data-fetching/use-automation";
 import { useTheme } from "next-themes";
+import Draggable from 'react-draggable';
+import { useCallback } from 'react';
 
 export type Chat = { id: string; title: string; group: string };
 
@@ -29,12 +31,19 @@ function NodeMenuItem({ node }: { node: NodeDefinition }) {
   const hasOptions = node.options && node.options.length > 0;
   const { theme } = useTheme();
 
+  const onDragStart = (event: React.DragEvent<HTMLLIElement>) => {
+    event.dataTransfer.setData('application/reactflow', JSON.stringify(node));
+    event.dataTransfer.effectAllowed = 'move';
+  };
+
   return (
     <>
       <Tooltip side="right" message={<p>{node.component_tool_tip}</p>}>
         <SidebarMenuItem 
+          draggable
+          onDragStart={onDragStart}
           className={cn(
-            "flex items-center justify-between py-1.5 px-2 hover:bg-gray-100 rounded-md cursor-pointer",
+            "flex items-center justify-between py-1.5 px-2 hover:bg-gray-100 rounded-md cursor-grab active:cursor-grabbing",
             hasOptions && "mb-1"
           )}
           onClick={() => hasOptions && setIsOpen(!isOpen)}
@@ -75,7 +84,12 @@ function NodeMenuItem({ node }: { node: NodeDefinition }) {
               message={<p>{option.component_tool_tip}</p>}
             >
               <SidebarMenuItem 
-                className="flex items-center gap-2 py-1.5 px-2 ml-4 hover:bg-gray-100 rounded-md cursor-pointer"
+                draggable
+                onDragStart={(e: React.DragEvent<HTMLLIElement>) => {
+                  e.dataTransfer.setData('application/reactflow', JSON.stringify(option));
+                  e.dataTransfer.effectAllowed = 'move';
+                }}
+                className="flex items-center gap-2 py-1.5 px-2 ml-4 hover:bg-gray-100 rounded-md cursor-grab active:cursor-grabbing"
               >
                 {option.component_type && (
                   <img 

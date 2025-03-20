@@ -11,12 +11,14 @@ export function TriggerNode({ id, data }: { id: string; data: any }) {
   const { setOpen } = useSidebar();
   const { setActiveNodeType, activeNodeId, setActiveNodeId } = useAutomation();
 
+  const isInitial = data.isInitial;
+
   return (
     <>
       <div 
         className={cn(
-          "w-[240px] h-[70px] p-3 rounded-lg cursor-pointer",
-          "bg-white flex items-center justify-center text-gray-500",
+          "w-[240px] h-[70px] rounded-lg cursor-pointer",
+          "bg-white",
           "border-2 relative",
           activeNodeId === id 
             ? "border-transparent bg-gradient-to-r from-[#4E22FF] to-[#1BCCFE] p-[2px]"
@@ -34,8 +36,23 @@ export function TriggerNode({ id, data }: { id: string; data: any }) {
           "flex items-center gap-2 w-full h-full rounded-[6px] bg-white px-3",
           "flex items-center justify-center"
         )}>
-          <TriggerSvg className="w-4 h-4" />
-          <span className="text-sm font-medium">Add Trigger</span>
+          {isInitial ? (
+            <>
+              <TriggerSvg className="w-4 h-4" />
+              <span className="text-sm font-medium">Add Trigger</span>
+            </>
+          ) : (
+            <>
+              {data.icon && (
+                <img 
+                  src={data.icon.light}
+                  className="w-4 h-4"
+                  alt=""
+                />
+              )}
+              <span className="text-sm font-medium">{data.label}</span>
+            </>
+          )}
         </div>
       </div>
       <Handle

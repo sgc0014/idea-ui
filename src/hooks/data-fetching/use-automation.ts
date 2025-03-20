@@ -133,6 +133,7 @@ interface NodeOption {
 }
 
 export interface NodeDefinition {
+  component_family: string;
   component_type: string;
   component_label: string;
   component_group: string;
@@ -156,6 +157,7 @@ export const nodes: {
 } = {
   trigger_nodes: [
     {
+      component_family: 'trigger',
       component_type: 'schedule',
       component_label: 'Schedule',
       component_group: 'Triggers',
@@ -188,6 +190,7 @@ export const nodes: {
   ],
   action_nodes: [
     {
+      component_family: 'action',
       component_type: 'agent',
       component_label: 'Agent',
       component_group: 'AI-Agent',
@@ -259,6 +262,7 @@ export const nodes: {
       icon: SmallAgentSvg
     },
     {
+      component_family: 'action',
       component_type: 'user_input',
       component_label: 'User Input',
       component_group: 'Input',
@@ -297,6 +301,7 @@ export const nodes: {
       ]
     },
     {
+      component_family: 'action',
       component_type: 'data_source',
       component_label: 'Data Source',
       component_group: 'Data',
@@ -311,6 +316,7 @@ export const nodes: {
       outputs: [],
       options: [
         {
+          component_family: 'action',
           component_type: 'google_drive',
           component_label: 'Google Drive',
           component_tool_tip: 'Connect to Google Drive',
@@ -345,6 +351,7 @@ export const nodes: {
       ]
     },
     {
+      component_family: 'action',
       component_type: 'notification',
       component_label: 'Notification',
       component_group: 'Communication',
@@ -367,6 +374,7 @@ export const nodes: {
       ],
       options: [
         {
+          component_family: 'action',
           component_type: 'email_loader',
           component_label: 'Email Loader',
           component_tool_tip: 'Send email notifications',
@@ -401,6 +409,7 @@ export const nodes: {
       ]
     },
     {
+      component_family: 'action',
       component_type: 'loop',
       component_label: 'Loop',
       component_group: 'Flow Control',
@@ -439,6 +448,7 @@ export const nodes: {
       ]
     },
     {
+      component_family: 'action',
       component_type: 'knowledge_base',
       component_label: 'Knowledge Base',
       component_group: 'Data',
@@ -477,6 +487,7 @@ export const nodes: {
       ]
     },
     {
+      component_family: 'action',
       component_type: 'prompt_generator',
       component_label: 'Prompt Generator',
       component_group: 'AI',
@@ -515,6 +526,7 @@ export const nodes: {
       ]
     },
     {
+      component_family: 'action',
       component_type: 'router',
       component_label: 'Router',
       component_group: 'Flow Control',

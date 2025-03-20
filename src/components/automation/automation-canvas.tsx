@@ -75,6 +75,49 @@ function AutomationCanvas() {
     event.dataTransfer.dropEffect = 'move';
   }, []);
 
+  const addNode = useCallback((nodeData: any) => {
+    console.log("Node data:", nodeData);
+    if (nodeData.component_family === 'trigger') {
+      setNodes(nds => nds.map(node => {
+        if (node.id === 'trigger-node') {
+          return {
+            ...node,
+            data: { 
+              ...nodeData,
+              icon: nodeIcons[nodeData.component_type],
+              label: nodeData.component_label,
+              isReplaced: true
+            }
+          };
+        }
+        return node;
+      }));
+    } else {
+      const newNode: Node = {
+        id: `${nodeData.component_type}-${Math.random()}`,
+        type: 'action',
+        position: { x: 400, y: 110 },
+        data: { 
+          ...nodeData,
+          icon: nodeIcons[nodeData.component_type],
+          label: nodeData.component_label
+        },
+      };
+      setNodes((nds) => [...nds, newNode]);
+    }
+  }, []);
+
+  useEffect(() => {
+    const handleAddNode = (event: CustomEvent<any>) => {
+      addNode(event.detail);
+    };
+
+    window.addEventListener('addNode', handleAddNode as EventListener);
+    return () => {
+      window.removeEventListener('addNode', handleAddNode as EventListener);
+    };
+  }, [addNode]);
+
   const onDrop = useCallback(
     (event: React.DragEvent) => {
       event.preventDefault();

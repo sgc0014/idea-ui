@@ -26,6 +26,15 @@ function NodeMenuItem({ node }: { node: NodeDefinition }) {
   const [isOpen, setIsOpen] = useState(false);
   const hasOptions = node.options && node.options.length > 0;
   const { theme } = useTheme();
+  const { activeNodeId } = useAutomation();
+
+  const handleNodeClick = (nodeData: NodeDefinition) => {
+    // Create a custom event to handle node addition
+    const event = new CustomEvent('addNode', {
+      detail: nodeData
+    });
+    window.dispatchEvent(event);
+  };
 
   return (
     <>
@@ -38,10 +47,16 @@ function NodeMenuItem({ node }: { node: NodeDefinition }) {
           } : undefined}
           className={cn(
             "flex items-center justify-between py-1.5 px-2 hover:bg-gray-100 rounded-md",
-            !hasOptions && "cursor-grab active:cursor-grabbing",
+            !hasOptions && "cursor-pointer",
             hasOptions && "cursor-pointer mb-1"
           )}
-          onClick={() => hasOptions && setIsOpen(!isOpen)}
+          onClick={() => {
+            if (hasOptions) {
+              setIsOpen(!isOpen);
+            } else {
+              handleNodeClick(node);
+            }
+          }}
         >
           <div className="flex items-center gap-2">
             {node.component_type && (
@@ -84,7 +99,8 @@ function NodeMenuItem({ node }: { node: NodeDefinition }) {
                   e.dataTransfer.setData('application/reactflow', JSON.stringify(option));
                   e.dataTransfer.effectAllowed = 'move';
                 }}
-                className="flex items-center gap-2 py-1.5 px-2 ml-4 hover:bg-gray-100 rounded-md cursor-grab active:cursor-grabbing"
+                className="flex items-center gap-2 py-1.5 px-2 ml-4 hover:bg-gray-100 rounded-md cursor-pointer"
+                onClick={() => handleNodeClick(option)}
               >
                 {option.component_type && (
                   <img 

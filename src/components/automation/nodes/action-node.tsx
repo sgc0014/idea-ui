@@ -11,6 +11,38 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
   const { setOpen } = useSidebar(); 
   const { setActiveNodeType, activeNodeId, setActiveNodeId } = useAutomation();
 
+  const isHandler = data.isHandler;
+
+  if (isHandler) {
+    return (
+      <>
+        <Handle
+          type="target"
+          position={Position.Left}
+          className="!w-3 !h-3 !rounded-sm !bg-white !border-2"
+        />
+        <div 
+          className={cn(
+            "w-6 h-6 rounded-[4px] cursor-pointer",
+            "bg-white border border-gray-400",
+            "flex items-center justify-center",
+            "hover:border-transparent hover:bg-gradient-to-r hover:from-[#4E22FF] hover:to-[#1BCCFE] hover:p-[1px]"
+          )}
+          onClick={(e) => {
+            e.stopPropagation();
+            setOpen(true);
+            setActiveNodeType('action');
+            setActiveNodeId(id);
+          }}
+        >
+          <div className="w-full h-full rounded-[3px] bg-white flex items-center justify-center">
+            <Plus className="w-4 h-4 text-gray-400" />
+          </div>
+        </div>
+      </>
+    );
+  }
+
   return (
     <>
       <Handle
@@ -48,11 +80,13 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
           <span className="text-sm font-medium">{data.label}</span>
         </div>
       </div>
-      <Handle
-        type="source"
-        position={Position.Right}
-        className="!w-3 !h-3 !rounded-sm !bg-white !border-2"
-      />
+      {!data.isHandler && (
+        <Handle
+          type="source"
+          position={Position.Right}
+          className="!w-3 !h-3 !rounded-sm !bg-white !border-2"
+        />
+      )}
     </>
   );
 } 

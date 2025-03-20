@@ -5,20 +5,25 @@ interface AutomationContextType {
   setSelectedTab: (tab: string) => void;
   isSidebarOpen: boolean;
   setIsSidebarOpen: (open: boolean) => void;
+  activeNodeType: string | null;
+  setActiveNodeType: (nodeType: string | null) => void;
 }
 
 const AutomationContext = createContext<AutomationContextType | undefined>(undefined);
 
 export function AutomationProvider({ children }: { children: ReactNode }) {
-  const [selectedTab, setSelectedTab] = useState('canvas');
-  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const [selectedTab, setSelectedTab] = useState<string>('canvas');
+  const [isSidebarOpen, setIsSidebarOpen] = useState<boolean>(false);
+  const [activeNodeType, setActiveNodeType] = useState<string | null>(null);
 
   return (
     <AutomationContext.Provider value={{ 
       selectedTab, 
       setSelectedTab,
       isSidebarOpen,
-      setIsSidebarOpen
+      setIsSidebarOpen,
+      activeNodeType,
+      setActiveNodeType
     }}>
       {children}
     </AutomationContext.Provider>

@@ -86,7 +86,7 @@ export default function AutomationLayout({ children }: AutomationLayoutProps) {
 
   return (
     <>
-      <SidebarProvider>
+      <SidebarProvider defaultOpen={false}>
         <AutomationSidebar />
         <div className="flex-1 h-screen overflow-hidden">
           <Header 

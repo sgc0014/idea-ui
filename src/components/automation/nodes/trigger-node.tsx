@@ -2,8 +2,11 @@ import { useTheme } from 'next-themes';
 import { cn } from '@/lib/utils';
 import { Plus } from 'lucide-react';
 import { useSidebar } from '@/components/ui/sidebar';
+import { useAutomation } from '@/contexts/automation-context';
+
 export function TriggerNode({ data }: { data: any }) {
   const { toggleSidebar } = useSidebar();
+  const { setActiveNodeType } = useAutomation();
 
   return (
     <div 
@@ -17,6 +20,7 @@ export function TriggerNode({ data }: { data: any }) {
       )}
       onClick={() => {
         toggleSidebar();
+        setActiveNodeType('trigger');
       }}
     >
       <div className="flex items-center gap-2">

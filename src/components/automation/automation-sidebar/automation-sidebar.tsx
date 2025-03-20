@@ -21,8 +21,7 @@ import { ChevronDown } from "lucide-react";
 import { useState } from "react";
 import { nodeIcons } from "@/hooks/data-fetching/use-automation";
 import { useTheme } from "next-themes";
-import Draggable from 'react-draggable';
-import { useCallback } from 'react';
+import { useAutomation } from "@/contexts/automation-context";
 
 export type Chat = { id: string; title: string; group: string };
 
@@ -31,20 +30,19 @@ function NodeMenuItem({ node }: { node: NodeDefinition }) {
   const hasOptions = node.options && node.options.length > 0;
   const { theme } = useTheme();
 
-  const onDragStart = (event: React.DragEvent<HTMLLIElement>) => {
-    event.dataTransfer.setData('application/reactflow', JSON.stringify(node));
-    event.dataTransfer.effectAllowed = 'move';
-  };
-
   return (
     <>
       <Tooltip side="right" message={<p>{node.component_tool_tip}</p>}>
         <SidebarMenuItem 
-          draggable
-          onDragStart={onDragStart}
+          draggable={!hasOptions}
+          onDragStart={!hasOptions ? (e: React.DragEvent<HTMLLIElement>) => {
+            e.dataTransfer.setData('application/reactflow', JSON.stringify(node));
+            e.dataTransfer.effectAllowed = 'move';
+          } : undefined}
           className={cn(
-            "flex items-center justify-between py-1.5 px-2 hover:bg-gray-100 rounded-md cursor-grab active:cursor-grabbing",
-            hasOptions && "mb-1"
+            "flex items-center justify-between py-1.5 px-2 hover:bg-gray-100 rounded-md",
+            !hasOptions && "cursor-grab active:cursor-grabbing",
+            hasOptions && "cursor-pointer mb-1"
           )}
           onClick={() => hasOptions && setIsOpen(!isOpen)}
         >
@@ -125,8 +123,10 @@ function NodeCategorySection({ title, nodes }: { title: string; nodes: NodeDefin
 }
 
 export function AutomationSidebar() {
+  const { isSidebarOpen } = useAutomation();
+
   return (
-    <SidebarProvider className="w-fit" defaultOpen={false}>
+    <SidebarProvider className="w-fit" defaultOpen={isSidebarOpen}>
       <SidebarComponent />
     </SidebarProvider>
   );

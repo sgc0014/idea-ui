@@ -1,23 +1,38 @@
-import { Handle, Position } from 'reactflow';
-import WandSvg from '../../../../public/images/wandSvg';
+import { useTheme } from 'next-themes';
+import { cn } from '@/lib/utils';
+import { Plus } from 'lucide-react';
 
-export function TriggerNode() {
+export function TriggerNode({ data }: { data: any }) {
+  
   return (
-    <>
-      <div className="absolute -top-10 left-0">
-        <div className="flex items-center gap-2 px-3 py-0.5 rounded-md bg-[hsl(var(--automation-trigger-bg))]/20 border border-[hsl(var(--automation-trigger-border))]">
-          <WandSvg className="w-4 h-4 text-[hsl(var(--automation-trigger-text))]" />
-          <span className="font-inter font-medium text-sm leading-6 text-[hsl(var(--automation-trigger-text))]">
-            Trigger
-          </span>
-        </div>
+    <div 
+      className={cn(
+        "w-[240px] h-[70px] p-3 rounded-lg shadow-sm cursor-pointer",
+        "bg-white flex items-center justify-between",
+        "border-2 border-transparent hover:border-primary/50",
+        "bg-gradient-to-r from-transparent to-transparent",
+        "hover:bg-gradient-to-r hover:from-primary/5 hover:to-blue-400/5",
+        "[border-image:linear-gradient(102.88deg,#4E22FF,#1BCCFE)_1]"
+      )}
+    >
+      <div className="flex items-center gap-2">
+        <img 
+          src="/images/automation/schedule.svg"
+          className="w-4 h-4"
+          alt=""
+        />
+        <span className="text-sm font-medium">Add Trigger</span>
       </div>
-      <div className="w-[300px] bg-white rounded-lg border border-gray-200">
-        <div className="p-4 text-center text-gray-500 text-sm">
-          Drag and drop a trigger component here
-        </div>
-        <Handle type="source" position={Position.Bottom} className="w-2 h-2 bg-gray-400" />
+      <div 
+        className="p-1 rounded-full hover:bg-gray-100"
+        onClick={(e) => {
+          console.log("CLICKED ON SIDEBAR")
+          e.stopPropagation();
+          setIsSidebarOpen(true);
+        }}
+      >
+        <Plus className="w-4 h-4 text-gray-500" />
       </div>
-    </>
+    </div>
   );
 } 

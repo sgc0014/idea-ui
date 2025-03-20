@@ -1,9 +1,14 @@
-import ReactFlow, { Background, Controls, Node, Edge, ReactFlowProvider, useReactFlow } from 'reactflow';
+import ReactFlow, { Background, Controls, Node, Edge, ReactFlowProvider, useReactFlow, OnNodesChange, applyNodeChanges } from 'reactflow';
 import 'reactflow/dist/style.css';
-import { TriggerNode } from './nodes/trigger-node';
-import { ActionNode } from './nodes/action-node';
 import { PlusEdge } from './edges/plus-edge';
 import { useEffect, useState, useCallback } from 'react';
+import { nodeIcons } from "@/hooks/data-fetching/use-automation";
+import { useTheme } from 'next-themes';
+import { useAutomation } from '@/contexts/automation-context';
+import { cn } from '@/lib/utils';
+import { Plus } from 'lucide-react';
+import { TriggerNode } from './nodes/trigger-node';
+import { ActionNode } from './nodes/action-node';
 
 const nodeTypes = {
   trigger: TriggerNode,
@@ -16,10 +21,15 @@ const edgeTypes = {
 
 const initialNodes: Node[] = [
   {
-    id: '1',
+    id: 'trigger-node',
     type: 'trigger',
     position: { x: 250, y: 25 },
-    data: {}
+    data: {
+      states: 'active',
+      status: 'Default',
+      type: 'trigger',
+      multipleInputs: false
+    }
   },
   {
     id: '2',
@@ -45,6 +55,11 @@ function AutomationCanvas() {
   const [nodes, setNodes] = useState(initialNodes);
   const [edges, setEdges] = useState(initialEdges);
   
+  const onNodesChange: OnNodesChange = useCallback(
+    (changes) => setNodes((nds) => applyNodeChanges(changes, nds)),
+    []
+  );
+
   const onDragOver = useCallback((event: React.DragEvent) => {
     event.preventDefault();
     event.dataTransfer.dropEffect = 'move';
@@ -58,7 +73,6 @@ function AutomationCanvas() {
         event.dataTransfer.getData('application/reactflow')
       );
 
-      // Get the position of the drop
       const position = reactFlowInstance.screenToFlowPosition({
         x: event.clientX,
         y: event.clientY,
@@ -66,9 +80,13 @@ function AutomationCanvas() {
 
       const newNode: Node = {
         id: `${nodeData.component_type}-${Math.random()}`,
-        type: nodeData.component_type === 'schedule' ? 'trigger' : 'action', // Map to existing node types
+        type: nodeData.component_type === 'schedule' ? 'trigger' : 'action',
         position,
-        data: { ...nodeData },
+        data: { 
+          ...nodeData,
+          icon: nodeIcons[nodeData.component_type],
+          label: nodeData.component_label
+        },
       };
 
       setNodes((nds) => [...nds, newNode]);
@@ -83,6 +101,7 @@ function AutomationCanvas() {
         edges={edges}
         nodeTypes={nodeTypes}
         edgeTypes={edgeTypes}
+        onNodesChange={onNodesChange}
         defaultViewport={{ x: 200, y: 150, zoom: 1 }}
         defaultEdgeOptions={{
           type: 'plus',
@@ -103,4 +122,4 @@ export default function WrappedAutomationCanvas() {
       <AutomationCanvas />
     </ReactFlowProvider>
   );
-} 
+}

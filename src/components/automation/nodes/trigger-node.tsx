@@ -3,6 +3,7 @@ import { cn } from '@/lib/utils';
 import { Plus } from 'lucide-react';
 import { useSidebar } from '@/components/ui/sidebar';
 import { useAutomation } from '@/contexts/automation-context';
+import TriggerSvg from '../../../../public/images/triggerSvg';
 
 export function TriggerNode({ data }: { data: any }) {
   const { setOpen } = useSidebar();
@@ -11,8 +12,8 @@ export function TriggerNode({ data }: { data: any }) {
   return (
     <div 
       className={cn(
-        "w-[240px] h-[70px] p-3 rounded-lg shadow-sm cursor-pointer",
-        "bg-white flex items-center justify-between",
+        "w-[240px] h-[70px] p-3 rounded-full shadow-sm cursor-pointer justify-center",
+        "bg-background flex items-center text-gray-500",
         "border-2 border-transparent hover:border-primary/50",
         "bg-gradient-to-r from-transparent to-transparent",
         "hover:bg-gradient-to-r hover:from-primary/5 hover:to-blue-400/5",
@@ -24,11 +25,7 @@ export function TriggerNode({ data }: { data: any }) {
       }}
     >
       <div className="flex items-center gap-2">
-        <img 
-          src="/images/automation/schedule.svg"
-          className="w-4 h-4"
-          alt=""
-        />
+        <TriggerSvg className="w-4 h-4" />
         <span className="text-sm font-medium">Add Trigger</span>
       </div>
     </div>

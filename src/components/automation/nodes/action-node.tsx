@@ -27,6 +27,14 @@ export function ActionNode({ data }: { data: any }) {
               alt=""
             />
           )}
+          <div 
+            className="p-1 rounded-full hover:bg-gray-100"
+            onClick={(e) => {
+              e.stopPropagation();
+            }}
+          >
+            <Plus className="w-4 h-4 text-gray-500" />
+          </div>
           <span className="text-sm font-medium">{data.label}</span>
         </div>
       </div>

@@ -16,41 +16,80 @@ import { Tooltip } from "@/components/ui/tooltip";
 import { ChevronUp, Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import SearchComponent from "@/components/ui/search-component";
-import { nodes, NodeType } from "@/hooks/data-fetching/use-automation";
+import { nodes, NodeType, NodeDefinition } from "@/hooks/data-fetching/use-automation";
 import { ChevronDown } from "lucide-react";
 import { useState } from "react";
+import { nodeIcons } from "@/hooks/data-fetching/use-automation";
+import { useTheme } from "next-themes";
 
 export type Chat = { id: string; title: string; group: string };
 
-function NodeMenuItem({ type }: { type: NodeType }) {
+function NodeMenuItem({ node }: { node: NodeDefinition }) {
   const [isOpen, setIsOpen] = useState(false);
-  const hasOptions = type.options && type.options.length > 0;
+  const hasOptions = node.options && node.options.length > 0;
+  const { theme } = useTheme();
 
   return (
     <>
-      <SidebarMenuItem 
-        className="flex items-center justify-between py-1.5 px-2 hover:bg-gray-100 rounded-md cursor-pointer"
-        onClick={() => hasOptions && setIsOpen(!isOpen)}
-      >
-        <div className="flex items-center gap-2">
-          <span className="text-sm">{type.name}</span>
-        </div>
-        {hasOptions && (
-          <div className="text-gray-500">
-            {isOpen ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
+      <Tooltip side="right" message={<p>{node.component_tool_tip}</p>}>
+        <SidebarMenuItem 
+          className={cn(
+            "flex items-center justify-between py-1.5 px-2 hover:bg-gray-100 rounded-md cursor-pointer",
+            hasOptions && "mb-1"
+          )}
+          onClick={() => hasOptions && setIsOpen(!isOpen)}
+        >
+          <div className="flex items-center gap-2">
+            {node.component_type && (
+              <img 
+                src={theme === 'dark' 
+                  ? nodeIcons[node.component_type].dark 
+                  : nodeIcons[node.component_type].light
+                } 
+                className="w-4 h-4"
+                alt=""
+              />
+            )}
+            <span className="text-sm">{node.component_label}</span>
           </div>
-        )}
-      </SidebarMenuItem>
-      
-      {isOpen && type.options && (
-        <div className="ml-4">
-          {type.options.map(option => (
-            <SidebarMenuItem 
-              key={option.id}
-              className="flex items-center gap-2 py-1.5 px-2 hover:bg-gray-100 rounded-md cursor-pointer"
+          {hasOptions && (
+            <div className={cn(
+              "text-gray-500 transition-transform duration-200",
+              isOpen ? "rotate-180" : "rotate-0"
+            )}>
+              <ChevronDown size={16} />
+            </div>
+          )}
+        </SidebarMenuItem>
+      </Tooltip>
+
+      {hasOptions && (
+        <div className={cn(
+          "overflow-hidden transition-all duration-200 ease-in-out",
+          isOpen ? "max-h-[500px] opacity-100" : "max-h-0 opacity-0"
+        )}>
+          {node.options?.map((option) => (
+            <Tooltip 
+              key={option.component_type} 
+              side="right" 
+              message={<p>{option.component_tool_tip}</p>}
             >
-              <span className="text-sm">{option.name}</span>
-            </SidebarMenuItem>
+              <SidebarMenuItem 
+                className="flex items-center gap-2 py-1.5 px-2 ml-4 hover:bg-gray-100 rounded-md cursor-pointer"
+              >
+                {option.component_type && (
+                  <img 
+                    src={theme === 'dark' 
+                      ? nodeIcons[option.component_type].dark 
+                      : nodeIcons[option.component_type].light
+                    } 
+                    className="w-4 h-4"
+                    alt=""
+                  />
+                )}
+                <span className="text-sm">{option.component_label}</span>
+              </SidebarMenuItem>
+            </Tooltip>
           ))}
         </div>
       )}
@@ -58,13 +97,13 @@ function NodeMenuItem({ type }: { type: NodeType }) {
   );
 }
 
-function NodeCategorySection({ category }: { category: typeof nodes[0] }) {
+function NodeCategorySection({ title, nodes }: { title: string; nodes: NodeDefinition[] }) {
   return (
     <div className="mb-4">
-      <h3 className="text-sm font-medium mb-2 px-2">{category.name}</h3>
+      <ExtraSmall className="py-2">{title}</ExtraSmall>
       <SidebarMenu>
-        {category.types.map(type => (
-          <NodeMenuItem key={type.id} type={type} />
+        {nodes.map(node => (
+          <NodeMenuItem key={node.component_type} node={node} />
         ))}
       </SidebarMenu>
     </div>
@@ -117,18 +156,18 @@ function SidebarComponent({ ...props }: React.ComponentProps<typeof Sidebar>) {
           <div className="mb-4">
             <div className="relative">
               <SearchComponent
-              className="mt-2"
-              inputClassName="bg-background"
-              placeholder="Search for node"
-              // value={searchValue}
-              // onChange={setSearchValue}
+                className="mt-2"
+                inputClassName="bg-background"
+                placeholder="Search for node"
+                iconClassName="w-4 h-4"
+                // value={searchValue}
+                // onChange={setSearchValue}
               />
             </div>
           </div>
           
-          {nodes.map(category => (
-            <NodeCategorySection key={category.id} category={category} />
-          ))}
+          <NodeCategorySection title="Trigger Nodes" nodes={nodes.trigger_nodes} />
+          <NodeCategorySection title="Action Nodes" nodes={nodes.action_nodes} />
         </SidebarContent>}
       </Sidebar>
       {isMobile && <SidebarTrigger className="mt-5 ml-3" />}

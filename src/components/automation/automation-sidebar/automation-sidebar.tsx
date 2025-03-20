@@ -18,6 +18,7 @@ import { ChevronDown } from "lucide-react";
 import { useState } from "react";
 import { nodeIcons } from "@/hooks/data-fetching/use-automation";
 import { useTheme } from "next-themes";
+import { useAutomation } from "@/contexts/automation-context";
 
 export type Chat = { id: string; title: string; group: string };
 
@@ -128,6 +129,13 @@ function SidebarComponent({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const { state, isMobile } = useSidebar();
   const isCollapsed = !isMobile && state === "collapsed";
   const [searchValue, setSearchValue] = useState("");
+  const { activeNodeType, setActiveNodeType } = useAutomation();
+
+  React.useEffect(()=>{
+    if(!isMobile && state === 'collapsed'){
+      setActiveNodeType(null);
+    }
+  },[state])
 
   // Filter nodes based on search
   const filteredNodes = {
@@ -186,10 +194,10 @@ function SidebarComponent({ ...props }: React.ComponentProps<typeof Sidebar>) {
           
           {(filteredNodes.trigger_nodes.length > 0 || filteredNodes.action_nodes.length > 0) ? (
             <>
-              {filteredNodes.trigger_nodes.length > 0 && (
+              {(!activeNodeType || activeNodeType === 'trigger') && filteredNodes.trigger_nodes.length > 0 && (
                 <NodeCategorySection title="Trigger Nodes" nodes={filteredNodes.trigger_nodes} />
               )}
-              {filteredNodes.action_nodes.length > 0 && (
+              {(!activeNodeType || activeNodeType === 'action') && filteredNodes.action_nodes.length > 0 && (
                 <NodeCategorySection title="Action Nodes" nodes={filteredNodes.action_nodes} />
               )}
             </>

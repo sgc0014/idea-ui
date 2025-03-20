@@ -7,14 +7,14 @@ import { useAutomation } from '@/contexts/automation-context';
 
 export function ActionNode({ data }: { data: any }) {
   const { theme } = useTheme();
-  const { toggleSidebar } = useSidebar(); 
+  const { setOpen } = useSidebar(); 
   const { setActiveNodeType } = useAutomation();
 
   return (
     <div 
       className="bg-white border rounded-lg p-3 shadow-sm cursor-pointer"
       onClick={() => {
-        toggleSidebar();
+        setOpen(true);
         setActiveNodeType('action');
       }}
     >

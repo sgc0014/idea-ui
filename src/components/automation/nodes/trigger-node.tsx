@@ -5,7 +5,7 @@ import { useSidebar } from '@/components/ui/sidebar';
 import { useAutomation } from '@/contexts/automation-context';
 
 export function TriggerNode({ data }: { data: any }) {
-  const { toggleSidebar } = useSidebar();
+  const { setOpen } = useSidebar();
   const { setActiveNodeType } = useAutomation();
 
   return (
@@ -19,7 +19,7 @@ export function TriggerNode({ data }: { data: any }) {
         "[border-image:linear-gradient(102.88deg,#4E22FF,#1BCCFE)_1]"
       )}
       onClick={() => {
-        toggleSidebar();
+        setOpen(true);
         setActiveNodeType('trigger');
       }}
     >

@@ -1,12 +1,8 @@
-import ReactFlow, { Background, Controls, Node, Edge, ReactFlowProvider, useReactFlow, OnNodesChange, applyNodeChanges } from 'reactflow';
+import ReactFlow, { Background, Controls, Node, Edge, ReactFlowProvider, useReactFlow, OnNodesChange, OnEdgesChange, OnConnect, applyNodeChanges, applyEdgeChanges } from 'reactflow';
 import 'reactflow/dist/style.css';
 import { PlusEdge } from './edges/plus-edge';
-import { useEffect, useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import { nodeIcons } from "@/hooks/data-fetching/use-automation";
-import { useTheme } from 'next-themes';
-import { useAutomation } from '@/contexts/automation-context';
-import { cn } from '@/lib/utils';
-import { Plus } from 'lucide-react';
 import { TriggerNode } from './nodes/trigger-node';
 import { ActionNode } from './nodes/action-node';
 
@@ -35,7 +31,7 @@ const initialNodes: Node[] = [
   {
     id: 'action-node',
     type: 'action',
-    position: { x: 400, y: 100 },
+    position: { x: 400, y: 110 },
     data: {
       isInitial: true
     }
@@ -58,8 +54,17 @@ function AutomationCanvas() {
   const [nodes, setNodes] = useState(initialNodes);
   const [edges, setEdges] = useState(initialEdges);
   
+  useEffect(() => {
+    setEdges(initialEdges);
+  }, []);
+
   const onNodesChange: OnNodesChange = useCallback(
     (changes) => setNodes((nds) => applyNodeChanges(changes, nds)),
+    []
+  );
+
+  const onEdgesChange: OnEdgesChange = useCallback(
+    (changes) => setEdges((eds) => applyEdgeChanges(changes, eds)),
     []
   );
 
@@ -125,7 +130,8 @@ function AutomationCanvas() {
         nodeTypes={nodeTypes}
         edgeTypes={edgeTypes}
         onNodesChange={onNodesChange}
-        defaultViewport={{ x: 150, y: 150, zoom: 1 }}
+        onEdgesChange={onEdgesChange}
+        defaultViewport={{ x: 280, y: 130, zoom: 0.9 }}
         defaultEdgeOptions={{
           type: 'plus',
           animated: true,

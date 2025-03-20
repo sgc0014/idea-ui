@@ -4,6 +4,8 @@ import { Plus } from 'lucide-react';
 import { useSidebar } from '@/components/ui/sidebar';
 import { useAutomation } from '@/contexts/automation-context';
 import TriggerSvg from '../../../../public/images/triggerSvg';
+import { Position } from 'reactflow';
+import { Handle } from 'reactflow';
 
 export function TriggerNode({ data }: { data: any }) {
   const { setOpen } = useSidebar();
@@ -12,13 +14,11 @@ export function TriggerNode({ data }: { data: any }) {
   return (
     <div 
       className={cn(
-        "w-[240px] h-[70px] p-3 rounded-full shadow-sm cursor-pointer justify-center",
+        "w-[240px] h-[70px] p-3 rounded-lg border-border border-2 shadow-sm cursor-pointer justify-center",
         "bg-background flex items-center text-gray-500",
-        "border-2 border-transparent hover:border-primary/50",
-        "bg-gradient-to-r from-transparent to-transparent",
-        "hover:bg-gradient-to-r hover:from-primary/5 hover:to-blue-400/5",
-        "[border-image:linear-gradient(102.88deg,#4E22FF,#1BCCFE)_1]"
-      )}
+        "relative before:absolute before:inset-0 before:rounded-full",
+        "before:[mask-image:linear-gradient(102.88deg,#4E22FF,#1BCCFE)]"
+      )}    
       onClick={() => {
         setOpen(true);
         setActiveNodeType('trigger');
@@ -27,6 +27,7 @@ export function TriggerNode({ data }: { data: any }) {
       <div className="flex items-center gap-2">
         <TriggerSvg className="w-4 h-4" />
         <span className="text-sm font-medium">Add Trigger</span>
+        <Handle type="source" position={Position.Right} />
       </div>
     </div>
   );

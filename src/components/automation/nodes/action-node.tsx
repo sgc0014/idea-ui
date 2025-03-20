@@ -36,6 +36,8 @@ export function ActionNode({ data }: { data: any }) {
             <Plus className="w-4 h-4 text-gray-500" />
           </div>
           <span className="text-sm font-medium">{data.label}</span>
+          <Handle type="source" position={Position.Right} />
+          <Handle type="target" position={Position.Left} />
         </div>
       </div>
     </div>

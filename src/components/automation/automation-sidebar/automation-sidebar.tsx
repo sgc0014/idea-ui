@@ -16,7 +16,7 @@ import { Tooltip } from "@/components/ui/tooltip";
 import { ChevronUp, Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import SearchComponent from "@/components/ui/search-component";
-import { nodes, NodeType, NodeDefinition } from "@/hooks/data-fetching/use-automation";
+import { nodes, NodeDefinition } from "@/hooks/data-fetching/use-automation";
 import { ChevronDown } from "lucide-react";
 import { useState } from "react";
 import { nodeIcons } from "@/hooks/data-fetching/use-automation";
@@ -120,10 +120,23 @@ export function AutomationSidebar() {
 
 function SidebarComponent({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const { state, isMobile } = useSidebar();
-
   const router = useRouter();
-
   const isCollapsed = !isMobile && state === "collapsed";
+  const [searchValue, setSearchValue] = useState("");
+
+  // Filter nodes based on search
+  const filteredNodes = {
+    trigger_nodes: nodes.trigger_nodes.filter(node => 
+      node.component_label.toLowerCase().includes(searchValue.toLowerCase())
+    ),
+    action_nodes: nodes.action_nodes.filter(node => {
+      const matchesNodeLabel = node.component_label.toLowerCase().includes(searchValue.toLowerCase());
+      const matchesOptionLabels = node.options?.some(option => 
+        option.component_label.toLowerCase().includes(searchValue.toLowerCase())
+      );
+      return matchesNodeLabel || matchesOptionLabels;
+    })
+  };
 
   return (
     <>
@@ -157,17 +170,29 @@ function SidebarComponent({ ...props }: React.ComponentProps<typeof Sidebar>) {
             <div className="relative">
               <SearchComponent
                 className="mt-2"
-                inputClassName="bg-background"
+                inputClassName="h-7 bg-background"
                 placeholder="Search for node"
-                iconClassName="w-4 h-4"
-                // value={searchValue}
-                // onChange={setSearchValue}
+                iconClassName="w-4 h-4 top-[11px] mt-1"
+                value={searchValue}
+                onChange={setSearchValue}
               />
             </div>
           </div>
           
-          <NodeCategorySection title="Trigger Nodes" nodes={nodes.trigger_nodes} />
-          <NodeCategorySection title="Action Nodes" nodes={nodes.action_nodes} />
+          {(filteredNodes.trigger_nodes.length > 0 || filteredNodes.action_nodes.length > 0) ? (
+            <>
+              {filteredNodes.trigger_nodes.length > 0 && (
+                <NodeCategorySection title="Trigger Nodes" nodes={filteredNodes.trigger_nodes} />
+              )}
+              {filteredNodes.action_nodes.length > 0 && (
+                <NodeCategorySection title="Action Nodes" nodes={filteredNodes.action_nodes} />
+              )}
+            </>
+          ) : (
+            <div className="text-sm text-gray-500 text-center py-4">
+              No nodes found
+            </div>
+          )}
         </SidebarContent>}
       </Sidebar>
       {isMobile && <SidebarTrigger className="mt-5 ml-3" />}

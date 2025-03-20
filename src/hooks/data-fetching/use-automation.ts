@@ -132,7 +132,7 @@ interface NodeOption {
   icon?: ComponentType<{ className?: string }>;
 }
 
-interface NodeDefinition {
+export interface NodeDefinition {
   component_type: string;
   component_label: string;
   component_group: string;

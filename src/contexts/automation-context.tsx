@@ -7,6 +7,8 @@ interface AutomationContextType {
   setIsSidebarOpen: (open: boolean) => void;
   activeNodeType: string | null;
   setActiveNodeType: (nodeType: string | null) => void;
+  activeNodeId: string | null;
+  setActiveNodeId: (id: string | null) => void;
 }
 
 const AutomationContext = createContext<AutomationContextType | undefined>(undefined);
@@ -15,6 +17,7 @@ export function AutomationProvider({ children }: { children: ReactNode }) {
   const [selectedTab, setSelectedTab] = useState<string>('canvas');
   const [isSidebarOpen, setIsSidebarOpen] = useState<boolean>(false);
   const [activeNodeType, setActiveNodeType] = useState<string | null>(null);
+  const [activeNodeId, setActiveNodeId] = useState<string | null>(null);
 
   return (
     <AutomationContext.Provider value={{ 
@@ -23,7 +26,9 @@ export function AutomationProvider({ children }: { children: ReactNode }) {
       isSidebarOpen,
       setIsSidebarOpen,
       activeNodeType,
-      setActiveNodeType
+      setActiveNodeType,
+      activeNodeId,
+      setActiveNodeId
     }}>
       {children}
     </AutomationContext.Provider>

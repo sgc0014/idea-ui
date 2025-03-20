@@ -7,28 +7,42 @@ import TriggerSvg from '../../../../public/images/triggerSvg';
 import { Position } from 'reactflow';
 import { Handle } from 'reactflow';
 
-export function TriggerNode({ data }: { data: any }) {
+export function TriggerNode({ id, data }: { id: string; data: any }) {
   const { setOpen } = useSidebar();
-  const { setActiveNodeType } = useAutomation();
+  const { setActiveNodeType, activeNodeId, setActiveNodeId } = useAutomation();
 
   return (
-    <div 
-      className={cn(
-        "w-[240px] h-[70px] p-3 rounded-lg border-border border-2 shadow-sm cursor-pointer justify-center",
-        "bg-background flex items-center text-gray-500",
-        "relative before:absolute before:inset-0 before:rounded-full",
-        "before:[mask-image:linear-gradient(102.88deg,#4E22FF,#1BCCFE)]"
-      )}    
-      onClick={() => {
-        setOpen(true);
-        setActiveNodeType('trigger');
-      }}
-    >
-      <div className="flex items-center gap-2">
-        <TriggerSvg className="w-4 h-4" />
-        <span className="text-sm font-medium">Add Trigger</span>
-        <Handle type="source" position={Position.Right} />
+    <>
+      <div 
+        className={cn(
+          "w-[240px] h-[70px] p-3 rounded-lg cursor-pointer",
+          "bg-white flex items-center justify-center text-gray-500",
+          "border-2 relative",
+          activeNodeId === id 
+            ? "border-transparent bg-gradient-to-r from-[#4E22FF] to-[#1BCCFE] p-[2px]"
+            : "border-border hover:border-transparent hover:bg-gradient-to-r hover:from-[#4E22FF] hover:to-[#1BCCFE] hover:p-[2px]",
+          "trigger-node"
+        )}
+        onClick={(e) => {
+          e.stopPropagation();
+          setOpen(true);
+          setActiveNodeType('trigger');
+          setActiveNodeId(id);
+        }}
+      >
+        <div className={cn(
+          "flex items-center gap-2 w-full h-full rounded-[6px] bg-white px-3",
+          "flex items-center justify-center"
+        )}>
+          <TriggerSvg className="w-4 h-4" />
+          <span className="text-sm font-medium">Add Trigger</span>
+        </div>
       </div>
-    </div>
+      <Handle
+        type="source"
+        position={Position.Right}
+        className="!w-3 !h-3 !rounded-sm !bg-white !border-2"
+      />
+    </>
   );
 } 

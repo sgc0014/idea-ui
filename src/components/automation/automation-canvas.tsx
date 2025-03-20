@@ -5,6 +5,7 @@ import { useState, useCallback, useEffect } from 'react';
 import { nodeIcons } from "@/hooks/data-fetching/use-automation";
 import { TriggerNode } from './nodes/trigger-node';
 import { ActionNode } from './nodes/action-node';
+import { useAutomation } from '@/contexts/automation-context';
 
 const nodeTypes = {
   trigger: TriggerNode,
@@ -53,6 +54,7 @@ function AutomationCanvas() {
   const reactFlowInstance = useReactFlow();
   const [nodes, setNodes] = useState(initialNodes);
   const [edges, setEdges] = useState(initialEdges);
+  const { setActiveNodeId, setActiveNodeType } = useAutomation();
   
   useEffect(() => {
     setEdges(initialEdges);
@@ -122,6 +124,11 @@ function AutomationCanvas() {
     [reactFlowInstance]
   );
 
+  const onPaneClick = useCallback(() => {
+    setActiveNodeId(null);
+    setActiveNodeType(null);
+  }, [setActiveNodeId, setActiveNodeType]);
+
   return (
     <div className="w-full h-full" onDragOver={onDragOver} onDrop={onDrop}>
       <ReactFlow
@@ -131,6 +138,7 @@ function AutomationCanvas() {
         edgeTypes={edgeTypes}
         onNodesChange={onNodesChange}
         onEdgesChange={onEdgesChange}
+        onPaneClick={onPaneClick}
         defaultViewport={{ x: 280, y: 130, zoom: 0.9 }}
         defaultEdgeOptions={{
           type: 'plus',

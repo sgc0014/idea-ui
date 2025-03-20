@@ -541,6 +541,7 @@ export const nodes: {
       outputs: [],
       options: [
         {
+          component_family: 'action',
           component_type: 'ai_router',
           component_label: 'AI Router',
           component_tool_tip: 'Route using AI logic',
@@ -573,6 +574,7 @@ export const nodes: {
           ]
         },
         {
+          component_family: 'action',
           component_type: 'conditional_router',
           component_label: 'Conditional Router',
           component_tool_tip: 'Route based on conditions',

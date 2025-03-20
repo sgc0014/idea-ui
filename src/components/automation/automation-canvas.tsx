@@ -26,7 +26,7 @@ const initialNodes: Node[] = [
       status: 'Default',
       type: 'trigger',
       multipleInputs: false,
-      isInitial: true
+      isHandler: true
     }
   },
   {
@@ -34,7 +34,7 @@ const initialNodes: Node[] = [
     type: 'action',
     position: { x: 400, y: 110 },
     data: {
-      isInitial: true
+      isHandler: true
     }
   }
 ];
@@ -92,20 +92,79 @@ function AutomationCanvas() {
         }
         return node;
       }));
+    } else if (nodeData.component_family === 'action' && nodes.find(n => n.id === 'action-node')?.data?.isHandler) {
+      // Replace handler node and add a new handler
+      const handlerId = `handler-${Math.random()}`;
+      setNodes(nds => [
+        ...nds.map(node => {
+          if (node.id === 'action-node') {
+            return {
+              ...node,
+              data: { 
+                ...nodeData,
+                icon: nodeIcons[nodeData.component_type],
+                label: nodeData.component_label,
+                isReplaced: true
+              }
+            };
+          }
+          return node;
+        }),
+        {
+          id: handlerId,
+          type: 'action',
+          position: { x: 700, y: 110 },
+          data: { isHandler: true }
+        }
+      ]);
+      // Add edge to new handler
+      setEdges(eds => [
+        ...eds,
+        {
+          id: `e-${Math.random()}`,
+          source: 'action-node',
+          target: handlerId,
+          type: 'plus',
+          animated: true
+        }
+      ]);
     } else {
-      const newNode: Node = {
-        id: `${nodeData.component_type}-${Math.random()}`,
-        type: 'action',
-        position: { x: 400, y: 110 },
-        data: { 
-          ...nodeData,
-          icon: nodeIcons[nodeData.component_type],
-          label: nodeData.component_label
+      // Add new action node with handler
+      const nodeId = `${nodeData.component_type}-${Math.random()}`;
+      const handlerId = `handler-${Math.random()}`;
+      
+      setNodes((nds) => [
+        ...nds,
+        {
+          id: nodeId,
+          type: 'action',
+          position: { x: 400, y: 110 },
+          data: { 
+            ...nodeData,
+            icon: nodeIcons[nodeData.component_type],
+            label: nodeData.component_label
+          }
         },
-      };
-      setNodes((nds) => [...nds, newNode]);
+        {
+          id: handlerId,
+          type: 'action',
+          position: { x: 700, y: 110 },
+          data: { isHandler: true }
+        }
+      ]);
+      
+      setEdges(eds => [
+        ...eds,
+        {
+          id: `e-${Math.random()}`,
+          source: nodeId,
+          target: handlerId,
+          type: 'plus',
+          animated: true
+        }
+      ]);
     }
-  }, []);
+  }, [nodes]);
 
   useEffect(() => {
     const handleAddNode = (event: CustomEvent<any>) => {

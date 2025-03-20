@@ -11,7 +11,9 @@ export function TriggerNode({ id, data }: { id: string; data: any }) {
   const { setOpen } = useSidebar();
   const { setActiveNodeType, activeNodeId, setActiveNodeId } = useAutomation();
 
-  const isInitial = data.isInitial;
+  const isHandler = data.isHandler;
+
+  console.log("Trigger node data:", data);
 
   return (
     <>
@@ -36,7 +38,7 @@ export function TriggerNode({ id, data }: { id: string; data: any }) {
           "flex items-center gap-2 w-full h-full rounded-[6px] bg-white px-3",
           "flex items-center justify-center"
         )}>
-          {isInitial ? (
+          {isHandler ? (
             <>
               <TriggerSvg className="w-4 h-4" />
               <span className="text-sm font-medium">Add Trigger</span>

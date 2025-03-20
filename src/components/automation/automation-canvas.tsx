@@ -23,27 +23,30 @@ const initialNodes: Node[] = [
   {
     id: 'trigger-node',
     type: 'trigger',
-    position: { x: 250, y: 25 },
+    position: { x: 100, y: 100 },
     data: {
       states: 'active',
       status: 'Default',
       type: 'trigger',
-      multipleInputs: false
+      multipleInputs: false,
+      isInitial: true
     }
   },
   {
-    id: '2',
+    id: 'action-node',
     type: 'action',
-    position: { x: 250, y: 200 },
-    data: {}
+    position: { x: 400, y: 100 },
+    data: {
+      isInitial: true
+    }
   }
 ];
 
 const initialEdges: Edge[] = [
   {
-    id: 'e1-2',
-    source: '1',
-    target: '2',
+    id: 'trigger-to-action',
+    source: 'trigger-node',
+    target: 'action-node',
     type: 'plus',
     animated: true,
     style: { strokeWidth: 2 }
@@ -73,23 +76,43 @@ function AutomationCanvas() {
         event.dataTransfer.getData('application/reactflow')
       );
 
-      const position = reactFlowInstance.screenToFlowPosition({
-        x: event.clientX,
-        y: event.clientY,
-      });
+      const dropTarget = document.elementsFromPoint(event.clientX, event.clientY)
+        .find(el => el.classList.contains('trigger-node'));
 
-      const newNode: Node = {
-        id: `${nodeData.component_type}-${Math.random()}`,
-        type: nodeData.component_type === 'schedule' ? 'trigger' : 'action',
-        position,
-        data: { 
-          ...nodeData,
-          icon: nodeIcons[nodeData.component_type],
-          label: nodeData.component_label
-        },
-      };
+      if (dropTarget) {
+        setNodes(nds => nds.map(node => {
+          if (node.id === 'trigger-node') {
+            return {
+              ...node,
+              data: { 
+                ...nodeData,
+                icon: nodeIcons[nodeData.component_type],
+                label: nodeData.component_label,
+                isReplaced: true
+              }
+            };
+          }
+          return node;
+        }));
+      } else {
+        const position = reactFlowInstance.screenToFlowPosition({
+          x: event.clientX,
+          y: event.clientY,
+        });
 
-      setNodes((nds) => [...nds, newNode]);
+        const newNode: Node = {
+          id: `${nodeData.component_type}-${Math.random()}`,
+          type: nodeData.component_type === 'schedule' ? 'trigger' : 'action',
+          position,
+          data: { 
+            ...nodeData,
+            icon: nodeIcons[nodeData.component_type],
+            label: nodeData.component_label
+          },
+        };
+
+        setNodes((nds) => [...nds, newNode]);
+      }
     },
     [reactFlowInstance]
   );
@@ -102,7 +125,7 @@ function AutomationCanvas() {
         nodeTypes={nodeTypes}
         edgeTypes={edgeTypes}
         onNodesChange={onNodesChange}
-        defaultViewport={{ x: 200, y: 150, zoom: 1 }}
+        defaultViewport={{ x: 150, y: 150, zoom: 1 }}
         defaultEdgeOptions={{
           type: 'plus',
           animated: true,

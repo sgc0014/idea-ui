@@ -1,4 +1,4 @@
-import { EdgeProps, getBezierPath } from 'reactflow';
+import { EdgeProps, getSmoothStepPath } from 'reactflow';
 import { Plus } from 'lucide-react';
 
 export function PlusEdge({
@@ -7,38 +7,34 @@ export function PlusEdge({
   sourceY,
   targetX,
   targetY,
-  sourcePosition,
-  targetPosition,
-  style = {},
-  markerEnd,
+  style = {}
 }: EdgeProps) {
-  const [edgePath, centerX, centerY] = getBezierPath({
+  const [edgePath, centerX, centerY] = getSmoothStepPath({
     sourceX,
     sourceY,
-    sourcePosition,
     targetX,
     targetY,
-    targetPosition,
+    borderRadius: 0
   });
 
   return (
     <>
       <path
         id={id}
-        style={style}
-        className="react-flow__edge-path stroke-gray-300"
+        className="react-flow__edge-path"
         d={edgePath}
-        markerEnd={markerEnd}
+        strokeWidth={1}
+        stroke="#e5e7eb" // gray-200
       />
       <foreignObject
-        width={24}
-        height={24}
-        x={centerX - 12}
-        y={centerY - 12}
-        className="overflow-visible"
+        width={20}
+        height={20}
+        x={centerX - 10}
+        y={centerY - 10}
+        className="edge-plus-icon"
       >
-        <div className="flex items-center justify-center w-6 h-6 bg-white rounded border border-gray-300 cursor-pointer hover:border-gray-400">
-          <Plus className="w-4 h-4 text-gray-500" />
+        <div className="flex items-center justify-center w-5 h-5 bg-white border border-gray-200 rounded-full">
+          <Plus className="w-3 h-3 text-gray-400" />
         </div>
       </foreignObject>
     </>

@@ -26,14 +26,16 @@ function NodeMenuItem({ node }: { node: NodeDefinition }) {
   const [isOpen, setIsOpen] = useState(false);
   const hasOptions = node.options && node.options.length > 0;
   const { theme } = useTheme();
-  const { activeNodeId } = useAutomation();
+  const { activeNodeId, activeNodeType } = useAutomation();
 
   const handleNodeClick = (nodeData: NodeDefinition) => {
-    // Create a custom event to handle node addition
-    const event = new CustomEvent('addNode', {
-      detail: nodeData
-    });
-    window.dispatchEvent(event);
+    // Only dispatch event if there's an active node type
+    if (activeNodeType) {
+      const event = new CustomEvent('addNode', {
+        detail: nodeData
+      });
+      window.dispatchEvent(event);
+    }
   };
 
   return (

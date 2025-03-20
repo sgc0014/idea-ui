@@ -8,6 +8,7 @@ import { Header } from "../ui/header";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import HistorySvg from "../icons/history-svg";
 import { useAutomation } from "@/contexts/automation-context";
+import { SidebarProvider } from "../ui/sidebar";
 
 interface AutomationLayoutProps {
   children: React.ReactNode;
@@ -85,20 +86,22 @@ export default function AutomationLayout({ children }: AutomationLayoutProps) {
 
   return (
     <>
-      <AutomationSidebar />
-      <div className="flex-1 h-screen overflow-hidden">
-        <Header 
-          start={breadcrumbs}
-          center={headerCenter}
-          end={actions}
-        />
+      <SidebarProvider>
+        <AutomationSidebar />
+        <div className="flex-1 h-screen overflow-hidden">
+          <Header 
+            start={breadcrumbs}
+            center={headerCenter}
+            end={actions}
+          />
 
-        <main className="flex flex-col h-[calc(100%-44px)] overflow-hidden bg-background-second">
-          <div className="pb-8 rounded-xl flex-1 flex flex-col overflow-hidden">
-            {children}
-          </div>
-        </main>
-      </div>
+          <main className="flex flex-col h-[calc(100%-44px)] overflow-hidden bg-background-second">
+            <div className="pb-8 rounded-xl flex-1 flex flex-col overflow-hidden">
+              {children}
+            </div>
+          </main>
+        </div>
+      </SidebarProvider>
     </>
   );
 } 

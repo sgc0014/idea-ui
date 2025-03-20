@@ -2,13 +2,18 @@ import { Handle, Position } from 'reactflow';
 import CubeSvg from '../../../../public/images/cubeSvg';
 import { useTheme } from 'next-themes';
 import { Plus } from 'lucide-react';
+import { useSidebar } from '@/components/ui/sidebar';
 
 export function ActionNode({ data }: { data: any }) {
   const { theme } = useTheme();
+  const { toggleSidebar } = useSidebar(); 
   
   return (
     <div 
       className="bg-white border rounded-lg p-3 shadow-sm cursor-pointer"
+      onClick={() => {
+        toggleSidebar();
+      }}
     >
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
@@ -20,14 +25,6 @@ export function ActionNode({ data }: { data: any }) {
             />
           )}
           <span className="text-sm font-medium">{data.label}</span>
-        </div>
-        <div 
-          className="p-1 rounded-full hover:bg-gray-100"
-          onClick={(e) => {
-            e.stopPropagation();
-          }}
-        >
-          <Plus className="w-4 h-4 text-gray-500" />
         </div>
       </div>
     </div>

@@ -10,18 +10,14 @@ import {
 } from "@/components/ui/sidebar";
 import { ExtraSmall } from "@/components/ui/typography";
 import { cn } from "@/lib/utils";
-import { useRouter } from "next/router";
 import * as React from "react";
 import { Tooltip } from "@/components/ui/tooltip";
-import { ChevronUp, Search } from "lucide-react";
-import { Input } from "@/components/ui/input";
 import SearchComponent from "@/components/ui/search-component";
 import { nodes, NodeDefinition } from "@/hooks/data-fetching/use-automation";
 import { ChevronDown } from "lucide-react";
 import { useState } from "react";
 import { nodeIcons } from "@/hooks/data-fetching/use-automation";
 import { useTheme } from "next-themes";
-import { useAutomation } from "@/contexts/automation-context";
 
 export type Chat = { id: string; title: string; group: string };
 
@@ -123,18 +119,13 @@ function NodeCategorySection({ title, nodes }: { title: string; nodes: NodeDefin
 }
 
 export function AutomationSidebar() {
-  const { isSidebarOpen } = useAutomation();
 
   return (
-    <SidebarProvider className="w-fit" defaultOpen={isSidebarOpen}>
-      <SidebarComponent />
-    </SidebarProvider>
-  );
+  <SidebarComponent />);
 }
 
 function SidebarComponent({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const { state, isMobile } = useSidebar();
-  const router = useRouter();
   const isCollapsed = !isMobile && state === "collapsed";
   const [searchValue, setSearchValue] = useState("");
 

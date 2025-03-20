@@ -32,7 +32,7 @@ const initialNodes: Node[] = [
   {
     id: 'action-node',
     type: 'action',
-    position: { x: 400, y: 110 },
+    position: { x: 400, y: 125 },
     data: {
       isHandler: true
     }
@@ -92,73 +92,45 @@ function AutomationCanvas() {
         }
         return node;
       }));
-    } else if (nodeData.component_family === 'action' && nodes.find(n => n.id === 'action-node')?.data?.isHandler) {
-      // Replace handler node and add a new handler
-      const handlerId = `handler-${Math.random()}`;
+    } else if (nodeData.component_family === 'action') {
+      // Find the latest handler node
+      const handlerNode = nodes.find(n => n.data.isHandler);
+      if (!handlerNode) return;
+
+      // Create new handler node
+      const newHandlerId = `handler-${Math.random()}`;
+      const lastNodeX = handlerNode.position.x;
+      const lastNodeY = handlerNode.position.y;
+
+      // Replace handler with action node and add new handler
       setNodes(nds => [
-        ...nds.map(node => {
-          if (node.id === 'action-node') {
-            return {
-              ...node,
-              data: { 
-                ...nodeData,
-                icon: nodeIcons[nodeData.component_type],
-                label: nodeData.component_label,
-                isReplaced: true
-              }
-            };
-          }
-          return node;
-        }),
+        ...nds.filter(n => n.id !== handlerNode.id),
         {
-          id: handlerId,
+          id: handlerNode.id,
           type: 'action',
-          position: { x: 700, y: 110 },
-          data: { isHandler: true }
-        }
-      ]);
-      // Add edge to new handler
-      setEdges(eds => [
-        ...eds,
-        {
-          id: `e-${Math.random()}`,
-          source: 'action-node',
-          target: handlerId,
-          type: 'plus',
-          animated: true
-        }
-      ]);
-    } else {
-      // Add new action node with handler
-      const nodeId = `${nodeData.component_type}-${Math.random()}`;
-      const handlerId = `handler-${Math.random()}`;
-      
-      setNodes((nds) => [
-        ...nds,
-        {
-          id: nodeId,
-          type: 'action',
-          position: { x: 400, y: 110 },
+          position: { x: lastNodeX, y: lastNodeY },
           data: { 
             ...nodeData,
             icon: nodeIcons[nodeData.component_type],
-            label: nodeData.component_label
+            label: nodeData.component_label,
+            isReplaced: true
           }
         },
         {
-          id: handlerId,
+          id: newHandlerId,
           type: 'action',
-          position: { x: 700, y: 110 },
+          position: { x: lastNodeX + 300, y: lastNodeY },
           data: { isHandler: true }
         }
       ]);
-      
+
+      // Add edge from replaced node to new handler
       setEdges(eds => [
         ...eds,
         {
           id: `e-${Math.random()}`,
-          source: nodeId,
-          target: handlerId,
+          source: handlerNode.id,
+          target: newHandlerId,
           type: 'plus',
           animated: true
         }

@@ -106,7 +106,7 @@ export function NodeToolbar({ nodeType, onDelete, nodeId }: NodeToolbarProps) {
       <Button
         variant="ghost"
         size="icon"
-        className="h-8 w-8 hover:bg-gray-100 border border-gray-300 bg-white"
+        className="h-8 w-8 hover:bg-background-hover border border-border bg-background"
         onClick={handleDelete}
       >
         <Trash2 className="h-4 w-4" />
@@ -115,7 +115,7 @@ export function NodeToolbar({ nodeType, onDelete, nodeId }: NodeToolbarProps) {
         variant="ghost"
         size="icon"
         className={cn(
-          "h-8 w-8 hover:bg-gray-100 border border-gray-300 bg-white",
+          "h-8 w-8 hover:bg-background-hover border border-border bg-background",
           isContextMenuOpen && "bg-primary/10"
         )}
         onClick={() => setIsContextMenuOpen(!isContextMenuOpen)}

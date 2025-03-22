@@ -194,141 +194,6 @@ export const nodes: NodeGroup[] = [
     ],
   },
   {
-    group_name: "Router",
-    component_family: "Action Nodes",
-    components: [
-      {
-        component_type: "AI Router",
-        component_icon_light: "/images/automation/aiRouter.svg",
-        component_icon_dark: "/images/automation/aiRouter.svg",
-        component_tool_tip: "Route using AI logic",
-        component_name: {
-          id: "component_name",
-          label: "Component Name",
-          type: "text",
-          is_required: true,
-          tooltip: "Enter router name",
-          default_value: "AI Router",
-        },
-        predefined_properties: [
-          {
-            id: "model",
-            label: "AI Model",
-            type: "text",
-            is_required: true,
-            tooltip: "AI model to use",
-          },
-        ],
-        inputs: [
-          {
-            id: "input",
-            label: "Input",
-            support_data_types: ["Any"],
-            is_required: true,
-            tooltip: "Input to route",
-          },
-        ],
-        outputs: [
-          {
-            id: "route",
-            label: "Route",
-            data_type: "Text",
-            tooltip: "Selected route",
-            is_required: true,
-          },
-        ],
-      },
-      {
-        component_type: "Conditional Router",
-        component_icon_light: "/images/automation/conditionalRouter.svg",
-        component_icon_dark: "/images/automation/conditionalRouter.svg",
-        component_tool_tip: "Route based on conditions",
-        component_name: {
-          id: "component_name",
-          label: "Component Name",
-          type: "text",
-          is_required: true,
-          tooltip: "Enter router name",
-          default_value: "Conditional Router",
-        },
-        predefined_properties: [
-          {
-            id: "conditions",
-            label: "Conditions",
-            type: "text",
-            is_required: true,
-            tooltip: "Routing conditions",
-          },
-        ],
-        inputs: [
-          {
-            id: "input",
-            label: "Input",
-            support_data_types: ["Any"],
-            is_required: true,
-            tooltip: "Input to evaluate",
-          },
-        ],
-        outputs: [
-          {
-            id: "route",
-            label: "Route",
-            data_type: "Text",
-            tooltip: "Selected route",
-            is_required: true,
-          },
-        ],
-      },
-    ],
-  },
-  {
-    group_name: "Data Source",
-    component_family: "Action Nodes",
-    components: [
-      {
-        component_type: "Google Drive",
-        component_icon_light: "/images/automation/googleDrive.svg",
-        component_icon_dark: "/images/automation/googleDrive.svg",
-        component_tool_tip: "Connect to Google Drive",
-        component_name: {
-          id: "component_name",
-          label: "Component Name",
-          type: "text",
-          is_required: true,
-          tooltip: "Enter data source name",
-          default_value: "Google Drive",
-        },
-        predefined_properties: [
-          {
-            id: "folder_id",
-            label: "Folder ID",
-            type: "text",
-            is_required: true,
-            tooltip: "Google Drive folder ID",
-          },
-        ],
-        inputs: [
-          {
-            id: "query",
-            label: "Search Query",
-            support_data_types: ["Text"],
-            is_required: false,
-            tooltip: "Search query for files",
-          },
-        ],
-        outputs: [
-          {
-            id: "files",
-            label: "Files",
-            data_type: "Documents",
-            tooltip: "Retrieved files",
-            is_required: true,
-          },
-        ],
-      },
-    ],
-  },
-  {
     group_name: "Agent",
     component_family: "Action Nodes",
     components: [
@@ -419,53 +284,6 @@ export const nodes: NodeGroup[] = [
     ],
   },
   {
-    group_name: "Notification",
-    component_family: "Action Nodes",
-    components: [
-      {
-        component_type: "Email Loader",
-        component_icon_light: "/images/automation/emailLoader.svg",
-        component_icon_dark: "/images/automation/emailLoader.svg",
-        component_tool_tip: "Send email notifications",
-        component_name: {
-          id: "component_name",
-          label: "Component Name",
-          type: "text",
-          is_required: true,
-          tooltip: "Enter notification name",
-          default_value: "Email Notification",
-        },
-        predefined_properties: [
-          {
-            id: "recipients",
-            label: "Recipients",
-            type: "text",
-            is_required: true,
-            tooltip: "Email recipients",
-          },
-        ],
-        inputs: [
-          {
-            id: "content",
-            label: "Email Content",
-            support_data_types: ["Text", "Message"],
-            is_required: true,
-            tooltip: "Content of the email",
-          },
-        ],
-        outputs: [
-          {
-            id: "status",
-            label: "Send Status",
-            data_type: "Text",
-            is_required: true,
-            tooltip: "Email send status",
-          },
-        ],
-      },
-    ],
-  },
-  {
     group_name: "Input",
     component_family: "Action Nodes",
     components: [
@@ -507,6 +325,100 @@ export const nodes: NodeGroup[] = [
             data_type: "Text",
             is_required: true,
             tooltip: "User provided input",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    group_name: "Data Source",
+    component_family: "Action Nodes",
+    components: [
+      {
+        component_type: "Google Drive",
+        component_icon_light: "/images/automation/googleDrive.svg",
+        component_icon_dark: "/images/automation/googleDrive.svg",
+        component_tool_tip: "Connect to Google Drive",
+        component_name: {
+          id: "component_name",
+          label: "Component Name",
+          type: "text",
+          is_required: true,
+          tooltip: "Enter data source name",
+          default_value: "Google Drive",
+        },
+        predefined_properties: [
+          {
+            id: "folder_id",
+            label: "Folder ID",
+            type: "text",
+            is_required: true,
+            tooltip: "Google Drive folder ID",
+          },
+        ],
+        inputs: [
+          {
+            id: "query",
+            label: "Search Query",
+            support_data_types: ["Text"],
+            is_required: false,
+            tooltip: "Search query for files",
+          },
+        ],
+        outputs: [
+          {
+            id: "files",
+            label: "Files",
+            data_type: "Documents",
+            tooltip: "Retrieved files",
+            is_required: true,
+          },
+        ],
+      },
+    ],
+  },
+  {
+    group_name: "Notification",
+    component_family: "Action Nodes",
+    components: [
+      {
+        component_type: "Email Loader",
+        component_icon_light: "/images/automation/emailLoader.svg",
+        component_icon_dark: "/images/automation/emailLoader.svg",
+        component_tool_tip: "Send email notifications",
+        component_name: {
+          id: "component_name",
+          label: "Component Name",
+          type: "text",
+          is_required: true,
+          tooltip: "Enter notification name",
+          default_value: "Email Notification",
+        },
+        predefined_properties: [
+          {
+            id: "recipients",
+            label: "Recipients",
+            type: "text",
+            is_required: true,
+            tooltip: "Email recipients",
+          },
+        ],
+        inputs: [
+          {
+            id: "content",
+            label: "Email Content",
+            support_data_types: ["Text", "Message"],
+            is_required: true,
+            tooltip: "Content of the email",
+          },
+        ],
+        outputs: [
+          {
+            id: "status",
+            label: "Send Status",
+            data_type: "Text",
+            is_required: true,
+            tooltip: "Email send status",
           },
         ],
       },
@@ -648,6 +560,94 @@ export const nodes: NodeGroup[] = [
             data_type: "Text",
             is_required: true,
             tooltip: "Final prompt",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    group_name: "Router",
+    component_family: "Action Nodes",
+    components: [
+      {
+        component_type: "AI Router",
+        component_icon_light: "/images/automation/aiRouter.svg",
+        component_icon_dark: "/images/automation/aiRouter.svg",
+        component_tool_tip: "Route using AI logic",
+        component_name: {
+          id: "component_name",
+          label: "Component Name",
+          type: "text",
+          is_required: true,
+          tooltip: "Enter router name",
+          default_value: "AI Router",
+        },
+        predefined_properties: [
+          {
+            id: "model",
+            label: "AI Model",
+            type: "text",
+            is_required: true,
+            tooltip: "AI model to use",
+          },
+        ],
+        inputs: [
+          {
+            id: "input",
+            label: "Input",
+            support_data_types: ["Any"],
+            is_required: true,
+            tooltip: "Input to route",
+          },
+        ],
+        outputs: [
+          {
+            id: "route",
+            label: "Route",
+            data_type: "Text",
+            tooltip: "Selected route",
+            is_required: true,
+          },
+        ],
+      },
+      {
+        component_type: "Conditional Router",
+        component_icon_light: "/images/automation/conditionalRouter.svg",
+        component_icon_dark: "/images/automation/conditionalRouter.svg",
+        component_tool_tip: "Route based on conditions",
+        component_name: {
+          id: "component_name",
+          label: "Component Name",
+          type: "text",
+          is_required: true,
+          tooltip: "Enter router name",
+          default_value: "Conditional Router",
+        },
+        predefined_properties: [
+          {
+            id: "conditions",
+            label: "Conditions",
+            type: "text",
+            is_required: true,
+            tooltip: "Routing conditions",
+          },
+        ],
+        inputs: [
+          {
+            id: "input",
+            label: "Input",
+            support_data_types: ["Any"],
+            is_required: true,
+            tooltip: "Input to evaluate",
+          },
+        ],
+        outputs: [
+          {
+            id: "route",
+            label: "Route",
+            data_type: "Text",
+            tooltip: "Selected route",
+            is_required: true,
           },
         ],
       },

@@ -16,6 +16,7 @@ import {
   nodes,
   Component,
   NodeGroup,
+  nodeIcons,
 } from "@/hooks/data-fetching/use-automation";
 import { ChevronDown } from "lucide-react";
 import { useState } from "react";
@@ -32,6 +33,10 @@ function GroupMenuItem({ group }: { group: NodeGroup }) {
   const isGroupNode = group.components.some(
     (component) => group.group_name !== component.component_type
   );
+
+  // Get the group icon from nodeIcons using the group_name
+  const groupIcon =
+    nodeIcons[group.group_name.toLowerCase().replace(/\s+/g, "_")];
 
   if (!isGroupNode) {
     return (
@@ -57,6 +62,13 @@ function GroupMenuItem({ group }: { group: NodeGroup }) {
         onClick={() => setIsOpen(!isOpen)}
       >
         <div className="flex items-center gap-2">
+          {groupIcon && (
+            <img
+              src={theme === "dark" ? groupIcon.dark : groupIcon.light}
+              className="w-4 h-4"
+              alt=""
+            />
+          )}
           <span className="text-sm">{group.group_name}</span>
         </div>
         <div
@@ -106,6 +118,16 @@ function NodeMenuItem({
         detail: {
           ...nodeData,
           component_family: group.component_family,
+          node_type:
+            group.component_family === "Trigger Nodes" ? "trigger" : "action",
+          component_type: nodeData.component_type
+            .toLowerCase()
+            .replace(/\s+/g, "_"),
+          component_label: nodeData.component_type,
+          icon: {
+            light: nodeData.component_icon_light,
+            dark: nodeData.component_icon_dark,
+          },
         },
       });
       window.dispatchEvent(event);
@@ -122,6 +144,18 @@ function NodeMenuItem({
             JSON.stringify({
               ...component,
               component_family: group.component_family,
+              node_type:
+                group.component_family === "Trigger Nodes"
+                  ? "trigger"
+                  : "action",
+              component_type: component.component_type
+                .toLowerCase()
+                .replace(/\s+/g, "_"),
+              component_label: component.component_type,
+              icon: {
+                light: component.component_icon_light,
+                dark: component.component_icon_dark,
+              },
             })
           );
           e.dataTransfer.effectAllowed = "move";

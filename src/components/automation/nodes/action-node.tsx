@@ -74,8 +74,18 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
       <Handle
         type="target"
         position={Position.Left}
-        className="!w-3 !h-3 !rounded-sm !bg-white !border-2"
-      />
+        className={`${
+          data.isHandler
+            ? "!w-3 !h-3 !rounded-sm !bg-transparent !border-transparent"
+            : "!w-3 !h-3 !rounded-sm !bg-background !border-gray-300 !flex !items-center !justify-center z-50"
+        }`}
+      >
+        <ChevronRight
+          className={`${
+            data.isHandler ? "text-transparent" : "text-gray-500 z-50"
+          } w-3 h-3`}
+        />
+      </Handle>
       <div
         className={cn(
           "w-[240px] h-[70px] rounded-lg cursor-pointer",

@@ -59,6 +59,27 @@ export interface NodeGroup {
   components: Component[];
 }
 
+export interface Component {
+  component_type: string;
+  component_icon_light?: string;
+  component_icon_dark?: string;
+  component_tool_tip: string;
+  component_name: ComponentProperty;
+  predefined_properties: ComponentProperty[];
+  inputs: IODefinition[];
+  outputs: IODefinition[];
+}
+
+interface NodeOption {
+  component_type: string;
+  component_label: string;
+  component_tool_tip: string;
+  predefined_properties: ComponentProperty[];
+  inputs: IODefinition[];
+  outputs: IODefinition[];
+  icon?: ComponentType<{ className?: string }>;
+}
+
 export const nodes: NodeGroup[] = [
   {
     group_name: "Schedule",

@@ -3,7 +3,10 @@ import AutomationLayout from "@/components/layouts/automation-layout";
 import AutomationCanvas from "@/components/automation/automation-canvas";
 import { ReactElement } from "react";
 import { Tabs, TabsContent } from "@/components/ui/tabs";
-import { AutomationProvider, useAutomation } from "@/contexts/automation-context";
+import {
+  AutomationProvider,
+  useAutomation,
+} from "@/contexts/automation-context";
 
 function AutomationHomeContent() {
   const { selectedTab } = useAutomation();
@@ -25,13 +28,13 @@ export default function AutomationHomePage() {
 }
 
 AutomationHomePage.getLayout = function getLayout(page: ReactElement) {
-    return (
-        <AutomationProvider>
-          <AgentsLayout>
-            <AutomationLayout>
-              <AutomationHomeContent />
-            </AutomationLayout>
-          </AgentsLayout>
-        </AutomationProvider>
-      );
+  return (
+    <AutomationProvider>
+      <AgentsLayout>
+        <AutomationLayout>
+          <AutomationHomeContent />
+        </AutomationLayout>
+      </AgentsLayout>
+    </AutomationProvider>
+  );
 };

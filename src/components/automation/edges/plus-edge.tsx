@@ -1,5 +1,4 @@
-import { EdgeProps, getStraightPath } from 'reactflow';
-import { Plus } from 'lucide-react';
+import { EdgeProps, getStraightPath } from "@xyflow/react";
 
 export function PlusEdge({
   id,
@@ -7,13 +6,13 @@ export function PlusEdge({
   sourceY,
   targetX,
   targetY,
-  style = {}
+  style = {},
 }: EdgeProps) {
   const [edgePath, centerX, centerY] = getStraightPath({
     sourceX,
     sourceY,
     targetX,
-    targetY
+    targetY,
   });
 
   return (
@@ -30,8 +29,7 @@ export function PlusEdge({
         x={centerX - 12}
         y={centerY - 12}
         className="edge-plus-icon"
-      >
-      </foreignObject>
+      ></foreignObject>
     </>
   );
-} 
+}

@@ -1,14 +1,14 @@
-import { Handle, Position } from 'reactflow';
-import CubeSvg from '../../../../public/images/cubeSvg';
-import { useTheme } from 'next-themes';
-import { Plus } from 'lucide-react';
-import { useSidebar } from '@/components/ui/sidebar';
-import { useAutomation } from '@/contexts/automation-context';
-import { cn } from '@/lib/utils';
+import CubeSvg from "../../../../public/images/cubeSvg";
+import { useTheme } from "next-themes";
+import { Plus } from "lucide-react";
+import { useSidebar } from "@/components/ui/sidebar";
+import { useAutomation } from "@/contexts/automation-context";
+import { cn } from "@/lib/utils";
+import { Handle, Position } from "@xyflow/react";
 
 export function ActionNode({ id, data }: { id: string; data: any }) {
   const { theme } = useTheme();
-  const { setOpen } = useSidebar(); 
+  const { setOpen } = useSidebar();
   const { setActiveNodeType, activeNodeId, setActiveNodeId } = useAutomation();
 
   const isHandler = data.isHandler;
@@ -21,7 +21,7 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
           position={Position.Left}
           className="!w-3 !h-3 !rounded-sm !bg-white !border-2"
         />
-        <div 
+        <div
           className={cn(
             "w-6 h-6 rounded-[4px] cursor-pointer",
             "bg-white border border-gray-400",
@@ -31,7 +31,7 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
           onClick={(e) => {
             e.stopPropagation();
             setOpen(true);
-            setActiveNodeType('action');
+            setActiveNodeType("action");
             setActiveNodeId(id);
           }}
         >
@@ -50,29 +50,31 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
         position={Position.Left}
         className="!w-3 !h-3 !rounded-sm !bg-white !border-2"
       />
-      <div 
+      <div
         className={cn(
           "w-[240px] h-[70px] rounded-lg cursor-pointer",
           "bg-white",
           "border-2 relative",
-          activeNodeId === id 
+          activeNodeId === id
             ? "border-transparent bg-gradient-to-r from-[#4E22FF] to-[#1BCCFE] p-[2px]"
             : "border-border hover:border-transparent hover:bg-gradient-to-r hover:from-[#4E22FF] hover:to-[#1BCCFE] hover:p-[2px]"
         )}
         onClick={(e) => {
           e.stopPropagation();
           setOpen(true);
-          setActiveNodeType('action');
+          setActiveNodeType("action");
           setActiveNodeId(id);
         }}
       >
-        <div className={cn(
-          "flex items-center gap-2 w-full h-full rounded-[6px] bg-white px-3",
-          "flex items-center justify-between"
-        )}>
+        <div
+          className={cn(
+            "flex items-center gap-2 w-full h-full rounded-[6px] bg-white px-3",
+            "flex items-center justify-between"
+          )}
+        >
           {data.icon && (
-            <img 
-              src={theme === 'dark' ? data.icon.dark : data.icon.light} 
+            <img
+              src={theme === "dark" ? data.icon.dark : data.icon.light}
               className="w-4 h-4"
               alt=""
             />
@@ -89,4 +91,4 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
       )}
     </>
   );
-} 
+}

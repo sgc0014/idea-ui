@@ -1,4 +1,4 @@
-import ReactFlow, {
+import {
   Background,
   Controls,
   Node,
@@ -10,11 +10,11 @@ import ReactFlow, {
   OnConnect,
   applyNodeChanges,
   applyEdgeChanges,
-} from "reactflow";
-import "reactflow/dist/style.css";
+  ReactFlow,
+} from "@xyflow/react";
+import "@xyflow/react/dist/style.css";
 import { PlusEdge } from "./edges/plus-edge";
 import { useState, useCallback, useEffect } from "react";
-import { nodeIcons } from "@/hooks/data-fetching/use-automation";
 import { TriggerNode } from "./nodes/trigger-node";
 import { ActionNode } from "./nodes/action-node";
 import { useAutomation } from "@/contexts/automation-context";

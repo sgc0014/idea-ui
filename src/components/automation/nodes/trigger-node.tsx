@@ -26,7 +26,7 @@ export function TriggerNode({ id, data }: { id: string; data: any }) {
         className={cn(
           "w-[240px] h-[70px] rounded-lg cursor-pointer",
           "bg-background",
-          "border-[1px] relative",
+          "border-2 relative",
           activeNodeId === id
             ? "border-transparent border-[2px] bg-gradient-to-r from-automation-node-border-from to-automation-node-border-to p-[1px]"
             : "border-border hover:border-[1px] hover:border-transparent hover:bg-gradient-to-r hover:from-automation-node-border-from hover:to-automation-node-border-to hover:p-[1px]",
@@ -41,7 +41,7 @@ export function TriggerNode({ id, data }: { id: string; data: any }) {
       >
         <div
           className={cn(
-            `flex items-center gap-2 w-full h-full rounded-[6px] bg-white px-3`,
+            `flex items-center gap-2 w-full h-full rounded-[6px] bg-automation-trigger-bg px-3`,
             `flex items-center ${
               !data.isHandler ? "justify-start" : "justify-center"
             }`
@@ -50,7 +50,7 @@ export function TriggerNode({ id, data }: { id: string; data: any }) {
           {isHandler ? (
             <>
               <TriggerSvg className="w-4 h-4" />
-              <span className="text-sm font-medium">Add Trigger</span>
+              <span className="text-sm font-medium text-text">Add Trigger</span>
             </>
           ) : (
             <>
@@ -58,7 +58,9 @@ export function TriggerNode({ id, data }: { id: string; data: any }) {
                 {data.icon && (
                   <img src={data.icon.light} className="w-4 h-4" alt="" />
                 )}
-                <span className="text-sm font-medium">{data.label}</span>
+                <span className="text-sm font-medium text-text">
+                  {data.label}
+                </span>
               </div>
             </>
           )}

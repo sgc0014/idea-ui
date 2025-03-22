@@ -69,10 +69,10 @@ body {
     --sidebar-border: 220 13% 91%;
     --sidebar-ring: 217.2 91.2% 59.8%;
 
-    --automation-trigger-bg: 120 100% 80%;
+    --automation-trigger-bg: 0 0% 100%;
     --automation-trigger-border: 120 100% 80%;
     --automation-trigger-text: 90 100% 30%;
-    --automation-action-bg: 195 100% 80%;
+    --automation-action-bg: 0 0% 100%;
     --automation-action-border: 195 100% 80%;
     --automation-action-text: 195 100% 30%;
     --automation-node-border-from: 251 87% 57%;
@@ -139,10 +139,10 @@ body {
     --sidebar-border: 240 3.7% 15.9%;
     --sidebar-ring: 217.2 91.2% 59.8%;
 
-    --automation-trigger-bg: 120 100% 80%;
+    --automation-trigger-bg: 0 0% 10%;
     --automation-trigger-border: 120 100% 80%;
     --automation-trigger-text: 90 100% 30%;
-    --automation-action-bg: 195 100% 80%;
+    --automation-action-bg: 0 0% 10%;
     --automation-action-border: 195 100% 80%;
     --automation-action-text: 195 100% 30%;
     --automation-node-border-from: 251 87% 57%;

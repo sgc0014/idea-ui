@@ -89,7 +89,7 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
       <div
         className={cn(
           "w-[240px] h-[70px] rounded-lg cursor-pointer",
-          "bg-white",
+          "bg-automation-action-bg",
           "border-2 relative",
           activeNodeId === id
             ? "border-transparent border-[2px] bg-gradient-to-r from-automation-node-border-from to-automation-node-border-to p-[1px]"
@@ -104,7 +104,7 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
       >
         <div
           className={cn(
-            "flex items-center gap-2 w-full h-full rounded-[6px] bg-white px-3",
+            "flex items-center gap-2 w-full h-full rounded-[6px] bg-automation-action-bg px-3",
             "flex items-center justify-start"
           )}
         >
@@ -115,7 +115,7 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
               alt=""
             />
           )}
-          <span className="text-sm font-medium">{data.label}</span>
+          <span className="text-sm font-medium text-text">{data.label}</span>
         </div>
       </div>
       {!data.isHandler && (

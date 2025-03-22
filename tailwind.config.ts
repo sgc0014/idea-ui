@@ -86,15 +86,20 @@ export default {
         },
         automation: {
           node: {
-            "1": "hsl(var(--automation-node-1))",
-            "2": "hsl(var(--automation-node-2))",
-            "3": "hsl(var(--automation-node-3))",
-            "4": "hsl(var(--automation-node-4))",
-            "5": "hsl(var(--automation-node-5))",
             border: {
               from: "hsl(var(--automation-node-border-from))",
               to: "hsl(var(--automation-node-border-to))",
             },
+          },
+          trigger: {
+            bg: "hsl(var(--automation-trigger-bg))",
+            border: "hsl(var(--automation-trigger-border))",
+            text: "hsl(var(--automation-trigger-text))",
+          },
+          action: {
+            bg: "hsl(var(--automation-action-bg))",
+            border: "hsl(var(--automation-action-border))",
+            text: "hsl(var(--automation-action-text))",
           },
         },
         sidebar: {

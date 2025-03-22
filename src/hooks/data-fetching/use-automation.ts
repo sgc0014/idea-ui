@@ -51,105 +51,11 @@ export interface IODefinition {
   tooltip: string;
 }
 
-interface IconSet {
-  light: string;
-  dark: string;
-}
-
-interface NodeIcons {
-  [key: string]: IconSet;
-}
-
-export const nodeIcons: NodeIcons = {
-  // Trigger Nodes
-  schedule: {
-    light: "/images/automation/schedule.svg",
-    dark: "/images/automation/schedule.svg",
-  },
-
-  // Action Nodes
-  agent: {
-    light: "/images/automation/agent.svg",
-    dark: "/images/automation/agent.svg",
-  },
-  user_input: {
-    light: "/images/automation/userInput.svg",
-    dark: "/images/automation/userInput.svg",
-  },
-
-  // Data Source Group and Options
-  data_source: {
-    light: "/images/automation/dataSource.svg",
-    dark: "/images/automation/dataSource.svg",
-  },
-  google_drive: {
-    light: "/images/automation/googleDrive.svg",
-    dark: "/images/automation/googleDrive.svg",
-  },
-
-  // Notification Group and Options
-  notification: {
-    light: "/images/automation/notification.svg",
-    dark: "/images/automation/notification.svg",
-  },
-  email_loader: {
-    light: "/images/automation/emailLoader.svg",
-    dark: "/images/automation/emailLoader.svg",
-  },
-
-  // Other Action Nodes
-  loop: {
-    light: "/images/automation/loop.svg",
-    dark: "/images/automation/loop.svg",
-  },
-  knowledge_base: {
-    light: "/images/automation/knowledgeBase.svg",
-    dark: "/images/automation/knowledgeBase.svg",
-  },
-  prompt_generator: {
-    light: "/images/automation/promptGenerator.svg",
-    dark: "/images/automation/promptGenerator.svg",
-  },
-
-  // Router Group and Options
-  router: {
-    light: "/images/automation/router.svg",
-    dark: "/images/automation/router.svg",
-  },
-  ai_router: {
-    light: "/images/automation/aiRouter.svg",
-    dark: "/images/automation/aiRouter.svg",
-  },
-  conditional_router: {
-    light: "/images/automation/conditionalRouter.svg",
-    dark: "/images/automation/conditionalRouter.svg",
-  },
-};
-
-interface NodeOption {
-  component_type: string;
-  component_label: string;
-  component_tool_tip: string;
-  predefined_properties: PropertyDefinition[];
-  inputs: IODefinition[];
-  outputs: IODefinition[];
-  icon?: ComponentType<{ className?: string }>;
-}
-
-export interface Component {
-  component_type: string;
-  component_icon_light?: string;
-  component_icon_dark?: string;
-  component_tool_tip: string;
-  component_name: ComponentProperty;
-  predefined_properties: ComponentProperty[];
-  inputs: IODefinition[];
-  outputs: IODefinition[];
-}
-
 export interface NodeGroup {
   group_name: string;
   component_family: string;
+  group_icon_light?: string;
+  group_icon_dark?: string;
   components: Component[];
 }
 
@@ -333,6 +239,8 @@ export const nodes: NodeGroup[] = [
   {
     group_name: "Data Source",
     component_family: "Action Nodes",
+    group_icon_light: "/images/automation/dataSource.svg",
+    group_icon_dark: "/images/automation/dataSource.svg",
     components: [
       {
         component_type: "Google Drive",
@@ -380,6 +288,8 @@ export const nodes: NodeGroup[] = [
   {
     group_name: "Notification",
     component_family: "Action Nodes",
+    group_icon_light: "/images/automation/notification.svg",
+    group_icon_dark: "/images/automation/notification.svg",
     components: [
       {
         component_type: "Email Loader",
@@ -568,6 +478,8 @@ export const nodes: NodeGroup[] = [
   {
     group_name: "Router",
     component_family: "Action Nodes",
+    group_icon_light: "/images/automation/router.svg",
+    group_icon_dark: "/images/automation/router.svg",
     components: [
       {
         component_type: "AI Router",

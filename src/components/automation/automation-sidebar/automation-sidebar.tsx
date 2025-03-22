@@ -16,7 +16,6 @@ import {
   nodes,
   Component,
   NodeGroup,
-  nodeIcons,
 } from "@/hooks/data-fetching/use-automation";
 import { ChevronDown } from "lucide-react";
 import { useState } from "react";
@@ -33,10 +32,6 @@ function GroupMenuItem({ group }: { group: NodeGroup }) {
   const isGroupNode = group.components.some(
     (component) => group.group_name !== component.component_type
   );
-
-  // Get the group icon from nodeIcons using the group_name
-  const groupIcon =
-    nodeIcons[group.group_name.toLowerCase().replace(/\s+/g, "_")];
 
   if (!isGroupNode) {
     return (
@@ -62,9 +57,13 @@ function GroupMenuItem({ group }: { group: NodeGroup }) {
         onClick={() => setIsOpen(!isOpen)}
       >
         <div className="flex items-center gap-2">
-          {groupIcon && (
+          {group.group_icon_light && (
             <img
-              src={theme === "dark" ? groupIcon.dark : groupIcon.light}
+              src={
+                theme === "dark"
+                  ? group.group_icon_dark
+                  : group.group_icon_light
+              }
               className="w-4 h-4"
               alt=""
             />

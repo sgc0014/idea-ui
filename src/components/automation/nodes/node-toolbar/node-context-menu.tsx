@@ -24,7 +24,7 @@ export function NodeContextMenu({
   if (!isOpen) return null;
 
   return (
-    <div className="bg-background rounded-md shadow-sm border border-border w-[202px] z-50">
+    <div className="bg-automation-action-bg rounded-md shadow-sm border border-border w-[202px] z-50">
       <Button
         variant="ghost"
         className={cn(

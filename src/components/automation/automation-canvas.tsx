@@ -18,7 +18,7 @@ import { useState, useCallback, useEffect } from "react";
 import { TriggerNode } from "./nodes/trigger-node";
 import { ActionNode } from "./nodes/action-node";
 import { useAutomation } from "@/contexts/automation-context";
-import { NODE_TYPES, NODE_FAMILIES, NODE_IDS } from "@/utilities/constants";
+import { NODE_FAMILIES, NODE_IDS } from "@/utilities/constants";
 
 const nodeTypes = {
   trigger: TriggerNode,
@@ -127,18 +127,15 @@ function AutomationCanvas() {
           })
         );
       } else {
-        // Find the latest handler node
         const handlerNode = nodes.find(
           (n) => n.data.isHandler && n.type === "action"
         );
         if (!handlerNode) return;
 
-        // Create new handler node
         const newHandlerId = `handler-${Math.random()}`;
         const lastNodeX = handlerNode.position.x;
         const lastNodeY = handlerNode.position.y;
 
-        // Replace handler with action node and add new handler
         setNodes((nds) => [
           ...nds.filter((n) => n.id !== handlerNode.id),
           {

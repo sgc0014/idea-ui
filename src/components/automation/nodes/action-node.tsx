@@ -47,7 +47,7 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
             "w-6 h-6 rounded-[4px] cursor-pointer",
             "bg-white border border-gray-400",
             "flex items-center justify-center",
-            "hover:border-transparent hover:bg-gradient-to-r hover:from-automation-node-border-from hover:to-automation-node-border-to hover:p-[1px]"
+            "hover:border-[1px] hover:border-transparent hover:bg-gradient-to-r hover:from-automation-node-border-from hover:to-automation-node-border-to hover:p-[1px]" // Adjusted border width on hover
           )}
           onClick={(e) => {
             e.stopPropagation();
@@ -82,8 +82,8 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
           "bg-white",
           "border-2 relative",
           activeNodeId === id
-            ? "border-transparent bg-gradient-to-r from-[#4E22FF] to-[#1BCCFE] p-[2px]"
-            : "border-border hover:border-transparent hover:bg-gradient-to-r hover:from-[#4E22FF] hover:to-[#1BCCFE] hover:p-[2px]"
+            ? "border-transparent border-[2px] bg-gradient-to-r from-automation-node-border-from to-automation-node-border-to p-[1px]"
+            : "border-border hover:border-transparent hover:border-[1px] hover:bg-gradient-to-r hover:from-automation-node-border-from hover:to-automation-node-border-to hover:p-[1px]"
         )}
         onClick={(e) => {
           e.stopPropagation();

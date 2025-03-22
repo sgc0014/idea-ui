@@ -26,10 +26,10 @@ export function TriggerNode({ id, data }: { id: string; data: any }) {
         className={cn(
           "w-[240px] h-[70px] rounded-lg cursor-pointer",
           "bg-background",
-          "border-2 relative",
+          "border-[1px] relative",
           activeNodeId === id
-            ? "border-transparent bg-gradient-to-r from-[#4E22FF] to-[#1BCCFE] p-[2px]"
-            : "border-border hover:border-transparent hover:bg-gradient-to-r hover:from-automation-node-border-from hover:to-automation-node-border-to hover:p-[1px]",
+            ? "border-transparent border-[2px] bg-gradient-to-r from-automation-node-border-from to-automation-node-border-to p-[1px]"
+            : "border-border hover:border-[1px] hover:border-transparent hover:bg-gradient-to-r hover:from-automation-node-border-from hover:to-automation-node-border-to hover:p-[1px]",
           "trigger-node"
         )}
         onClick={(e) => {

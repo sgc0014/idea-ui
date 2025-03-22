@@ -47,7 +47,7 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
             "w-6 h-6 rounded-[4px] cursor-pointer",
             "bg-white border border-gray-400",
             "flex items-center justify-center",
-            "hover:border-transparent hover:bg-gradient-to-r hover:from-[#4E22FF] hover:to-[#1BCCFE] hover:p-[1px]"
+            "hover:border-transparent hover:bg-gradient-to-r hover:from-automation-node-border-from hover:to-automation-node-border-to hover:p-[1px]"
           )}
           onClick={(e) => {
             e.stopPropagation();

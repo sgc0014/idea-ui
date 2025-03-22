@@ -29,7 +29,7 @@ export function TriggerNode({ id, data }: { id: string; data: any }) {
           "border-2 relative",
           activeNodeId === id
             ? "border-transparent bg-gradient-to-r from-[#4E22FF] to-[#1BCCFE] p-[2px]"
-            : "border-border hover:border-transparent hover:bg-gradient-to-r hover:from-[#4E22FF] hover:to-[#1BCCFE] hover:p-[2px]",
+            : "border-border hover:border-transparent hover:bg-gradient-to-r hover:from-automation-node-border-from hover:to-automation-node-border-to hover:p-[1px]",
           "trigger-node"
         )}
         onClick={(e) => {

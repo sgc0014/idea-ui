@@ -5,7 +5,7 @@ import { useSidebar } from "@/components/ui/sidebar";
 import { useAutomation } from "@/contexts/automation-context";
 import { cn } from "@/lib/utils";
 import { Handle, Position } from "@xyflow/react";
-import { NodeToolbar } from "./node-toolbar";
+import { NodeToolbar } from "./node-toolbar/node-toolbar";
 
 export function ActionNode({ id, data }: { id: string; data: any }) {
   const { theme } = useTheme();
@@ -26,6 +26,7 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
             nodeType={data.component_family}
             onDelete={handleDelete}
             onOpenMenu={handleOpenMenu}
+            nodeId={id}
           />
         )}
         <Handle
@@ -72,6 +73,7 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
         nodeType={data.component_family}
         onDelete={handleDelete}
         onOpenMenu={handleOpenMenu}
+        nodeId={id}
       />
       <Handle
         type="target"

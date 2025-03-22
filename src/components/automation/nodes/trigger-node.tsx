@@ -3,7 +3,7 @@ import { useSidebar } from "@/components/ui/sidebar";
 import { useAutomation } from "@/contexts/automation-context";
 import TriggerSvg from "../../../../public/images/triggerSvg";
 import { Handle, Position } from "@xyflow/react";
-import { NodeToolbar } from "./node-toolbar";
+import { NodeToolbar } from "./node-toolbar/node-toolbar";
 
 export function TriggerNode({ id, data }: { id: string; data: any }) {
   const { setOpen } = useSidebar();
@@ -24,6 +24,7 @@ export function TriggerNode({ id, data }: { id: string; data: any }) {
           nodeType={data.component_family}
           onDelete={handleDelete}
           onOpenMenu={handleOpenMenu}
+          nodeId={id}
         />
       )}
       <div

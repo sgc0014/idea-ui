@@ -1,6 +1,8 @@
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { Maximize2, Edit, Copy } from "lucide-react";
+import OpenSvg from "../../../../../public/images/openSvg";
+import PencilSvg from "../../../../../public/images/pencilSvg";
+import DuplicateSvg from "../../../../../public/images/duplicateSvg";
 
 interface NodeContextMenuProps {
   isOpen: boolean;
@@ -27,33 +29,33 @@ export function NodeContextMenu({
         variant="ghost"
         className={cn(
           "w-full flex items-center gap-2 justify-start px-3 py-1.5 text-sm font-normal",
-          selectedOption === "open" && "bg-[#EEEFF2]"
+          selectedOption === "open" && "bg-primary-light/20"
         )}
         onClick={onOpen}
       >
-        <Maximize2 className="h-4 w-4" />
+        <OpenSvg className="h-4 w-4" />
         Open
       </Button>
       <Button
         variant="ghost"
         className={cn(
           "w-full flex items-center gap-2 justify-start px-3 py-1.5 text-sm font-normal",
-          selectedOption === "rename" && "bg-[#EEEFF2]"
+          selectedOption === "rename" && "bg-primary-light/20"
         )}
         onClick={onRename}
       >
-        <Edit className="h-4 w-4" />
+        <PencilSvg className="h-4 w-4" />
         Rename
       </Button>
       <Button
         variant="ghost"
         className={cn(
           "w-full flex items-center gap-2 justify-start px-3 py-1.5 text-sm font-normal",
-          selectedOption === "duplicate" && "bg-[#EEEFF2]"
+          selectedOption === "duplicate" && "bg-primary-light/20"
         )}
         onClick={onDuplicate}
       >
-        <Copy className="h-4 w-4" />
+        <DuplicateSvg className="h-4 w-4" />
         Duplicate
       </Button>
     </div>

@@ -100,7 +100,7 @@ export function NodeToolbar({ nodeType, onDelete, nodeId }: NodeToolbarProps) {
         size="icon"
         className={cn(
           "h-8 w-8 hover:bg-gray-100 border border-gray-300 bg-white",
-          isContextMenuOpen && "bg-[#EEEFF2]"
+          isContextMenuOpen && "bg-primary/10"
         )}
         onClick={() => setIsContextMenuOpen(!isContextMenuOpen)}
       >

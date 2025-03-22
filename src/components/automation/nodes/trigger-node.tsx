@@ -11,11 +11,7 @@ export function TriggerNode({ id, data }: { id: string; data: any }) {
 
   const isHandler = data.isHandler;
 
-  console.log("Trigger node data:", data);
-
   const handleDelete = () => {};
-
-  const handleOpenMenu = () => {};
 
   return (
     <div className="group relative">
@@ -23,7 +19,6 @@ export function TriggerNode({ id, data }: { id: string; data: any }) {
         <NodeToolbar
           nodeType={data.component_family}
           onDelete={handleDelete}
-          onOpenMenu={handleOpenMenu}
           nodeId={id}
         />
       )}

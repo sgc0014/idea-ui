@@ -16,8 +16,6 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
 
   const handleDelete = () => {};
 
-  const handleOpenMenu = () => {};
-
   if (isHandler) {
     return (
       <div className="group relative">
@@ -25,7 +23,6 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
           <NodeToolbar
             nodeType={data.component_family}
             onDelete={handleDelete}
-            onOpenMenu={handleOpenMenu}
             nodeId={id}
           />
         )}
@@ -72,7 +69,6 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
       <NodeToolbar
         nodeType={data.component_family}
         onDelete={handleDelete}
-        onOpenMenu={handleOpenMenu}
         nodeId={id}
       />
       <Handle

@@ -57,7 +57,7 @@ export function TriggerNode({ id, data }: { id: string; data: any }) {
       <Handle
         type="source"
         position={Position.Right}
-        className="!w-3 !h-3 !rounded-sm !bg-white !border-2"
+        className="!w-3 !h-3 !rounded-sm !bg-background !border-gray-300"
       />
     </>
   );

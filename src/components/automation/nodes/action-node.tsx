@@ -1,6 +1,6 @@
 import CubeSvg from "../../../../public/images/cubeSvg";
 import { useTheme } from "next-themes";
-import { Plus } from "lucide-react";
+import { Plus, ChevronRight } from "lucide-react";
 import { useSidebar } from "@/components/ui/sidebar";
 import { useAutomation } from "@/contexts/automation-context";
 import { cn } from "@/lib/utils";
@@ -16,11 +16,15 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
   if (isHandler) {
     return (
       <>
-        <Handle
-          type="target"
-          position={Position.Left}
-          className="!w-3 !h-3 !rounded-sm !bg-white !border-2"
-        />
+        {!data.isHandler && (
+          <Handle
+            type="target"
+            position={Position.Left}
+            className="!w-3 !h-3 !rounded-sm !bg-background !border-gray-300 !flex !items-center !justify-center"
+          >
+            <ChevronRight className="w-3 h-3 text-gray-500" />
+          </Handle>
+        )}
         <div
           className={cn(
             "w-6 h-6 rounded-[4px] cursor-pointer",

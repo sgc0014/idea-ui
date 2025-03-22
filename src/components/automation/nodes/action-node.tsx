@@ -5,6 +5,7 @@ import { useSidebar } from "@/components/ui/sidebar";
 import { useAutomation } from "@/contexts/automation-context";
 import { cn } from "@/lib/utils";
 import { Handle, Position } from "@xyflow/react";
+import { NodeToolbar } from "./node-toolbar";
 
 export function ActionNode({ id, data }: { id: string; data: any }) {
   const { theme } = useTheme();
@@ -13,9 +14,20 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
 
   const isHandler = data.isHandler;
 
+  const handleDelete = () => {};
+
+  const handleOpenMenu = () => {};
+
   if (isHandler) {
     return (
-      <>
+      <div className="group relative">
+        {!data.isHandler && (
+          <NodeToolbar
+            nodeType={data.component_family}
+            onDelete={handleDelete}
+            onOpenMenu={handleOpenMenu}
+          />
+        )}
         <Handle
           type="target"
           position={Position.Left}
@@ -50,12 +62,17 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
             <Plus className="w-4 h-4 text-gray-400" />
           </div>
         </div>
-      </>
+      </div>
     );
   }
 
   return (
-    <>
+    <div className="group relative">
+      <NodeToolbar
+        nodeType={data.component_family}
+        onDelete={handleDelete}
+        onOpenMenu={handleOpenMenu}
+      />
       <Handle
         type="target"
         position={Position.Left}
@@ -80,7 +97,7 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
         <div
           className={cn(
             "flex items-center gap-2 w-full h-full rounded-[6px] bg-white px-3",
-            "flex items-center justify-between"
+            "flex items-center justify-start"
           )}
         >
           {data.icon && (
@@ -97,9 +114,13 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
         <Handle
           type="source"
           position={Position.Right}
-          className="!w-3 !h-3 !rounded-sm !bg-white !border-2"
+          className={`${
+            data.isHandler
+              ? "!w-3 !h-3 !rounded-sm !bg-transparent !border-transparent"
+              : "!w-3 !h-3 !rounded-sm !bg-background !border-gray-300 !flex !items-center !justify-center"
+          }`}
         />
       )}
-    </>
+    </div>
   );
 }

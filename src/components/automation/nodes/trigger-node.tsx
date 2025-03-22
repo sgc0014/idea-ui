@@ -1,10 +1,9 @@
-import { useTheme } from "next-themes";
 import { cn } from "@/lib/utils";
-import { Plus } from "lucide-react";
 import { useSidebar } from "@/components/ui/sidebar";
 import { useAutomation } from "@/contexts/automation-context";
 import TriggerSvg from "../../../../public/images/triggerSvg";
 import { Handle, Position } from "@xyflow/react";
+import { NodeToolbar } from "./node-toolbar";
 
 export function TriggerNode({ id, data }: { id: string; data: any }) {
   const { setOpen } = useSidebar();
@@ -14,8 +13,19 @@ export function TriggerNode({ id, data }: { id: string; data: any }) {
 
   console.log("Trigger node data:", data);
 
+  const handleDelete = () => {};
+
+  const handleOpenMenu = () => {};
+
   return (
-    <>
+    <div className="group relative">
+      {!data.isHandler && (
+        <NodeToolbar
+          nodeType={data.component_family}
+          onDelete={handleDelete}
+          onOpenMenu={handleOpenMenu}
+        />
+      )}
       <div
         className={cn(
           "w-[240px] h-[70px] rounded-lg cursor-pointer",
@@ -35,8 +45,10 @@ export function TriggerNode({ id, data }: { id: string; data: any }) {
       >
         <div
           className={cn(
-            "flex items-center gap-2 w-full h-full rounded-[6px] bg-white px-3",
-            "flex items-center justify-center"
+            `flex items-center gap-2 w-full h-full rounded-[6px] bg-white px-3`,
+            `flex items-center ${
+              !data.isHandler ? "justify-start" : "justify-center"
+            }`
           )}
         >
           {isHandler ? (
@@ -46,10 +58,12 @@ export function TriggerNode({ id, data }: { id: string; data: any }) {
             </>
           ) : (
             <>
-              {data.icon && (
-                <img src={data.icon.light} className="w-4 h-4" alt="" />
-              )}
-              <span className="text-sm font-medium">{data.label}</span>
+              <div className="flex items-center gap-2">
+                {data.icon && (
+                  <img src={data.icon.light} className="w-4 h-4" alt="" />
+                )}
+                <span className="text-sm font-medium">{data.label}</span>
+              </div>
             </>
           )}
         </div>
@@ -59,6 +73,6 @@ export function TriggerNode({ id, data }: { id: string; data: any }) {
         position={Position.Right}
         className="!w-3 !h-3 !rounded-sm !bg-background !border-gray-300"
       />
-    </>
+    </div>
   );
 }

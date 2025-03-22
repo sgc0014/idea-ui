@@ -28,7 +28,6 @@ function GroupMenuItem({ group }: { group: NodeGroup }) {
   const [isOpen, setIsOpen] = useState(false);
   const { theme } = useTheme();
 
-  // Only show collapsible if it's a group (group_name !== component_type)
   const isGroupNode = group.components.some(
     (component) => group.group_name !== component.component_type
   );
@@ -150,7 +149,7 @@ function NodeMenuItem({
               component_type: component.component_type
                 .toLowerCase()
                 .replace(/\s+/g, "_"),
-              component_label: component.component_type,
+              component_label: component.component_name?.default_value,
               icon: {
                 light: component.component_icon_light,
                 dark: component.component_icon_dark,
@@ -176,7 +175,9 @@ function NodeMenuItem({
             alt=""
           />
         )}
-        <span className="text-sm">{component.component_type}</span>
+        <span className="text-sm">
+          {component.component_name?.default_value}
+        </span>
       </SidebarMenuItem>
     </Tooltip>
   );

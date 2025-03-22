@@ -16,15 +16,22 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
   if (isHandler) {
     return (
       <>
-        {!data.isHandler && (
-          <Handle
-            type="target"
-            position={Position.Left}
-            className="!w-3 !h-3 !rounded-sm !bg-background !border-gray-300 !flex !items-center !justify-center"
-          >
-            <ChevronRight className="w-3 h-3 text-gray-500" />
-          </Handle>
-        )}
+        <Handle
+          type="target"
+          position={Position.Left}
+          className={`${
+            data.isHandler
+              ? "!w-3 !h-3 !rounded-sm !bg-transparent !border-transparent"
+              : "!w-3 !h-3 !rounded-sm !bg-background !border-gray-300 !flex !items-center !justify-center"
+          }`}
+        >
+          <ChevronRight
+            className={`${
+              data.isHandler ? "text-transparent" : "text-gray-500"
+            } w-3 h-3`}
+          />
+        </Handle>
+
         <div
           className={cn(
             "w-6 h-6 rounded-[4px] cursor-pointer",

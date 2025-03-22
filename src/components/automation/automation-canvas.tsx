@@ -18,6 +18,7 @@ import { useState, useCallback, useEffect } from "react";
 import { TriggerNode } from "./nodes/trigger-node";
 import { ActionNode } from "./nodes/action-node";
 import { useAutomation } from "@/contexts/automation-context";
+import { NODE_TYPES, NODE_FAMILIES, NODE_IDS } from "@/utilities/constants";
 
 const nodeTypes = {
   trigger: TriggerNode,
@@ -67,6 +68,7 @@ function AutomationCanvas() {
   const [nodes, setNodes] = useState(initialNodes);
   const [edges, setEdges] = useState(initialEdges);
   const { setActiveNodeId, setActiveNodeType } = useAutomation();
+  const { activeNodeId } = useAutomation();
 
   useEffect(() => {
     setEdges(initialEdges);
@@ -90,7 +92,24 @@ function AutomationCanvas() {
   const addNode = useCallback(
     (nodeData: any) => {
       console.log("Node data:", nodeData);
-      if (nodeData.component_family === "Trigger Nodes") {
+
+      if (
+        nodeData.component_family === NODE_FAMILIES.ACTION &&
+        activeNodeId === NODE_IDS.TRIGGER
+      ) {
+        console.log("Cannot add action node to trigger node");
+        return;
+      }
+
+      if (
+        nodeData.component_family === NODE_FAMILIES.TRIGGER &&
+        activeNodeId !== NODE_IDS.TRIGGER
+      ) {
+        console.log("Cannot add trigger node to action node");
+        return;
+      }
+
+      if (nodeData.component_family === NODE_FAMILIES.TRIGGER) {
         setNodes((nds) =>
           nds.map((node) => {
             if (node.id === "trigger-node") {
@@ -99,7 +118,7 @@ function AutomationCanvas() {
                 data: {
                   ...nodeData,
                   icon: nodeData.icon,
-                  label: nodeData.component_label,
+                  label: nodeData.component_name.default_value,
                   isReplaced: true,
                 },
               };
@@ -109,7 +128,9 @@ function AutomationCanvas() {
         );
       } else {
         // Find the latest handler node
-        const handlerNode = nodes.find((n) => n.data.isHandler);
+        const handlerNode = nodes.find(
+          (n) => n.data.isHandler && n.type === "action"
+        );
         if (!handlerNode) return;
 
         // Create new handler node
@@ -127,7 +148,7 @@ function AutomationCanvas() {
             data: {
               ...nodeData,
               icon: nodeData.icon,
-              label: nodeData.component_label,
+              label: nodeData.component_name.default_value,
               isReplaced: true,
             },
           },
@@ -152,7 +173,7 @@ function AutomationCanvas() {
         ]);
       }
     },
-    [nodes]
+    [nodes, activeNodeId]
   );
 
   useEffect(() => {
@@ -178,6 +199,17 @@ function AutomationCanvas() {
         .elementsFromPoint(event.clientX, event.clientY)
         .find((el) => el.classList.contains("trigger-node"));
 
+      // Check compatibility for drag and drop
+      if (dropTarget && nodeData.component_family === NODE_FAMILIES.ACTION) {
+        console.log("Cannot drop action node onto trigger node");
+        return;
+      }
+
+      if (!dropTarget && nodeData.component_family === NODE_FAMILIES.TRIGGER) {
+        console.log("Trigger nodes can only be dropped onto the trigger node");
+        return;
+      }
+
       if (dropTarget) {
         setNodes((nds) =>
           nds.map((node) => {
@@ -187,7 +219,7 @@ function AutomationCanvas() {
                 data: {
                   ...nodeData,
                   icon: nodeData.icon,
-                  label: nodeData.component_label,
+                  label: nodeData.component_name.default_value,
                   isReplaced: true,
                 },
               };
@@ -208,7 +240,7 @@ function AutomationCanvas() {
           data: {
             ...nodeData,
             icon: nodeData.icon,
-            label: nodeData.component_label,
+            label: nodeData.component_name.default_value,
           },
         };
 

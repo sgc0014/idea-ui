@@ -1,9 +1,10 @@
 import { Button } from "@/components/ui/button";
 import { Trash2, MoreHorizontal } from "lucide-react";
-import { useState, useEffect, useRef } from "react";
+import { useState, useRef } from "react";
 import { NodeContextMenu } from "./node-context-menu";
 import { cn } from "@/lib/utils";
 import { useReactFlow } from "@xyflow/react";
+import { NODE_TYPES, NODE_STATES } from "@/utilities/constants";
 
 interface NodeToolbarProps {
   onDelete: () => void;
@@ -15,46 +16,61 @@ export function NodeToolbar({ nodeType, onDelete, nodeId }: NodeToolbarProps) {
   const [isContextMenuOpen, setIsContextMenuOpen] = useState(false);
   const [selectedOption, setSelectedOption] = useState<string>();
   const toolbarRef = useRef<HTMLDivElement>(null);
-  const { getNodes, setNodes } = useReactFlow();
+  const { getNodes, setNodes, getEdges, setEdges } = useReactFlow();
 
   const handleDelete = () => {
     const nodes = getNodes();
+    const edges = getEdges();
     const currentNode = nodes.find((n) => n.id === nodeId);
 
     if (!currentNode) return;
 
-    if (currentNode.type === "action") {
+    if (currentNode.type === NODE_TYPES.ACTION) {
       const actionNodes = nodes.filter(
-        (n) => n.type === "action" && !n.data.isHandler
+        (n) => n.type === NODE_TYPES.ACTION && !n.data.isHandler
       );
 
       if (actionNodes.length === 1) {
-        setNodes(
-          nodes.map((node) => {
-            if (node.id === nodeId) {
-              return {
-                ...node,
-                data: {
-                  isHandler: true,
-                },
-              };
-            }
-            return node;
-          })
-        );
+        // Find the current handler node that comes after this node
+        const currentEdge = edges.find((e) => e.source === nodeId);
+        const handlerNode = nodes.find((n) => n.id === currentEdge?.target);
+
+        if (handlerNode) {
+          // Remove the current handler node
+          setNodes(nodes.filter((n) => n.id !== handlerNode.id));
+          setEdges(edges.filter((e) => e.source !== nodeId));
+
+          // Convert the current node to handler
+          setNodes((nodes) =>
+            nodes.map((node) => {
+              if (node.id === nodeId) {
+                return {
+                  ...node,
+                  data: {
+                    isHandler: true,
+                  },
+                };
+              }
+              return node;
+            })
+          );
+        }
       } else {
-        onDelete();
+        // Remove the node and its edge
+        setNodes(nodes.filter((n) => n.id !== nodeId));
+        setEdges(edges.filter((e) => e.source !== nodeId));
       }
     } else {
+      // For trigger node, just clear the data
       setNodes(
         nodes.map((node) => {
           if (node.id === nodeId) {
             return {
               ...node,
               data: {
-                states: "active",
-                status: "Default",
-                type: "trigger",
+                states: NODE_STATES.ACTIVE,
+                status: NODE_STATES.DEFAULT,
+                type: NODE_TYPES.TRIGGER,
                 multipleInputs: false,
                 isHandler: true,
               },

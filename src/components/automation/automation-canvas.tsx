@@ -302,12 +302,21 @@ function AutomationCanvas() {
       const sourceNode = nodes.find((n) => n.id === params.source);
       const targetNode = nodes.find((n) => n.id === params.target);
 
-      if (
-        sourceNode?.data.isHandler ||
-        targetNode?.data.isHandler ||
-        sourceNode?.data.component_family !== NODE_FAMILIES.ACTION ||
-        targetNode?.data.component_family !== NODE_FAMILIES.ACTION
-      ) {
+      if (sourceNode?.data.isHandler || targetNode?.data.isHandler) {
+        return;
+      }
+
+      const sourceHasOutgoingEdges = edges.some(
+        (e) => e.source === params.source
+      );
+      const isValidConnection =
+        (sourceNode?.data.component_family === NODE_FAMILIES.ACTION &&
+          targetNode?.data.component_family === NODE_FAMILIES.ACTION) ||
+        (sourceNode?.data.component_family === NODE_FAMILIES.TRIGGER &&
+          targetNode?.data.component_family === NODE_FAMILIES.ACTION &&
+          !sourceHasOutgoingEdges);
+
+      if (!isValidConnection) {
         return;
       }
 
@@ -319,7 +328,6 @@ function AutomationCanvas() {
       const sourceHandlerId = sourceHandlerEdge?.target;
 
       setNodes((nds) => nds.filter((n) => n.id !== sourceHandlerId));
-
       setEdges((eds) => [
         ...eds.filter((e) => e.target !== sourceHandlerId),
         createEdgeData(params.source, params.target),

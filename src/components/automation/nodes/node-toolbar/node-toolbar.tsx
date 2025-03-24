@@ -88,21 +88,30 @@ export function NodeToolbar({ nodeType, onDelete, nodeId }: NodeToolbarProps) {
 
         incomingEdges.forEach((incomingEdge) => {
           if (incomingEdge.source && currentNodePosition) {
-            const newHandlerId = `action-handler-${Math.random()}`;
-            setNodes((nodes) => [
-              ...nodes,
-              {
-                id: newHandlerId,
-                type: "action",
-                position: currentNodePosition,
-                data: INITIAL_ACTION_NODE_DATA,
-              },
-            ]);
+            const sourceHasOtherEdges = edges.some(
+              (e) =>
+                e.source === incomingEdge.source &&
+                e.target !== nodeId &&
+                !nodes.find((n) => n.id === e.target)?.data.isHandler
+            );
 
-            setEdges((edges) => [
-              ...edges,
-              createEdgeData(incomingEdge.source, newHandlerId),
-            ]);
+            if (!sourceHasOtherEdges) {
+              const newHandlerId = `action-handler-${Math.random()}`;
+              setNodes((nodes) => [
+                ...nodes,
+                {
+                  id: newHandlerId,
+                  type: "action",
+                  position: currentNodePosition,
+                  data: INITIAL_ACTION_NODE_DATA,
+                },
+              ]);
+
+              setEdges((edges) => [
+                ...edges,
+                createEdgeData(incomingEdge.source, newHandlerId),
+              ]);
+            }
           }
         });
       }

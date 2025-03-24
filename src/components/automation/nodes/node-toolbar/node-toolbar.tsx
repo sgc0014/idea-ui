@@ -63,7 +63,6 @@ export function NodeToolbar({ nodeType, onDelete, nodeId }: NodeToolbarProps) {
         setNodes(updatedNodes);
         setEdges(newEdges);
       } else {
-        // For middle node
         const incomingEdges = edges.filter((e) => e.target === nodeId);
         const currentNodePosition = nodes.find(
           (n) => n.id === nodeId
@@ -74,12 +73,10 @@ export function NodeToolbar({ nodeType, onDelete, nodeId }: NodeToolbarProps) {
             nodes.find((n) => n.id === e.target)?.data.isHandler
         );
 
-        // Remove current node and its handler
         setNodes(
           nodes.filter((n) => n.id !== nodeId && n.id !== handlerEdge?.target)
         );
 
-        // Remove all edges connected to current node and its handler
         setEdges(
           edges.filter(
             (e) =>
@@ -89,7 +86,6 @@ export function NodeToolbar({ nodeType, onDelete, nodeId }: NodeToolbarProps) {
           )
         );
 
-        // Create new handler for each incoming edge
         incomingEdges.forEach((incomingEdge) => {
           if (incomingEdge.source && currentNodePosition) {
             const newHandlerId = `action-handler-${Math.random()}`;

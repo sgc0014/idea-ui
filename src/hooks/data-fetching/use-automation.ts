@@ -632,10 +632,16 @@ export const INITIAL_ACTION_NODE_DATA = {
   outputs: [],
 } as const;
 
+const EDGE_COLOR = "hsl(var(--gray-400))";
+
 export const createEdgeData = (sourceId: string, targetId: string) => ({
   id: `e-${Math.random()}`,
   source: sourceId,
   target: targetId,
   type: "plus",
   animated: false,
+  style: {
+    strokeWidth: 6,
+    stroke: EDGE_COLOR,
+  },
 });

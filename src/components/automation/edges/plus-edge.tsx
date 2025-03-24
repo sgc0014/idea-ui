@@ -1,14 +1,16 @@
-import { EdgeProps, getStraightPath } from "@xyflow/react";
+import { BaseEdge, EdgeProps, getStraightPath } from "@xyflow/react";
+
+const EDGE_COLOR = "hsl(215 20.2% 65.1%)"; // Tailwind gray-400
 
 export function PlusEdge({
-  id,
   sourceX,
   sourceY,
   targetX,
   targetY,
   style = {},
+  ...props
 }: EdgeProps) {
-  const [edgePath, centerX, centerY] = getStraightPath({
+  const [edgePath] = getStraightPath({
     sourceX,
     sourceY,
     targetX,
@@ -16,20 +18,15 @@ export function PlusEdge({
   });
 
   return (
-    <>
-      <path
-        id={id}
-        className="react-flow__edge-path"
-        d={edgePath}
-        strokeWidth={1}
-      />
-      <foreignObject
-        width={24}
-        height={24}
-        x={centerX - 12}
-        y={centerY - 12}
-        className="edge-plus-icon"
-      ></foreignObject>
-    </>
+    <BaseEdge
+      path={edgePath}
+      {...props}
+      style={{
+        ...style,
+        strokeWidth: 2, // Default width
+        stroke: EDGE_COLOR, // Default color
+        ...props.style, // Allow overrides from props
+      }}
+    />
   );
 }

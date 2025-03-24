@@ -25,6 +25,8 @@ import {
   createEdgeData,
 } from "@/hooks/data-fetching/use-automation";
 
+const EDGE_COLOR = "hsl(215 20.2% 65.1%)"; // Tailwind gray-400
+
 const nodeTypes = {
   trigger: TriggerNode,
   action: ActionNode,
@@ -52,7 +54,7 @@ const initialNodes: Node[] = [
 const initialEdges: Edge[] = [
   {
     ...createEdgeData("trigger-handler-node-1", "action-handler-node-1"),
-    style: { strokeWidth: 2 },
+    style: { strokeWidth: 2, stroke: EDGE_COLOR },
   },
 ];
 
@@ -148,7 +150,6 @@ function AutomationCanvas() {
           },
         ]);
 
-        // Add edge from replaced node to new handler
         setEdges((eds) => [
           ...eds,
           {
@@ -157,6 +158,7 @@ function AutomationCanvas() {
             target: newHandlerId,
             type: "plus",
             animated: false,
+            style: { strokeWidth: 6 },
           },
         ]);
         setActiveNodeId(null);
@@ -184,13 +186,11 @@ function AutomationCanvas() {
         event.dataTransfer.getData("application/reactflow")
       );
 
-      // Get position where node is dropped
       const position = reactFlowInstance.screenToFlowPosition({
         x: event.clientX,
         y: event.clientY,
       });
 
-      // Find if node was dropped on a handler node
       const dropTargetElement = document.elementsFromPoint(
         event.clientX,
         event.clientY
@@ -203,14 +203,12 @@ function AutomationCanvas() {
       });
 
       if (handlerNode) {
-        // Dropping on a handler node
         if (nodeData.component_family !== handlerNode.data.component_family) {
           console.log("Can only add nodes of the same family");
           return;
         }
 
         if (nodeData.component_family === NODE_FAMILIES.TRIGGER) {
-          // Replace trigger handler content
           setNodes((nds) =>
             nds.map((node) => {
               if (node.id === handlerNode.id) {
@@ -227,7 +225,6 @@ function AutomationCanvas() {
             })
           );
         } else {
-          // Action node scenario - replace handler and create new handler
           const newHandlerId = `action-handler-${Math.random()}`;
           const incomingEdge = edges.find((e) => e.target === handlerNode.id);
 
@@ -254,17 +251,15 @@ function AutomationCanvas() {
             },
           ]);
 
-          // Update edges - connect from previous node to new node, and from new node to handler
           if (incomingEdge?.source) {
             setEdges((eds) => [
               ...eds.filter((e) => e.target !== handlerNode.id),
-              createEdgeData(incomingEdge.source, handlerNode.id), // Connect previous node to new node
-              createEdgeData(handlerNode.id, newHandlerId), // Connect new node to handler
+              createEdgeData(incomingEdge.source, handlerNode.id),
+              createEdgeData(handlerNode.id, newHandlerId),
             ]);
           }
         }
       } else if (nodeData.component_family === NODE_FAMILIES.ACTION) {
-        // Dropping action node in canvas
         const newNodeId = `${nodeData.component_type}-${Math.random()}`;
         const newHandlerId = `action-handler-${Math.random()}`;
 
@@ -315,7 +310,8 @@ function AutomationCanvas() {
         defaultViewport={{ x: 280, y: 130, zoom: 0.9 }}
         defaultEdgeOptions={{
           type: "plus",
-          animated: true,
+          animated: false,
+          style: { strokeWidth: 6, stroke: EDGE_COLOR },
         }}
       >
         <Background />
@@ -325,7 +321,6 @@ function AutomationCanvas() {
   );
 }
 
-// Wrap with provider
 export default function WrappedAutomationCanvas() {
   return (
     <ReactFlowProvider>

@@ -14,6 +14,7 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
 
   const isHandler = data.isHandler;
 
+  console.log("Active Node Id", activeNodeId, id);
   const handleDelete = () => {};
 
   if (isHandler) {
@@ -48,7 +49,7 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
             "bg-white border border-gray-400",
             "flex items-center justify-center",
             "hover:border-[1px] hover:border-transparent hover:bg-gradient-to-r hover:from-automation-node-border-from hover:to-automation-node-border-to hover:p-[1px]",
-            activeNodeId === id && "bg-gray-100"
+            activeNodeId === id && "bg-gray-200"
           )}
           onClick={(e) => {
             e.stopPropagation();
@@ -57,7 +58,12 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
             setActiveNodeId(id);
           }}
         >
-          <div className="w-full h-full rounded-[3px] bg-white flex items-center justify-center">
+          <div
+            className={cn(
+              "w-full h-full rounded-[3px] bg-white flex items-center justify-center",
+              activeNodeId === id && "bg-gray-200"
+            )}
+          >
             <Plus className="w-4 h-4 text-gray-400" />
           </div>
         </div>

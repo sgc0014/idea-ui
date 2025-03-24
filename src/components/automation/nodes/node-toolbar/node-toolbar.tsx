@@ -49,7 +49,10 @@ export function NodeToolbar({ nodeType, onDelete, nodeId }: NodeToolbarProps) {
         updatedNodes.push({
           id: "action-handler-node-1",
           type: "action",
-          position: currentNode?.position,
+          position: {
+            x: triggerNode!.position.x + 300,
+            y: triggerNode!.position.y,
+          },
           data: INITIAL_ACTION_NODE_DATA,
         });
 

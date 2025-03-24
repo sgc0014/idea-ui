@@ -18,7 +18,7 @@ import { useState, useCallback, useEffect } from "react";
 import { TriggerNode } from "./nodes/trigger-node";
 import { ActionNode } from "./nodes/action-node";
 import { useAutomation } from "@/contexts/automation-context";
-import { NODE_FAMILIES, NODE_IDS } from "@/utilities/constants";
+import { NODE_FAMILIES, NODE_IDS, NODE_STATES } from "@/utilities/constants";
 
 const nodeTypes = {
   trigger: TriggerNode,
@@ -31,23 +31,43 @@ const edgeTypes = {
 
 const initialNodes: Node[] = [
   {
-    id: "trigger-node",
+    id: "trigger-handler-node-1",
     type: "trigger",
     position: { x: 100, y: 100 },
     data: {
-      states: "active",
-      status: "Default",
-      type: "trigger",
-      multipleInputs: false,
+      component_id: "initial_trigger",
+      component_type: "Trigger",
+      component_family: NODE_FAMILIES.TRIGGER,
+      component_name: {
+        default_value: "Add Trigger",
+      },
       isHandler: true,
+      inputs: [],
+      outputs: [
+        {
+          id: "trigger",
+          label: "Trigger",
+          data_type: "Trigger",
+          tooltip: "Trigger output",
+          is_required: true,
+        },
+      ],
     },
   },
   {
-    id: "action-node",
+    id: "action-handler-node-1",
     type: "action",
     position: { x: 400, y: 125 },
     data: {
+      component_id: "initial_action",
+      component_type: "Action",
+      component_family: NODE_FAMILIES.ACTION,
+      component_name: {
+        default_value: "Add Action",
+      },
       isHandler: true,
+      inputs: [],
+      outputs: [],
     },
   },
 ];
@@ -55,10 +75,10 @@ const initialNodes: Node[] = [
 const initialEdges: Edge[] = [
   {
     id: "trigger-to-action",
-    source: "trigger-node",
-    target: "action-node",
+    source: "trigger-handler-node-1",
+    target: "action-handler-node-1",
     type: "plus",
-    animated: true,
+    animated: false,
     style: { strokeWidth: 2 },
   },
 ];
@@ -67,12 +87,18 @@ function AutomationCanvas() {
   const reactFlowInstance = useReactFlow();
   const [nodes, setNodes] = useState(initialNodes);
   const [edges, setEdges] = useState(initialEdges);
-  const { setActiveNodeId, setActiveNodeType } = useAutomation();
-  const { activeNodeId } = useAutomation();
+  const { setActiveNodeId, setActiveNodeType, activeNodeId } = useAutomation();
+  const [activeNode, setActiveNode] = useState<any | null>(null);
 
   useEffect(() => {
     setEdges(initialEdges);
   }, []);
+
+  useEffect(() => {
+    const node = nodes.find((n) => n.id === activeNodeId);
+    setActiveNode(node);
+    console.log("Active node:", node);
+  }, [activeNodeId]);
 
   const onNodesChange: OnNodesChange = useCallback(
     (changes) => setNodes((nds) => applyNodeChanges(changes, nds)),
@@ -93,32 +119,28 @@ function AutomationCanvas() {
     (nodeData: any) => {
       console.log("Node data:", nodeData);
 
-      if (
-        nodeData.component_family === NODE_FAMILIES.ACTION &&
-        activeNodeId === NODE_IDS.TRIGGER
-      ) {
-        console.log("Cannot add action node to trigger node");
+      // If no node is selected or selected node is not a handler, return
+      if (!activeNode?.data?.isHandler) {
+        console.log("Cannot add to non-handler node");
         return;
       }
 
-      if (
-        nodeData.component_family === NODE_FAMILIES.TRIGGER &&
-        activeNodeId !== NODE_IDS.TRIGGER
-      ) {
-        console.log("Cannot add trigger node to action node");
+      // Only allow adding nodes of the same family as the selected handler
+      if (nodeData.component_family !== activeNode.data.component_family) {
+        console.log("Can only add nodes of the same family");
         return;
       }
 
       if (nodeData.component_family === NODE_FAMILIES.TRIGGER) {
+        // Replace trigger handler node content
         setNodes((nds) =>
           nds.map((node) => {
-            if (node.id === "trigger-node") {
+            if (node.id === activeNode.id) {
               return {
                 ...node,
                 data: {
                   ...nodeData,
-                  icon: nodeData.icon,
-                  label: nodeData.component_name.default_value,
+                  isHandler: false,
                   isReplaced: true,
                 },
               };
@@ -127,25 +149,21 @@ function AutomationCanvas() {
           })
         );
       } else {
-        const handlerNode = nodes.find(
-          (n) => n.data.isHandler && n.type === "action"
-        );
-        if (!handlerNode) return;
+        // Action node scenario
+        const lastNodeX = activeNode.position.x;
+        const lastNodeY = activeNode.position.y;
+        const newHandlerId = `action-handler-${Math.random()}`;
 
-        const newHandlerId = `handler-${Math.random()}`;
-        const lastNodeX = handlerNode.position.x;
-        const lastNodeY = handlerNode.position.y;
-
+        // Replace current handler with new action node and create new handler
         setNodes((nds) => [
-          ...nds.filter((n) => n.id !== handlerNode.id),
+          ...nds.filter((n) => n.id !== activeNode.id),
           {
-            id: handlerNode.id,
+            id: activeNode.id,
             type: "action",
             position: { x: lastNodeX, y: lastNodeY },
             data: {
               ...nodeData,
-              icon: nodeData.icon,
-              label: nodeData.component_name.default_value,
+              isHandler: false,
               isReplaced: true,
             },
           },
@@ -153,7 +171,17 @@ function AutomationCanvas() {
             id: newHandlerId,
             type: "action",
             position: { x: lastNodeX + 300, y: lastNodeY },
-            data: { isHandler: true },
+            data: {
+              component_id: "action-handler-node-1",
+              component_type: "Action",
+              component_family: NODE_FAMILIES.ACTION,
+              component_name: {
+                default_value: "Add Action",
+              },
+              isHandler: true,
+              inputs: [],
+              outputs: [],
+            },
           },
         ]);
 
@@ -162,15 +190,16 @@ function AutomationCanvas() {
           ...eds,
           {
             id: `e-${Math.random()}`,
-            source: handlerNode.id,
+            source: activeNode.id,
             target: newHandlerId,
             type: "plus",
-            animated: true,
+            animated: false,
           },
         ]);
+        setActiveNodeId(null);
       }
     },
-    [nodes, activeNodeId]
+    [activeNode]
   );
 
   useEffect(() => {

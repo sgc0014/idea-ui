@@ -115,7 +115,9 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
               alt=""
             />
           )}
-          <span className="text-sm font-medium text-text">{data.label}</span>
+          <span className="text-sm font-medium text-text">
+            {data?.component_name?.default_value}
+          </span>
         </div>
       </div>
       {!data.isHandler && (

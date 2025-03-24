@@ -59,7 +59,7 @@ export function TriggerNode({ id, data }: { id: string; data: any }) {
                   <img src={data.icon.light} className="w-4 h-4" alt="" />
                 )}
                 <span className="text-sm font-medium text-text">
-                  {data.label}
+                  {data?.component_name?.default_value}
                 </span>
               </div>
             </>

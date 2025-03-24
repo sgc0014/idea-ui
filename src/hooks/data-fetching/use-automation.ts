@@ -60,6 +60,7 @@ export interface NodeGroup {
 }
 
 export interface Component {
+  component_id: string;
   component_type: string;
   component_icon_light?: string;
   component_icon_dark?: string;
@@ -86,6 +87,7 @@ export const nodes: NodeGroup[] = [
     component_family: "Trigger Nodes",
     components: [
       {
+        component_id: "schedule_trigger",
         component_type: "Schedule",
         component_icon_light: "/images/automation/schedule.svg",
         component_icon_dark: "/images/automation/schedule.svg",
@@ -125,6 +127,7 @@ export const nodes: NodeGroup[] = [
     component_family: "Action Nodes",
     components: [
       {
+        component_id: "agent_action",
         component_type: "Agent",
         component_icon_light: "/images/automation/agent.svg",
         component_icon_dark: "/images/automation/agent.svg",
@@ -215,6 +218,7 @@ export const nodes: NodeGroup[] = [
     component_family: "Action Nodes",
     components: [
       {
+        component_id: "input_action",
         component_type: "Input",
         component_icon_light: "/images/automation/userInput.svg",
         component_icon_dark: "/images/automation/userInput.svg",
@@ -264,6 +268,7 @@ export const nodes: NodeGroup[] = [
     group_icon_dark: "/images/automation/dataSource.svg",
     components: [
       {
+        component_id: "data_source_action",
         component_type: "Google Drive",
         component_icon_light: "/images/automation/googleDrive.svg",
         component_icon_dark: "/images/automation/googleDrive.svg",
@@ -313,6 +318,7 @@ export const nodes: NodeGroup[] = [
     group_icon_dark: "/images/automation/notification.svg",
     components: [
       {
+        component_id: "notification_action",
         component_type: "Email Loader",
         component_icon_light: "/images/automation/emailLoader.svg",
         component_icon_dark: "/images/automation/emailLoader.svg",
@@ -360,6 +366,7 @@ export const nodes: NodeGroup[] = [
     component_family: "Action Nodes",
     components: [
       {
+        component_id: "loop_action",
         component_type: "Loop",
         component_icon_light: "/images/automation/loop.svg",
         component_icon_dark: "/images/automation/loop.svg",
@@ -407,6 +414,7 @@ export const nodes: NodeGroup[] = [
     component_family: "Action Nodes",
     components: [
       {
+        component_id: "knowledge_base_action",
         component_type: "Knowledge Base",
         component_icon_light: "/images/automation/knowledgeBase.svg",
         component_icon_dark: "/images/automation/knowledgeBase.svg",
@@ -454,6 +462,7 @@ export const nodes: NodeGroup[] = [
     component_family: "Action Nodes",
     components: [
       {
+        component_id: "prompt_generator_action",
         component_type: "Prompt Generator",
         component_icon_light: "/images/automation/promptGenerator.svg",
         component_icon_dark: "/images/automation/promptGenerator.svg",
@@ -503,6 +512,7 @@ export const nodes: NodeGroup[] = [
     group_icon_dark: "/images/automation/router.svg",
     components: [
       {
+        component_id: "ai_router_action",
         component_type: "AI Router",
         component_icon_light: "/images/automation/aiRouter.svg",
         component_icon_dark: "/images/automation/aiRouter.svg",
@@ -544,6 +554,7 @@ export const nodes: NodeGroup[] = [
         ],
       },
       {
+        component_id: "conditional_router_action",
         component_type: "Conditional Router",
         component_icon_light: "/images/automation/conditionalRouter.svg",
         component_icon_dark: "/images/automation/conditionalRouter.svg",

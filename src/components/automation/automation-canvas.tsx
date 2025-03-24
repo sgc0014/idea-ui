@@ -144,17 +144,7 @@ function AutomationCanvas() {
             id: newHandlerId,
             type: "action",
             position: { x: lastNodeX + 300, y: lastNodeY },
-            data: {
-              component_id: "action-handler-node-1",
-              component_type: "Action",
-              component_family: NODE_FAMILIES.ACTION,
-              component_name: {
-                default_value: "Add Action",
-              },
-              isHandler: true,
-              inputs: [],
-              outputs: [],
-            },
+            data: INITIAL_ACTION_NODE_DATA,
           },
         ]);
 
@@ -194,59 +184,117 @@ function AutomationCanvas() {
         event.dataTransfer.getData("application/reactflow")
       );
 
-      const dropTarget = document
-        .elementsFromPoint(event.clientX, event.clientY)
-        .find((el) => el.classList.contains("trigger-node"));
+      // Get position where node is dropped
+      const position = reactFlowInstance.screenToFlowPosition({
+        x: event.clientX,
+        y: event.clientY,
+      });
 
-      // Check compatibility for drag and drop
-      if (dropTarget && nodeData.component_family === NODE_FAMILIES.ACTION) {
-        console.log("Cannot drop action node onto trigger node");
-        return;
-      }
-
-      if (!dropTarget && nodeData.component_family === NODE_FAMILIES.TRIGGER) {
-        console.log("Trigger nodes can only be dropped onto the trigger node");
-        return;
-      }
-
-      if (dropTarget) {
-        setNodes((nds) =>
-          nds.map((node) => {
-            if (node.id === "trigger-node") {
-              return {
-                ...node,
-                data: {
-                  ...nodeData,
-                  icon: nodeData.icon,
-                  label: nodeData.component_name.default_value,
-                  isReplaced: true,
-                },
-              };
-            }
-            return node;
-          })
+      // Find if node was dropped on a handler node
+      const dropTargetElement = document.elementsFromPoint(
+        event.clientX,
+        event.clientY
+      );
+      const handlerNode = nodes.find((node) => {
+        const nodeElement = dropTargetElement.find(
+          (el) => el.getAttribute("data-id") === node.id
         );
-      } else {
-        const position = reactFlowInstance.screenToFlowPosition({
-          x: event.clientX,
-          y: event.clientY,
-        });
+        return nodeElement && node.data.isHandler;
+      });
 
-        const newNode: Node = {
-          id: `${nodeData.component_type}-${Math.random()}`,
-          type: nodeData.node_type,
-          position,
-          data: {
-            ...nodeData,
-            icon: nodeData.icon,
-            label: nodeData.component_name.default_value,
+      if (handlerNode) {
+        // Dropping on a handler node
+        if (nodeData.component_family !== handlerNode.data.component_family) {
+          console.log("Can only add nodes of the same family");
+          return;
+        }
+
+        if (nodeData.component_family === NODE_FAMILIES.TRIGGER) {
+          // Replace trigger handler content
+          setNodes((nds) =>
+            nds.map((node) => {
+              if (node.id === handlerNode.id) {
+                return {
+                  ...node,
+                  data: {
+                    ...nodeData,
+                    isHandler: false,
+                    isReplaced: true,
+                  },
+                };
+              }
+              return node;
+            })
+          );
+        } else {
+          // Action node scenario - replace handler and create new handler
+          const newHandlerId = `action-handler-${Math.random()}`;
+          const incomingEdge = edges.find((e) => e.target === handlerNode.id);
+
+          setNodes((nds) => [
+            ...nds.filter((n) => n.id !== handlerNode.id),
+            {
+              id: handlerNode.id,
+              type: "action",
+              position: handlerNode.position,
+              data: {
+                ...nodeData,
+                isHandler: false,
+                isReplaced: true,
+              },
+            },
+            {
+              id: newHandlerId,
+              type: "action",
+              position: {
+                x: handlerNode.position.x + 300,
+                y: handlerNode.position.y,
+              },
+              data: INITIAL_ACTION_NODE_DATA,
+            },
+          ]);
+
+          // Update edges - connect from previous node to new node, and from new node to handler
+          if (incomingEdge?.source) {
+            setEdges((eds) => [
+              ...eds.filter((e) => e.target !== handlerNode.id),
+              createEdgeData(incomingEdge.source, handlerNode.id), // Connect previous node to new node
+              createEdgeData(handlerNode.id, newHandlerId), // Connect new node to handler
+            ]);
+          }
+        }
+      } else if (nodeData.component_family === NODE_FAMILIES.ACTION) {
+        // Dropping action node in canvas
+        const newNodeId = `${nodeData.component_type}-${Math.random()}`;
+        const newHandlerId = `action-handler-${Math.random()}`;
+
+        setNodes((nds) => [
+          ...nds,
+          {
+            id: newNodeId,
+            type: "action",
+            position,
+            data: {
+              ...nodeData,
+              isHandler: false,
+              isReplaced: true,
+            },
           },
-        };
+          {
+            id: newHandlerId,
+            type: "action",
+            position: {
+              x: position.x + 300,
+              y: position.y,
+            },
+            data: INITIAL_ACTION_NODE_DATA,
+          },
+        ]);
 
-        setNodes((nds) => [...nds, newNode]);
+        setEdges((eds) => [...eds, createEdgeData(newNodeId, newHandlerId)]);
       }
     },
-    [reactFlowInstance]
+    [nodes, edges, reactFlowInstance]
   );
 
   const onPaneClick = useCallback(() => {

@@ -1,4 +1,4 @@
-import { BaseEdge, EdgeProps, getStraightPath } from "@xyflow/react";
+import { BaseEdge, EdgeProps, getBezierPath } from "@xyflow/react";
 
 const EDGE_COLOR = "hsl(215 20.2% 65.1%)"; // Tailwind gray-400
 
@@ -7,14 +7,18 @@ export function PlusEdge({
   sourceY,
   targetX,
   targetY,
+  sourcePosition,
+  targetPosition,
   style = {},
   ...props
 }: EdgeProps) {
-  const [edgePath] = getStraightPath({
+  const [edgePath] = getBezierPath({
     sourceX,
     sourceY,
+    sourcePosition,
     targetX,
     targetY,
+    targetPosition,
   });
 
   return (

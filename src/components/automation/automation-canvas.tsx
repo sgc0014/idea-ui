@@ -19,6 +19,11 @@ import { TriggerNode } from "./nodes/trigger-node";
 import { ActionNode } from "./nodes/action-node";
 import { useAutomation } from "@/contexts/automation-context";
 import { NODE_FAMILIES, NODE_IDS, NODE_STATES } from "@/utilities/constants";
+import {
+  INITIAL_TRIGGER_NODE_DATA,
+  INITIAL_ACTION_NODE_DATA,
+  createEdgeData,
+} from "@/hooks/data-fetching/use-automation";
 
 const nodeTypes = {
   trigger: TriggerNode,
@@ -34,51 +39,19 @@ const initialNodes: Node[] = [
     id: "trigger-handler-node-1",
     type: "trigger",
     position: { x: 100, y: 100 },
-    data: {
-      component_id: "initial_trigger",
-      component_type: "Trigger",
-      component_family: NODE_FAMILIES.TRIGGER,
-      component_name: {
-        default_value: "Add Trigger",
-      },
-      isHandler: true,
-      inputs: [],
-      outputs: [
-        {
-          id: "trigger",
-          label: "Trigger",
-          data_type: "Trigger",
-          tooltip: "Trigger output",
-          is_required: true,
-        },
-      ],
-    },
+    data: INITIAL_TRIGGER_NODE_DATA,
   },
   {
     id: "action-handler-node-1",
     type: "action",
     position: { x: 400, y: 125 },
-    data: {
-      component_id: "initial_action",
-      component_type: "Action",
-      component_family: NODE_FAMILIES.ACTION,
-      component_name: {
-        default_value: "Add Action",
-      },
-      isHandler: true,
-      inputs: [],
-      outputs: [],
-    },
+    data: INITIAL_ACTION_NODE_DATA,
   },
 ];
 
 const initialEdges: Edge[] = [
   {
-    id: "trigger-to-action",
-    source: "trigger-handler-node-1",
-    target: "action-handler-node-1",
-    type: "plus",
-    animated: false,
+    ...createEdgeData("trigger-handler-node-1", "action-handler-node-1"),
     style: { strokeWidth: 2 },
   },
 ];

@@ -1,3 +1,4 @@
+import { NODE_FAMILIES } from "@/utilities/constants";
 import SmallAgentSvg from "../../../public/images/smallAgentSvg";
 import { ComponentType } from "react";
 
@@ -598,3 +599,43 @@ export const nodes: NodeGroup[] = [
     ],
   },
 ];
+
+export const INITIAL_TRIGGER_NODE_DATA = {
+  component_id: "initial_trigger",
+  component_type: "Trigger",
+  component_family: NODE_FAMILIES.TRIGGER,
+  component_name: {
+    default_value: "Add Trigger",
+  },
+  isHandler: true,
+  inputs: [],
+  outputs: [
+    {
+      id: "trigger",
+      label: "Trigger",
+      data_type: "Trigger",
+      tooltip: "Trigger output",
+      is_required: true,
+    },
+  ],
+} as const;
+
+export const INITIAL_ACTION_NODE_DATA = {
+  component_id: "action-handler-node-1",
+  component_type: "Action",
+  component_family: NODE_FAMILIES.ACTION,
+  component_name: {
+    default_value: "Add Action",
+  },
+  isHandler: true,
+  inputs: [],
+  outputs: [],
+} as const;
+
+export const createEdgeData = (sourceId: string, targetId: string) => ({
+  id: `e-${Math.random()}`,
+  source: sourceId,
+  target: targetId,
+  type: "plus",
+  animated: false,
+});

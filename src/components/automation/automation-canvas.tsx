@@ -297,6 +297,37 @@ function AutomationCanvas() {
     setActiveNodeType(null);
   }, [setActiveNodeId, setActiveNodeType]);
 
+  const onConnect = useCallback(
+    (params: any) => {
+      const sourceNode = nodes.find((n) => n.id === params.source);
+      const targetNode = nodes.find((n) => n.id === params.target);
+
+      if (
+        sourceNode?.data.isHandler ||
+        targetNode?.data.isHandler ||
+        sourceNode?.data.component_family !== NODE_FAMILIES.ACTION ||
+        targetNode?.data.component_family !== NODE_FAMILIES.ACTION
+      ) {
+        return;
+      }
+
+      const sourceHandlerEdge = edges.find(
+        (e) =>
+          e.source === params.source &&
+          nodes.find((n) => n.id === e.target)?.data.isHandler
+      );
+      const sourceHandlerId = sourceHandlerEdge?.target;
+
+      setNodes((nds) => nds.filter((n) => n.id !== sourceHandlerId));
+
+      setEdges((eds) => [
+        ...eds.filter((e) => e.target !== sourceHandlerId),
+        createEdgeData(params.source, params.target),
+      ]);
+    },
+    [nodes, edges]
+  );
+
   return (
     <div className="w-full h-full" onDragOver={onDragOver} onDrop={onDrop}>
       <ReactFlow
@@ -307,6 +338,8 @@ function AutomationCanvas() {
         onNodesChange={onNodesChange}
         onEdgesChange={onEdgesChange}
         onPaneClick={onPaneClick}
+        onConnect={onConnect}
+        connectOnClick={false}
         defaultViewport={{ x: 280, y: 130, zoom: 0.9 }}
         defaultEdgeOptions={{
           type: "plus",

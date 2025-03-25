@@ -108,10 +108,10 @@ function NodeMenuItem({
   className?: string;
 }) {
   const { theme } = useTheme();
-  const { activeNodeType } = useAutomation();
+  const { activeNodeFamily } = useAutomation();
 
   const handleNodeClick = (nodeData: Component) => {
-    if (activeNodeType) {
+    if (activeNodeFamily) {
       const event = new CustomEvent("addNode", {
         detail: {
           ...nodeData,
@@ -210,11 +210,11 @@ function SidebarComponent({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const { state, isMobile } = useSidebar();
   const isCollapsed = !isMobile && state === "collapsed";
   const [searchValue, setSearchValue] = useState("");
-  const { activeNodeType, setActiveNodeType } = useAutomation();
+  const { activeNodeFamily, setActiveNodeFamily } = useAutomation();
 
   React.useEffect(() => {
     if (!isMobile && state === "collapsed") {
-      setActiveNodeType(null);
+      setActiveNodeFamily(null);
     }
   }, [state]);
 
@@ -230,12 +230,12 @@ function SidebarComponent({ ...props }: React.ComponentProps<typeof Sidebar>) {
           .includes(searchValue.toLowerCase())
     );
 
-    if (!activeNodeType) return matchesSearch;
+    if (!activeNodeFamily) return matchesSearch;
     return (
       matchesSearch &&
       group.component_family
         .toLowerCase()
-        .includes(activeNodeType.toLowerCase())
+        .includes(activeNodeFamily.toLowerCase())
     );
   });
 
@@ -295,14 +295,14 @@ function SidebarComponent({ ...props }: React.ComponentProps<typeof Sidebar>) {
 
             {triggerNodes.length > 0 || actionNodes.length > 0 ? (
               <>
-                {(!activeNodeType || activeNodeType === "trigger") &&
+                {(!activeNodeFamily || activeNodeFamily === "trigger") &&
                   triggerNodes.length > 0 && (
                     <NodeFamilySection
                       nodes={triggerNodes}
                       family="Trigger Nodes"
                     />
                   )}
-                {(!activeNodeType || activeNodeType === "action") &&
+                {(!activeNodeFamily || activeNodeFamily === "action") &&
                   actionNodes.length > 0 && (
                     <NodeFamilySection
                       nodes={actionNodes}

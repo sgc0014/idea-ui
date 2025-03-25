@@ -10,7 +10,8 @@ import { NodeToolbar } from "./node-toolbar/node-toolbar";
 export function ActionNode({ id, data }: { id: string; data: any }) {
   const { theme } = useTheme();
   const { setOpen } = useSidebar();
-  const { setActiveNodeType, activeNodeId, setActiveNodeId } = useAutomation();
+  const { setActiveNodeFamily, activeNodeId, setActiveNodeId } =
+    useAutomation();
 
   const isHandler = data.isHandler;
 
@@ -53,7 +54,7 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
           onClick={(e) => {
             e.stopPropagation();
             setOpen(true);
-            setActiveNodeType("action");
+            setActiveNodeFamily("action");
             setActiveNodeId(id);
           }}
         >
@@ -104,7 +105,7 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
         onClick={(e) => {
           e.stopPropagation();
           setOpen(true);
-          setActiveNodeType("action");
+          setActiveNodeFamily("action");
           setActiveNodeId(id);
         }}
       >

@@ -64,7 +64,7 @@ function AutomationCanvas() {
   const [edges, setEdges] = useState(initialEdges);
   const {
     setActiveNodeId,
-    setActiveNodeType,
+    setActiveNodeFamily,
     activeNodeId,
     intermediateEdgeInfo,
     setIntermediateEdgeInfo,
@@ -345,8 +345,8 @@ function AutomationCanvas() {
 
   const onPaneClick = useCallback(() => {
     setActiveNodeId(null);
-    setActiveNodeType(null);
-  }, [setActiveNodeId, setActiveNodeType]);
+    setActiveNodeFamily(null);
+  }, [setActiveNodeId, setActiveNodeFamily]);
 
   const onConnect = useCallback(
     (params: any) => {

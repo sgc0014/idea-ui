@@ -28,7 +28,7 @@ export function PlusEdge({
 }: EdgeProps) {
   const [isHovered, setIsHovered] = useState(false);
   const { setEdges, getEdges, getNodes, setNodes } = useReactFlow();
-  const { setActiveNodeType, setIntermediateEdgeInfo } = useAutomation();
+  const { setActiveNodeFamily, setIntermediateEdgeInfo } = useAutomation();
   const { setOpen } = useSidebar();
   const edges = getEdges();
   const nodes = getNodes();
@@ -67,7 +67,7 @@ export function PlusEdge({
       targetId: currentEdge.target,
     });
 
-    setActiveNodeType("action");
+    setActiveNodeFamily("action");
     setOpen(true);
   };
 

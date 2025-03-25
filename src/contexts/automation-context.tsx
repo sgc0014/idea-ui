@@ -5,8 +5,8 @@ interface AutomationContextType {
   setSelectedTab: (tab: string) => void;
   isSidebarOpen: boolean;
   setIsSidebarOpen: (open: boolean) => void;
-  activeNodeType: string | null;
-  setActiveNodeType: (nodeType: string | null) => void;
+  activeNodeFamily: string | null;
+  setActiveNodeFamily: (nodeType: string | null) => void;
   activeNodeId: string | null;
   setActiveNodeId: (id: string | null) => void;
   intermediateEdgeInfo: {
@@ -26,7 +26,7 @@ const AutomationContext = createContext<AutomationContextType | undefined>(
 export function AutomationProvider({ children }: { children: ReactNode }) {
   const [selectedTab, setSelectedTab] = useState<string>("canvas");
   const [isSidebarOpen, setIsSidebarOpen] = useState<boolean>(false);
-  const [activeNodeType, setActiveNodeType] = useState<string | null>(null);
+  const [activeNodeFamily, setActiveNodeFamily] = useState<string | null>(null);
   const [activeNodeId, setActiveNodeId] = useState<string | null>(null);
   const [intermediateEdgeInfo, setIntermediateEdgeInfo] = useState<{
     edgeId: string;
@@ -41,8 +41,8 @@ export function AutomationProvider({ children }: { children: ReactNode }) {
         setSelectedTab,
         isSidebarOpen,
         setIsSidebarOpen,
-        activeNodeType,
-        setActiveNodeType,
+        activeNodeFamily,
+        setActiveNodeFamily,
         activeNodeId,
         setActiveNodeId,
         intermediateEdgeInfo,

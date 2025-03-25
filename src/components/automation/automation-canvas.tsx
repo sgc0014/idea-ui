@@ -24,6 +24,7 @@ import {
   INITIAL_ACTION_NODE_DATA,
   createEdgeData,
 } from "@/hooks/data-fetching/use-automation";
+import { ConfigurationPanel } from "./configuration-panel/configuration-panel";
 
 const EDGE_COLOR = "hsl(215 20.2% 65.1%)"; // Tailwind gray-400
 
@@ -68,6 +69,10 @@ function AutomationCanvas() {
     activeNodeId,
     intermediateEdgeInfo,
     setIntermediateEdgeInfo,
+    isConfigPanelOpen,
+    setIsConfigPanelOpen,
+    selectedNode,
+    setSelectedNode,
   } = useAutomation();
   const [activeNode, setActiveNode] = useState<any | null>(null);
 
@@ -133,6 +138,10 @@ function AutomationCanvas() {
           // Clear stored edge info
           setIntermediateEdgeInfo(null);
           setActiveNodeId(null);
+
+          // After node is added, open config panel
+          setSelectedNode(nodeData);
+          setIsConfigPanelOpen(true);
           return;
         }
       }
@@ -206,6 +215,10 @@ function AutomationCanvas() {
         ]);
         setActiveNodeId(null);
       }
+
+      // After node is added, open config panel
+      setSelectedNode(nodeData);
+      setIsConfigPanelOpen(true);
     },
     [
       activeNode,
@@ -215,6 +228,8 @@ function AutomationCanvas() {
       setNodes,
       setEdges,
       setActiveNodeId,
+      setSelectedNode,
+      setIsConfigPanelOpen,
     ]
   );
 
@@ -391,28 +406,45 @@ function AutomationCanvas() {
   );
 
   return (
-    <div className="w-full h-full" onDragOver={onDragOver} onDrop={onDrop}>
-      <ReactFlow
-        nodes={nodes}
-        edges={edges}
-        nodeTypes={nodeTypes}
-        edgeTypes={edgeTypes}
-        onNodesChange={onNodesChange}
-        onEdgesChange={onEdgesChange}
-        onPaneClick={onPaneClick}
-        onConnect={onConnect}
-        connectOnClick={false}
-        defaultViewport={{ x: 280, y: 130, zoom: 0.9 }}
-        defaultEdgeOptions={{
-          type: "plus",
-          animated: false,
-          style: { strokeWidth: 6, stroke: EDGE_COLOR },
+    <>
+      <div className="w-full h-full" onDragOver={onDragOver} onDrop={onDrop}>
+        <ReactFlow
+          nodes={nodes}
+          edges={edges}
+          nodeTypes={nodeTypes}
+          edgeTypes={edgeTypes}
+          onNodesChange={onNodesChange}
+          onEdgesChange={onEdgesChange}
+          onPaneClick={onPaneClick}
+          onConnect={onConnect}
+          connectOnClick={false}
+          defaultViewport={{ x: 280, y: 130, zoom: 0.9 }}
+          defaultEdgeOptions={{
+            type: "plus",
+            animated: false,
+            style: { strokeWidth: 6, stroke: EDGE_COLOR },
+          }}
+        >
+          <Background />
+          <Controls />
+        </ReactFlow>
+      </div>
+
+      <ConfigurationPanel
+        isOpen={isConfigPanelOpen}
+        onClose={() => {
+          setIsConfigPanelOpen(false);
+          setSelectedNode(null);
         }}
       >
-        <Background />
-        <Controls />
-      </ReactFlow>
-    </div>
+        {selectedNode && (
+          <div>
+            {/* We'll implement the configuration form here */}
+            <pre>{JSON.stringify(selectedNode, null, 2)}</pre>
+          </div>
+        )}
+      </ConfigurationPanel>
+    </>
   );
 }
 

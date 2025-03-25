@@ -17,6 +17,10 @@ interface AutomationContextType {
   setIntermediateEdgeInfo: (
     info: { edgeId: string; sourceId: string; targetId: string } | null
   ) => void;
+  isConfigPanelOpen: boolean;
+  setIsConfigPanelOpen: (open: boolean) => void;
+  selectedNode: any | null;
+  setSelectedNode: (node: any | null) => void;
 }
 
 const AutomationContext = createContext<AutomationContextType | undefined>(
@@ -33,6 +37,8 @@ export function AutomationProvider({ children }: { children: ReactNode }) {
     sourceId: string;
     targetId: string;
   } | null>(null);
+  const [isConfigPanelOpen, setIsConfigPanelOpen] = useState(false);
+  const [selectedNode, setSelectedNode] = useState<any | null>(null);
 
   return (
     <AutomationContext.Provider
@@ -47,6 +53,10 @@ export function AutomationProvider({ children }: { children: ReactNode }) {
         setActiveNodeId,
         intermediateEdgeInfo,
         setIntermediateEdgeInfo,
+        isConfigPanelOpen,
+        setIsConfigPanelOpen,
+        selectedNode,
+        setSelectedNode,
       }}
     >
       {children}

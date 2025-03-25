@@ -14,7 +14,6 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
 
   const isHandler = data.isHandler;
 
-  console.log("Active Node Id", activeNodeId, id);
   const handleDelete = () => {};
 
   if (isHandler) {

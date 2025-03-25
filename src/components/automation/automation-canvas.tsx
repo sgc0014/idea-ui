@@ -72,7 +72,6 @@ function AutomationCanvas() {
   useEffect(() => {
     const node = nodes.find((n) => n.id === activeNodeId);
     setActiveNode(node);
-    console.log("Active node:", node);
   }, [activeNodeId]);
 
   const onNodesChange: OnNodesChange = useCallback(
@@ -92,8 +91,6 @@ function AutomationCanvas() {
 
   const addNode = useCallback(
     (nodeData: any) => {
-      console.log("Node data:", nodeData);
-
       // If no node is selected or selected node is not a handler, return
       if (!activeNode?.data?.isHandler) {
         console.log("Cannot add to non-handler node");
@@ -306,15 +303,18 @@ function AutomationCanvas() {
         return;
       }
 
-      const sourceHasOutgoingEdges = edges.some(
-        (e) => e.source === params.source
-      );
+      // const isTriggerWithNoActions =
+      //   sourceNode?.data.component_family === NODE_FAMILIES.TRIGGER &&
+      //   !edges.some(
+      //     (e) =>
+      //       e.source === sourceNode.id &&
+      //       !nodes.find((n) => n.id === e.target)?.data.isHandler
+      //   );
+
       const isValidConnection =
         (sourceNode?.data.component_family === NODE_FAMILIES.ACTION &&
           targetNode?.data.component_family === NODE_FAMILIES.ACTION) ||
-        (sourceNode?.data.component_family === NODE_FAMILIES.TRIGGER &&
-          targetNode?.data.component_family === NODE_FAMILIES.ACTION &&
-          !sourceHasOutgoingEdges);
+        targetNode?.data.component_family === NODE_FAMILIES.ACTION;
 
       if (!isValidConnection) {
         return;

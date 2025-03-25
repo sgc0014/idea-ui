@@ -1,8 +1,16 @@
-import { BaseEdge, EdgeProps, getBezierPath } from "@xyflow/react";
+import {
+  BaseEdge,
+  EdgeProps,
+  getBezierPath,
+  useReactFlow,
+} from "@xyflow/react";
+import { useState } from "react";
+import { EdgeToolbar } from "./edge-toolbar";
 
 const EDGE_COLOR = "hsl(215 20.2% 65.1%)"; // Tailwind gray-400
 
 export function PlusEdge({
+  id,
   sourceX,
   sourceY,
   targetX,
@@ -12,7 +20,10 @@ export function PlusEdge({
   style = {},
   ...props
 }: EdgeProps) {
-  const [edgePath] = getBezierPath({
+  const [isHovered, setIsHovered] = useState(false);
+  const { setEdges } = useReactFlow();
+
+  const [edgePath, labelX, labelY] = getBezierPath({
     sourceX,
     sourceY,
     sourcePosition,
@@ -21,16 +32,36 @@ export function PlusEdge({
     targetPosition,
   });
 
+  const handleDelete = () => {
+    setEdges((edges) => edges.filter((e) => e.id !== id));
+  };
+
+  const handleAddNode = () => {};
+
   return (
-    <BaseEdge
-      path={edgePath}
-      {...props}
-      style={{
-        ...style,
-        strokeWidth: 2, // Default width
-        stroke: EDGE_COLOR, // Default color
-        ...props.style, // Allow overrides from props
-      }}
-    />
+    <g
+      className="group"
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
+    >
+      <BaseEdge
+        path={edgePath}
+        {...props}
+        className="group"
+        style={{
+          ...style,
+          strokeWidth: 2,
+          stroke: EDGE_COLOR,
+          pointerEvents: "all",
+        }}
+      />
+      <EdgeToolbar
+        isVisible={isHovered}
+        labelX={labelX}
+        labelY={labelY}
+        onDelete={handleDelete}
+        onAdd={handleAddNode}
+      />
+    </g>
   );
 }

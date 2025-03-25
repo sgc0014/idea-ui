@@ -1,0 +1,124 @@
+import { useEffect } from "react";
+import { X } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+
+type Position = "left" | "right" | "top" | "bottom";
+
+interface SidePanelProps {
+  isOpen: boolean;
+  onClose: () => void;
+  position?: Position;
+  width?: string;
+  height?: string;
+  showBackdrop?: boolean;
+  title?: string;
+  headerContent?: React.ReactNode;
+  className?: string;
+  children?: React.ReactNode;
+}
+
+export function SidePanel({
+  isOpen,
+  onClose,
+  position = "right",
+  width = "400px",
+  height = "100vh",
+  showBackdrop = true,
+  title,
+  headerContent,
+  className,
+  children,
+}: SidePanelProps) {
+  // Prevent body scroll when panel is open
+  useEffect(() => {
+    if (isOpen) {
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "unset";
+    }
+    return () => {
+      document.body.style.overflow = "unset";
+    };
+  }, [isOpen]);
+
+  const getTransformStyle = (pos: Position) => {
+    switch (pos) {
+      case "left":
+        return isOpen ? "translate-x-0" : "-translate-x-full";
+      case "right":
+        return isOpen ? "translate-x-0" : "translate-x-full";
+      case "top":
+        return isOpen ? "translate-y-0" : "-translate-y-full";
+      case "bottom":
+        return isOpen ? "translate-y-0" : "translate-y-full";
+    }
+  };
+
+  const getPositionStyles = (pos: Position) => {
+    switch (pos) {
+      case "left":
+        return "left-0 top-0";
+      case "right":
+        return "right-0 top-0";
+      case "top":
+        return "top-0 left-0";
+      case "bottom":
+        return "bottom-0 left-0";
+    }
+  };
+
+  return (
+    <>
+      {/* Backdrop */}
+      {showBackdrop && (
+        <div
+          className={cn(
+            "fixed inset-0 bg-black/20 z-40 transition-opacity duration-300",
+            isOpen ? "opacity-100" : "opacity-0 pointer-events-none"
+          )}
+          onClick={onClose}
+        />
+      )}
+
+      {/* Panel */}
+      <div
+        style={{
+          width: position === "top" || position === "bottom" ? "100%" : width,
+          height: position === "left" || position === "right" ? "100%" : height,
+        }}
+        className={cn(
+          "fixed bg-background-first z-50",
+          "transform transition-transform duration-300 ease-in-out",
+          "border shadow-lg",
+          position === "right" && "border-l",
+          position === "left" && "border-r",
+          position === "top" && "border-b",
+          position === "bottom" && "border-t",
+          getPositionStyles(position),
+          getTransformStyle(position),
+          className
+        )}
+      >
+        {/* Header */}
+        {(title || headerContent) && (
+          <div className="flex items-center justify-between p-4 border-b border-border">
+            {title && <h2 className="text-lg font-semibold">{title}</h2>}
+            {headerContent}
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={onClose}
+              className="hover:bg-background-hover"
+            >
+              <X className="h-4 w-4" />
+            </Button>
+          </div>
+        )}
+
+        {/* Content */}
+        <div className="h-[calc(100%-65px)] overflow-y-auto">{children}</div>
+      </div>
+    </>
+  );
+}

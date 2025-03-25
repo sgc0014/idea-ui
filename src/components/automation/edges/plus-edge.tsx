@@ -13,7 +13,6 @@ import {
 } from "@/hooks/data-fetching/use-automation";
 import { useAutomation } from "@/contexts/automation-context";
 import { useSidebar } from "@/components/ui/sidebar";
-const EDGE_COLOR = "hsl(var(--gray-400))";
 
 export function PlusEdge({
   id,
@@ -27,7 +26,7 @@ export function PlusEdge({
   ...props
 }: EdgeProps) {
   const [isHovered, setIsHovered] = useState(false);
-  const { setEdges, getEdges, getNodes, setNodes } = useReactFlow();
+  const { setEdges, getEdges, getNodes } = useReactFlow();
   const { setActiveNodeFamily, setIntermediateEdgeInfo } = useAutomation();
   const { setOpen } = useSidebar();
   const edges = getEdges();
@@ -36,7 +35,6 @@ export function PlusEdge({
   //checking whether the edge's target node is an action node
   const currentEdge = edges.find((node) => node.id === id);
   const targetNode = nodes.find((node) => node.id === currentEdge?.target);
-  console.log("Current Edge", currentEdge);
 
   const isDeletableEdge =
     targetNode?.data?.component_family == NODE_FAMILIES.ACTION &&
@@ -84,7 +82,9 @@ export function PlusEdge({
         style={{
           ...style,
           strokeWidth: 2,
-          stroke: EDGE_COLOR,
+          stroke: `${
+            isHovered ? "hsl(var(--primary))" : "hsl(var(--gray-400))"
+          }`,
           pointerEvents: "all",
         }}
       />

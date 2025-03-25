@@ -7,7 +7,13 @@ import {
 import { useState } from "react";
 import { EdgeToolbar } from "./edge-toolbar";
 import { NODE_FAMILIES } from "@/utilities/constants";
-const EDGE_COLOR = "hsl(215 20.2% 65.1%)"; // Tailwind gray-400
+import {
+  createEdgeData,
+  INITIAL_ACTION_NODE_DATA,
+} from "@/hooks/data-fetching/use-automation";
+import { useAutomation } from "@/contexts/automation-context";
+import { useSidebar } from "@/components/ui/sidebar";
+const EDGE_COLOR = "hsl(var(--gray-400))";
 
 export function PlusEdge({
   id,
@@ -21,7 +27,9 @@ export function PlusEdge({
   ...props
 }: EdgeProps) {
   const [isHovered, setIsHovered] = useState(false);
-  const { setEdges, getEdges, getNodes } = useReactFlow();
+  const { setEdges, getEdges, getNodes, setNodes } = useReactFlow();
+  const { setActiveNodeType, setIntermediateEdgeInfo } = useAutomation();
+  const { setOpen } = useSidebar();
   const edges = getEdges();
   const nodes = getNodes();
 
@@ -49,7 +57,19 @@ export function PlusEdge({
     setEdges((edges) => edges.filter((e) => e.id !== id));
   };
 
-  const handleAddNode = () => {};
+  const handleAddIntermediateNode = () => {
+    const currentEdge = edges.find((edge) => edge.id === id);
+    if (!currentEdge) return;
+
+    setIntermediateEdgeInfo({
+      edgeId: id,
+      sourceId: currentEdge.source,
+      targetId: currentEdge.target,
+    });
+
+    setActiveNodeType("action");
+    setOpen(true);
+  };
 
   return (
     <g
@@ -73,7 +93,7 @@ export function PlusEdge({
         labelX={labelX}
         labelY={labelY}
         onDelete={handleDelete}
-        onAdd={handleAddNode}
+        onAdd={handleAddIntermediateNode}
       />
     </g>
   );

@@ -1,4 +1,4 @@
-import { createContext, useContext, ReactNode, useState } from 'react';
+import { createContext, useContext, ReactNode, useState } from "react";
 
 interface AutomationContextType {
   selectedTab: string;
@@ -9,27 +9,46 @@ interface AutomationContextType {
   setActiveNodeType: (nodeType: string | null) => void;
   activeNodeId: string | null;
   setActiveNodeId: (id: string | null) => void;
+  intermediateEdgeInfo: {
+    edgeId: string;
+    sourceId: string;
+    targetId: string;
+  } | null;
+  setIntermediateEdgeInfo: (
+    info: { edgeId: string; sourceId: string; targetId: string } | null
+  ) => void;
 }
 
-const AutomationContext = createContext<AutomationContextType | undefined>(undefined);
+const AutomationContext = createContext<AutomationContextType | undefined>(
+  undefined
+);
 
 export function AutomationProvider({ children }: { children: ReactNode }) {
-  const [selectedTab, setSelectedTab] = useState<string>('canvas');
+  const [selectedTab, setSelectedTab] = useState<string>("canvas");
   const [isSidebarOpen, setIsSidebarOpen] = useState<boolean>(false);
   const [activeNodeType, setActiveNodeType] = useState<string | null>(null);
   const [activeNodeId, setActiveNodeId] = useState<string | null>(null);
+  const [intermediateEdgeInfo, setIntermediateEdgeInfo] = useState<{
+    edgeId: string;
+    sourceId: string;
+    targetId: string;
+  } | null>(null);
 
   return (
-    <AutomationContext.Provider value={{ 
-      selectedTab, 
-      setSelectedTab,
-      isSidebarOpen,
-      setIsSidebarOpen,
-      activeNodeType,
-      setActiveNodeType,
-      activeNodeId,
-      setActiveNodeId
-    }}>
+    <AutomationContext.Provider
+      value={{
+        selectedTab,
+        setSelectedTab,
+        isSidebarOpen,
+        setIsSidebarOpen,
+        activeNodeType,
+        setActiveNodeType,
+        activeNodeId,
+        setActiveNodeId,
+        intermediateEdgeInfo,
+        setIntermediateEdgeInfo,
+      }}
+    >
       {children}
     </AutomationContext.Provider>
   );
@@ -38,7 +57,7 @@ export function AutomationProvider({ children }: { children: ReactNode }) {
 export function useAutomation() {
   const context = useContext(AutomationContext);
   if (context === undefined) {
-    throw new Error('useAutomation must be used within an AutomationProvider');
+    throw new Error("useAutomation must be used within an AutomationProvider");
   }
   return context;
-} 
+}

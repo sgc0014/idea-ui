@@ -62,7 +62,13 @@ function AutomationCanvas() {
   const reactFlowInstance = useReactFlow();
   const [nodes, setNodes] = useState(initialNodes);
   const [edges, setEdges] = useState(initialEdges);
-  const { setActiveNodeId, setActiveNodeType, activeNodeId } = useAutomation();
+  const {
+    setActiveNodeId,
+    setActiveNodeType,
+    activeNodeId,
+    intermediateEdgeInfo,
+    setIntermediateEdgeInfo,
+  } = useAutomation();
   const [activeNode, setActiveNode] = useState<any | null>(null);
 
   useEffect(() => {
@@ -91,7 +97,47 @@ function AutomationCanvas() {
 
   const addNode = useCallback(
     (nodeData: any) => {
-      // If no node is selected or selected node is not a handler, return
+      // Check if this is an intermediate node addition
+      if (intermediateEdgeInfo) {
+        const { edgeId, sourceId, targetId } = intermediateEdgeInfo;
+
+        const sourceNode = nodes.find((n) => n.id === sourceId);
+        const targetNode = nodes.find((n) => n.id === targetId);
+
+        if (sourceNode && targetNode) {
+          const midX = (sourceNode.position.x + targetNode.position.x) / 2;
+          const midY = (sourceNode.position.y + targetNode.position.y) / 2;
+
+          const newNodeId = `${nodeData.component_type}-${Math.random()}`;
+
+          setNodes((nodes) => [
+            ...nodes,
+            {
+              id: newNodeId,
+              type: "action",
+              position: { x: midX, y: midY },
+              data: {
+                ...nodeData,
+                isHandler: false,
+                isReplaced: true,
+              },
+            },
+          ]);
+
+          setEdges((edges) => [
+            ...edges.filter((e) => e.id !== edgeId),
+            createEdgeData(sourceId, newNodeId),
+            createEdgeData(newNodeId, targetId),
+          ]);
+
+          // Clear stored edge info
+          setIntermediateEdgeInfo(null);
+          setActiveNodeId(null);
+          return;
+        }
+      }
+
+      // Existing addNode logic for other cases...
       if (!activeNode?.data?.isHandler) {
         console.log("Cannot add to non-handler node");
         return;
@@ -161,7 +207,15 @@ function AutomationCanvas() {
         setActiveNodeId(null);
       }
     },
-    [activeNode]
+    [
+      activeNode,
+      nodes,
+      intermediateEdgeInfo,
+      setIntermediateEdgeInfo,
+      setNodes,
+      setEdges,
+      setActiveNodeId,
+    ]
   );
 
   useEffect(() => {

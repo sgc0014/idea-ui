@@ -252,11 +252,13 @@ function AutomationCanvas() {
         event.dataTransfer.getData("application/reactflow")
       );
 
+      // Get the drop position
       const position = reactFlowInstance.screenToFlowPosition({
         x: event.clientX,
         y: event.clientY,
       });
 
+      // Check if dropping on a handler node
       const dropTargetElement = document.elementsFromPoint(
         event.clientX,
         event.clientY
@@ -269,6 +271,7 @@ function AutomationCanvas() {
       });
 
       if (handlerNode) {
+        // Dropping on a handler node
         if (nodeData.component_family !== handlerNode.data.component_family) {
           console.log("Can only add nodes of the same family");
           return;
@@ -325,7 +328,17 @@ function AutomationCanvas() {
             ]);
           }
         }
-      } else if (nodeData.component_family === NODE_FAMILIES.ACTION) {
+        // Open config panel for node dropped on handler
+        setSelectedNode(nodeData);
+        setIsConfigPanelOpen(true);
+      } else {
+        // Dropping on canvas (not on a handler)
+        // Prevent trigger nodes from being dropped on canvas
+        if (nodeData.component_family === NODE_FAMILIES.TRIGGER) {
+          console.log("Trigger nodes can only be dropped on trigger handler");
+          return;
+        }
+
         const newNodeId = `${nodeData.component_type}-${Math.random()}`;
         const newHandlerId = `action-handler-${Math.random()}`;
 
@@ -344,18 +357,19 @@ function AutomationCanvas() {
           {
             id: newHandlerId,
             type: "action",
-            position: {
-              x: position.x + 300,
-              y: position.y,
-            },
+            position: { x: position.x + 300, y: position.y },
             data: INITIAL_ACTION_NODE_DATA,
           },
         ]);
 
         setEdges((eds) => [...eds, createEdgeData(newNodeId, newHandlerId)]);
+
+        // Open config panel for node dropped on canvas
+        setSelectedNode(nodeData);
+        setIsConfigPanelOpen(true);
       }
     },
-    [nodes, edges, reactFlowInstance]
+    [nodes, edges, reactFlowInstance, setSelectedNode, setIsConfigPanelOpen]
   );
 
   const onPaneClick = useCallback(() => {

@@ -18,8 +18,16 @@ export function ConfigurationPanel({
       position="right"
       width="400px"
       title="Configuration"
+      className="bg-white dark:bg-background-first"
     >
-      <div className="p-6">{children}</div>
+      <div className="flex flex-col gap-4">
+        <div className="px-6 py-4 border-b border-border">
+          <h3 className="text-sm font-medium text-gray-500">
+            Configure your node settings
+          </h3>
+        </div>
+        <div className="px-6 pb-4">{children}</div>
+      </div>
     </SidePanel>
   );
 }

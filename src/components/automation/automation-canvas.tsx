@@ -450,14 +450,7 @@ function AutomationCanvas() {
           setIsConfigPanelOpen(false);
           setSelectedNode(null);
         }}
-      >
-        {selectedNode && (
-          <div>
-            {/* We'll implement the configuration form here */}
-            <pre>{JSON.stringify(selectedNode, null, 2)}</pre>
-          </div>
-        )}
-      </ConfigurationPanel>
+      />
     </>
   );
 }

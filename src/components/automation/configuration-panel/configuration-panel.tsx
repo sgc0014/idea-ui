@@ -16,9 +16,10 @@ export function ConfigurationPanel({
       isOpen={isOpen}
       onClose={onClose}
       position="right"
-      width="400px"
+      width="30vw"
+      height={"85vh"}
+      className="bg-background-first dark:bg-background-first sm:mt-16 h-80 md:h-96 lg:h-1/2"
       title="Configuration"
-      className="bg-white dark:bg-background-first"
     >
       <div className="flex flex-col gap-4">
         <div className="px-6 py-4 border-b border-border">

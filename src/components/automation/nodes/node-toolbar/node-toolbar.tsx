@@ -11,6 +11,7 @@ import {
   INITIAL_ACTION_NODE_DATA,
   createEdgeData,
 } from "@/hooks/data-fetching/use-automation";
+import { useAutomation } from "@/contexts/automation-context";
 
 interface NodeToolbarProps {
   onDelete: () => void;
@@ -23,6 +24,7 @@ export function NodeToolbar({ nodeType, onDelete, nodeId }: NodeToolbarProps) {
   const [selectedOption, setSelectedOption] = useState<string>();
   const toolbarRef = useRef<HTMLDivElement>(null);
   const { getNodes, setNodes, getEdges, setEdges } = useReactFlow();
+  const { setIsConfigPanelOpen, setSelectedNode } = useAutomation();
 
   const handleDelete = () => {
     const nodes = getNodes();
@@ -131,7 +133,10 @@ export function NodeToolbar({ nodeType, onDelete, nodeId }: NodeToolbarProps) {
   };
 
   const handleOpen = () => {
+    const node = getNodes().find((n) => n.id === nodeId);
     setSelectedOption("open");
+    setSelectedNode(node?.data);
+    setIsConfigPanelOpen(true);
   };
 
   const handleRename = () => {

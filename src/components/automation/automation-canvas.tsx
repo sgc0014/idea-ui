@@ -175,6 +175,7 @@ function AutomationCanvas() {
             return node;
           })
         );
+        setActiveNodeId(null);
       } else {
         // Action node scenario
         const lastNodeX = activeNode.position.x;

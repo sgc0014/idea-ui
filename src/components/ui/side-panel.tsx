@@ -16,6 +16,7 @@ interface SidePanelProps {
   headerContent?: React.ReactNode;
   className?: string;
   children?: React.ReactNode;
+  hideCloseButton?: boolean;
 }
 
 export function SidePanel({
@@ -29,6 +30,7 @@ export function SidePanel({
   headerContent,
   className,
   children,
+  hideCloseButton = true,
 }: SidePanelProps) {
   useEffect(() => {
     if (isOpen) {
@@ -81,7 +83,7 @@ export function SidePanel({
 
       <div
         className={cn(
-          "fixed inset-0 z-50 flex items-start justify-end",
+          "fixed inset-0 z-50 flex items-start justify-end mt-1",
           !isOpen && "pointer-events-none"
         )}
       >
@@ -104,17 +106,19 @@ export function SidePanel({
           )}
         >
           {(title || headerContent) && (
-            <div className="flex items-center justify-between p-4 border-b border-border">
+            <div className="flex items-center justify-between p-4">
               {title && <h2 className="text-lg font-semibold">{title}</h2>}
               {headerContent}
-              {/* <Button
-                variant="ghost"
-                size="icon"
-                onClick={onClose}
-                className="hover:bg-background-hover"
-              >
-                <X className="h-4 w-4" />
-              </Button> */}
+              {!hideCloseButton && (
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={onClose}
+                  className="hover:bg-background-hover"
+                >
+                  <X className="h-4 w-4" />
+                </Button>
+              )}
             </div>
           )}
 

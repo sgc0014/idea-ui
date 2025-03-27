@@ -1,8 +1,10 @@
 import { SidePanel } from "@/components/ui/side-panel";
 import { ConfigurationForm } from "./configuration-form";
 import { useAutomation } from "@/contexts/automation-context";
-import { PencilIcon } from "lucide-react";
 import { useTheme } from "next-themes";
+import { Button } from "@/components/ui/button";
+import { useState } from "react";
+import PencilSvg from "../../../../public/images/pencilSvg";
 
 interface ConfigurationPanelProps {
   isOpen: boolean;
@@ -15,10 +17,18 @@ export function ConfigurationPanel({
 }: ConfigurationPanelProps) {
   const { selectedNode } = useAutomation();
   const { theme } = useTheme();
+  const [formValues, setFormValues] = useState<Record<string, any>>({});
+  const [isValid, setIsValid] = useState(false);
 
-  const handleFormChange = (values: any) => {
-    // Handle form value changes
-    console.log("Form values changed:", values);
+  const handleFormChange = (values: any, valid: boolean) => {
+    setFormValues(values);
+    setIsValid(valid);
+  };
+
+  const handleSave = () => {
+    // Handle save logic
+    console.log("Saving values:", formValues);
+    onClose();
   };
 
   return (
@@ -26,44 +36,61 @@ export function ConfigurationPanel({
       isOpen={isOpen}
       onClose={onClose}
       position="right"
-      width="30vw"
+      width="537px"
       height="85vh"
-      className="bg-background-first dark:bg-background-first sm:mt-16 h-80 md:h-96 lg:h-1/2"
+      className="bg-background-first dark:bg-background-first sm:mt-14 h-80 md:h-96 lg:h-1/2"
       headerContent={
-        <div className="flex items-center justify-between w-full">
-          <div className="flex items-center gap-3">
-            {selectedNode?.icon && (
-              <img
-                src={
-                  theme === "dark"
-                    ? selectedNode.icon.dark
-                    : selectedNode.icon.light
-                }
-                alt=""
-                className="w-5 h-5"
-              />
-            )}
-            <h2 className="text-lg font-semibold">
-              {selectedNode?.component_name?.default_value || "Configuration"}
-            </h2>
+        <div className="flex-col items-center justify-between w-full">
+          <div className="flex items-center justify-start w-full">
+            <div className="flex items-center gap-3">
+              {selectedNode?.icon && (
+                <img
+                  src={
+                    theme === "dark"
+                      ? selectedNode.icon.dark
+                      : selectedNode.icon.light
+                  }
+                  alt=""
+                  className="w-5 h-5"
+                />
+              )}
+              <h2 className="text-md font-semibold">
+                {selectedNode?.component_name?.default_value || "Configuration"}
+              </h2>
+            </div>
+            <button className="hover:bg-background-hover p-2 rounded-md">
+              <PencilSvg className="w-4 h-4" />
+            </button>
           </div>
-          <button className="hover:bg-background-hover p-2 rounded-md">
-            <PencilIcon className="w-4 h-4" />
-          </button>
+          {selectedNode?.component_description && (
+            <p className="text-sm text-gray-500">
+              {selectedNode?.component_description}
+            </p>
+          )}
         </div>
       }
     >
-      <div className="flex flex-col gap-4">
-        <div className="px-6 py-4 border-b border-border">
-          <h3 className="text-sm font-medium text-gray-500">
-            Configure your node settings
-          </h3>
+      <div className="flex flex-col h-full">
+        <div className="flex-1 overflow-auto">
+          <div className="px-4 pb-4 pt-1">
+            <ConfigurationForm
+              nodeData={selectedNode}
+              onChange={handleFormChange}
+            />
+          </div>
         </div>
-        <div className="px-6 pb-4">
-          <ConfigurationForm
-            nodeData={selectedNode}
-            onChange={handleFormChange}
-          />
+
+        <div className="border-t border-border p-4 flex justify-end gap-3 bg-background-first mb-6">
+          <Button
+            variant="ghost"
+            onClick={onClose}
+            className="hover:bg-background-hover"
+          >
+            Cancel
+          </Button>
+          <Button disabled={!isValid} onClick={handleSave}>
+            Save
+          </Button>
         </div>
       </div>
     </SidePanel>

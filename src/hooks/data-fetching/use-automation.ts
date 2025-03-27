@@ -68,6 +68,7 @@ export interface Component {
   component_icon_light?: string;
   component_icon_dark?: string;
   component_tool_tip: string;
+  component_description?: string;
   component_name: ComponentProperty;
   predefined_properties: ComponentProperty[];
   inputs?: any[];
@@ -96,6 +97,8 @@ export const nodes: NodeGroup[] = [
         component_icon_dark: "/images/automation/schedule.svg",
         component_type: "Trigger",
         component_tool_tip: "A trigger that starts the workflow",
+        component_description:
+          "Set the schedule to run hourly, daily, weekly, or monthly",
         component_name: {
           id: "Trigger",
           label: "Trigger",

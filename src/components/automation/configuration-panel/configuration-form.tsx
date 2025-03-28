@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
@@ -11,6 +11,8 @@ import {
   SelectContent,
   SelectItem,
 } from "@/components/ui/select/select";
+import { Formik, Form, Field, FormikHelpers } from "formik";
+import * as Yup from "yup";
 
 interface ConfigurationFormProps {
   nodeData: any;
@@ -21,103 +23,71 @@ export function ConfigurationForm({
   nodeData,
   onChange,
 }: ConfigurationFormProps) {
-  const [formValues, setFormValues] = useState<Record<string, any>>({});
-  const [errors, setErrors] = useState<Record<string, string>>({});
-
-  useEffect(() => {
-    if (nodeData?.predefined_properties) {
-      const initialValues = nodeData.predefined_properties.reduce(
-        (acc: any, prop: any) => {
-          acc[prop.id] = prop.default_value ?? "";
-          return acc;
-        },
-        {}
-      );
-      setFormValues(initialValues);
-      validateForm(initialValues);
-    }
-  }, [nodeData]);
-
-  const validateForm = (values: Record<string, any>) => {
-    const newErrors: Record<string, string> = {};
-    let isValid = true;
+  // Generate validation schema based on predefined properties
+  const generateValidationSchema = () => {
+    const schema: { [key: string]: any } = {};
 
     nodeData?.predefined_properties?.forEach((prop: any) => {
-      if (prop.is_required && !values[prop.id]) {
-        newErrors[prop.id] = `${prop.label} is required`;
-        isValid = false;
-      } else if (prop.regex_validation && values[prop.id]) {
-        const regex = new RegExp(prop.regex_validation);
-        if (!regex.test(values[prop.id])) {
-          newErrors[prop.id] = `Invalid ${prop.label.toLowerCase()} format`;
-          isValid = false;
-        }
+      let fieldSchema = Yup.string();
+
+      // Handle required fields
+      if (prop.is_required) {
+        fieldSchema = fieldSchema.required(`${prop.label} is required`);
       }
+
+      // Handle regex validation
+      if (prop.regex_validation) {
+        fieldSchema = fieldSchema.matches(
+          new RegExp(prop.regex_validation),
+          `Invalid ${prop.label.toLowerCase()} format`
+        );
+      }
+
+      // Handle different types
+      switch (prop.type.toLowerCase()) {
+        case "number":
+          fieldSchema = Yup.number().typeError("Must be a number");
+          if (prop.is_required) {
+            fieldSchema = fieldSchema.required(`${prop.label} is required`);
+          }
+          break;
+        case "boolean":
+        case "switch":
+          fieldSchema = Yup.boolean();
+          break;
+        // Add more type-specific validation as needed
+      }
+
+      schema[prop.id] = fieldSchema;
     });
 
-    setErrors(newErrors);
-    onChange(values, isValid);
+    return Yup.object().shape(schema);
   };
 
-  const handleInputChange = (name: string, value: any) => {
-    const updated = { ...formValues, [name]: value };
-    setFormValues(updated);
-    validateForm(updated);
+  // Generate initial values from predefined properties
+  const generateInitialValues = () => {
+    const initialValues: { [key: string]: any } = {};
+    nodeData?.predefined_properties?.forEach((prop: any) => {
+      initialValues[prop.id] = prop.default_value ?? "";
+    });
+    return initialValues;
   };
 
-  // For API-based dropdowns
-  const fetchApiOptions = async (endpoint: string) => {
-    // const response = await axios.get(endpoint);
-    // return response.data;
+  const handleSubmit = (values: any, { setSubmitting }: FormikHelpers<any>) => {
+    onChange(values, true);
+    setSubmitting(false);
   };
 
-  const getValueFromJsonPath = (data: any, path: string) => {
-    // Simple JSON path implementation
-    const parts = path.replace(/^\$\./, "").split(".");
-    return parts.reduce((acc, part) => acc?.[part], data);
-  };
+  const renderField = (property: any, field: any, form: any) => {
+    const { id, label, type, options, default_value, is_required, tooltip } =
+      property;
 
-  const renderField = (property: any) => {
-    const {
-      id,
-      label,
-      type,
-      options,
-      default_value,
-      is_required,
-      tooltip,
-      regex_validation,
-      api_endpoint,
-      api_json_path_for_label,
-      api_json_path_for_value,
-    } = property;
-
+    const error = form.touched[id] && form.errors[id];
     const commonInputClasses =
       "bg-transparent border-input hover:bg-background-hover focus:ring-1 focus:ring-ring";
 
     switch (type.toLowerCase()) {
-      case "text": {
-        if (regex_validation?.includes("password")) {
-          return (
-            <div className="space-y-2" key={id}>
-              <Label>
-                {label}
-                {is_required && <span className="text-destructive">*</span>}
-              </Label>
-              <Input
-                value={formValues[id] || ""}
-                onChange={(e) => handleInputChange(id, e.target.value)}
-                required={is_required}
-                placeholder={default_value}
-                className={commonInputClasses}
-                error={errors[id]}
-              />
-              {errors[id] && (
-                <p className="text-sm text-destructive">{errors[id]}</p>
-              )}
-            </div>
-          );
-        }
+      case "text":
         return (
           <div className="space-y-2" key={id}>
             <Label>
@@ -125,21 +95,14 @@ export function ConfigurationForm({
               {is_required && <span className="text-destructive">*</span>}
             </Label>
             <Input
-              value={formValues[id] || ""}
-              onChange={(e) => handleInputChange(id, e.target.value)}
-              required={is_required}
+              {...field}
               placeholder={default_value}
-              pattern={regex_validation}
               title={tooltip}
               className={commonInputClasses}
-              error={errors[id]}
             />
-            {errors[id] && (
-              <p className="text-sm text-destructive">{errors[id]}</p>
-            )}
+            {error && <p className="text-sm text-destructive">{error}</p>}
           </div>
         );
-      }
 
       case "textarea":
         return (
@@ -149,16 +112,11 @@ export function ConfigurationForm({
               {is_required && <span className="text-destructive">*</span>}
             </Label>
             <Textarea
-              value={formValues[id] || ""}
-              onChange={(e) => handleInputChange(id, e.target.value)}
-              required={is_required}
+              {...field}
               placeholder={default_value}
               className={commonInputClasses}
-              error={errors[id]}
             />
-            {errors[id] && (
-              <p className="text-sm text-destructive">{errors[id]}</p>
-            )}
+            {error && <p className="text-sm text-destructive">{error}</p>}
           </div>
         );
 
@@ -170,17 +128,12 @@ export function ConfigurationForm({
               {is_required && <span className="text-destructive">*</span>}
             </Label>
             <Input
+              {...field}
               type="number"
-              value={formValues[id] || ""}
-              onChange={(e) => handleInputChange(id, e.target.value)}
-              required={is_required}
               placeholder={default_value?.toString()}
               className={commonInputClasses}
-              error={errors[id]}
             />
-            {errors[id] && (
-              <p className="text-sm text-destructive">{errors[id]}</p>
-            )}
+            {error && <p className="text-sm text-destructive">{error}</p>}
           </div>
         );
 
@@ -192,8 +145,9 @@ export function ConfigurationForm({
               {is_required && <span className="text-destructive">*</span>}
             </Label>
             <Select
-              value={formValues[id] || ""}
-              onValueChange={(value) => handleInputChange(id, value)}
+              value={field.value}
+              onValueChange={(value) => form.setFieldValue(id, value)}
+              onOpenChange={() => form.setFieldTouched(id, true)}
             >
               <SelectTrigger className="bg-transparent h-9">
                 <SelectValue placeholder={`Select ${label}`} />
@@ -209,50 +163,9 @@ export function ConfigurationForm({
                 ))}
               </SelectContent>
             </Select>
-            {errors[id] && (
-              <p className="text-sm text-destructive">{errors[id]}</p>
-            )}
+            {error && <p className="text-sm text-destructive">{error}</p>}
           </div>
         );
-
-      // case "api-dropdown": {
-      //   const { data: apiData, isLoading } = useQuery({
-      //     queryKey: ["api-options", api_endpoint],
-      //     queryFn: () => fetchApiOptions(api_endpoint),
-      //     enabled: !!api_endpoint,
-      //   });
-
-      //   const apiOptions = apiData
-      //     ? apiData.map((item: any) => ({
-      //         value: getValueFromJsonPath(item, api_json_path_for_value),
-      //         label: getValueFromJsonPath(item, api_json_path_for_label),
-      //       }))
-      //     : [];
-
-      //   return (
-      //     <div className="space-y-2" key={id}>
-      //       <Label>{label}</Label>
-      //       <Select
-      //         value={formValues[id] || ""}
-      //         onValueChange={(value) => handleInputChange(id, value)}
-      //         disabled={isLoading}
-      //       >
-      //         <SelectTrigger>
-      //           <SelectValue
-      //             placeholder={isLoading ? "Loading..." : `Select ${label}`}
-      //           />
-      //         </SelectTrigger>
-      //         <SelectContent>
-      //           {apiOptions.map((option: any) => (
-      //             <SelectItem key={option.value} value={option.value}>
-      //               {option.label}
-      //             </SelectItem>
-      //           ))}
-      //         </SelectContent>
-      //       </Select>
-      //     </div>
-      //   );
-      // }
 
       case "boolean":
       case "switch":
@@ -263,9 +176,10 @@ export function ConfigurationForm({
               {is_required && <span className="text-destructive">*</span>}
             </Label>
             <Switch
-              checked={formValues[id] || false}
-              onCheckedChange={(checked) => handleInputChange(id, checked)}
+              checked={field.value}
+              onCheckedChange={(checked) => form.setFieldValue(id, checked)}
             />
+            {error && <p className="text-sm text-destructive">{error}</p>}
           </div>
         );
 
@@ -277,10 +191,23 @@ export function ConfigurationForm({
   if (!nodeData?.predefined_properties) return null;
 
   return (
-    <div className="space-y-6">
-      {nodeData.predefined_properties.map((property: any) =>
-        renderField(property)
+    <Formik
+      initialValues={generateInitialValues()}
+      validationSchema={generateValidationSchema()}
+      onSubmit={handleSubmit}
+      validateOnMount
+      validateOnChange
+      validateOnBlur
+    >
+      {(formikProps) => (
+        <Form className="space-y-6">
+          {nodeData.predefined_properties.map((property: any) => (
+            <Field key={property.id} name={property.id}>
+              {({ field, form }: any) => renderField(property, field, form)}
+            </Field>
+          ))}
+        </Form>
       )}
-    </div>
+    </Formik>
   );
 }

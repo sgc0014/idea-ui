@@ -26,6 +26,7 @@ import { decode_auth_token } from "@/utilities/decode_auth_token";
 import { useTheme } from "next-themes";
 import Link from "next/link";
 import { useRouter } from "next/router";
+import KnowledgebaseSvg from "../../public/images/knowledgebaseSvg";
 import LogoSvg from "../../public/images/logoSvg";
 import SmallAgentSvg from "../../public/images/smallAgentSvg";
 import { Avatar } from "./ui/avatar";
@@ -53,6 +54,7 @@ export function SidebarComponent({ ...props }: React.ComponentProps<typeof Sideb
   const { theme, setTheme } = useTheme();
 
   const isAgentsActive = router.pathname.includes("/dashboard/agents");
+  const isKnowledgeBaseActive = router.pathname.includes("/dashboard/knowledge-base");
 
   React.useEffect(() => {
     const user = decode_auth_token();
@@ -104,7 +106,7 @@ export function SidebarComponent({ ...props }: React.ComponentProps<typeof Sideb
         </SidebarMenu>
       </SidebarHeader>
       <SidebarContent className="p-2">
-        <SidebarMenu>
+        <SidebarMenu className={cn(state === "collapsed" && "space-y-2")}>
           <SidebarMenuItem className={cn(state === "collapsed" && "flex items-center justify-center")}>
             <Link href={`/dashboard/agents`}>
               <Tooltip side="right" message={<p>Agents</p>} render={state === "collapsed"}>
@@ -126,6 +128,33 @@ export function SidebarComponent({ ...props }: React.ComponentProps<typeof Sideb
                     <SmallAgentSvg />
                   </div>
                   <Small>Agents</Small>
+
+                  {/* <ChevronDown className={`ml-auto transition-transform duration-200 ${isAgentsExpanded ? "rotate-180" : ""}`} /> */}
+                </SidebarMenuButton>
+              </Tooltip>
+            </Link>
+          </SidebarMenuItem>
+          <SidebarMenuItem className={cn(state === "collapsed" && "flex items-center justify-center")}>
+            <Link href={`/dashboard/knowledge-base`}>
+              <Tooltip side="right" message={<p>Knowledge Base</p>} render={state === "collapsed"}>
+                <SidebarMenuButton
+                  size="default"
+                  // onClick={() => {
+                  //   if (state === "collapsed") {
+                  //     toggleSidebar();
+                  //     setIsAgentsExpanded(true);
+                  //   }
+                  //   setIsAgentsExpanded(!isAgentsExpanded);
+                  // }}
+                  className={cn(
+                    "h-10 p-2 rounded-md justify-start items-center gap-2 inline-flex leading-6",
+                    isKnowledgeBaseActive && "bg-background-active"
+                  )}
+                >
+                  <div className={cn(state === "collapsed" && "ml-[-2px]")}>
+                    <KnowledgebaseSvg />
+                  </div>
+                  <Small>Knowledge Base</Small>
 
                   {/* <ChevronDown className={`ml-auto transition-transform duration-200 ${isAgentsExpanded ? "rotate-180" : ""}`} /> */}
                 </SidebarMenuButton>

@@ -13,7 +13,7 @@ interface Props {
 const DeleteDialog = ({ isDeleteDialogOpen, tableContentName, nameToDelete, setIsDeleteDialogOpen, handleDelete, isDeleting }: Props) => {
   return (
     <Dialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
-      <DialogContent className="flex flex-col items-center w-96 p-0 py-6">
+      <DialogContent className="flex flex-col items-center w-96  px-2 py-6">
         <DialogTitle>Delete {tableContentName}?</DialogTitle>
         <p className="text-sm text-muted-foreground text-center">
           Are you sure you want to delete the

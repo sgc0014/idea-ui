@@ -37,6 +37,7 @@ const defaultAgentState: AgentContextState = {
   created_by_display_name: "",
   agent_icon_uri: "",
   is_knowledge_base_enabled: false,
+  knowledge_base_id: "",
   is_ideaboxai_template_agent: false,
   draft_instruction: ""
 };
@@ -65,7 +66,8 @@ export function AgentProvider({ children }: { children: ReactNode }) {
         created_by_display_name: agent.created_by_display_name,
         agent_icon_uri: agent.agent_icon_uri,
         is_knowledge_base_enabled: agent.is_knowledge_base_enabled,
-        is_ideaboxai_template_agent: agent.is_ideaboxai_template_agent
+        is_ideaboxai_template_agent: agent.is_ideaboxai_template_agent,
+        knowledge_base_id: agent.knowledge_base_id
       });
     }
   }, [agentResponse]);
@@ -126,7 +128,8 @@ export function AgentProvider({ children }: { children: ReactNode }) {
         llm_id: agentState.llm_id,
         tools: agentState.tools || [],
         agent_profile_pic: agentState.agent_profile_pic,
-        agent_profile_pic_extension: agentState.agent_profile_pic_extension
+        agent_profile_pic_extension: agentState.agent_profile_pic_extension,
+        knowledge_base_id: agentState.knowledge_base_id
       } as CreateAgentData;
 
       if (!isCreateAgent && agentState.agent_id) {
@@ -137,7 +140,7 @@ export function AgentProvider({ children }: { children: ReactNode }) {
       toast({
         title: "Agent saved"
       });
-      // router.push("/dashboard/agents");
+      router.push("/dashboard/agents");
     } catch (error) {
       console.error("Error saving agent:", error);
       toast({

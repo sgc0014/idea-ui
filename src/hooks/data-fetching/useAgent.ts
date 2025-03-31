@@ -20,6 +20,7 @@ export interface Agent {
 
   is_ideaboxai_template_agent: boolean;
   is_knowledge_base_enabled: boolean;
+  knowledge_base_id: string;
   agent_instruction: string;
   llm_id: string;
   tools: SavedTool[];
@@ -44,6 +45,7 @@ export interface CreateAgentData {
   agent_instruction: string;
   sample_questions: string[];
   llm_id: string;
+  knowledge_base_id: string;
   tools: SavedTool[];
   agent_profile_pic: string;
   agent_profile_pic_extension?: string;

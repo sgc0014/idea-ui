@@ -4,31 +4,19 @@ import { DataTable } from "../ui/data-table";
 
 import ActionsCell from "@/components/agents-table/ActionsCell";
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
+import DescriptionCell from "@/components/ui/table/description-cell";
+import Cell from "@/components/ui/table/select-cell/cell";
+import Header from "@/components/ui/table/select-cell/header";
 import { Agent, useBulkDeleteAgent } from "@/hooks/data-fetching/useAgent";
-import { cn } from "@/lib/utils";
+import { toast } from "@/hooks/use-toast";
 import Link from "next/link";
 import SmallAgentSvg from "../../../public/images/smallAgentSvg";
 
 export const columns: ColumnDef<Agent>[] = [
   {
     id: "select",
-    header: ({ table }) => (
-      <Checkbox
-        className={cn("mt-1 opacity-0 group-hover:opacity-100", table.getIsAllPageRowsSelected() && "opacity-100")}
-        checked={table.getIsAllPageRowsSelected() || (table.getIsSomePageRowsSelected() && "indeterminate")}
-        onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
-        aria-label="Select all"
-      />
-    ),
-    cell: ({ row }) => (
-      <Checkbox
-        checked={row.getIsSelected()}
-        onCheckedChange={(value) => row.toggleSelected(!!value)}
-        aria-label="Select row"
-        className={cn("mt-1 opacity-0 group-hover:opacity-100", row.getIsSelected() && "opacity-100")}
-      />
-    ),
+    header: ({ table }) => <Header table={table} />,
+    cell: ({ row }) => <Cell row={row} />,
     enableSorting: false,
     enableHiding: false
   },
@@ -36,7 +24,7 @@ export const columns: ColumnDef<Agent>[] = [
     accessorKey: "name",
     header: ({ column }) => {
       return (
-        <Button className="pl-0 text-gray-900" variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}>
+        <Button className="pl-0 hover:bg-transparent" variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}>
           Agent Name
           <ArrowUpDown className="ml-2 h-4 w-4" />
         </Button>
@@ -56,15 +44,15 @@ export const columns: ColumnDef<Agent>[] = [
   {
     accessorKey: "description",
     header: () => {
-      return <span className="text-gray-900">Description</span>;
+      return <span className="text-text">Description</span>;
     },
-    cell: ({ row }) => <div className="text-sm text-gray-900 max-w-[300px] truncate">{row.getValue("description")}</div>
+    cell: ({ row }) => <DescriptionCell value={row.getValue("description")} />
   },
   {
     accessorKey: "updated_on",
     header: ({ column }) => {
       return (
-        <Button variant="ghost" className="pl-0 text-gray-900" onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}>
+        <Button variant="ghost" className="pl-0 hover:bg-transparent" onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}>
           Last Modified
           <ArrowUpDown className="ml-2 h-4 w-4" />
         </Button>
@@ -73,7 +61,7 @@ export const columns: ColumnDef<Agent>[] = [
     cell: ({ row }) => {
       const date = new Date(row.getValue("updated_on"));
       return (
-        <div className="text-sm text-gray-900">
+        <div className="text-sm text-text">
           {date.toLocaleDateString("en-US", {
             year: "numeric",
             month: "short",
@@ -117,9 +105,6 @@ export function AgentsTable({
 }) {
   const { mutateAsync: bulkDelete, isPending: isDeleting } = useBulkDeleteAgent();
 
-  const handleDelete = async (ids: string[]) => {
-    await bulkDelete({ agent_ids: ids });
-  };
   return (
     <div>
       <DataTable
@@ -131,8 +116,23 @@ export function AgentsTable({
         meta={{
           onSelectionChange: onSelectionChange || (() => {})
         }}
-        handleDelete={handleDelete}
+        handleDelete={async (ids: string[]) => {
+          try {
+            await bulkDelete({ agent_ids: ids });
+            toast({
+              title: "Agents deleted successfully"
+            });
+          } catch (error) {
+            toast({
+              title: "Failed to delete agents",
+              description: error instanceof Error ? error.message : "An unexpected error occurred",
+              variant: "destructive"
+            });
+          }
+        }}
         isDeleting={isDeleting}
+        getRowId={(row: Agent) => row.id}
+        isDeleteDisabled={(row: Agent) => row.is_ideaboxai_template_agent}
       />
     </div>
   );

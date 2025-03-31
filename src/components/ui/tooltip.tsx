@@ -26,15 +26,19 @@ const TooltipContent = React.forwardRef<
 TooltipContent.displayName = TooltipPrimitive.Content.displayName;
 
 function Tooltip({
-  children,
-  message,
-  side,
-  render = true
-}: {
+                   children,
+                   message,
+                   side,
+                   render = true,
+                   className,
+                   arrowClassName,
+                 }: {
   children: React.ReactNode;
   message: React.ReactNode;
   side?: "top" | "right" | "bottom" | "left";
   render?: boolean;
+  className?: string;
+  arrowClassName?: string;
 }) {
   if (!render) {
     return children;
@@ -43,9 +47,9 @@ function Tooltip({
     <TooltipProvider delayDuration={200}>
       <TooltipPrimitive.Root>
         <TooltipTrigger asChild>{children}</TooltipTrigger>
-        <TooltipContent className="text-xs rounded p-1 px-2 bg-primary text-white dark:text-black shadow-none border-none" side={side}>
+        <TooltipContent className={cn(" text-xs text-white dark:text-black rounded p-1 px-2 bg-primary shadow-none border-none", className)} side={side}>
           {message}
-          <TooltipArrow className="fill-primary" style={{ width: "12px", height: "6px" }} />
+          <TooltipArrow className={cn("fill-primary", arrowClassName)} style={{width: "12px", height: "6px"}} />
         </TooltipContent>
       </TooltipPrimitive.Root>
     </TooltipProvider>

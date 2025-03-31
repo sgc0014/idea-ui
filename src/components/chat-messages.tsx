@@ -1,4 +1,5 @@
 import { Avatar } from "@/components/ui/avatar";
+import { AgentStep } from "@/hooks/data-fetching/useConversation";
 import { cn } from "@/lib/utils";
 import textStyles from "@/styles/components/ui/text.module.css";
 import { ArrowUpRight, Check, ChevronDown, ChevronUp, CircleCheckBig, Copy, Download } from "lucide-react";
@@ -16,12 +17,8 @@ export type Message = {
   id: string;
   content: string;
   role: "user" | "assistant";
-  status?: "thinking" | "running" | "error" | "cancelled";
-  steps?: {
-    name: string;
-    completed: boolean;
-    output?: string;
-  }[];
+  status?: "thinking" | "error" | "cancelled";
+  steps?: AgentStep[];
   image?: string;
   originalMessage?: string;
 };
@@ -30,9 +27,10 @@ interface ChatMessagesProps {
   messages: Message[];
   onRegenerate?: (message: string) => void;
   setAgentStepData?: ({ name, output }: { name: string; output: string }) => void;
+  isPollingEnabled?: boolean;
 }
 
-export function ChatMessages({ messages, onRegenerate, setAgentStepData }: ChatMessagesProps) {
+export function ChatMessages({ messages, onRegenerate, setAgentStepData, isPollingEnabled = false }: ChatMessagesProps) {
   const [expandedSteps, setExpandedSteps] = useState<Record<string, boolean>>({});
   const [isExporting, setIsExporting] = useState(false);
   const [copiedMessageId, setCopiedMessageId] = useState<string | null>(null);
@@ -140,47 +138,20 @@ export function ChatMessages({ messages, onRegenerate, setAgentStepData }: ChatM
             <Avatar className={cn("h-10 w-10 bg-gray-500")} />
           )}
           <div className={cn("rounded-xl p-4 pt-0 pl-2 flex-1", message.role === "user" && "py-0 pt-1")}>
-            {message.role === "assistant" && message.steps && message.steps.length > 0 && (
-              <div onClick={() => toggleSteps(message.id)} className="mb-4 p-4 w-full rounded-xl border border-gray-20 hover:cursor-pointer">
-                <Button variant="ghost" size="sm" className="w-full flex justify-between items-center p-0 h-auto hover:bg-transparent">
-                  <div className="flex justify-start items-center gap-3">
-                    <CircleCheckBig size={14} className="text-success" />
-                    <Base className="font-medium text-text">
-                      Steps ({message.steps.length}/{message.steps.length})
-                    </Base>
-                  </div>
-                  {expandedSteps[message.id] ? <ChevronUp className="h-5 w-5 text-gray-500" /> : <ChevronDown className="h-5 w-5 text-gray-500" />}
-                </Button>
-
-                {expandedSteps[message.id] && (
-                  <div className="mt-3 space-y-3">
-                    {message.steps.map((step, index) => {
-                      const agentStepData = { name: step.name, output: step.output || "" };
-
-                      return (
-                        <div
-                          className="flex justify-between mr-4 group"
-                          key={index}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setAgentStepData?.(agentStepData);
-                          }}
-                        >
-                          <Small className="flex items-center gap-2 ml-6 font-normal">
-                            {step.completed ? (
-                              <CircleCheckBig size={14} className="text-success" />
-                            ) : (
-                              <div className="h-4 w-4 rounded-full border-2 border-gray-300" />
-                            )}
-                            <span className="border-b border-transparent group-hover:border-b group-hover:border-text">{step.name}</span>
-                          </Small>
-                          {step.output && <ArrowUpRight size={16} className="text-gray-400 group-hover:text-primary" />}
-                        </div>
-                      );
-                    })}
-                  </div>
+            {message.role === "assistant" && (
+              <>
+                {message.status === "thinking" && (
+                  <div className={`inline-flex ${textStyles.text_animation} text-center font-medium mt-2 mb-4`}>Thinking...</div>
                 )}
-              </div>
+                <ChatSteps
+                  steps={message.steps}
+                  messageId={message.id}
+                  expandedSteps={expandedSteps}
+                  toggleSteps={toggleSteps}
+                  setAgentStepData={setAgentStepData}
+                  isPollingEnabled={isPollingEnabled}
+                />
+              </>
             )}
             {message.image && (
               <div className="mb-2">
@@ -208,26 +179,7 @@ export function ChatMessages({ messages, onRegenerate, setAgentStepData }: ChatM
                 )}
               </div>
             )}
-            {message.status === "thinking" && (
-              <div className={`inline-flex ${textStyles.text_animation} text-center font-medium mt-2`}>Thinking...</div>
-            )}
-            {message.status === "running" && message.steps && (
-              <div className="space-y-2">
-                <p className="text-sm text-gray-500">Running</p>
-                <div className="space-y-1">
-                  {message.steps.map((step) => (
-                    <div key={step.name} className="flex items-center gap-2 text-sm">
-                      {step.completed ? (
-                        <Check className="h-4 w-4 text-success" />
-                      ) : (
-                        <div className="h-4 w-4 rounded-full border-2 border-gray-300" />
-                      )}
-                      {step.name}
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
+
             {message.status === "error" && (
               <div className="space-y-4">
                 <div className="text-error text-sm">Hmm...something seems to have gone wrong.</div>
@@ -249,6 +201,60 @@ export function ChatMessages({ messages, onRegenerate, setAgentStepData }: ChatM
           </div>
         </div>
       ))}
+    </div>
+  );
+}
+
+interface ChatStepsProps {
+  steps: Message["steps"];
+  messageId: string;
+  expandedSteps: Record<string, boolean>;
+  toggleSteps: (messageId: string) => void;
+  setAgentStepData?: ({ name, output }: { name: string; output: string }) => void;
+  isPollingEnabled: boolean;
+}
+
+function ChatSteps({ steps, messageId, expandedSteps, toggleSteps, setAgentStepData, isPollingEnabled }: ChatStepsProps) {
+  if (!steps || steps.length === 0) return null;
+
+  const lastStep = steps[steps.length - 1];
+
+  const isAllStepsCompleted = isPollingEnabled ? lastStep.done && lastStep.type === "final_message" : true;
+
+  return (
+    <div onClick={() => toggleSteps(messageId)} className="mb-4 p-4 w-full rounded-xl border border-gray-20 hover:cursor-pointer">
+      <Button variant="ghost" size="sm" className="w-full flex justify-between items-center p-0 h-auto hover:bg-transparent">
+        <div className="flex justify-start items-center gap-3">
+          {isAllStepsCompleted ? <CircleCheckBig size={20} className="text-success" /> : <Loader size={20} />}
+          <Base className="font-medium text-text">Steps {isAllStepsCompleted && `(${steps.length}/${steps.length})`}</Base>
+        </div>
+        {expandedSteps[messageId] ? <ChevronUp className="h-5 w-5 text-gray-500" /> : <ChevronDown className="h-5 w-5 text-gray-500" />}
+      </Button>
+
+      {expandedSteps[messageId] && (
+        <div className="mt-3 space-y-3">
+          {steps.map((step, index) => {
+            const agentStepData = { name: step.step_name, output: step.step_output || "" };
+
+            return (
+              <div
+                className="flex justify-between mr-4 group"
+                key={index}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setAgentStepData?.(agentStepData);
+                }}
+              >
+                <Small className="flex items-center gap-2 ml-6 font-normal">
+                  {step.done || !isPollingEnabled ? <CircleCheckBig size={14} className="text-success" /> : <Loader size={14} />}
+                  <span className="border-b border-transparent group-hover:border-b group-hover:border-text">{step.step_name}</span>
+                </Small>
+                {step.step_output && <ArrowUpRight size={16} className="text-gray-400 group-hover:text-primary" />}
+              </div>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 }

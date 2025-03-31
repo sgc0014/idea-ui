@@ -23,6 +23,7 @@ export interface Agent {
   agent_instruction: string;
   llm_id: string;
   tools: SavedTool[];
+  is_langgraph_agent?: boolean;
 }
 
 export interface AgentConfig {

@@ -91,16 +91,6 @@ export const FileUploadSection: React.FC<FileUploadSectionProps> = ({ onFileProc
         });
         return false;
       }
-
-      if (file.size > 5 * 1024 * 1024) {
-        toast({
-          title: "File too large",
-          description: "File size must be less than 5MB",
-          variant: "destructive"
-        });
-        return false;
-      }
-
       return true;
     });
 

@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/select/select";
 import { Formik, Form, Field, FormikHelpers } from "formik";
 import * as Yup from "yup";
+import { CronBuilder } from './cron-builder';
 
 interface ConfigurationFormProps {
   nodeData: any;
@@ -28,37 +29,31 @@ export function ConfigurationForm({
     const schema: { [key: string]: any } = {};
 
     nodeData?.predefined_properties?.forEach((prop: any) => {
-      let fieldSchema = Yup.string();
-
-      // Handle required fields
-      if (prop.is_required) {
-        fieldSchema = fieldSchema.required(`${prop.label} is required`);
+      // Initialize schema based on type
+      switch (prop.type.toLowerCase()) {
+        case "number":
+          schema[prop.id] = Yup.number().typeError("Must be a number");
+          break;
+        case "boolean":
+        case "switch":
+          schema[prop.id] = Yup.boolean();
+          break;
+        default:
+          schema[prop.id] = Yup.string();
       }
 
-      // Handle regex validation
-      if (prop.regex_validation) {
-        fieldSchema = fieldSchema.matches(
+      // Add required validation if needed
+      if (prop.is_required) {
+        schema[prop.id] = schema[prop.id].required(`${prop.label} is required`);
+      }
+
+      // Add regex validation for string fields
+      if (prop.regex_validation && prop.type.toLowerCase() === "text") {
+        schema[prop.id] = schema[prop.id].matches(
           new RegExp(prop.regex_validation),
           `Invalid ${prop.label.toLowerCase()} format`
         );
       }
-
-      // Handle different types
-      switch (prop.type.toLowerCase()) {
-        case "number":
-          fieldSchema = Yup.number().typeError("Must be a number");
-          if (prop.is_required) {
-            fieldSchema = fieldSchema.required(`${prop.label} is required`);
-          }
-          break;
-        case "boolean":
-        case "switch":
-          fieldSchema = Yup.boolean();
-          break;
-        // Add more type-specific validation as needed
-      }
-
-      schema[prop.id] = fieldSchema;
     });
 
     return Yup.object().shape(schema);
@@ -81,6 +76,25 @@ export function ConfigurationForm({
   const renderField = (property: any, field: any, form: any) => {
     const { id, label, type, options, default_value, is_required, tooltip } =
       property;
+
+    if (nodeData.component_type === 'Trigger') {
+      return (
+        <div className="space-y-2" key={id}>
+          <Label>
+            {label}
+            {is_required && <span className="text-destructive">*</span>}
+          </Label>
+          <CronBuilder 
+            onChange={(cronExpression) => {
+              form.setFieldValue(id, cronExpression);
+            }} 
+          />
+          {form.touched[id] && form.errors[id] && (
+            <p className="text-sm text-destructive">{form.errors[id]}</p>
+          )}
+        </div>
+      );
+    }
 
     const error = form.touched[id] && form.errors[id];
     const commonInputClasses =

@@ -44,7 +44,7 @@ export const columns: ColumnDef<KnowledgeBaseFile>[] = [
           {status?.toLowerCase() === "processed" || status?.toLowerCase() === "completed" ? (
             <>
               <CircleCheck size={14} className="text-success mr-1" />
-              {status}
+              {humanise(status)}
             </>
           ) : status.toLowerCase() === "error" || status.toLowerCase().includes("error") ? (
             <>

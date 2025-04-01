@@ -240,13 +240,7 @@ function SidebarComponent({ ...props }: React.ComponentProps<typeof Sidebar>) {
                          focus-visible:border-0 focus-visible:border-b focus-visible:border-b-input"
                       />
                       <div className={cn("px-2 overflow-y-auto", scrollStyles.scrollbarStyle)}>
-                        <SearchList
-                          searchQuery={searchQuery}
-                          groupedChats={groupedChats}
-                          agent={agent}
-                          onRename={handleRename}
-                          onDelete={handleDelete}
-                        />
+                        <SearchList searchQuery={searchQuery} groupedChats={groupedChats} agent={agent} />
                       </div>
                     </DialogContent>
                   </Dialog>
@@ -401,7 +395,7 @@ function ChatList({
                     <Box className="w-full justify-between flex items-center">
                       <Small className="truncate">{chat.title}</Small>
 
-                      <DropdownMenu>
+                      <DropdownMenu modal={false}>
                         <DropdownMenuTrigger asChild>
                           <Button
                             size="icon"
@@ -437,19 +431,7 @@ function ChatList({
   );
 }
 
-function SearchList({
-  groupedChats,
-  agent,
-  onRename,
-  onDelete,
-  searchQuery
-}: {
-  groupedChats: Record<string, Array<Chat>>;
-  agent: any;
-  onRename: (chat: Chat) => void;
-  onDelete: (chat: Chat) => void;
-  searchQuery: string;
-}) {
+function SearchList({ groupedChats, agent, searchQuery }: { groupedChats: Record<string, Array<Chat>>; agent: any; searchQuery: string }) {
   const [hoveredChatId, setHoveredChatId] = React.useState<string | null>(null);
   const { state } = useSidebar();
 
@@ -508,30 +490,6 @@ function SearchList({
                           <ChatSvg hover={hoveredChatId === chat.id} />
                           <Small>{chat.title}</Small>
                         </div>
-                        <DropdownMenu>
-                          <DropdownMenuTrigger asChild>
-                            <Button
-                              size="icon"
-                              variant="ghost"
-                              className="h-6 w-6 rounded-full"
-                              style={{
-                                visibility: hoveredChatId === chat.id ? "visible" : "hidden"
-                              }}
-                            >
-                              <MoreHorizontal className={hoveredChatId === chat.id ? "text-primary" : ""} />
-                            </Button>
-                          </DropdownMenuTrigger>
-                          <DropdownMenuContent>
-                            <DropdownMenuItem onClick={() => onRename(chat)}>
-                              <Pencil />
-                              Rename
-                            </DropdownMenuItem>
-                            <DropdownMenuItem onClick={() => onDelete(chat)}>
-                              <Trash2 className="text-error" />
-                              Delete
-                            </DropdownMenuItem>
-                          </DropdownMenuContent>
-                        </DropdownMenu>
                       </Box>
                     </Button>
                   </Link>

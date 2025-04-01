@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select/select';
 import { Label } from '@/components/ui/label';
 import { CRON_OPTIONS } from '@/utilities/cron_builder_options';
 import { Input } from '@/components/ui/input';
 import cronstrue from 'cronstrue';
+import { useCronBuilder } from '@/hooks/use-cron-builder';
 
 interface CronBuilderProps {
   onChange: (cronExpression: string) => void;
@@ -18,6 +19,30 @@ export function CronBuilder({ onChange }: CronBuilderProps) {
   const [timeZone, setTimeZone] = useState<string>('UTC');
   const [cronExpression, setCronExpression] = useState('');
   const [cronDescription, setCronDescription] = useState('');
+
+  const { generateCronExpression, validateCronExpression } = useCronBuilder();
+
+  // Effect to handle dropdown-based cron generation
+  useEffect(() => {
+    if (scheduleType && scheduleType !== 'custom') {
+      const expression = generateCronExpression({
+        scheduleType,
+        minute,
+        time,
+        dayOfWeek,
+        dayOfMonth
+      });
+      onChange(expression);
+    }
+  }, [scheduleType, minute, time, dayOfWeek, dayOfMonth]);
+
+  // Effect to handle custom cron validation
+  useEffect(() => {
+    if (scheduleType === 'custom' && cronExpression) {
+      const { description } = validateCronExpression(cronExpression);
+      setCronDescription(description);
+    }
+  }, [cronExpression, scheduleType]);
 
   const renderDynamicFields = () => {
     switch (scheduleType) {

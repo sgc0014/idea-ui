@@ -77,25 +77,6 @@ export function ConfigurationForm({
     const { id, label, type, options, default_value, is_required, tooltip } =
       property;
 
-    if (nodeData.component_type?.toLowerCase() === 'trigger') {
-      return (
-        <div className="space-y-2" key={id}>
-          <Label>
-            {label}
-            {is_required && <span className="text-destructive">*</span>}
-          </Label>
-          <CronBuilder 
-            onChange={(cronExpression) => {
-              form.setFieldValue(id, cronExpression);
-            }} 
-          />
-          {form.touched[id] && form.errors[id] && (
-            <p className="text-sm text-destructive">{form.errors[id]}</p>
-          )}
-        </div>
-      );
-    }
-
     const error = form.touched[id] && form.errors[id];
     const commonInputClasses =
       "bg-transparent border-input hover:bg-background-hover focus:ring-1 focus:ring-ring";
@@ -204,6 +185,8 @@ export function ConfigurationForm({
 
   if (!nodeData?.predefined_properties) return null;
 
+  const isTriggerNode = nodeData.component_type?.toLowerCase() === 'trigger';
+
   return (
     <Formik
       initialValues={generateInitialValues()}
@@ -215,11 +198,26 @@ export function ConfigurationForm({
     >
       {(formikProps) => (
         <Form className="space-y-6">
-          {nodeData.predefined_properties.map((property: any) => (
-            <Field key={property.id} name={property.id}>
-              {({ field, form }: any) => renderField(property, field, form)}
-            </Field>
-          ))}
+          {isTriggerNode ? (
+            <div className="space-y-2">
+              <CronBuilder 
+                onChange={(cronExpression) => {
+                  formikProps.setFieldValue('schedule', cronExpression);
+                }} 
+              />
+              {formikProps.touched.schedule && formikProps.errors.schedule && (
+                <p className="text-sm text-destructive">
+                  {String(formikProps.errors.schedule)}
+                </p>
+              )}
+            </div>
+          ) : (
+            nodeData.predefined_properties.map((property: any) => (
+              <Field key={property.id} name={property.id}>
+                {({ field, form }: any) => renderField(property, field, form)}
+              </Field>
+            ))
+          )}
         </Form>
       )}
     </Formik>

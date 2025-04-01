@@ -184,7 +184,7 @@ const ToolsForm = () => {
 
   return (
     <div>
-      <Small className="text-gray-400 mt-4">Add tools to enhance your AI agent.</Small>
+      <Small className="text-gray-400">Add tools to enhance your AI agent.</Small>
 
       <div className="space-y-4 mt-6 flex flex-col h-[calc(100vh-250px)]">
         <div className="relative space-y-2 flex-shrink-0">

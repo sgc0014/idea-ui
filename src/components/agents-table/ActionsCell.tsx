@@ -66,7 +66,7 @@ const ActionsCell = ({ row }: { row: Row<Agent> }) => {
           <DropdownMenuSeparator />
           <DropdownMenuItem
             disabled={agent.is_ideaboxai_template_agent}
-            className="text-destructive gap-2"
+            className="text-error gap-2"
             onClick={() => {
               setDeleteDialogOpen(true);
               setIsDropdownOpen(false);

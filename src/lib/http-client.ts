@@ -74,7 +74,8 @@ export const put = <T>(endpoint: string, data?: any, options?: RequestOptions) =
     body: JSON.stringify(data)
   });
 
-export const del = <T>(endpoint: string, options?: RequestOptions) => httpClient<T>(endpoint, { ...options, method: "DELETE" });
+export const del = <T>(endpoint: string, data?: any, options?: RequestOptions) =>
+  httpClient<T>(endpoint, { ...options, method: "DELETE", body: data ? JSON.stringify(data) : undefined });
 
 export const getAuthToken = () => {
   return Cookies.get("auth_token");

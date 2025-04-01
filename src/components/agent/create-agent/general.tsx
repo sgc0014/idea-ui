@@ -64,7 +64,7 @@ const GeneralAgentForm = () => {
 
   return (
     <>
-      <Small className="text-gray-400 mt-4">Provide your AI Agent with basic instructions.</Small>
+      <Small className="text-gray-400">Provide your AI Agent with basic instructions.</Small>
 
       <div className="space-y-4 mt-6">
         <div className="space-y-2">

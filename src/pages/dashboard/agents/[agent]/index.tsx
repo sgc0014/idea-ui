@@ -11,9 +11,9 @@ import GeneralAgentForm from "@/components/agent/create-agent/general";
 import KnowledgeBaseForm from "@/components/agent/create-agent/knowledge";
 import SampleQuestions from "@/components/agent/create-agent/sample-questions";
 import ToolsForm from "@/components/agent/create-agent/tools";
+import { cn } from "@/lib/utils";
 import { useRouter } from "next/router";
 import { ReactElement, useState } from "react";
-import {cn} from "@/lib/utils";
 
 export default function AgentPage() {
   return (
@@ -104,9 +104,7 @@ function AgentPageContent() {
             <Tabs value={activeTab} onValueChange={setActiveTab}>
               <TabsList className="w-full justify-start h-auto p-0 bg-transparent gap-6">
                 <TabsTrigger value="general">General</TabsTrigger>
-                <TabsTrigger value="knowledge" disabled={!agentState?.is_knowledge_base_enabled}>
-                  Knowledge
-                </TabsTrigger>
+                <TabsTrigger value="knowledge">Knowledge</TabsTrigger>
                 <TabsTrigger value="tools" disabled={agentState.is_ideaboxai_template_agent}>
                   Tools
                 </TabsTrigger>

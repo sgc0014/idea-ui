@@ -4,11 +4,12 @@ import AgentsLayout from "@/components/layouts/agents-layout";
 import AgentChatLayout from "@/components/layouts/chat-layout";
 import ChatStepsSidebar from "@/components/ui/chat-steps-sidebar";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useGetConversation, useSendMessage } from "@/hooks/data-fetching/useConversation";
+import { useGetAgent } from "@/hooks/data-fetching/useAgent";
+import { useGetConversation, useGetSteps, useInitiateConversation, useSendMessage } from "@/hooks/data-fetching/useConversation";
+import { cn } from "@/lib/utils";
+import scrollStyles from "@/styles/components/ui/scrollbar.module.css";
 import { useRouter } from "next/router";
 import { ReactElement, useEffect, useRef, useState } from "react";
-import scrollStyles from "@/styles/components/ui/scrollbar.module.css";
-import {cn} from "@/lib/utils";
 
 export default function AgentChatPage() {
   const router = useRouter();
@@ -18,7 +19,18 @@ export default function AgentChatPage() {
 
   const urlMessageRef = useRef<string>("");
   const [skipInitialFetch, setSkipInitialFetch] = useState(true);
-  const { data: conversationData, isLoading: chatsLoading } = useGetConversation(agentId as string, sessionId as string, skipInitialFetch);
+
+  const { data: agentResponse, isLoading: isAgentsLoading } = useGetAgent(agentId as string);
+  const agent = agentResponse?.data;
+
+  const isPollingEnabled = !!agent?.is_langgraph_agent;
+
+  const { data: conversationData, isLoading: chatsLoading } = useGetConversation(
+    agentId as string,
+    sessionId as string,
+    skipInitialFetch || !agent,
+    isPollingEnabled
+  );
   const { mutateAsync: sendMessage, isPending: isSending, cancelRequest } = useSendMessage(agentId as string, sessionId as string);
 
   useEffect(() => {
@@ -66,17 +78,38 @@ export default function AgentChatPage() {
             id: `${conv.conversation_datetime}-assistant`,
             content: conv.agent_response.message,
             role: "assistant" as const,
-            steps: conv.agent_response.agent_steps.map((step) => ({
-              name: step.step_name,
-              completed: true,
-              output: step.step_output
-            }))
+            steps: conv.agent_response.agent_steps
           }
         ])
         .flat();
       setMessages(formattedMessages);
     }
   }, [conversationData]);
+
+  const { mutateAsync: initiateConversation } = useInitiateConversation(agentId as string, sessionId as string);
+  const [processId, setProcessId] = useState<string>("");
+  const { data: stepsData } = useGetSteps(agentId as string, sessionId as string, processId, !processId);
+
+  useEffect(() => {
+    const steps = stepsData?.data.steps;
+    if (steps?.length && processId) {
+      const lastStep = steps[steps.length - 1];
+      if (lastStep.done && lastStep.type === "final_message") {
+        const assistantResponse = {
+          id: (Date.now() + 2).toString(),
+          content: lastStep.step_output,
+          role: "assistant" as const,
+          steps
+        };
+        setMessages((prev) => prev.map((msg) => (msg.status === "thinking" ? assistantResponse : msg)));
+        setProcessId("");
+      } else {
+        setMessages((prev) => prev.map((msg) => (msg.status === "thinking" ? { ...msg, steps } : msg)));
+      }
+    }
+  }, [stepsData, processId]);
+
+  console.log("stepsData", stepsData, messages);
 
   const handleSubmit = async (message: string, image?: File) => {
     const newMessage = {
@@ -96,23 +129,30 @@ export default function AgentChatPage() {
     setMessages((prev) => [...prev, thinkingMessage]);
 
     try {
-      const response = await sendMessage({
-        user_message: message,
-        attachments_ids: image ? ["temp_id"] : undefined // You'll need to implement file upload
-      });
+      if (isPollingEnabled) {
+        const response = await initiateConversation({
+          user_message: message,
+          attachments_ids: image ? ["temp_id"] : undefined
+        });
 
-      if (response?.data) {
-        const assistantResponse = {
-          id: (Date.now() + 2).toString(),
-          content: response.data.message,
-          role: "assistant" as const,
-          steps: response.data.agent_steps.map((step) => ({
-            name: step.step_name,
-            completed: true,
-            output: step.step_output
-          }))
-        };
-        setMessages((prev) => prev.map((msg) => (msg.status === "thinking" ? assistantResponse : msg)));
+        if (response?.data) {
+          setProcessId(response.data.process_id);
+        }
+      } else {
+        const response = await sendMessage({
+          user_message: message,
+          attachments_ids: image ? ["temp_id"] : undefined // You'll need to implement file upload
+        });
+
+        if (response?.data) {
+          const assistantResponse = {
+            id: (Date.now() + 2).toString(),
+            content: response.data.message,
+            role: "assistant" as const,
+            steps: response.data.agent_steps
+          };
+          setMessages((prev) => prev.map((msg) => (msg.status === "thinking" ? assistantResponse : msg)));
+        }
       }
     } catch (error) {
       if ((error as any).name === "AbortError") {
@@ -157,7 +197,7 @@ export default function AgentChatPage() {
     scrollToBottom();
   }, [messages]);
 
-  if (chatsLoading) {
+  if (chatsLoading || isAgentsLoading) {
     return (
       <div className="flex flex-col h-full overflow-hidden">
         <div className={cn("flex-1 overflow-y-auto mb-4", scrollStyles.scrollbarStyle)}>
@@ -213,7 +253,12 @@ export default function AgentChatPage() {
                   </div>
                 </div>
               ) : (
-                <ChatMessages messages={messages} setAgentStepData={setAgentStepData} onRegenerate={handleSubmit} />
+                <ChatMessages
+                  messages={messages}
+                  setAgentStepData={setAgentStepData}
+                  onRegenerate={handleSubmit}
+                  isPollingEnabled={isPollingEnabled}
+                />
               )}
             </div>
           </div>

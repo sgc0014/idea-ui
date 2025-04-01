@@ -2,8 +2,8 @@ import { Button } from "@/components/ui/button";
 import DeleteDialog from "@/components/ui/deleteDialog";
 import SearchComponent from "@/components/ui/search-component";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Agent } from "@/hooks/data-fetching/useAgent";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table/table";
+
 import {
   ColumnDef,
   flexRender,
@@ -18,18 +18,21 @@ import { Row } from "@tanstack/table-core";
 import { ChevronLeft, ChevronRight, Trash2 } from "lucide-react";
 import React from "react";
 
-interface DataTableProps<TData extends Agent, TValue> {
-  columns: ColumnDef<TData, TValue>[];
+interface DataTableProps<TData> {
+  columns: ColumnDef<TData, any>[];
   data: TData[];
   isLoading?: boolean;
   searchPlaceholder?: string;
   tableContentName?: string;
-  meta?: { onSelectionChange: (selectedRows: Agent[]) => void };
+  meta?: { onSelectionChange?: (selectedRows: TData[]) => void };
   handleDelete?: (ids: string[]) => Promise<void>;
   isDeleting?: boolean;
+  getRowId?: (row: TData) => string;
+  isDeleteDisabled?: (row: TData) => boolean;
+  action?: React.ReactNode;
 }
 
-export function DataTable<TData extends Agent, TValue>({
+export function DataTable<TData>({
   columns,
   data,
   isLoading,
@@ -37,8 +40,11 @@ export function DataTable<TData extends Agent, TValue>({
   tableContentName = "",
   meta,
   handleDelete = async () => {},
-  isDeleting
-}: DataTableProps<TData, TValue>) {
+  isDeleting,
+  getRowId = () => "",
+  isDeleteDisabled = () => false,
+  action
+}: DataTableProps<TData>) {
   const [sorting, setSorting] = React.useState<SortingState>([]);
   const [globalFilter, setGlobalFilter] = React.useState("");
   const [rowSelection, setRowSelection] = React.useState({});
@@ -77,22 +83,25 @@ export function DataTable<TData extends Agent, TValue>({
     meta?.onSelectionChange?.(selectedRows);
   }, [selectedRows, meta]);
 
-  const isDeleteDisabled = selectedRows.some((selected) => selected.is_ideaboxai_template_agent);
+  const isAnyRowDeleteDisabled = selectedRows.some(isDeleteDisabled);
 
   return (
     <div>
       <div className="flex justify-between">
-        <SearchComponent className="max-w-xl w-full" placeholder={searchPlaceholder} value={globalFilter} onChange={setGlobalFilter} />
+        <div className="flex items-center flex-1 gap-4">
+          <SearchComponent className="max-w-xl w-full" placeholder={searchPlaceholder} value={globalFilter} onChange={setGlobalFilter} />
+          {action}
+        </div>
         {selectedRows.length !== 0 && (
           <>
-            <Button variant="outline" disabled={isDeleteDisabled} className="text-error" onClick={() => setDeleteDialogOpen(true)}>
+            <Button variant="outline" disabled={isAnyRowDeleteDisabled} className="text-error" onClick={() => setDeleteDialogOpen(true)}>
               <Trash2 />
               Delete
             </Button>
             <DeleteDialog
               tableContentName={tableContentName}
               handleDelete={() => {
-                handleDelete(selectedRows.map((selected) => selected.id)).then(() => {
+                handleDelete(selectedRows.map((row) => getRowId(row))).then(() => {
                   table.setRowSelection({});
                   setDeleteDialogOpen(false);
                 });

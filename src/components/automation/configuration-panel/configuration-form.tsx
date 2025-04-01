@@ -14,6 +14,7 @@ import {
 import { Formik, Form, Field, FormikHelpers } from "formik";
 import * as Yup from "yup";
 import { CronBuilder } from '../../cron-builder';
+import cronstrue from 'cronstrue';
 
 interface ConfigurationFormProps {
   nodeData: any;
@@ -57,7 +58,16 @@ export function ConfigurationForm({
     });
 
     if (nodeData.component_type?.toLowerCase() === 'trigger') {
-      schema.schedule = Yup.string().required('Schedule is required');
+      schema.schedule = Yup.string()
+        .required('Schedule is required')
+        .test('valid-cron', 'Invalid cron expression', (value) => {
+          try {
+            cronstrue.toString(value || '');
+            return true;
+          } catch {
+            return false;
+          }
+        });
       schema.timezone = Yup.string().required('Timezone is required');
     }
 
@@ -70,6 +80,12 @@ export function ConfigurationForm({
     nodeData?.predefined_properties?.forEach((prop: any) => {
       initialValues[prop.id] = prop.default_value ?? "";
     });
+
+    // Add schedule and timezone fields for trigger nodes
+    if (nodeData.component_type?.toLowerCase() === 'trigger') {
+      initialValues.schedule = '';
+      initialValues.timezone = 'UTC';
+    }
     return initialValues;
   };
 
@@ -77,6 +93,21 @@ export function ConfigurationForm({
     onChange(values, true);
     setSubmitting(false);
   };
+
+  // Update handleSubmit to be called on any value change
+  useEffect(() => {
+    const validateForm = async () => {
+      const validationSchema = generateValidationSchema();
+      const initialValues = generateInitialValues();
+      try {
+        await validationSchema.validate(initialValues, { abortEarly: false });
+        onChange(initialValues, true);
+      } catch (err) {
+        onChange(initialValues, false);
+      }
+    };
+    validateForm();
+  }, [nodeData]);
 
   const renderField = (property: any, field: any, form: any) => {
     const { id, label, type, options, default_value, is_required, tooltip } =
@@ -201,30 +232,37 @@ export function ConfigurationForm({
       validateOnChange
       validateOnBlur
     >
-      {(formikProps) => (
-        <Form className="space-y-6">
-          {isTriggerNode ? (
-            <div className="space-y-2">
-              <CronBuilder 
-                onChange={(cronExpression) => {
-                  formikProps.setFieldValue('schedule', cronExpression);
-                }} 
-              />
-              {formikProps.touched.schedule && formikProps.errors.schedule && (
-                <p className="text-sm text-destructive">
-                  {String(formikProps.errors.schedule)}
-                </p>
-              )}
-            </div>
-          ) : (
-            nodeData.predefined_properties.map((property: any) => (
-              <Field key={property.id} name={property.id}>
-                {({ field, form }: any) => renderField(property, field, form)}
-              </Field>
-            ))
-          )}
-        </Form>
-      )}
+      {(formikProps) => {
+        // Call onChange whenever form values or validation status changes
+        useEffect(() => {
+          onChange(formikProps.values, formikProps.isValid);
+        }, [formikProps.values, formikProps.isValid]);
+
+        return (
+          <Form className="space-y-6">
+            {isTriggerNode ? (
+              <div className="space-y-2">
+                <CronBuilder 
+                  onChange={(cronExpression) => {
+                    formikProps.setFieldValue('schedule', cronExpression);
+                  }} 
+                />
+                {formikProps.touched.schedule && formikProps.errors.schedule && (
+                  <p className="text-sm text-destructive">
+                    {String(formikProps.errors.schedule)}
+                  </p>
+                )}
+              </div>
+            ) : (
+              nodeData.predefined_properties.map((property: any) => (
+                <Field key={property.id} name={property.id}>
+                  {({ field, form }: any) => renderField(property, field, form)}
+                </Field>
+              ))
+            )}
+          </Form>
+        );
+      }}
     </Formik>
   );
 }

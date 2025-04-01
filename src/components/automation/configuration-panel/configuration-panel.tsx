@@ -18,11 +18,12 @@ export function ConfigurationPanel({
   const { selectedNode } = useAutomation();
   const { theme } = useTheme();
   const [formValues, setFormValues] = useState<Record<string, any>>({});
-  const [isValid, setIsValid] = useState(false);
+  const [isFormValid, setIsFormValid] = useState(false);
 
-  const handleFormChange = (values: any, valid: boolean) => {
+  const handleFormChange = (values: any, isValid: boolean) => {
+    console.log("Form values:", values);
     setFormValues(values);
-    setIsValid(valid);
+    setIsFormValid(isValid);
   };
 
   const handleSave = () => {
@@ -88,7 +89,7 @@ export function ConfigurationPanel({
           >
             Cancel
           </Button>
-          <Button disabled={!isValid} onClick={handleSave}>
+          <Button disabled={!isFormValid} onClick={handleSave}>
             Save
           </Button>
         </div>

@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select/select';
 import { Label } from '@/components/ui/label';
 import { CRON_OPTIONS } from '@/utilities/cron_builder_options';
+import { Input } from '@/components/ui/input';
+import cronstrue from 'cronstrue';
 
 interface CronBuilderProps {
   onChange: (cronExpression: string) => void;
@@ -14,9 +16,32 @@ export function CronBuilder({ onChange }: CronBuilderProps) {
   const [dayOfWeek, setDayOfWeek] = useState<string>('');
   const [dayOfMonth, setDayOfMonth] = useState<string>('');
   const [timeZone, setTimeZone] = useState<string>('UTC');
+  const [cronExpression, setCronExpression] = useState('');
+  const [cronDescription, setCronDescription] = useState('');
 
   const renderDynamicFields = () => {
     switch (scheduleType) {
+      case 'custom':
+        return (
+          <div className="space-y-2">
+            <Label>Cron Expression</Label>
+            <Input
+              value={cronExpression}
+              onChange={(e) => {
+                setCronExpression(e.target.value);
+                onChange(e.target.value);
+              }}
+              placeholder="* * * * *"
+              className="bg-transparent h-9"
+            />
+            {cronDescription && (
+              <div className="text-sm text-gray-500">
+                {cronDescription}
+              </div>
+            )}
+          </div>
+        );
+
       case 'every_hour':
         return (
           <div className="space-y-2">

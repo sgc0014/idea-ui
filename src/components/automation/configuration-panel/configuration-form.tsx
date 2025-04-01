@@ -57,7 +57,7 @@ export function ConfigurationForm({
       }
     });
 
-    if (nodeData.component_type?.toLowerCase() === 'trigger') {
+    if (nodeData?.component_type?.toLowerCase() === 'trigger') {
       schema.schedule = Yup.string()
         .required('Schedule is required')
         .test('valid-cron', 'Invalid cron expression', (value) => {
@@ -82,7 +82,7 @@ export function ConfigurationForm({
     });
 
     // Add schedule and timezone fields for trigger nodes
-    if (nodeData.component_type?.toLowerCase() === 'trigger') {
+    if (nodeData?.component_type?.toLowerCase() === 'trigger') {
       initialValues.schedule = '';
       initialValues.timezone = 'UTC';
     }

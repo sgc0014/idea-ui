@@ -21,14 +21,12 @@ export function ConfigurationPanel({
   const [isFormValid, setIsFormValid] = useState(false);
 
   const handleFormChange = (values: any, isValid: boolean) => {
-    console.log("Form values:", values);
     setFormValues(values);
     setIsFormValid(isValid);
   };
 
   const handleSave = () => {
     // Handle save logic
-    console.log("Saving values:", formValues);
     onClose();
   };
 

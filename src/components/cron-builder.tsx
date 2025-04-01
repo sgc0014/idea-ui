@@ -22,6 +22,17 @@ export function CronBuilder({ onChange }: CronBuilderProps) {
 
   const { generateCronExpression, validateCronExpression } = useCronBuilder();
 
+  // Reset other fields when schedule type changes
+  const handleScheduleTypeChange = (value: string) => {
+    setScheduleType(value);
+    setMinute('');
+    setTime('');
+    setDayOfWeek('');
+    setDayOfMonth('');
+    setCronExpression('');
+    setCronDescription('');
+  };
+
   // Effect to handle dropdown-based cron generation
   useEffect(() => {
     if (scheduleType && scheduleType !== 'custom') {
@@ -49,7 +60,9 @@ export function CronBuilder({ onChange }: CronBuilderProps) {
       case 'custom':
         return (
           <div className="space-y-2">
-            <Label>Cron Expression</Label>
+            <Label>
+              Cron Expression<span className="text-destructive">*</span>
+            </Label>
             <Input
               value={cronExpression}
               onChange={(e) => {
@@ -70,12 +83,14 @@ export function CronBuilder({ onChange }: CronBuilderProps) {
       case 'every_hour':
         return (
           <div className="space-y-2">
-            <Label>Minute of the Hour</Label>
+            <Label>
+              Minute of the Hour<span className="text-destructive">*</span>
+            </Label>
             <Select value={minute} onValueChange={setMinute}>
               <SelectTrigger className="bg-transparent h-9">
                 <SelectValue placeholder="Select minute" />
               </SelectTrigger>
-              <SelectContent>
+              <SelectContent className="max-h-[200px]">
                 {CRON_OPTIONS.minuteOptions.map(option => (
                   <SelectItem key={option.value} value={option.value}>
                     {option.label}
@@ -89,12 +104,14 @@ export function CronBuilder({ onChange }: CronBuilderProps) {
       case 'every_day':
         return (
           <div className="space-y-2">
-            <Label>Time of Day</Label>
+            <Label>
+              Time of Day<span className="text-destructive">*</span>
+            </Label>
             <Select value={time} onValueChange={setTime}>
               <SelectTrigger className="bg-transparent h-9">
                 <SelectValue placeholder="Select time" />
               </SelectTrigger>
-              <SelectContent>
+              <SelectContent className="max-h-[200px]">
                 {CRON_OPTIONS.timeOptions.map(option => (
                   <SelectItem key={option.value} value={option.value}>
                     {option.label}
@@ -114,7 +131,7 @@ export function CronBuilder({ onChange }: CronBuilderProps) {
                 <SelectTrigger className="bg-transparent h-9">
                   <SelectValue placeholder="Select day" />
                 </SelectTrigger>
-                <SelectContent>
+                <SelectContent className="max-h-[200px]">
                   {CRON_OPTIONS.daysOfWeek.map(option => (
                     <SelectItem key={option.value} value={option.value}>
                       {option.label}
@@ -129,7 +146,7 @@ export function CronBuilder({ onChange }: CronBuilderProps) {
                 <SelectTrigger className="bg-transparent h-9">
                   <SelectValue placeholder="Select time" />
                 </SelectTrigger>
-                <SelectContent>
+                <SelectContent className="max-h-[200px]">
                   {CRON_OPTIONS.timeOptions.map(option => (
                     <SelectItem key={option.value} value={option.value}>
                       {option.label}
@@ -150,7 +167,7 @@ export function CronBuilder({ onChange }: CronBuilderProps) {
                 <SelectTrigger className="bg-transparent h-9">
                   <SelectValue placeholder="Select day" />
                 </SelectTrigger>
-                <SelectContent>
+                <SelectContent className="max-h-[200px]">
                   {CRON_OPTIONS.daysOfMonth.map(option => (
                     <SelectItem key={option.value} value={option.value}>
                       {option.label}
@@ -165,7 +182,7 @@ export function CronBuilder({ onChange }: CronBuilderProps) {
                 <SelectTrigger className="bg-transparent h-9">
                   <SelectValue placeholder="Select time" />
                 </SelectTrigger>
-                <SelectContent>
+                <SelectContent className="max-h-[200px]">
                   {CRON_OPTIONS.timeOptions.map(option => (
                     <SelectItem key={option.value} value={option.value}>
                       {option.label}
@@ -185,8 +202,10 @@ export function CronBuilder({ onChange }: CronBuilderProps) {
   return (
     <div className="space-y-4">
       <div className="space-y-2">
-        <Label>Schedule Type</Label>
-        <Select value={scheduleType} onValueChange={setScheduleType}>
+        <Label>
+          Schedule Type<span className="text-destructive">*</span>
+        </Label>
+        <Select value={scheduleType} onValueChange={handleScheduleTypeChange}>
           <SelectTrigger className="bg-transparent h-9">
             <SelectValue placeholder="Select schedule type" />
           </SelectTrigger>
@@ -203,12 +222,14 @@ export function CronBuilder({ onChange }: CronBuilderProps) {
       {renderDynamicFields()}
 
       <div className="space-y-2">
-        <Label>Time Zone</Label>
+        <Label>
+          Time Zone<span className="text-destructive">*</span>
+        </Label>
         <Select value={timeZone} onValueChange={setTimeZone}>
           <SelectTrigger className="bg-transparent h-9">
             <SelectValue placeholder="Select timezone" />
           </SelectTrigger>
-          <SelectContent>
+          <SelectContent className="max-h-[200px]">
             {CRON_OPTIONS.timeZones.map(option => (
               <SelectItem key={option.value} value={option.value}>
                 {option.label}

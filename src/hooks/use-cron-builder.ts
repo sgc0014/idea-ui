@@ -28,27 +28,35 @@ export function useCronBuilder(): UseCronBuilderReturn {
     dayOfWeek?: string;
     dayOfMonth?: string;
   }): string => {
+    if (!scheduleType) return '';
+
     switch (scheduleType) {
       case 'every_hour':
-        return `${minute} * * * *`;
+        return minute ? `${minute} * * * *` : '0 * * * *';
       
       case 'every_day': {
-        const [hour, min] = time?.split(':') || ['*', '*'];
+        if (!time) return '0 0 * * *';
+        const [hour, min] = time.split(':');
         return `${min} ${hour} * * *`;
       }
       
       case 'every_week': {
-        const [hour, min] = time?.split(':') || ['*', '*'];
+        if (!time || !dayOfWeek) return '0 0 * * 0';
+        const [hour, min] = time.split(':');
         return `${min} ${hour} * * ${dayOfWeek}`;
       }
       
       case 'every_month': {
-        const [hour, min] = time?.split(':') || ['*', '*'];
+        if (!time || !dayOfMonth) return '0 0 1 * *';
+        const [hour, min] = time.split(':');
         return `${min} ${hour} ${dayOfMonth} * *`;
       }
 
-      default:
+      case 'custom':
         return '* * * * *';
+
+      default:
+        return '';
     }
   };
 

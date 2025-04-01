@@ -56,6 +56,11 @@ export function ConfigurationForm({
       }
     });
 
+    if (nodeData.component_type?.toLowerCase() === 'trigger') {
+      schema.schedule = Yup.string().required('Schedule is required');
+      schema.timezone = Yup.string().required('Timezone is required');
+    }
+
     return Yup.object().shape(schema);
   };
 

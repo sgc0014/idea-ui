@@ -126,7 +126,7 @@ export function CronBuilder({ onChange }: CronBuilderProps) {
         return (
           <>
             <div className="space-y-2">
-              <Label>Day of Week</Label>
+              <Label>Day of Week<span className="text-destructive">*</span></Label>
               <Select value={dayOfWeek} onValueChange={setDayOfWeek}>
                 <SelectTrigger className="bg-transparent h-9">
                   <SelectValue placeholder="Select day" />
@@ -141,7 +141,7 @@ export function CronBuilder({ onChange }: CronBuilderProps) {
               </Select>
             </div>
             <div className="space-y-2">
-              <Label>Time of Day</Label>
+              <Label>Time of Day<span className="text-destructive">*</span></Label>
               <Select value={time} onValueChange={setTime}>
                 <SelectTrigger className="bg-transparent h-9">
                   <SelectValue placeholder="Select time" />
@@ -162,7 +162,7 @@ export function CronBuilder({ onChange }: CronBuilderProps) {
         return (
           <>
             <div className="space-y-2">
-              <Label>Day of Month</Label>
+              <Label>Day of Month<span className="text-destructive">*</span></Label>
               <Select value={dayOfMonth} onValueChange={setDayOfMonth}>
                 <SelectTrigger className="bg-transparent h-9">
                   <SelectValue placeholder="Select day" />
@@ -177,7 +177,7 @@ export function CronBuilder({ onChange }: CronBuilderProps) {
               </Select>
             </div>
             <div className="space-y-2">
-              <Label>Time of Day</Label>
+              <Label>Time of Day<span className="text-destructive">*</span></Label>
               <Select value={time} onValueChange={setTime}>
                 <SelectTrigger className="bg-transparent h-9">
                   <SelectValue placeholder="Select time" />

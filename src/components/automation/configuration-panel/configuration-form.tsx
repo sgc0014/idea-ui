@@ -13,7 +13,7 @@ import {
 } from "@/components/ui/select/select";
 import { Formik, Form, Field, FormikHelpers } from "formik";
 import * as Yup from "yup";
-import { CronBuilder } from './cron-builder';
+import { CronBuilder } from '../../cron-builder';
 
 interface ConfigurationFormProps {
   nodeData: any;
@@ -77,7 +77,7 @@ export function ConfigurationForm({
     const { id, label, type, options, default_value, is_required, tooltip } =
       property;
 
-    if (nodeData.component_type === 'Trigger') {
+    if (nodeData.component_type?.toLowerCase() === 'trigger') {
       return (
         <div className="space-y-2" key={id}>
           <Label>

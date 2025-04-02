@@ -14,7 +14,7 @@ import PencilSvg from "../../../../../../public/images/pencilSvg";
 import { useState, useEffect } from "react";
 import { useTheme } from "next-themes";
 import { useAutomation } from "@/contexts/automation-context";
-import { X } from "lucide-react";
+import { X, Check } from "lucide-react";
 
 interface PathFormProps {
   path: any;
@@ -71,17 +71,24 @@ export function PathForm({ path, properties, onSave, onClose }: PathFormProps) {
           />
         )}
         {isEditing ? (
-          <Input
-            name="input_edge_name"
-            value={formikProps.values.input_edge_name}
-            onChange={formikProps.handleChange}
-            onBlur={() => {
-              formikProps.handleBlur("input_edge_name");
-              setIsEditing(false);
-            }}
-            className="h-7 w-[200px]"
-            autoFocus
-          />
+          <div className="flex items-center gap-2">
+            <Input
+              name="input_edge_name"
+              value={formikProps.values.input_edge_name}
+              onChange={formikProps.handleChange}
+              className="h-7 w-[200px]"
+              autoFocus
+            />
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              className="hover:bg-background-hover p-2 rounded-md"
+              onClick={() => setIsEditing(false)}
+            >
+              <Check className="w-4 h-4" />
+            </Button>
+          </div>
         ) : (
           <div className="flex items-center gap-2">
             <span className="text-lg font-semibold">

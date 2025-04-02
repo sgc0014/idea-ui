@@ -25,7 +25,26 @@ export function ConditionalRouter({
   property,
   onChange,
 }: ConditionalRouterProps) {
-  const [paths, setPaths] = useState<Path[]>([]);
+  const [paths, setPaths] = useState<Path[]>(() => {
+    // Initialize with two default paths
+    const defaultPaths: Path[] = [
+      {
+        id: "path-1",
+        name: "Path A",
+        input_edge_id: `edge-${Date.now()}-1`,
+        conditions: {},
+        isValid: false,
+      },
+      {
+        id: "path-2",
+        name: "Path B",
+        input_edge_id: `edge-${Date.now()}-2`,
+        conditions: {},
+        isValid: false,
+      },
+    ];
+    return defaultPaths;
+  });
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [selectedPath, setSelectedPath] = useState<Path | null>(null);
   const { selectedNode } = useAutomation();
@@ -110,6 +129,8 @@ export function ConditionalRouter({
     }
   }, []);
 
+  const isLastTwoPaths = paths.length <= 2;
+
   return (
     <>
       <div className="space-y-4">
@@ -169,6 +190,10 @@ export function ConditionalRouter({
                   variant="ghost"
                   size="icon"
                   onClick={() => handleDeletePath(path.id)}
+                  disabled={isLastTwoPaths}
+                  className={
+                    isLastTwoPaths ? "opacity-50 cursor-not-allowed" : ""
+                  }
                 >
                   <X className="w-4 h-4" />
                 </Button>

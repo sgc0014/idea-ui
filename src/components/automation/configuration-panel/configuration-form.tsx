@@ -16,7 +16,6 @@ import * as Yup from "yup";
 import { CronBuilder } from "../../cron-builder";
 import cronstrue from "cronstrue";
 import { ConditionalRouter } from "./components/conditional-router/conditional-router";
-import { useAutomationConfiguration } from "@/hooks/use-automation-configuration";
 
 interface ConfigurationFormProps {
   nodeData: any;
@@ -27,11 +26,6 @@ export function ConfigurationForm({
   nodeData,
   onChange,
 }: ConfigurationFormProps) {
-  const { nodeType, handleFormChange } = useAutomationConfiguration({
-    nodeData,
-    onChange,
-  });
-
   // Generate validation schema based on predefined properties
   const generateValidationSchema = () => {
     const schema: { [key: string]: any } = {};
@@ -242,40 +236,39 @@ export function ConfigurationForm({
     nodeData.component_type?.toLowerCase() === "conditional router";
 
   const renderContent = () => {
-    switch (nodeType) {
-      case "scheduler":
-        return (
-          <div className="space-y-2">
-            <CronBuilder
-              onChange={(cronExpression) => {
-                handleFormChange({ schedule: cronExpression }, true);
-              }}
-            />
-          </div>
-        );
+    if (isTriggerNode) {
+      return (
+        <div className="space-y-2">
+          <CronBuilder
+            onChange={(cronExpression) => {
+              onChange({ schedule: cronExpression }, true);
+            }}
+          />
+        </div>
+      );
+    }
 
-      case "conditional-router":
-        return nodeData.predefined_properties.map((property: any) =>
-          property.type === "extendable-component-by-button" ? (
-            <ConditionalRouter
-              key={property.id}
-              property={property}
-              onChange={(values) => handleFormChange({ paths: values }, true)}
-            />
-          ) : (
-            <Field key={property.id} name={property.id}>
-              {({ field, form }: any) => renderField(property, field, form)}
-            </Field>
-          )
-        );
-
-      default:
-        return nodeData.predefined_properties.map((property: any) => (
+    if (isConditionalRouterNode) {
+      return nodeData.predefined_properties.map((property: any) =>
+        property.type === "extendable-component-by-button" ? (
+          <ConditionalRouter
+            key={property.id}
+            property={property}
+            onChange={(values) => onChange({ paths: values }, true)}
+          />
+        ) : (
           <Field key={property.id} name={property.id}>
             {({ field, form }: any) => renderField(property, field, form)}
           </Field>
-        ));
+        )
+      );
     }
+
+    return nodeData.predefined_properties.map((property: any) => (
+      <Field key={property.id} name={property.id}>
+        {({ field, form }: any) => renderField(property, field, form)}
+      </Field>
+    ));
   };
 
   return (
@@ -289,7 +282,7 @@ export function ConfigurationForm({
     >
       {(formikProps) => {
         useEffect(() => {
-          handleFormChange(formikProps.values, formikProps.isValid);
+          onChange(formikProps.values, formikProps.isValid);
         }, [formikProps.values, formikProps.isValid]);
 
         return <Form className="">{renderContent()}</Form>;

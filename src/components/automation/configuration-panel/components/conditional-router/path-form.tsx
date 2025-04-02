@@ -56,56 +56,84 @@ export function PathForm({ path, properties, onSave, onClose }: PathFormProps) {
     return values;
   };
 
-  const renderHeader = (formikProps: FormikProps<any>) => (
-    <div className="flex items-center justify-between mb-6">
-      <div className="flex items-center gap-3">
-        {selectedNode?.icon && (
-          <img
-            src={
-              theme === "dark"
-                ? selectedNode.icon.dark
-                : selectedNode.icon.light
-            }
-            alt=""
-            className="w-5 h-5"
-          />
-        )}
-        {isEditing ? (
-          <div className="flex items-center gap-2">
-            <Input
-              name="input_edge_name"
-              value={formikProps.values.input_edge_name}
-              onChange={formikProps.handleChange}
-              className="h-7 w-[200px]"
-              autoFocus
+  const validateName = (name: string) => {
+    const nameProperty = properties.find(
+      (prop) => prop.id === "input_edge_name"
+    );
+    if (nameProperty?.regex_validation) {
+      const regex = new RegExp(nameProperty.regex_validation);
+      return regex.test(name);
+    }
+    return true;
+  };
+
+  const renderHeader = (formikProps: FormikProps<any>) => {
+    const isNameValid = validateName(formikProps.values.input_edge_name);
+    const nameError =
+      formikProps.touched.input_edge_name && formikProps.errors.input_edge_name;
+
+    return (
+      <div className="flex items-center justify-between mb-6">
+        <div className="flex items-center gap-3">
+          {selectedNode?.icon && (
+            <img
+              src={
+                theme === "dark"
+                  ? selectedNode.icon.dark
+                  : selectedNode.icon.light
+              }
+              alt=""
+              className="w-5 h-5"
             />
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon"
-              className="hover:bg-background-hover p-2 rounded-md"
-              onClick={() => setIsEditing(false)}
-            >
-              <Check className="w-4 h-4" />
-            </Button>
-          </div>
-        ) : (
-          <div className="flex items-center gap-2">
-            <span className="text-lg font-semibold">
-              {formikProps.values.input_edge_name}
-            </span>
-            <button
-              type="button"
-              className="hover:bg-background-hover p-2 rounded-md"
-              onClick={() => setIsEditing(true)}
-            >
-              <PencilSvg className="w-4 h-4" />
-            </button>
-          </div>
-        )}
+          )}
+          {isEditing ? (
+            <div className="flex flex-col gap-1">
+              <div className="flex items-center gap-2">
+                <Input
+                  name="input_edge_name"
+                  value={formikProps.values.input_edge_name}
+                  onChange={formikProps.handleChange}
+                  onBlur={formikProps.handleBlur}
+                  className={`h-7 w-[200px] ${
+                    !isNameValid ? "border-destructive" : ""
+                  }`}
+                  autoFocus
+                />
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  className="hover:bg-background-hover p-2 rounded-md"
+                  onClick={() => setIsEditing(false)}
+                  disabled={!isNameValid}
+                >
+                  <Check
+                    className={`w-4 h-4 ${!isNameValid ? "text-gray-400" : ""}`}
+                  />
+                </Button>
+              </div>
+              {nameError && (
+                <p className="text-sm text-destructive">{String(nameError)}</p>
+              )}
+            </div>
+          ) : (
+            <div className="flex items-center gap-2">
+              <span className="text-lg font-semibold">
+                {formikProps.values.input_edge_name}
+              </span>
+              <button
+                type="button"
+                className="hover:bg-background-hover p-2 rounded-md"
+                onClick={() => setIsEditing(true)}
+              >
+                <PencilSvg className="w-4 h-4" />
+              </button>
+            </div>
+          )}
+        </div>
       </div>
-    </div>
-  );
+    );
+  };
 
   return (
     <div className="p-6">

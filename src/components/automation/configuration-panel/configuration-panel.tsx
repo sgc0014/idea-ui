@@ -20,7 +20,6 @@ export function ConfigurationPanel({
   const { theme } = useTheme();
   const [formValues, setFormValues] = useState<Record<string, any>>({});
   const [isFormValid, setIsFormValid] = useState(false);
-  const [isConfigPanelOpen, setIsConfigPanelOpen] = useState(isOpen);
 
   const handleFormChange = (values: any, isValid: boolean) => {
     setFormValues(values);
@@ -34,7 +33,7 @@ export function ConfigurationPanel({
 
   return (
     <SidePanel
-      isOpen={isConfigPanelOpen}
+      isOpen={isOpen}
       onClose={onClose}
       position="right"
       width="537px"
@@ -78,7 +77,6 @@ export function ConfigurationPanel({
             <ConfigurationForm
               nodeData={selectedNode}
               onChange={handleFormChange}
-              onClose={() => setIsConfigPanelOpen(false)}
             />
           </div>
         </div>

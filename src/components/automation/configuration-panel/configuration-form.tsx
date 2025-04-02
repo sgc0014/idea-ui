@@ -13,9 +13,10 @@ import {
 } from "@/components/ui/select/select";
 import { Formik, Form, Field, FormikHelpers } from "formik";
 import * as Yup from "yup";
-import { CronBuilder } from '../../cron-builder';
-import cronstrue from 'cronstrue';
+import { CronBuilder } from "../../cron-builder";
+import cronstrue from "cronstrue";
 import { ConditionalRouter } from "./components/conditional-router/conditional-router";
+import { useAutomationConfiguration } from "@/hooks/use-automation-configuration";
 
 interface ConfigurationFormProps {
   nodeData: any;
@@ -26,6 +27,11 @@ export function ConfigurationForm({
   nodeData,
   onChange,
 }: ConfigurationFormProps) {
+  const { nodeType, handleFormChange } = useAutomationConfiguration({
+    nodeData,
+    onChange,
+  });
+
   // Generate validation schema based on predefined properties
   const generateValidationSchema = () => {
     const schema: { [key: string]: any } = {};
@@ -58,18 +64,18 @@ export function ConfigurationForm({
       }
     });
 
-    if (nodeData?.component_type?.toLowerCase() === 'trigger') {
+    if (nodeData?.component_type?.toLowerCase() === "trigger") {
       schema.schedule = Yup.string()
-        .required('Schedule is required')
-        .test('valid-cron', 'Invalid cron expression', (value) => {
+        .required("Schedule is required")
+        .test("valid-cron", "Invalid cron expression", (value) => {
           try {
-            cronstrue.toString(value || '');
+            cronstrue.toString(value || "");
             return true;
           } catch {
             return false;
           }
         });
-      schema.timezone = Yup.string().required('Timezone is required');
+      schema.timezone = Yup.string().required("Timezone is required");
     }
 
     return Yup.object().shape(schema);
@@ -83,9 +89,9 @@ export function ConfigurationForm({
     });
 
     // Add schedule and timezone fields for trigger nodes
-    if (nodeData?.component_type?.toLowerCase() === 'trigger') {
-      initialValues.schedule = '';
-      initialValues.timezone = 'UTC';
+    if (nodeData?.component_type?.toLowerCase() === "trigger") {
+      initialValues.schedule = "";
+      initialValues.timezone = "UTC";
     }
     return initialValues;
   };
@@ -231,8 +237,46 @@ export function ConfigurationForm({
 
   if (!nodeData?.predefined_properties) return null;
 
-  const isTriggerNode = nodeData.component_type?.toLowerCase() === 'trigger';
-  const isConditionalRouterNode = nodeData.component_type?.toLowerCase() === 'conditional router';
+  const isTriggerNode = nodeData.component_type?.toLowerCase() === "trigger";
+  const isConditionalRouterNode =
+    nodeData.component_type?.toLowerCase() === "conditional router";
+
+  const renderContent = () => {
+    switch (nodeType) {
+      case "scheduler":
+        return (
+          <div className="space-y-2">
+            <CronBuilder
+              onChange={(cronExpression) => {
+                handleFormChange({ schedule: cronExpression }, true);
+              }}
+            />
+          </div>
+        );
+
+      case "conditional-router":
+        return nodeData.predefined_properties.map((property: any) =>
+          property.type === "extendable-component-by-button" ? (
+            <ConditionalRouter
+              key={property.id}
+              property={property}
+              onChange={(values) => handleFormChange({ paths: values }, true)}
+            />
+          ) : (
+            <Field key={property.id} name={property.id}>
+              {({ field, form }: any) => renderField(property, field, form)}
+            </Field>
+          )
+        );
+
+      default:
+        return nodeData.predefined_properties.map((property: any) => (
+          <Field key={property.id} name={property.id}>
+            {({ field, form }: any) => renderField(property, field, form)}
+          </Field>
+        ));
+    }
+  };
 
   return (
     <Formik
@@ -244,35 +288,11 @@ export function ConfigurationForm({
       validateOnBlur
     >
       {(formikProps) => {
-        // Call onChange whenever form values or validation status changes
         useEffect(() => {
-          onChange(formikProps.values, formikProps.isValid);
+          handleFormChange(formikProps.values, formikProps.isValid);
         }, [formikProps.values, formikProps.isValid]);
 
-        return (
-          <Form className="">
-            {isTriggerNode ? (
-              <div className="space-y-2">
-                <CronBuilder 
-                  onChange={(cronExpression) => {
-                    formikProps.setFieldValue('schedule', cronExpression);
-                  }} 
-                />
-                {formikProps.touched.schedule && formikProps.errors.schedule && (
-                  <p className="text-sm text-destructive">
-                    {String(formikProps.errors.schedule)}
-                  </p>
-                )}
-              </div>
-            ) : (
-              nodeData.predefined_properties.map((property: any) => (
-                <Field key={property.id} name={property.id}>
-                  {({ field, form }: any) => renderField(property, field, form)}
-                </Field>
-              ))
-            )}
-          </Form>
-        );
+        return <Form className="">{renderContent()}</Form>;
       }}
     </Formik>
   );

@@ -5,6 +5,7 @@ import { useTheme } from "next-themes";
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import PencilSvg from "../../../../public/images/pencilSvg";
+import { X } from "lucide-react";
 
 interface ConfigurationPanelProps {
   isOpen: boolean;
@@ -38,6 +39,7 @@ export function ConfigurationPanel({
       width="537px"
       height="85vh"
       className="bg-background-first dark:bg-background-first sm:mt-14 h-80 md:h-96 lg:h-1/2"
+      hideCloseButton={false}
       headerContent={
         <div className="flex-col items-center justify-between w-full">
           <div className="flex items-center justify-start w-full">
@@ -79,7 +81,7 @@ export function ConfigurationPanel({
           </div>
         </div>
 
-        <div className="border-t border-border p-4 flex justify-end gap-3 bg-background-first mb-6">
+        {/* <div className="border-t border-border p-4 flex justify-end gap-3 bg-background-first mb-6">
           <Button
             variant="ghost"
             onClick={onClose}
@@ -90,7 +92,7 @@ export function ConfigurationPanel({
           <Button disabled={!isFormValid} onClick={handleSave}>
             Save
           </Button>
-        </div>
+        </div> */}
       </div>
     </SidePanel>
   );

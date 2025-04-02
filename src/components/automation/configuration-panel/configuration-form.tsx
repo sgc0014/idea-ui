@@ -93,10 +93,6 @@ export function ConfigurationForm({
     return initialValues;
   };
 
-  const handleClose = () => {
-    onClose();
-  };
-
   const renderField = (property: any, field: any, form: any) => {
     const { id, label, type, options, default_value, is_required, tooltip } =
       property;
@@ -262,7 +258,7 @@ export function ConfigurationForm({
     <Formik
       initialValues={generateInitialValues()}
       validationSchema={generateValidationSchema()}
-      onSubmit={handleClose}
+      onSubmit={() => {}}
       validateOnMount
       validateOnChange
       validateOnBlur

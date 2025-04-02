@@ -118,9 +118,7 @@ function NodeMenuItem({
           component_family: group.component_family,
           node_type:
             group.component_family === "Trigger Nodes" ? "trigger" : "action",
-          component_type: nodeData.component_type
-            .toLowerCase()
-            .replace(/\s+/g, "_"),
+          component_type: nodeData.component_type,
           component_label: nodeData.component_type,
           icon: {
             light: nodeData.component_icon_light,
@@ -146,9 +144,7 @@ function NodeMenuItem({
                 group.component_family === "Trigger Nodes"
                   ? "trigger"
                   : "action",
-              component_type: component.component_type
-                .toLowerCase()
-                .replace(/\s+/g, "_"),
+              component_type: component.component_type,
               component_label: component.component_name?.default_value,
               icon: {
                 light: component.component_icon_light,

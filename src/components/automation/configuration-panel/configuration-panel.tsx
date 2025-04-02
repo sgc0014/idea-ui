@@ -17,7 +17,7 @@ export function ConfigurationPanel({
   isOpen,
   onClose,
 }: ConfigurationPanelProps) {
-  const { selectedNode } = useAutomation();
+  const { selectedNode, activeNodeId } = useAutomation();
   const { theme } = useTheme();
   const [formValues, setFormValues] = useState<Record<string, any>>({});
   const [isFormValid, setIsFormValid] = useState(false);
@@ -29,6 +29,12 @@ export function ConfigurationPanel({
   };
 
   const handleClose = () => {
+    console.log(
+      "node validation status handle close",
+      selectedNode.id,
+      activeNodeId,
+      formValues
+    );
     updateNodeConfiguration(selectedNode.id, {
       nodeData: selectedNode,
       values: formValues,

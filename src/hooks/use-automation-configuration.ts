@@ -9,6 +9,11 @@ export function useAutomationConfiguration() {
   >({});
 
   const compileConfiguration = (nodeData: any, currentValues: any) => {
+    console.log(
+      "node validation status current values",
+      nodeData,
+      currentValues
+    );
     const type = nodeData?.component_type?.toLowerCase();
 
     if (type === "trigger") {
@@ -30,7 +35,7 @@ export function useAutomationConfiguration() {
             extendable_component_properties: currentValues.paths?.map(
               (path: any) => ({
                 id: path.input_edge_id,
-                value: path.name,
+                name: path.name,
                 input_edge_condition: path.conditions.input_edge_condition,
                 input_edge_value: path.conditions.input_edge_value,
               })
@@ -93,8 +98,9 @@ export function useAutomationConfiguration() {
     // Validate and update validation state
     const nodeData = config.nodeData;
     const compiledConfig = compileConfiguration(nodeData, config.values);
+    console.log("node validation status compiled config", compiledConfig);
     const isValid = validateConfiguration(nodeData, compiledConfig);
-
+    console.log("node validation status is valid", isValid);
     setNodeValidationStates((prev) => ({
       ...prev,
       [nodeId]: isValid,
@@ -102,6 +108,11 @@ export function useAutomationConfiguration() {
   };
 
   const getNodeValidationState = (nodeId: string) => {
+    console.log(
+      "node validation status",
+      nodeValidationStates,
+      nodeValidationStates[nodeId]
+    );
     return nodeValidationStates[nodeId] || false;
   };
 

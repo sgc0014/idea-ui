@@ -11,10 +11,11 @@ import {
   applyNodeChanges,
   applyEdgeChanges,
   ReactFlow,
+  NodeProps,
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
 import { PlusEdge } from "./edges/plus-edge";
-import { useState, useCallback, useEffect } from "react";
+import { useState, useCallback, useEffect, useMemo } from "react";
 import { TriggerNode } from "./nodes/trigger-node";
 import { ActionNode } from "./nodes/action-node";
 import { useAutomation } from "@/contexts/automation-context";
@@ -25,13 +26,9 @@ import {
   createEdgeData,
 } from "@/hooks/data-fetching/use-automation";
 import { ConfigurationPanel } from "./configuration-panel/configuration-panel";
+import { useAutomationConfiguration } from "@/hooks/use-automation-configuration";
 
 const EDGE_COLOR = "hsl(215 20.2% 65.1%)"; // Tailwind gray-400
-
-const nodeTypes = {
-  trigger: TriggerNode,
-  action: ActionNode,
-};
 
 const edgeTypes = {
   plus: PlusEdge,
@@ -75,6 +72,47 @@ function AutomationCanvas() {
     setSelectedNode,
   } = useAutomation();
   const [activeNode, setActiveNode] = useState<any | null>(null);
+  const { getNodeValidationState } = useAutomationConfiguration();
+
+  const nodeTypes = useMemo(
+    () => ({
+      trigger: (props: NodeProps) => {
+        console.log("trigger node props", props);
+        return (
+          <div className="relative">
+            <TriggerNode {...props} />
+            {!props.data?.isHandler && !getNodeValidationState(props.id) && (
+              <div className="absolute top-2 right-2">
+                <img
+                  src="/images/warning.svg"
+                  alt="warning"
+                  className="w-4 h-4"
+                />
+              </div>
+            )}
+          </div>
+        );
+      },
+      action: (props: NodeProps) => {
+        console.log("action node props", props);
+        return (
+          <div className="relative">
+            <ActionNode {...props} />
+            {!props.data?.isHandler && !getNodeValidationState(props.id) && (
+              <div className="absolute top-2 right-2">
+                <img
+                  src="/images/warning.svg"
+                  alt="warning"
+                  className="w-4 h-4"
+                />
+              </div>
+            )}
+          </div>
+        );
+      },
+    }),
+    [getNodeValidationState]
+  );
 
   useEffect(() => {
     setEdges(initialEdges);
@@ -214,7 +252,7 @@ function AutomationCanvas() {
             style: { strokeWidth: 6 },
           },
         ]);
-        setActiveNodeId(null);
+        // setActiveNodeId(null);
       }
 
       // After node is added, open config panel

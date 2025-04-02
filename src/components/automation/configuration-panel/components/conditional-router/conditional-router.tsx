@@ -84,11 +84,7 @@ export function ConditionalRouter({
                 >
                   {selectedNode?.icon && (
                     <img
-                      src={
-                        theme === "dark"
-                          ? selectedNode.icon.dark
-                          : selectedNode.icon.light
-                      }
+                      src="/images/automation/conditionalRouterActive.svg"
                       alt=""
                       className={`w-5 h-5 ${
                         theme === "dark" ? "text-white" : "text-black"

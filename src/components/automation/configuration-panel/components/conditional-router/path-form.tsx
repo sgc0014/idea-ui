@@ -1,0 +1,182 @@
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select/select";
+import { Formik, Form, FormikProps } from "formik";
+import * as Yup from "yup";
+import PencilSvg from "../../../../../../public/images/pencilSvg";
+import { useState } from "react";
+import { useTheme } from "next-themes";
+
+interface PathFormProps {
+  path: any;
+  properties: any[];
+  onSave: (values: any) => void;
+  onClose: () => void;
+  icon?: { light: string; dark: string };
+}
+
+export function PathForm({ path, properties, onSave, onClose, icon }: PathFormProps) {
+  const [isEditing, setIsEditing] = useState(false);
+  const { theme } = useTheme();
+
+  const generateValidationSchema = () => {
+    const schema: { [key: string]: any } = {
+      input_edge_name: Yup.string().required('Name is required'),
+    };
+    properties.forEach((prop: any) => {
+      if (prop.id !== 'input_edge_name') {
+        let fieldSchema = Yup.string();
+        if (prop.is_required) {
+          fieldSchema = fieldSchema.required(`${prop.label} is required`);
+        }
+        schema[prop.id] = fieldSchema;
+      }
+    });
+    return Yup.object().shape(schema);
+  };
+
+  const generateInitialValues = () => {
+    const values: { [key: string]: any } = {
+      input_edge_name: path.name,
+    };
+    properties.forEach((prop: any) => {
+      if (prop.id !== 'input_edge_name') {
+        values[prop.id] = path.conditions[prop.id] || '';
+      }
+    });
+    return values;
+  };
+
+  const renderHeader = (formikProps: FormikProps<any>) => (
+    <div className="flex items-center justify-between mb-6">
+      <div className="flex items-center gap-3">
+        {icon && (
+          <img
+            src={theme === 'dark' ? icon.dark : icon.light}
+            alt=""
+            className="w-5 h-5"
+          />
+        )}
+        {isEditing ? (
+          <Input
+            name="input_edge_name"
+            value={formikProps.values.input_edge_name}
+            onChange={formikProps.handleChange}
+            onBlur={() => {
+              formikProps.handleBlur('input_edge_name');
+              setIsEditing(false);
+            }}
+            className="h-7 w-[200px]"
+            autoFocus
+          />
+        ) : (
+          <div className="flex items-center gap-2">
+            <span className="text-lg font-semibold">
+              {formikProps.values.input_edge_name}
+            </span>
+            <button
+              type="button"
+              className="hover:bg-background-hover p-2 rounded-md"
+              onClick={() => setIsEditing(true)}
+            >
+              <PencilSvg className="w-4 h-4" />
+            </button>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+
+  return (
+    <div className="p-6">
+      <Formik
+        initialValues={generateInitialValues()}
+        validationSchema={generateValidationSchema()}
+        onSubmit={(values) => {
+          // Include the name in the conditions object
+          const updatedValues = {
+            ...path,
+            name: values.input_edge_name,
+            conditions: Object.keys(values).reduce((acc, key) => {
+              if (key !== 'input_edge_name') {
+                acc[key] = values[key];
+              }
+              return acc;
+            }, {} as Record<string, any>)
+          };
+          onSave(updatedValues);
+        }}
+      >
+        {(formikProps) => (
+          <Form className="space-y-4">
+            {renderHeader(formikProps)}
+            
+            {properties.map((prop) => {
+              if (prop.id === 'input_edge_name') return null;
+              
+              return (
+                <div key={prop.id} className="space-y-2">
+                  <Label>
+                    {prop.label}
+                    {prop.is_required && <span className="text-destructive">*</span>}
+                  </Label>
+                  {prop.type === 'dropdown' ? (
+                    <Select
+                      value={formikProps.values[prop.id]}
+                      onValueChange={(value) => formikProps.setFieldValue(prop.id, value)}
+                    >
+                      <SelectTrigger>
+                        <SelectValue 
+                          placeholder={`Select ${prop.label}`}
+                          className={!formikProps.values[prop.id] ? "text-gray-400" : ""}
+                        />
+                      </SelectTrigger>
+                      <SelectContent className="bg-background">
+                        {prop.options?.map((option: any) => (
+                          <SelectItem
+                            key={option.value}
+                            value={option.value}
+                          >
+                            {option.label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  ) : (
+                    <Input
+                      name={prop.id}
+                      value={formikProps.values[prop.id]}
+                      onChange={formikProps.handleChange}
+                      placeholder={prop.placeholder}
+                    />
+                  )}
+                  {formikProps.touched[prop.id] && formikProps.errors[prop.id] && (
+                    <p className="text-sm text-destructive">
+                      {String(formikProps.errors[prop.id])}
+                    </p>
+                  )}
+                </div>
+              );
+            })}
+            
+            <div className="flex justify-end gap-3 mt-6">
+              <Button variant="ghost" onClick={onClose}>
+                Cancel
+              </Button>
+              <Button type="submit">
+                Save
+              </Button>
+            </div>
+          </Form>
+        )}
+      </Formik>
+    </div>
+  );
+} 

@@ -1,10 +1,10 @@
 import { useState, useEffect } from 'react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select/select';
 import { Label } from '@/components/ui/label';
-import { CRON_OPTIONS } from '@/utilities/cron_builder_options';
+import { CRON_OPTIONS, FIELD_TOOLTIPS } from '@/utilities/cron_builder_options';
 import { Input } from '@/components/ui/input';
-import cronstrue from 'cronstrue';
 import { useCronBuilder } from '@/hooks/use-cron-builder';
+import { LabelWithTooltip } from "@/components/automation/configuration-panel/label-with-tooltip";
 
 interface CronBuilderProps {
   onChange: (cronExpression: string) => void;
@@ -60,9 +60,11 @@ export function CronBuilder({ onChange }: CronBuilderProps) {
       case 'custom':
         return (
           <div className="space-y-2">
-            <Label>
-              Cron Expression<span className="text-destructive">*</span>
-            </Label>
+            <LabelWithTooltip
+              label="Cron Expression"
+              tooltip={FIELD_TOOLTIPS.cronExpression}
+              required
+            />
             <Input
               value={cronExpression}
               onChange={(e) => {
@@ -83,9 +85,11 @@ export function CronBuilder({ onChange }: CronBuilderProps) {
       case 'every_hour':
         return (
           <div className="space-y-2">
-            <Label>
-              Minute of the Hour<span className="text-destructive">*</span>
-            </Label>
+            <LabelWithTooltip
+              label="Minute of the Hour"
+              tooltip={FIELD_TOOLTIPS.minute}
+              required
+            />
             <Select value={minute} onValueChange={setMinute}>
               <SelectTrigger className="bg-transparent h-9">
                 <SelectValue placeholder="Select minute" />
@@ -104,9 +108,11 @@ export function CronBuilder({ onChange }: CronBuilderProps) {
       case 'every_day':
         return (
           <div className="space-y-2">
-            <Label>
-              Time of Day<span className="text-destructive">*</span>
-            </Label>
+            <LabelWithTooltip
+              label="Time of Day"
+              tooltip={FIELD_TOOLTIPS.timeOfDay}
+              required
+            />
             <Select value={time} onValueChange={setTime}>
               <SelectTrigger className="bg-transparent h-9">
                 <SelectValue placeholder="Select time" />
@@ -126,7 +132,11 @@ export function CronBuilder({ onChange }: CronBuilderProps) {
         return (
           <>
             <div className="space-y-2">
-              <Label>Day of Week<span className="text-destructive">*</span></Label>
+              <LabelWithTooltip
+                label="Day of Week"
+                tooltip={FIELD_TOOLTIPS.dayOfWeek}
+                required
+              />
               <Select value={dayOfWeek} onValueChange={setDayOfWeek}>
                 <SelectTrigger className="bg-transparent h-9">
                   <SelectValue placeholder="Select day" />
@@ -141,7 +151,11 @@ export function CronBuilder({ onChange }: CronBuilderProps) {
               </Select>
             </div>
             <div className="space-y-2">
-              <Label>Time of Day<span className="text-destructive">*</span></Label>
+              <LabelWithTooltip
+                label="Time of Day"
+                tooltip={FIELD_TOOLTIPS.timeOfDay}
+                required
+              />
               <Select value={time} onValueChange={setTime}>
                 <SelectTrigger className="bg-transparent h-9">
                   <SelectValue placeholder="Select time" />
@@ -162,7 +176,11 @@ export function CronBuilder({ onChange }: CronBuilderProps) {
         return (
           <>
             <div className="space-y-2">
-              <Label>Day of Month<span className="text-destructive">*</span></Label>
+              <LabelWithTooltip
+                label="Day of Month"
+                tooltip={FIELD_TOOLTIPS.dayOfMonth}
+                required
+              />
               <Select value={dayOfMonth} onValueChange={setDayOfMonth}>
                 <SelectTrigger className="bg-transparent h-9">
                   <SelectValue placeholder="Select day" />
@@ -177,7 +195,11 @@ export function CronBuilder({ onChange }: CronBuilderProps) {
               </Select>
             </div>
             <div className="space-y-2">
-              <Label>Time of Day<span className="text-destructive">*</span></Label>
+              <LabelWithTooltip
+                label="Time of Day"
+                tooltip={FIELD_TOOLTIPS.timeOfDay}
+                required
+              />
               <Select value={time} onValueChange={setTime}>
                 <SelectTrigger className="bg-transparent h-9">
                   <SelectValue placeholder="Select time" />
@@ -202,9 +224,11 @@ export function CronBuilder({ onChange }: CronBuilderProps) {
   return (
     <div className="space-y-4">
       <div className="space-y-2">
-        <Label>
-          Schedule Type<span className="text-destructive">*</span>
-        </Label>
+        <LabelWithTooltip
+          label="Schedule Type"
+          tooltip={FIELD_TOOLTIPS.scheduleType}
+          required
+        />
         <Select value={scheduleType} onValueChange={handleScheduleTypeChange}>
           <SelectTrigger className="bg-transparent h-9">
             <SelectValue placeholder="Select schedule type" />
@@ -222,9 +246,11 @@ export function CronBuilder({ onChange }: CronBuilderProps) {
       {renderDynamicFields()}
 
       <div className="space-y-2">
-        <Label>
-          Time Zone<span className="text-destructive">*</span>
-        </Label>
+        <LabelWithTooltip
+          label="Time Zone"
+          tooltip={FIELD_TOOLTIPS.timeZone}
+          required
+        />
         <Select value={timeZone} onValueChange={setTimeZone}>
           <SelectTrigger className="bg-transparent h-9">
             <SelectValue placeholder="Select timezone" />

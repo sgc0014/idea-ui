@@ -57,3 +57,13 @@ export const CRON_OPTIONS = {
     { value: 'Pacific/Auckland', label: 'New Zealand Time (NZT)' }
   ]
 }; 
+
+export const FIELD_TOOLTIPS = {
+  scheduleType: "Select how frequently you want this trigger to run",
+  minute: "Select which minute of every hour this should run",
+  timeOfDay: "Select the specific time when this should run",
+  dayOfWeek: "Select which day of the week this should run",
+  dayOfMonth: "Select which day of the month this should run",
+  timeZone: "Select the timezone for this schedule",
+  cronExpression: "Enter a custom cron expression (e.g. '*/5 * * * *' runs every 5 minutes)"
+};

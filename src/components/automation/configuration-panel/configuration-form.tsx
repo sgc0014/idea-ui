@@ -16,16 +16,22 @@ import * as Yup from "yup";
 import { CronBuilder } from "../../cron-builder";
 import cronstrue from "cronstrue";
 import { ConditionalRouter } from "./components/conditional-router/conditional-router";
+import { Button } from "@/components/ui/button";
+import { useAutomationConfiguration } from "@/hooks/use-automation-configuration";
 
 interface ConfigurationFormProps {
   nodeData: any;
   onChange: (values: any, isValid: boolean) => void;
+  onClose: () => void;
 }
 
 export function ConfigurationForm({
   nodeData,
   onChange,
+  onClose,
 }: ConfigurationFormProps) {
+  const { updateNodeConfiguration } = useAutomationConfiguration();
+
   // Generate validation schema based on predefined properties
   const generateValidationSchema = () => {
     const schema: { [key: string]: any } = {};
@@ -90,25 +96,13 @@ export function ConfigurationForm({
     return initialValues;
   };
 
-  const handleSubmit = (values: any, { setSubmitting }: FormikHelpers<any>) => {
-    onChange(values, true);
-    setSubmitting(false);
+  const handleClose = (values: any) => {
+    updateNodeConfiguration(nodeData.id, {
+      nodeData,
+      values,
+    });
+    onClose();
   };
-
-  // Update handleSubmit to be called on any value change
-  useEffect(() => {
-    const validateForm = async () => {
-      const validationSchema = generateValidationSchema();
-      const initialValues = generateInitialValues();
-      try {
-        await validationSchema.validate(initialValues, { abortEarly: false });
-        onChange(initialValues, true);
-      } catch (err) {
-        onChange(initialValues, false);
-      }
-    };
-    validateForm();
-  }, [nodeData]);
 
   const renderField = (property: any, field: any, form: any) => {
     const { id, label, type, options, default_value, is_required, tooltip } =
@@ -275,7 +269,7 @@ export function ConfigurationForm({
     <Formik
       initialValues={generateInitialValues()}
       validationSchema={generateValidationSchema()}
-      onSubmit={handleSubmit}
+      onSubmit={handleClose}
       validateOnMount
       validateOnChange
       validateOnBlur
@@ -285,7 +279,14 @@ export function ConfigurationForm({
           onChange(formikProps.values, formikProps.isValid);
         }, [formikProps.values, formikProps.isValid]);
 
-        return <Form className="">{renderContent()}</Form>;
+        return (
+          <Form className="">
+            {renderContent()}
+            <Button onClick={() => handleClose(formikProps.values)}>
+              Close
+            </Button>
+          </Form>
+        );
       }}
     </Formik>
   );

@@ -1,6 +1,5 @@
 import { useState, useEffect } from 'react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select/select';
-import { Label } from '@/components/ui/label';
 import { CRON_OPTIONS, FIELD_TOOLTIPS } from '@/utilities/cron_builder_options';
 import { Input } from '@/components/ui/input';
 import { useCronBuilder } from '@/hooks/use-cron-builder';
@@ -91,10 +90,10 @@ export function CronBuilder({ onChange }: CronBuilderProps) {
               required
             />
             <Select value={minute} onValueChange={setMinute}>
-              <SelectTrigger className="bg-transparent h-9">
-                <SelectValue placeholder="Select minute" />
+              <SelectTrigger className={!minute?"text-gray-400":""}>
+                <SelectValue placeholder="Select" />
               </SelectTrigger>
-              <SelectContent className="max-h-[200px]">
+              <SelectContent className="max-h-[200px] bg-background-second">
                 {CRON_OPTIONS.minuteOptions.map(option => (
                   <SelectItem key={option.value} value={option.value}>
                     {option.label}
@@ -114,10 +113,10 @@ export function CronBuilder({ onChange }: CronBuilderProps) {
               required
             />
             <Select value={time} onValueChange={setTime}>
-              <SelectTrigger className="bg-transparent h-9">
-                <SelectValue placeholder="Select time" />
+              <SelectTrigger className={!time?"text-gray-400":""}>
+                <SelectValue placeholder="Select" />
               </SelectTrigger>
-              <SelectContent className="max-h-[200px]">
+              <SelectContent className="max-h-[200px]  bg-background">
                 {CRON_OPTIONS.timeOptions.map(option => (
                   <SelectItem key={option.value} value={option.value}>
                     {option.label}
@@ -138,10 +137,10 @@ export function CronBuilder({ onChange }: CronBuilderProps) {
                 required
               />
               <Select value={dayOfWeek} onValueChange={setDayOfWeek}>
-                <SelectTrigger className="bg-transparent h-9">
-                  <SelectValue placeholder="Select day" />
+                <SelectTrigger className={!dayOfWeek?"text-gray-400":""}>
+                  <SelectValue placeholder="Select" />
                 </SelectTrigger>
-                <SelectContent className="max-h-[200px]">
+                <SelectContent className="max-h-[200px]  bg-background">
                   {CRON_OPTIONS.daysOfWeek.map(option => (
                     <SelectItem key={option.value} value={option.value}>
                       {option.label}
@@ -157,10 +156,10 @@ export function CronBuilder({ onChange }: CronBuilderProps) {
                 required
               />
               <Select value={time} onValueChange={setTime}>
-                <SelectTrigger className="bg-transparent h-9">
-                  <SelectValue placeholder="Select time" />
+                <SelectTrigger className={!time?"text-gray-400":""}>
+                  <SelectValue placeholder="Select" />
                 </SelectTrigger>
-                <SelectContent className="max-h-[200px]">
+                <SelectContent className="max-h-[200px]  bg-background">
                   {CRON_OPTIONS.timeOptions.map(option => (
                     <SelectItem key={option.value} value={option.value}>
                       {option.label}
@@ -182,10 +181,10 @@ export function CronBuilder({ onChange }: CronBuilderProps) {
                 required
               />
               <Select value={dayOfMonth} onValueChange={setDayOfMonth}>
-                <SelectTrigger className="bg-transparent h-9">
-                  <SelectValue placeholder="Select day" />
+                <SelectTrigger className={!dayOfMonth?"text-gray-400":""}>
+                  <SelectValue placeholder="Select" />
                 </SelectTrigger>
-                <SelectContent className="max-h-[200px]">
+                <SelectContent className="max-h-[200px]  bg-background">
                   {CRON_OPTIONS.daysOfMonth.map(option => (
                     <SelectItem key={option.value} value={option.value}>
                       {option.label}
@@ -201,10 +200,10 @@ export function CronBuilder({ onChange }: CronBuilderProps) {
                 required
               />
               <Select value={time} onValueChange={setTime}>
-                <SelectTrigger className="bg-transparent h-9">
-                  <SelectValue placeholder="Select time" />
+                <SelectTrigger className={!time?"text-gray-400":""}>
+                  <SelectValue placeholder="Select" />
                 </SelectTrigger>
-                <SelectContent className="max-h-[200px]">
+                <SelectContent className="max-h-[200px]  bg-background">
                   {CRON_OPTIONS.timeOptions.map(option => (
                     <SelectItem key={option.value} value={option.value}>
                       {option.label}
@@ -230,10 +229,10 @@ export function CronBuilder({ onChange }: CronBuilderProps) {
           required
         />
         <Select value={scheduleType} onValueChange={handleScheduleTypeChange}>
-          <SelectTrigger className="bg-transparent h-9">
-            <SelectValue placeholder="Select schedule type" />
+          <SelectTrigger className={!scheduleType?"text-gray-400":""}>
+            <SelectValue placeholder="Select" />
           </SelectTrigger>
-          <SelectContent>
+          <SelectContent className="bg-background">
             {CRON_OPTIONS.scheduleTypes.map(option => (
               <SelectItem key={option.value} value={option.value}>
                 {option.label}
@@ -252,10 +251,10 @@ export function CronBuilder({ onChange }: CronBuilderProps) {
           required
         />
         <Select value={timeZone} onValueChange={setTimeZone}>
-          <SelectTrigger className="bg-transparent h-9">
-            <SelectValue placeholder="Select timezone" />
+          <SelectTrigger className={!timeZone?"text-gray-400":""}>
+            <SelectValue placeholder="Select" />
           </SelectTrigger>
-          <SelectContent className="max-h-[200px]">
+          <SelectContent className="max-h-[200px]  bg-background">
             {CRON_OPTIONS.timeZones.map(option => (
               <SelectItem key={option.value} value={option.value}>
                 {option.label}

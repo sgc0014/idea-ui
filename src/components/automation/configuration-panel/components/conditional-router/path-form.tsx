@@ -14,6 +14,7 @@ import PencilSvg from "../../../../../../public/images/pencilSvg";
 import { useState } from "react";
 import { useTheme } from "next-themes";
 import { useAutomation } from "@/contexts/automation-context";
+import { X } from "lucide-react";
 
 interface PathFormProps {
   path: any;
@@ -105,7 +106,6 @@ export function PathForm({ path, properties, onSave, onClose }: PathFormProps) {
         initialValues={generateInitialValues()}
         validationSchema={generateValidationSchema()}
         onSubmit={(values) => {
-          // Include the name in the conditions object
           const updatedValues = {
             ...path,
             name: values.input_edge_name,
@@ -121,7 +121,17 @@ export function PathForm({ path, properties, onSave, onClose }: PathFormProps) {
       >
         {(formikProps) => (
           <Form className="space-y-4">
-            {renderHeader(formikProps)}
+            <div className="flex items-center justify-between">
+              {renderHeader(formikProps)}
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={onClose}
+                className="hover:bg-background-hover"
+              >
+                <X className="h-4 w-4" />
+              </Button>
+            </div>
 
             {properties.map((prop) => {
               if (prop.id === "input_edge_name") return null;
@@ -174,13 +184,6 @@ export function PathForm({ path, properties, onSave, onClose }: PathFormProps) {
                 </div>
               );
             })}
-
-            <div className="flex justify-end gap-3 mt-6">
-              <Button variant="ghost" onClick={onClose}>
-                Cancel
-              </Button>
-              <Button type="submit">Save</Button>
-            </div>
           </Form>
         )}
       </Formik>

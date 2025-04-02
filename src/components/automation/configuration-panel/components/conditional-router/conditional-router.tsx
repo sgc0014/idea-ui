@@ -1,11 +1,12 @@
 import { Button } from "@/components/ui/button";
 import { PlusIcon, Settings2, X } from "lucide-react";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { SidePanel } from "@/components/ui/side-panel";
 import { PathForm } from "./path-form";
 import { useAutomation } from "@/contexts/automation-context";
 import { useTheme } from "next-themes";
 import ConfigurationWheelSvg from "../../../../../../public/images/configurationWheelSvg";
+import WarningSvg from "../../../../../../public/images/warning.svg";
 
 interface ConditionalRouterProps {
   property: any;
@@ -15,7 +16,9 @@ interface ConditionalRouterProps {
 interface Path {
   id: string;
   name: string;
+  input_edge_id: string;
   conditions: any;
+  isValid?: boolean;
 }
 
 export function ConditionalRouter({
@@ -28,26 +31,67 @@ export function ConditionalRouter({
   const { selectedNode } = useAutomation();
   const { theme } = useTheme();
 
+  const validatePath = (path: Path) => {
+    const requiredFields = property.extendable_component_properties
+      .filter((prop: any) => prop.is_required && !prop.auto_generated)
+      .map((prop: any) => prop.id);
+
+    // Check if all required fields have values
+    const hasAllRequiredFields = requiredFields.every((fieldId: string) => {
+      // input_edge_name is stored in path.name
+      if (fieldId === "input_edge_name") {
+        return !!path.name;
+      }
+      // input_edge_id is auto-generated
+      if (fieldId === "input_edge_id") {
+        return !!path.input_edge_id;
+      }
+      // All other fields are in conditions
+      return !!path.conditions[fieldId];
+    });
+
+    return hasAllRequiredFields;
+  };
+
+  const validateAllPaths = (currentPaths: Path[]) => {
+    return currentPaths.map((path) => ({
+      ...path,
+      isValid: validatePath(path),
+    }));
+  };
+
   const handleAddPath = () => {
     const newPath = {
       id: `path-${paths.length + 1}`,
-      name: `Path ${String.fromCharCode(65 + paths.length)}`, // A, B, C...
+      name: `Path ${String.fromCharCode(65 + paths.length)}`,
+      input_edge_id: `edge-${Date.now()}`, // Auto-generated input edge ID
       conditions: {},
+      isValid: false,
     };
-    setPaths([...paths, newPath]);
+    const updatedPaths = [...paths, newPath];
+    setPaths(updatedPaths);
     setSelectedPath(newPath);
     setIsFormOpen(true);
+    onChange(updatedPaths);
   };
 
   const handleDeletePath = (pathId: string) => {
-    setPaths(paths.filter((p) => p.id !== pathId));
-    onChange(paths.filter((p) => p.id !== pathId));
+    const updatedPaths = paths.filter((p) => p.id !== pathId);
+    setPaths(updatedPaths);
+    onChange(updatedPaths);
   };
 
   const handlePathUpdate = (pathId: string, updatedValues: any) => {
     const updatedPaths = paths.map((path) =>
-      path.id === pathId ? { ...path, conditions: updatedValues } : path
+      path.id === pathId
+        ? {
+            ...path,
+            ...updatedValues,
+            isValid: validatePath({ ...path, ...updatedValues }),
+          }
+        : path
     );
+    console.log("updatedPaths", updatedPaths);
     setPaths(updatedPaths);
     onChange(updatedPaths);
   };
@@ -56,6 +100,15 @@ export function ConditionalRouter({
     setIsFormOpen(false);
     setSelectedPath(null);
   };
+
+  // Initial validation of paths
+  useEffect(() => {
+    if (paths.length > 0) {
+      const validatedPaths = validateAllPaths(paths);
+      setPaths(validatedPaths);
+      onChange(validatedPaths);
+    }
+  }, []);
 
   return (
     <>
@@ -95,6 +148,13 @@ export function ConditionalRouter({
                 <span>{path.name}</span>
               </div>
               <div className="flex items-center gap-2">
+                {!path.isValid && (
+                  <img
+                    src={"/images/warning.svg"}
+                    alt="warning"
+                    className="w-5 h-5"
+                  />
+                )}
                 <Button
                   variant="ghost"
                   size="icon"

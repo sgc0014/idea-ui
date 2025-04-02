@@ -17,7 +17,6 @@ import { CronBuilder } from "../../cron-builder";
 import cronstrue from "cronstrue";
 import { ConditionalRouter } from "./components/conditional-router/conditional-router";
 import { Button } from "@/components/ui/button";
-import { useAutomationConfiguration } from "@/hooks/use-automation-configuration";
 
 interface ConfigurationFormProps {
   nodeData: any;
@@ -30,8 +29,6 @@ export function ConfigurationForm({
   onChange,
   onClose,
 }: ConfigurationFormProps) {
-  const { updateNodeConfiguration } = useAutomationConfiguration();
-
   // Generate validation schema based on predefined properties
   const generateValidationSchema = () => {
     const schema: { [key: string]: any } = {};
@@ -96,11 +93,7 @@ export function ConfigurationForm({
     return initialValues;
   };
 
-  const handleClose = (values: any) => {
-    updateNodeConfiguration(nodeData.id, {
-      nodeData,
-      values,
-    });
+  const handleClose = () => {
     onClose();
   };
 
@@ -282,9 +275,7 @@ export function ConfigurationForm({
         return (
           <Form className="">
             {renderContent()}
-            <Button onClick={() => handleClose(formikProps.values)}>
-              Close
-            </Button>
+            <Button onClick={() => handleClose()}>Close</Button>
           </Form>
         );
       }}

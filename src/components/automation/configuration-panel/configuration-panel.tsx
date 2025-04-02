@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import PencilSvg from "../../../../public/images/pencilSvg";
 import { X } from "lucide-react";
+import { useAutomationConfiguration } from "@/hooks/use-automation-configuration";
 
 interface ConfigurationPanelProps {
   isOpen: boolean;
@@ -20,21 +21,25 @@ export function ConfigurationPanel({
   const { theme } = useTheme();
   const [formValues, setFormValues] = useState<Record<string, any>>({});
   const [isFormValid, setIsFormValid] = useState(false);
+  const { updateNodeConfiguration } = useAutomationConfiguration();
 
   const handleFormChange = (values: any, isValid: boolean) => {
     setFormValues(values);
     setIsFormValid(isValid);
   };
 
-  const handleSave = () => {
-    // Handle save logic
+  const handleClose = () => {
+    updateNodeConfiguration(selectedNode.id, {
+      nodeData: selectedNode,
+      values: formValues,
+    });
     onClose();
   };
 
   return (
     <SidePanel
       isOpen={isOpen}
-      onClose={onClose}
+      onClose={handleClose}
       position="right"
       width="537px"
       height="85vh"
@@ -77,6 +82,7 @@ export function ConfigurationPanel({
             <ConfigurationForm
               nodeData={selectedNode}
               onChange={handleFormChange}
+              onClose={handleClose}
             />
           </div>
         </div>

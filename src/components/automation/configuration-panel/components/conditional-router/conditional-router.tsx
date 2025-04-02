@@ -15,7 +15,10 @@ interface Path {
   conditions: any;
 }
 
-export function ConditionalRouter({ property, onChange }: ConditionalRouterProps) {
+export function ConditionalRouter({
+  property,
+  onChange,
+}: ConditionalRouterProps) {
   const [paths, setPaths] = useState<Path[]>([]);
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [selectedPath, setSelectedPath] = useState<Path | null>(null);
@@ -24,7 +27,7 @@ export function ConditionalRouter({ property, onChange }: ConditionalRouterProps
     const newPath = {
       id: `path-${paths.length + 1}`,
       name: `Path ${String.fromCharCode(65 + paths.length)}`, // A, B, C...
-      conditions: {}
+      conditions: {},
     };
     setPaths([...paths, newPath]);
     setSelectedPath(newPath);
@@ -32,12 +35,12 @@ export function ConditionalRouter({ property, onChange }: ConditionalRouterProps
   };
 
   const handleDeletePath = (pathId: string) => {
-    setPaths(paths.filter(p => p.id !== pathId));
-    onChange(paths.filter(p => p.id !== pathId));
+    setPaths(paths.filter((p) => p.id !== pathId));
+    onChange(paths.filter((p) => p.id !== pathId));
   };
 
   const handlePathUpdate = (pathId: string, updatedValues: any) => {
-    const updatedPaths = paths.map(path => 
+    const updatedPaths = paths.map((path) =>
       path.id === pathId ? { ...path, conditions: updatedValues } : path
     );
     setPaths(updatedPaths);
@@ -60,7 +63,7 @@ export function ConditionalRouter({ property, onChange }: ConditionalRouterProps
 
         <div className="space-y-2">
           {paths.map((path) => (
-            <div 
+            <div
               key={path.id}
               className="flex items-center justify-between p-3 bg-background rounded-md border"
             >
@@ -109,10 +112,9 @@ export function ConditionalRouter({ property, onChange }: ConditionalRouterProps
             )}
             onSave={(values) => handlePathUpdate(selectedPath.id, values)}
             onClose={() => setIsFormOpen(false)}
-            icon={property.icon}
           />
         )}
       </SidePanel>
     </>
   );
-} 
+}

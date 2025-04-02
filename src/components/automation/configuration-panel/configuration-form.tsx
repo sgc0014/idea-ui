@@ -15,6 +15,7 @@ import { Formik, Form, Field, FormikHelpers } from "formik";
 import * as Yup from "yup";
 import { CronBuilder } from '../../cron-builder';
 import cronstrue from 'cronstrue';
+import { ConditionalRouter } from "./components/conditional-router/conditional-router";
 
 interface ConfigurationFormProps {
   nodeData: any;
@@ -214,6 +215,15 @@ export function ConfigurationForm({
           </div>
         );
 
+      case "extendable-component-by-button":
+        return (
+          <ConditionalRouter
+            key={id}
+            property={property}
+            onChange={(values) => form.setFieldValue(id, values)}
+          />
+        );
+
       default:
         return null;
     }
@@ -222,6 +232,7 @@ export function ConfigurationForm({
   if (!nodeData?.predefined_properties) return null;
 
   const isTriggerNode = nodeData.component_type?.toLowerCase() === 'trigger';
+  const isConditionalRouterNode = nodeData.component_type?.toLowerCase() === 'conditional router';
 
   return (
     <Formik
@@ -239,7 +250,7 @@ export function ConfigurationForm({
         }, [formikProps.values, formikProps.isValid]);
 
         return (
-          <Form className="space-y-6">
+          <Form className="">
             {isTriggerNode ? (
               <div className="space-y-2">
                 <CronBuilder 

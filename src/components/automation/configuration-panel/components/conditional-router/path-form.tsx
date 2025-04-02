@@ -13,25 +13,26 @@ import * as Yup from "yup";
 import PencilSvg from "../../../../../../public/images/pencilSvg";
 import { useState } from "react";
 import { useTheme } from "next-themes";
+import { useAutomation } from "@/contexts/automation-context";
 
 interface PathFormProps {
   path: any;
   properties: any[];
   onSave: (values: any) => void;
   onClose: () => void;
-  icon?: { light: string; dark: string };
 }
 
-export function PathForm({ path, properties, onSave, onClose, icon }: PathFormProps) {
+export function PathForm({ path, properties, onSave, onClose }: PathFormProps) {
   const [isEditing, setIsEditing] = useState(false);
   const { theme } = useTheme();
+  const { selectedNode } = useAutomation();
 
   const generateValidationSchema = () => {
     const schema: { [key: string]: any } = {
-      input_edge_name: Yup.string().required('Name is required'),
+      input_edge_name: Yup.string().required("Name is required"),
     };
     properties.forEach((prop: any) => {
-      if (prop.id !== 'input_edge_name') {
+      if (prop.id !== "input_edge_name") {
         let fieldSchema = Yup.string();
         if (prop.is_required) {
           fieldSchema = fieldSchema.required(`${prop.label} is required`);
@@ -47,8 +48,8 @@ export function PathForm({ path, properties, onSave, onClose, icon }: PathFormPr
       input_edge_name: path.name,
     };
     properties.forEach((prop: any) => {
-      if (prop.id !== 'input_edge_name') {
-        values[prop.id] = path.conditions[prop.id] || '';
+      if (prop.id !== "input_edge_name") {
+        values[prop.id] = path.conditions[prop.id] || "";
       }
     });
     return values;
@@ -57,9 +58,13 @@ export function PathForm({ path, properties, onSave, onClose, icon }: PathFormPr
   const renderHeader = (formikProps: FormikProps<any>) => (
     <div className="flex items-center justify-between mb-6">
       <div className="flex items-center gap-3">
-        {icon && (
+        {selectedNode?.icon && (
           <img
-            src={theme === 'dark' ? icon.dark : icon.light}
+            src={
+              theme === "dark"
+                ? selectedNode.icon.dark
+                : selectedNode.icon.light
+            }
             alt=""
             className="w-5 h-5"
           />
@@ -70,7 +75,7 @@ export function PathForm({ path, properties, onSave, onClose, icon }: PathFormPr
             value={formikProps.values.input_edge_name}
             onChange={formikProps.handleChange}
             onBlur={() => {
-              formikProps.handleBlur('input_edge_name');
+              formikProps.handleBlur("input_edge_name");
               setIsEditing(false);
             }}
             className="h-7 w-[200px]"
@@ -105,11 +110,11 @@ export function PathForm({ path, properties, onSave, onClose, icon }: PathFormPr
             ...path,
             name: values.input_edge_name,
             conditions: Object.keys(values).reduce((acc, key) => {
-              if (key !== 'input_edge_name') {
+              if (key !== "input_edge_name") {
                 acc[key] = values[key];
               }
               return acc;
-            }, {} as Record<string, any>)
+            }, {} as Record<string, any>),
           };
           onSave(updatedValues);
         }}
@@ -117,33 +122,36 @@ export function PathForm({ path, properties, onSave, onClose, icon }: PathFormPr
         {(formikProps) => (
           <Form className="space-y-4">
             {renderHeader(formikProps)}
-            
+
             {properties.map((prop) => {
-              if (prop.id === 'input_edge_name') return null;
-              
+              if (prop.id === "input_edge_name") return null;
+
               return (
                 <div key={prop.id} className="space-y-2">
                   <Label>
                     {prop.label}
-                    {prop.is_required && <span className="text-destructive">*</span>}
+                    {prop.is_required && (
+                      <span className="text-destructive">*</span>
+                    )}
                   </Label>
-                  {prop.type === 'dropdown' ? (
+                  {prop.type === "dropdown" ? (
                     <Select
                       value={formikProps.values[prop.id]}
-                      onValueChange={(value) => formikProps.setFieldValue(prop.id, value)}
+                      onValueChange={(value) =>
+                        formikProps.setFieldValue(prop.id, value)
+                      }
                     >
                       <SelectTrigger>
-                        <SelectValue 
+                        <SelectValue
                           placeholder={`Select ${prop.label}`}
-                          className={!formikProps.values[prop.id] ? "text-gray-400" : ""}
+                          className={
+                            !formikProps.values[prop.id] ? "text-gray-400" : ""
+                          }
                         />
                       </SelectTrigger>
                       <SelectContent className="bg-background">
                         {prop.options?.map((option: any) => (
-                          <SelectItem
-                            key={option.value}
-                            value={option.value}
-                          >
+                          <SelectItem key={option.value} value={option.value}>
                             {option.label}
                           </SelectItem>
                         ))}
@@ -157,26 +165,25 @@ export function PathForm({ path, properties, onSave, onClose, icon }: PathFormPr
                       placeholder={prop.placeholder}
                     />
                   )}
-                  {formikProps.touched[prop.id] && formikProps.errors[prop.id] && (
-                    <p className="text-sm text-destructive">
-                      {String(formikProps.errors[prop.id])}
-                    </p>
-                  )}
+                  {formikProps.touched[prop.id] &&
+                    formikProps.errors[prop.id] && (
+                      <p className="text-sm text-destructive">
+                        {String(formikProps.errors[prop.id])}
+                      </p>
+                    )}
                 </div>
               );
             })}
-            
+
             <div className="flex justify-end gap-3 mt-6">
               <Button variant="ghost" onClick={onClose}>
                 Cancel
               </Button>
-              <Button type="submit">
-                Save
-              </Button>
+              <Button type="submit">Save</Button>
             </div>
           </Form>
         )}
       </Formik>
     </div>
   );
-} 
+}

@@ -11,7 +11,7 @@ import {
 import { Formik, Form, FormikProps } from "formik";
 import * as Yup from "yup";
 import PencilSvg from "../../../../../../public/images/pencilSvg";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useTheme } from "next-themes";
 import { useAutomation } from "@/contexts/automation-context";
 import { X } from "lucide-react";
@@ -105,7 +105,7 @@ export function PathForm({ path, properties, onSave, onClose }: PathFormProps) {
       <Formik
         initialValues={generateInitialValues()}
         validationSchema={generateValidationSchema()}
-        onSubmit={(values) => {
+        onSubmit={(values, { setSubmitting }) => {
           const updatedValues = {
             ...path,
             name: values.input_edge_name,
@@ -117,75 +117,102 @@ export function PathForm({ path, properties, onSave, onClose }: PathFormProps) {
             }, {} as Record<string, any>),
           };
           onSave(updatedValues);
+          setSubmitting(false);
         }}
+        validateOnChange
+        validateOnBlur
       >
-        {(formikProps) => (
-          <Form className="space-y-4">
-            <div className="flex items-center justify-between">
-              {renderHeader(formikProps)}
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={onClose}
-                className="hover:bg-background-hover"
-              >
-                <X className="h-4 w-4" />
-              </Button>
-            </div>
+        {(formikProps) => {
+          useEffect(() => {
+            const updatedValues = {
+              ...path,
+              name: formikProps.values.input_edge_name,
+              conditions: Object.keys(formikProps.values).reduce((acc, key) => {
+                if (key !== "input_edge_name") {
+                  acc[key] = formikProps.values[key];
+                }
+                return acc;
+              }, {} as Record<string, any>),
+            };
+            onSave(updatedValues);
+          }, [formikProps.values]);
 
-            {properties.map((prop) => {
-              if (prop.id === "input_edge_name") return null;
+          const handleClose = (e: React.MouseEvent) => {
+            e.preventDefault();
+            onClose();
+          };
 
-              return (
-                <div key={prop.id} className="space-y-2">
-                  <Label>
-                    {prop.label}
-                    {prop.is_required && (
-                      <span className="text-destructive">*</span>
+          return (
+            <Form className="space-y-4" onSubmit={(e) => e.preventDefault()}>
+              <div className="flex items-center justify-between">
+                {renderHeader(formikProps)}
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  onClick={handleClose}
+                  className="hover:bg-background-hover"
+                >
+                  <X className="h-4 w-4" />
+                </Button>
+              </div>
+
+              {properties.map((prop) => {
+                if (prop.id === "input_edge_name") return null;
+
+                return (
+                  <div key={prop.id} className="space-y-2">
+                    <Label>
+                      {prop.label}
+                      {prop.is_required && (
+                        <span className="text-destructive">*</span>
+                      )}
+                    </Label>
+                    {prop.type === "dropdown" ? (
+                      <Select
+                        value={formikProps.values[prop.id]}
+                        onValueChange={(value) =>
+                          formikProps.setFieldValue(prop.id, value)
+                        }
+                      >
+                        <SelectTrigger>
+                          <SelectValue
+                            placeholder={`Select ${prop.label}`}
+                            className={
+                              !formikProps.values[prop.id]
+                                ? "text-gray-400"
+                                : ""
+                            }
+                          />
+                        </SelectTrigger>
+                        <SelectContent className="bg-background">
+                          {prop.options?.map((option: any) => (
+                            <SelectItem key={option.value} value={option.value}>
+                              {option.label}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    ) : (
+                      <Input
+                        name={prop.id}
+                        value={formikProps.values[prop.id]}
+                        onChange={formikProps.handleChange}
+                        placeholder={prop.placeholder}
+                      />
                     )}
-                  </Label>
-                  {prop.type === "dropdown" ? (
-                    <Select
-                      value={formikProps.values[prop.id]}
-                      onValueChange={(value) =>
-                        formikProps.setFieldValue(prop.id, value)
-                      }
-                    >
-                      <SelectTrigger>
-                        <SelectValue
-                          placeholder={`Select ${prop.label}`}
-                          className={
-                            !formikProps.values[prop.id] ? "text-gray-400" : ""
-                          }
-                        />
-                      </SelectTrigger>
-                      <SelectContent className="bg-background">
-                        {prop.options?.map((option: any) => (
-                          <SelectItem key={option.value} value={option.value}>
-                            {option.label}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  ) : (
-                    <Input
-                      name={prop.id}
-                      value={formikProps.values[prop.id]}
-                      onChange={formikProps.handleChange}
-                      placeholder={prop.placeholder}
-                    />
-                  )}
-                  {formikProps.touched[prop.id] &&
-                    formikProps.errors[prop.id] && (
-                      <p className="text-sm text-destructive">
-                        {String(formikProps.errors[prop.id])}
-                      </p>
-                    )}
-                </div>
-              );
-            })}
-          </Form>
-        )}
+                    {formikProps.touched[prop.id] &&
+                      formikProps.errors[prop.id] && (
+                        <p className="text-sm text-destructive">
+                          {String(formikProps.errors[prop.id])}
+                        </p>
+                      )}
+                  </div>
+                );
+              })}
+            </Form>
+          );
+        }}
       </Formik>
     </div>
   );

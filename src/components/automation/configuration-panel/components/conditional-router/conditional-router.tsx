@@ -3,6 +3,9 @@ import { PlusIcon, Settings2, X } from "lucide-react";
 import { useState } from "react";
 import { SidePanel } from "@/components/ui/side-panel";
 import { PathForm } from "./path-form";
+import { useAutomation } from "@/contexts/automation-context";
+import { useTheme } from "next-themes";
+import ConfigurationWheelSvg from "../../../../../../public/images/configurationWheelSvg";
 
 interface ConditionalRouterProps {
   property: any;
@@ -22,6 +25,8 @@ export function ConditionalRouter({
   const [paths, setPaths] = useState<Path[]>([]);
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [selectedPath, setSelectedPath] = useState<Path | null>(null);
+  const { selectedNode } = useAutomation();
+  const { theme } = useTheme();
 
   const handleAddPath = () => {
     const newPath = {
@@ -45,7 +50,11 @@ export function ConditionalRouter({
     );
     setPaths(updatedPaths);
     onChange(updatedPaths);
+  };
+
+  const handleCloseForm = () => {
     setIsFormOpen(false);
+    setSelectedPath(null);
   };
 
   return (
@@ -53,8 +62,8 @@ export function ConditionalRouter({
       <div className="space-y-4">
         <Button
           type="button"
-          variant="outline"
-          className="w-full"
+          variant="default"
+          className="bg-gray-100 text-text text-md hover:bg-gray-200"
           onClick={handleAddPath}
         >
           <PlusIcon className="w-4 h-4 mr-2" />
@@ -65,11 +74,27 @@ export function ConditionalRouter({
           {paths.map((path) => (
             <div
               key={path.id}
-              className="flex items-center justify-between p-3 bg-background rounded-md border"
+              className="flex items-center justify-between p-1.5 text-sm bg-gray-100/20 rounded-md border"
             >
               <div className="flex items-center gap-2">
-                <div className="w-5 h-5">
-                  {/* Path icon from your design */}
+                <div
+                  className={`p-1 rounded-full ${
+                    theme === "dark" ? "bg-gray-700" : "bg-gray-100"
+                  }`}
+                >
+                  {selectedNode?.icon && (
+                    <img
+                      src={
+                        theme === "dark"
+                          ? selectedNode.icon.dark
+                          : selectedNode.icon.light
+                      }
+                      alt=""
+                      className={`w-5 h-5 ${
+                        theme === "dark" ? "text-white" : "text-black"
+                      }`}
+                    />
+                  )}
                 </div>
                 <span>{path.name}</span>
               </div>
@@ -82,7 +107,7 @@ export function ConditionalRouter({
                     setIsFormOpen(true);
                   }}
                 >
-                  <Settings2 className="w-4 h-4" />
+                  <ConfigurationWheelSvg />
                 </Button>
                 <Button
                   variant="ghost"
@@ -99,10 +124,12 @@ export function ConditionalRouter({
 
       <SidePanel
         isOpen={isFormOpen}
-        onClose={() => setIsFormOpen(false)}
+        onClose={handleCloseForm}
         position="right"
         width="500px"
         height="85vh"
+        className="bg-background-first"
+        hideCloseButton={true}
       >
         {selectedPath && (
           <PathForm
@@ -111,7 +138,7 @@ export function ConditionalRouter({
               (prop: any) => !prop.auto_generated
             )}
             onSave={(values) => handlePathUpdate(selectedPath.id, values)}
-            onClose={() => setIsFormOpen(false)}
+            onClose={handleCloseForm}
           />
         )}
       </SidePanel>

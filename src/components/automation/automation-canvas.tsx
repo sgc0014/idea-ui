@@ -76,42 +76,10 @@ function AutomationCanvas() {
 
   const nodeTypes = useMemo(
     () => ({
-      trigger: (props: NodeProps) => {
-        console.log("trigger node props", props);
-        return (
-          <div className="relative">
-            <TriggerNode {...props} />
-            {!props.data?.isHandler && !getNodeValidationState(props.id) && (
-              <div className="absolute top-2 right-2">
-                <img
-                  src="/images/warning.svg"
-                  alt="warning"
-                  className="w-4 h-4"
-                />
-              </div>
-            )}
-          </div>
-        );
-      },
-      action: (props: NodeProps) => {
-        console.log("action node props", props);
-        return (
-          <div className="relative">
-            <ActionNode {...props} />
-            {!props.data?.isHandler && !getNodeValidationState(props.id) && (
-              <div className="absolute top-2 right-2">
-                <img
-                  src="/images/warning.svg"
-                  alt="warning"
-                  className="w-4 h-4"
-                />
-              </div>
-            )}
-          </div>
-        );
-      },
+      trigger: TriggerNode,
+      action: ActionNode,
     }),
-    [getNodeValidationState]
+    []
   );
 
   useEffect(() => {

@@ -272,12 +272,7 @@ export function ConfigurationForm({
           onChange(formikProps.values, formikProps.isValid);
         }, [formikProps.values, formikProps.isValid]);
 
-        return (
-          <Form className="">
-            {renderContent()}
-            <Button onClick={() => handleClose()}>Close</Button>
-          </Form>
-        );
+        return <Form className="">{renderContent()}</Form>;
       }}
     </Formik>
   );

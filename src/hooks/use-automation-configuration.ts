@@ -1,10 +1,4 @@
-import { useState, useEffect } from "react";
-import { useAutomation } from "@/contexts/automation-context";
-
-interface UseAutomationConfigurationProps {
-  nodeData: any;
-  onChange: (values: any, isValid: boolean) => void;
-}
+import { useState } from "react";
 
 export function useAutomationConfiguration() {
   const [nodeConfigurations, setNodeConfigurations] = useState<

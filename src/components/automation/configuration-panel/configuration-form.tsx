@@ -16,6 +16,7 @@ import * as Yup from "yup";
 import { CronBuilder } from "../../cron-builder";
 import cronstrue from "cronstrue";
 import { ConditionalRouter } from "./components/conditional-router/conditional-router";
+import { AIRouter } from "./components/ai-router/ai-router";
 
 interface ConfigurationFormProps {
   nodeData: any;
@@ -216,6 +217,7 @@ export function ConfigurationForm({
   const isTriggerNode = nodeData.component_type?.toLowerCase() === "trigger";
   const isConditionalRouterNode =
     nodeData.component_type?.toLowerCase() === "conditional router";
+  const isAIRouterNode = nodeData.component_type?.toLowerCase() === "ai-router";
 
   const renderContent = () => {
     if (isTriggerNode) {
@@ -231,21 +233,35 @@ export function ConfigurationForm({
     }
 
     if (isConditionalRouterNode) {
-      return nodeData.predefined_properties.map((property: any) =>
-        property.type === "extendable-component-by-button" ? (
-          <ConditionalRouter
-            key={property.id}
-            property={property}
-            onChange={(values) => onChange({ paths: values }, true)}
-          />
-        ) : (
+      return nodeData.predefined_properties.map((property: any) => {
+        if (property.type === "extendable-component-by-button") {
+          return (
+            <ConditionalRouter
+              key={property.id}
+              property={property}
+              onChange={(values) => onChange({ paths: values }, true)}
+            />
+          );
+        }
+        return (
           <Field key={property.id} name={property.id}>
             {({ field, form }: any) => renderField(property, field, form)}
           </Field>
-        )
-      );
+        );
+      });
+    } else if (isAIRouterNode) {
+      return nodeData.predefined_properties.map((property: any) => {
+        if (property.type === "extendable-component-by-bracket") {
+          return (
+            <AIRouter
+              key={property.id}
+              property={property}
+              onChange={(values) => onChange({ paths: values }, true)}
+            />
+          );
+        }
+      });
     }
-
     return nodeData.predefined_properties.map((property: any) => (
       <Field key={property.id} name={property.id}>
         {({ field, form }: any) => renderField(property, field, form)}

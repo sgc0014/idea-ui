@@ -80,16 +80,19 @@ export function AIRouter({ property, onChange }: AIRouterProps) {
             ref={textAreaRef}
             value={conditionText}
             onChange={(e) => setConditionText(e.target.value)}
-            placeholder="Determine whether the message from the agent is a {success} or an {error}"
-            className="min-h-[100px] bg-transparent pr-10"
+            placeholder={
+              property?.placeholder ||
+              "Write the condition, and AI will help you create different paths..."
+            }
+            className="min-h-[80px] max-h-[80px] bg-transparent pr-10"
           />
           <Button
-            variant="ghost"
-            size="sm"
-            className="absolute right-2 top-2 text-xs px-1.5 py-1 h-auto"
+            variant="default"
+            size="lg"
+            className="absolute bg-primary/90 right-2 bottom-2 text-md text-white px-1.5 py-1 h-8 w-12"
             onClick={handleWrapWithBrackets}
           >
-            {}
+            {"{ }"}
           </Button>
         </div>
       </div>

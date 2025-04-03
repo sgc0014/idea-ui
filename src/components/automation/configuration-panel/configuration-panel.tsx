@@ -31,11 +31,11 @@ export function ConfigurationPanel({
   const handleClose = () => {
     console.log(
       "node validation status handle close",
-      selectedNode.id,
+      selectedNode?.id,
       activeNodeId,
       formValues
     );
-    updateNodeConfiguration(selectedNode.id, {
+    updateNodeConfiguration(selectedNode?.id, {
       nodeData: selectedNode,
       values: formValues,
     });

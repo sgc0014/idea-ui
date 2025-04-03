@@ -7,11 +7,9 @@ import { NodeToolbar } from "./node-toolbar/node-toolbar";
 
 export function TriggerNode({ id, data }: { id: string; data: any }) {
   const { setOpen } = useSidebar();
-  const { setActiveNodeFamily, activeNodeId, setActiveNodeId } =
-    useAutomation();
+  const { setActiveNodeFamily, activeNodeId, setCurrentNode } = useAutomation();
 
   const isHandler = data.isHandler;
-
   const handleDelete = () => {};
 
   return (
@@ -37,7 +35,7 @@ export function TriggerNode({ id, data }: { id: string; data: any }) {
           e.stopPropagation();
           setOpen(true);
           setActiveNodeFamily("trigger");
-          setActiveNodeId(id);
+          setCurrentNode(data);
         }}
       >
         <div

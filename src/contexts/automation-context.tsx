@@ -21,6 +21,7 @@ interface AutomationContextType {
   setIsConfigPanelOpen: (open: boolean) => void;
   selectedNode: any | null;
   setSelectedNode: (node: any | null) => void;
+  setCurrentNode: (node: any) => void;
 }
 
 const AutomationContext = createContext<AutomationContextType | undefined>(
@@ -40,6 +41,11 @@ export function AutomationProvider({ children }: { children: ReactNode }) {
   const [isConfigPanelOpen, setIsConfigPanelOpen] = useState(false);
   const [selectedNode, setSelectedNode] = useState<any | null>(null);
 
+  const setCurrentNode = (node: any) => {
+    setSelectedNode(node);
+    setActiveNodeId(node?.component_id?.value);
+  };
+
   return (
     <AutomationContext.Provider
       value={{
@@ -57,6 +63,7 @@ export function AutomationProvider({ children }: { children: ReactNode }) {
         setIsConfigPanelOpen,
         selectedNode,
         setSelectedNode,
+        setCurrentNode,
       }}
     >
       {children}

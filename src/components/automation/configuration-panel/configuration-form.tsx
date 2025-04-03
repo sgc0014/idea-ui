@@ -11,12 +11,11 @@ import {
   SelectContent,
   SelectItem,
 } from "@/components/ui/select/select";
-import { Formik, Form, Field, FormikHelpers } from "formik";
+import { Formik, Form, Field } from "formik";
 import * as Yup from "yup";
 import { CronBuilder } from "../../cron-builder";
 import cronstrue from "cronstrue";
 import { ConditionalRouter } from "./components/conditional-router/conditional-router";
-import { Button } from "@/components/ui/button";
 
 interface ConfigurationFormProps {
   nodeData: any;
@@ -256,6 +255,7 @@ export function ConfigurationForm({
 
   return (
     <Formik
+      key={nodeData?.component_id?.value}
       initialValues={generateInitialValues()}
       validationSchema={generateValidationSchema()}
       onSubmit={() => {}}

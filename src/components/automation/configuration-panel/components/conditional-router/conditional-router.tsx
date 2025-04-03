@@ -25,18 +25,19 @@ export function ConditionalRouter({
   property,
   onChange,
 }: ConditionalRouterProps) {
+  const { selectedNode } = useAutomation();
+  const { theme } = useTheme();
   const [paths, setPaths] = useState<Path[]>(() => {
-    // Initialize with two default paths
     const defaultPaths: Path[] = [
       {
-        id: "path-1",
+        id: `path-1-${selectedNode?.component_id?.value}`,
         name: "Path A",
         input_edge_id: `edge-${Date.now()}-1`,
         conditions: {},
         isValid: false,
       },
       {
-        id: "path-2",
+        id: `path-2-${selectedNode?.component_id?.value}`,
         name: "Path B",
         input_edge_id: `edge-${Date.now()}-2`,
         conditions: {},
@@ -47,8 +48,28 @@ export function ConditionalRouter({
   });
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [selectedPath, setSelectedPath] = useState<Path | null>(null);
-  const { selectedNode } = useAutomation();
-  const { theme } = useTheme();
+
+  // Reset paths when node changes
+  useEffect(() => {
+    setPaths([
+      {
+        id: `path-1-${selectedNode?.component_id?.value}`,
+        name: "Path A",
+        input_edge_id: `edge-${Date.now()}-1`,
+        conditions: {},
+        isValid: false,
+      },
+      {
+        id: `path-2-${selectedNode?.component_id?.value}`,
+        name: "Path B",
+        input_edge_id: `edge-${Date.now()}-2`,
+        conditions: {},
+        isValid: false,
+      },
+    ]);
+    setSelectedPath(null);
+    setIsFormOpen(false);
+  }, [selectedNode?.component_id?.value]);
 
   const validatePath = (path: Path) => {
     const requiredFields = property.extendable_component_properties

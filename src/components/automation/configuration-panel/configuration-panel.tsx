@@ -3,7 +3,7 @@ import { ConfigurationForm } from "./configuration-form";
 import { useAutomation } from "@/contexts/automation-context";
 import { useTheme } from "next-themes";
 import { Button } from "@/components/ui/button";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import PencilSvg from "../../../../public/images/pencilSvg";
 import { X } from "lucide-react";
 import { useAutomationConfiguration } from "@/hooks/use-automation-configuration";
@@ -20,12 +20,15 @@ export function ConfigurationPanel({
   const { selectedNode, activeNodeId } = useAutomation();
   const { theme } = useTheme();
   const [formValues, setFormValues] = useState<Record<string, any>>({});
-  const [isFormValid, setIsFormValid] = useState(false);
   const { updateNodeConfiguration } = useAutomationConfiguration();
+
+  // Reset form values when selected node changes
+  useEffect(() => {
+    setFormValues({});
+  }, [selectedNode?.component_id?.value]);
 
   const handleFormChange = (values: any, isValid: boolean) => {
     setFormValues(values);
-    setIsFormValid(isValid);
   };
 
   const handleClose = () => {

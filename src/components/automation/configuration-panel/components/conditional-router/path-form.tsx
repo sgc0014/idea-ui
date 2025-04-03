@@ -138,6 +138,7 @@ export function PathForm({ path, properties, onSave, onClose }: PathFormProps) {
   return (
     <div className="p-6">
       <Formik
+        key={path.id}
         initialValues={generateInitialValues()}
         validationSchema={generateValidationSchema()}
         onSubmit={(values, { setSubmitting }) => {

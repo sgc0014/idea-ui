@@ -4,6 +4,7 @@ import { useAutomation } from "@/contexts/automation-context";
 import TriggerSvg from "../../../../public/images/triggerSvg";
 import { Handle, Position } from "@xyflow/react";
 import { NodeToolbar } from "./node-toolbar/node-toolbar";
+import { NodeWrapper } from "./node-wrapper";
 
 export function TriggerNode({ id, data }: { id: string; data: any }) {
   const { setOpen } = useSidebar();
@@ -13,63 +14,67 @@ export function TriggerNode({ id, data }: { id: string; data: any }) {
   const handleDelete = () => {};
 
   return (
-    <div className="group relative">
-      {!data.isHandler && (
-        <NodeToolbar
-          nodeType={data.component_family}
-          onDelete={handleDelete}
-          nodeId={id}
-        />
-      )}
-      <div
-        className={cn(
-          "w-[240px] h-[70px] rounded-lg cursor-pointer",
-          "bg-background",
-          "border-2 relative",
-          activeNodeId === id
-            ? "border-transparent border-[2px] bg-gradient-to-r from-automation-node-border-from to-automation-node-border-to p-[1px]"
-            : "border-border hover:border-[1px] hover:border-transparent hover:bg-gradient-to-r hover:from-automation-node-border-from hover:to-automation-node-border-to hover:p-[1px]",
-          "trigger-node"
+    <NodeWrapper nodeId={id} isHandler={data.isHandler}>
+      <div className="group relative">
+        {!data.isHandler && (
+          <NodeToolbar
+            nodeType={data.component_family}
+            onDelete={handleDelete}
+            nodeId={id}
+          />
         )}
-        onClick={(e) => {
-          e.stopPropagation();
-          setOpen(true);
-          setActiveNodeFamily("trigger");
-          setCurrentNode(data);
-        }}
-      >
         <div
           className={cn(
-            `flex items-center gap-2 w-full h-full rounded-[6px] bg-automation-trigger-bg px-3`,
-            `flex items-center ${
-              !data.isHandler ? "justify-start" : "justify-center"
-            }`
+            "w-[240px] h-[70px] rounded-lg cursor-pointer",
+            "bg-background",
+            "border-2 relative",
+            activeNodeId === id
+              ? "border-transparent border-[2px] bg-gradient-to-r from-automation-node-border-from to-automation-node-border-to p-[1px]"
+              : "border-border hover:border-[1px] hover:border-transparent hover:bg-gradient-to-r hover:from-automation-node-border-from hover:to-automation-node-border-to hover:p-[1px]",
+            "trigger-node"
           )}
+          onClick={(e) => {
+            e.stopPropagation();
+            setOpen(true);
+            setActiveNodeFamily("trigger");
+            setCurrentNode(data);
+          }}
         >
-          {isHandler ? (
-            <>
-              <TriggerSvg className="w-4 h-4" />
-              <span className="text-sm font-medium text-text">Add Trigger</span>
-            </>
-          ) : (
-            <>
-              <div className="flex items-center gap-2">
-                {data.icon && (
-                  <img src={data.icon.light} className="w-4 h-4" alt="" />
-                )}
+          <div
+            className={cn(
+              `flex items-center gap-2 w-full h-full rounded-[6px] bg-automation-trigger-bg px-3`,
+              `flex items-center ${
+                !data.isHandler ? "justify-start" : "justify-center"
+              }`
+            )}
+          >
+            {isHandler ? (
+              <>
+                <TriggerSvg className="w-4 h-4" />
                 <span className="text-sm font-medium text-text">
-                  {data?.component_name?.default_value}
+                  Add Trigger
                 </span>
-              </div>
-            </>
-          )}
+              </>
+            ) : (
+              <>
+                <div className="flex items-center gap-2">
+                  {data.icon && (
+                    <img src={data.icon.light} className="w-4 h-4" alt="" />
+                  )}
+                  <span className="text-sm font-medium text-text">
+                    {data?.component_name?.default_value}
+                  </span>
+                </div>
+              </>
+            )}
+          </div>
         </div>
+        <Handle
+          type="source"
+          position={Position.Right}
+          className="!w-3 !h-3 !rounded-sm !bg-background !border-gray-300"
+        />
       </div>
-      <Handle
-        type="source"
-        position={Position.Right}
-        className="!w-3 !h-3 !rounded-sm !bg-background !border-gray-300"
-      />
-    </div>
+    </NodeWrapper>
   );
 }

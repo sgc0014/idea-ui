@@ -498,7 +498,6 @@ function AutomationCanvas() {
         isOpen={isConfigPanelOpen}
         onClose={() => {
           setIsConfigPanelOpen(false);
-          setCurrentNode(null);
         }}
       />
     </>

@@ -24,7 +24,7 @@ export function NodeToolbar({ nodeType, onDelete, nodeId }: NodeToolbarProps) {
   const [selectedOption, setSelectedOption] = useState<string>();
   const toolbarRef = useRef<HTMLDivElement>(null);
   const { getNodes, setNodes, getEdges, setEdges } = useReactFlow();
-  const { setIsConfigPanelOpen, setSelectedNode } = useAutomation();
+  const { setIsConfigPanelOpen, setCurrentNode } = useAutomation();
 
   const handleDelete = () => {
     const nodes = getNodes();
@@ -99,13 +99,20 @@ export function NodeToolbar({ nodeType, onDelete, nodeId }: NodeToolbarProps) {
 
             if (!sourceHasOtherEdges) {
               const newHandlerId = `action-handler-${Math.random()}`;
+              let newHandlerData = {
+                ...INITIAL_ACTION_NODE_DATA,
+                component_id: {
+                  ...INITIAL_ACTION_NODE_DATA.component_id,
+                  value: newHandlerId,
+                },
+              };
               setNodes((nodes) => [
                 ...nodes,
                 {
                   id: newHandlerId,
                   type: "action",
                   position: currentNodePosition,
-                  data: INITIAL_ACTION_NODE_DATA,
+                  data: newHandlerData,
                 },
               ]);
 
@@ -130,12 +137,13 @@ export function NodeToolbar({ nodeType, onDelete, nodeId }: NodeToolbarProps) {
         })
       );
     }
+    setCurrentNode(null);
   };
 
   const handleOpen = () => {
     const node = getNodes().find((n) => n.id === nodeId);
     setSelectedOption("open");
-    setSelectedNode(node?.data);
+    setCurrentNode(node?.data);
     setIsConfigPanelOpen(true);
   };
 

@@ -61,7 +61,6 @@ function AutomationCanvas() {
   const [nodes, setNodes] = useState(initialNodes);
   const [edges, setEdges] = useState(initialEdges);
   const {
-    setActiveNodeId,
     setActiveNodeFamily,
     activeNodeId,
     intermediateEdgeInfo,
@@ -69,10 +68,9 @@ function AutomationCanvas() {
     isConfigPanelOpen,
     setIsConfigPanelOpen,
     selectedNode,
-    setSelectedNode,
+    setCurrentNode,
   } = useAutomation();
   const [activeNode, setActiveNode] = useState<any | null>(null);
-  const { getNodeValidationState } = useAutomationConfiguration();
 
   const nodeTypes = useMemo(
     () => ({
@@ -120,6 +118,10 @@ function AutomationCanvas() {
           const midY = (sourceNode.position.y + targetNode.position.y) / 2;
 
           const newNodeId = `${nodeData.component_type}-${Math.random()}`;
+          nodeData.component_id = {
+            ...nodeData.component_id,
+            value: newNodeId,
+          };
 
           setNodes((nodes) => [
             ...nodes,
@@ -143,10 +145,8 @@ function AutomationCanvas() {
 
           // Clear stored edge info
           setIntermediateEdgeInfo(null);
-          setActiveNodeId(null);
-
           // After node is added, open config panel
-          setSelectedNode(nodeData);
+          setCurrentNode(nodeData);
           setIsConfigPanelOpen(true);
           return;
         }
@@ -166,6 +166,11 @@ function AutomationCanvas() {
 
       if (nodeData.component_family === NODE_FAMILIES.TRIGGER) {
         // Replace trigger handler node content
+
+        nodeData.component_id = {
+          ...nodeData.component_id,
+          value: activeNode.id,
+        };
         setNodes((nds) =>
           nds.map((node) => {
             if (node.id === activeNode.id) {
@@ -181,7 +186,6 @@ function AutomationCanvas() {
             return node;
           })
         );
-        setActiveNodeId(null);
       } else {
         // Action node scenario
         const lastNodeX = activeNode.position.x;
@@ -189,6 +193,19 @@ function AutomationCanvas() {
         const newHandlerId = `action-handler-${Math.random()}`;
 
         // Replace current handler with new action node and create new handler
+        nodeData.component_id = {
+          ...nodeData.component_id,
+          value: activeNode.id,
+        };
+
+        let newHandlerData = {
+          ...INITIAL_ACTION_NODE_DATA,
+          component_id: {
+            ...INITIAL_ACTION_NODE_DATA.component_id,
+            value: newHandlerId,
+          },
+        };
+
         setNodes((nds) => [
           ...nds.filter((n) => n.id !== activeNode.id),
           {
@@ -205,7 +222,7 @@ function AutomationCanvas() {
             id: newHandlerId,
             type: "action",
             position: { x: lastNodeX + 300, y: lastNodeY },
-            data: INITIAL_ACTION_NODE_DATA,
+            data: newHandlerData,
           },
         ]);
 
@@ -220,11 +237,10 @@ function AutomationCanvas() {
             style: { strokeWidth: 6 },
           },
         ]);
-        // setActiveNodeId(null);
       }
 
       // After node is added, open config panel
-      setSelectedNode(nodeData);
+      setCurrentNode(nodeData);
       setIsConfigPanelOpen(true);
     },
     [
@@ -234,8 +250,7 @@ function AutomationCanvas() {
       setIntermediateEdgeInfo,
       setNodes,
       setEdges,
-      setActiveNodeId,
-      setSelectedNode,
+      setCurrentNode,
       setIsConfigPanelOpen,
     ]
   );
@@ -285,6 +300,10 @@ function AutomationCanvas() {
         }
 
         if (nodeData.component_family === NODE_FAMILIES.TRIGGER) {
+          nodeData.component_id = {
+            ...nodeData.component_id,
+            value: handlerNode.id,
+          };
           setNodes((nds) =>
             nds.map((node) => {
               if (node.id === handlerNode.id) {
@@ -303,6 +322,18 @@ function AutomationCanvas() {
         } else {
           const newHandlerId = `action-handler-${Math.random()}`;
           const incomingEdge = edges.find((e) => e.target === handlerNode.id);
+
+          nodeData.component_id = {
+            ...nodeData.component_id,
+            value: handlerNode.id,
+          };
+          let newHandlerData = {
+            ...INITIAL_ACTION_NODE_DATA,
+            component_id: {
+              ...INITIAL_ACTION_NODE_DATA.component_id,
+              value: newHandlerId,
+            },
+          };
 
           setNodes((nds) => [
             ...nds.filter((n) => n.id !== handlerNode.id),
@@ -323,7 +354,7 @@ function AutomationCanvas() {
                 x: handlerNode.position.x + 300,
                 y: handlerNode.position.y,
               },
-              data: INITIAL_ACTION_NODE_DATA,
+              data: newHandlerData,
             },
           ]);
 
@@ -336,7 +367,7 @@ function AutomationCanvas() {
           }
         }
         // Open config panel for node dropped on handler
-        setSelectedNode(nodeData);
+        setCurrentNode(nodeData);
         setIsConfigPanelOpen(true);
       } else {
         // Dropping on canvas (not on a handler)
@@ -348,6 +379,18 @@ function AutomationCanvas() {
 
         const newNodeId = `${nodeData.component_type}-${Math.random()}`;
         const newHandlerId = `action-handler-${Math.random()}`;
+
+        nodeData.component_id = {
+          ...nodeData.component_id,
+          value: newNodeId,
+        };
+        let newHandlerData = {
+          ...INITIAL_ACTION_NODE_DATA,
+          component_id: {
+            ...INITIAL_ACTION_NODE_DATA.component_id,
+            value: newHandlerId,
+          },
+        };
 
         setNodes((nds) => [
           ...nds,
@@ -365,24 +408,24 @@ function AutomationCanvas() {
             id: newHandlerId,
             type: "action",
             position: { x: position.x + 300, y: position.y },
-            data: INITIAL_ACTION_NODE_DATA,
+            data: newHandlerData,
           },
         ]);
 
         setEdges((eds) => [...eds, createEdgeData(newNodeId, newHandlerId)]);
 
         // Open config panel for node dropped on canvas
-        setSelectedNode(nodeData);
+        setCurrentNode(nodeData);
         setIsConfigPanelOpen(true);
       }
     },
-    [nodes, edges, reactFlowInstance, setSelectedNode, setIsConfigPanelOpen]
+    [nodes, edges, reactFlowInstance, setCurrentNode, setIsConfigPanelOpen]
   );
 
   const onPaneClick = useCallback(() => {
-    setActiveNodeId(null);
+    setCurrentNode(null);
     setActiveNodeFamily(null);
-  }, [setActiveNodeId, setActiveNodeFamily]);
+  }, [setCurrentNode, setActiveNodeFamily]);
 
   const onConnect = useCallback(
     (params: any) => {
@@ -455,7 +498,7 @@ function AutomationCanvas() {
         isOpen={isConfigPanelOpen}
         onClose={() => {
           setIsConfigPanelOpen(false);
-          setSelectedNode(null);
+          setCurrentNode(null);
         }}
       />
     </>

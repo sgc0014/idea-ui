@@ -83,7 +83,7 @@ export function useAutomationConfiguration() {
       )?.extendable_component_properties;
 
       return (
-        edges?.length >= 2 &&
+        edges?.length >= 1 &&
         edges?.every(
           (edge: any) =>
             edge.id &&

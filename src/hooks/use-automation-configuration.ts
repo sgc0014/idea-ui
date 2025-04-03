@@ -26,7 +26,7 @@ export function useAutomationConfiguration() {
       };
     }
 
-    if (type === "conditional router") {
+    if (type === "conditional router" || type === "ai-router") {
       return {
         predefined_properties: [
           {
@@ -74,6 +74,23 @@ export function useAutomationConfiguration() {
           edge.name &&
           edge.input_edge_condition &&
           edge.input_edge_value
+      );
+    }
+
+    if (type === "ai-router") {
+      const edges = compiledConfig.predefined_properties?.find(
+        (prop: any) => prop.id === "output_edges"
+      )?.extendable_component_properties;
+
+      return (
+        edges?.length >= 2 &&
+        edges?.every(
+          (edge: any) =>
+            edge.id &&
+            edge.name &&
+            edge.input_edge_condition &&
+            edge.input_edge_value
+        )
       );
     }
 

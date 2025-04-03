@@ -1,11 +1,10 @@
 import { useState } from "react";
+import { useAutomation } from "@/contexts/automation-context";
 
 export function useAutomationConfiguration() {
+  const { nodeValidationStates, updateNodeValidation } = useAutomation();
   const [nodeConfigurations, setNodeConfigurations] = useState<
     Record<string, any>
-  >({});
-  const [nodeValidationStates, setNodeValidationStates] = useState<
-    Record<string, boolean>
   >({});
 
   const compileConfiguration = (nodeData: any, currentValues: any) => {
@@ -72,7 +71,7 @@ export function useAutomationConfiguration() {
       return edges?.every(
         (edge: any) =>
           edge.id &&
-          edge.value &&
+          edge.name &&
           edge.input_edge_condition &&
           edge.input_edge_value
       );
@@ -95,25 +94,15 @@ export function useAutomationConfiguration() {
       [nodeId]: config,
     }));
 
-    // Validate and update validation state
     const nodeData = config.nodeData;
     const compiledConfig = compileConfiguration(nodeData, config.values);
-    console.log("node validation status compiled config", compiledConfig);
     const isValid = validateConfiguration(nodeData, compiledConfig);
-    console.log("node validation status is valid", isValid);
-    setNodeValidationStates((prev) => ({
-      ...prev,
-      [nodeId]: isValid,
-    }));
+
+    updateNodeValidation(nodeId, isValid);
   };
 
   const getNodeValidationState = (nodeId: string) => {
-    console.log(
-      "node validation status",
-      nodeValidationStates,
-      nodeValidationStates[nodeId]
-    );
-    return nodeValidationStates[nodeId] || false;
+    return nodeValidationStates[nodeId] ?? false;
   };
 
   const getCompiledNodeConfiguration = (nodeId: string) => {

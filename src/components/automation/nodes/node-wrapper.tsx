@@ -1,4 +1,4 @@
-import { memo, useEffect } from "react";
+import { memo } from "react";
 import { useAutomationConfiguration } from "@/hooks/use-automation-configuration";
 
 interface NodeWrapperProps {
@@ -9,8 +9,7 @@ interface NodeWrapperProps {
 
 export const NodeWrapper = memo(
   ({ children, nodeId, isHandler }: NodeWrapperProps) => {
-    const { getNodeValidationState, nodeValidationStates } =
-      useAutomationConfiguration();
+    const { getNodeValidationState } = useAutomationConfiguration();
     const isValid = getNodeValidationState(nodeId);
 
     return (

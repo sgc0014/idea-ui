@@ -22,6 +22,8 @@ interface AutomationContextType {
   selectedNode: any | null;
   setSelectedNode: (node: any | null) => void;
   setCurrentNode: (node: any) => void;
+  nodeValidationStates: Record<string, boolean>;
+  updateNodeValidation: (nodeId: string, isValid: boolean) => void;
 }
 
 const AutomationContext = createContext<AutomationContextType | undefined>(
@@ -40,10 +42,20 @@ export function AutomationProvider({ children }: { children: ReactNode }) {
   } | null>(null);
   const [isConfigPanelOpen, setIsConfigPanelOpen] = useState(false);
   const [selectedNode, setSelectedNode] = useState<any | null>(null);
+  const [nodeValidationStates, setNodeValidationStates] = useState<
+    Record<string, boolean>
+  >({});
 
   const setCurrentNode = (node: any) => {
     setSelectedNode(node);
     setActiveNodeId(node?.component_id?.value);
+  };
+
+  const updateNodeValidation = (nodeId: string, isValid: boolean) => {
+    setNodeValidationStates((prev) => ({
+      ...prev,
+      [nodeId]: isValid,
+    }));
   };
 
   return (
@@ -64,6 +76,8 @@ export function AutomationProvider({ children }: { children: ReactNode }) {
         selectedNode,
         setSelectedNode,
         setCurrentNode,
+        nodeValidationStates,
+        updateNodeValidation,
       }}
     >
       {children}

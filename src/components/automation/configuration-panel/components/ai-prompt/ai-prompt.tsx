@@ -6,6 +6,7 @@ interface Connector {
   id: string;
   name: string;
   value: string;
+  prompt: string;
 }
 
 interface AIPromptProps {
@@ -18,6 +19,18 @@ export function AIPrompt({ property, onChange }: AIPromptProps) {
   const [promptText, setPromptText] = useState("");
   const [connectors, setConnectors] = useState<Connector[]>([]);
 
+  const handleExtractedItemsChange = (items: any[]) => {
+    const newConnectors = items.map((item) => ({
+      id: item.id,
+      name: item.name,
+      value: item.value,
+      prompt: promptText,
+    }));
+    setConnectors(newConnectors);
+    onChange(newConnectors);
+  };
+
+  // Reset when node changes
   useEffect(() => {
     setPromptText("");
     setConnectors([]);
@@ -28,7 +41,7 @@ export function AIPrompt({ property, onChange }: AIPromptProps) {
       <CurlyBracketTextarea
         value={promptText}
         onChange={setPromptText}
-        onExtractedItemsChange={setConnectors}
+        onExtractedItemsChange={handleExtractedItemsChange}
         label={property?.label || "Prompt"}
         tooltip={property?.tooltip}
         required={property?.is_required}

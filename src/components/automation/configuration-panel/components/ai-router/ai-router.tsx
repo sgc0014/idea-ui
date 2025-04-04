@@ -35,6 +35,7 @@ export function AIRouter({ property, onChange }: AIRouterProps) {
     onChange(newPaths);
   };
 
+  // Reset when node changes
   useEffect(() => {
     setConditionText("");
     setPaths([]);

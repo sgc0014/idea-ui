@@ -17,6 +17,7 @@ import { CronBuilder } from "../../cron-builder";
 import cronstrue from "cronstrue";
 import { ConditionalRouter } from "./components/conditional-router/conditional-router";
 import { AIRouter } from "./components/ai-router/ai-router";
+import { PromptBuilder } from "./components/prompt-builder/prompt-builder";
 
 interface ConfigurationFormProps {
   nodeData: any;
@@ -198,14 +199,8 @@ export function ConfigurationForm({
           </div>
         );
 
-      case "extendable-component-by-button":
-        return (
-          <ConditionalRouter
-            key={id}
-            property={property}
-            onChange={(values) => form.setFieldValue(id, values)}
-          />
-        );
+      case "extendable-component-brackets":
+        return <PromptBuilder property={property} onChange={onChange} />;
 
       default:
         return null;
@@ -284,7 +279,7 @@ export function ConfigurationForm({
           onChange(formikProps.values, formikProps.isValid);
         }, [formikProps.values, formikProps.isValid]);
 
-        return <Form className="">{renderContent()}</Form>;
+        return <Form className="space-y-4">{renderContent()}</Form>;
       }}
     </Formik>
   );

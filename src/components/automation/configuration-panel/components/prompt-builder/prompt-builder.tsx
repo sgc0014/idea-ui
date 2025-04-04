@@ -9,12 +9,12 @@ interface Connector {
   prompt: string;
 }
 
-interface AIPromptProps {
+interface PromptBuilderProps {
   property: any;
-  onChange: (values: any) => void;
+  onChange: any;
 }
 
-export function AIPrompt({ property, onChange }: AIPromptProps) {
+export function PromptBuilder({ property, onChange }: PromptBuilderProps) {
   const { selectedNode } = useAutomation();
   const [promptText, setPromptText] = useState("");
   const [connectors, setConnectors] = useState<Connector[]>([]);
@@ -61,7 +61,7 @@ export function AIPrompt({ property, onChange }: AIPromptProps) {
               className="flex items-center gap-24 p-2 rounded-md"
             >
               <span className="text-gray-500 text-sm">
-                Connector {index + 1}
+                Connector {String.fromCharCode(65 + index)}
               </span>
               <span className="text-sm">{connector.name}</span>
             </div>

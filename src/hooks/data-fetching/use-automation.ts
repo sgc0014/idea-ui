@@ -164,8 +164,8 @@ export const nodes: NodeGroup[] = [
             tooltip: "Set the recursion limit",
             auto_generated: false,
             min: 0,
-            max: 1,
-            step: 0.1,
+            max: 10,
+            step: 1,
           },
         ],
         inputs: [

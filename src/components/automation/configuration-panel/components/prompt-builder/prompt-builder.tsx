@@ -11,7 +11,7 @@ interface Connector {
 
 interface PromptBuilderProps {
   property: any;
-  onChange: any;
+  onChange: (values: any) => any;
 }
 
 export function PromptBuilder({ property, onChange }: PromptBuilderProps) {

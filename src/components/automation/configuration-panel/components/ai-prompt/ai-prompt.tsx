@@ -1,0 +1,60 @@
+import { useState, useEffect } from "react";
+import { useAutomation } from "@/contexts/automation-context";
+import { CurlyBracketTextarea } from "../curly-bracket-textarea/curly-bracket-textarea";
+
+interface Connector {
+  id: string;
+  name: string;
+  value: string;
+}
+
+interface AIPromptProps {
+  property: any;
+  onChange: (values: any) => void;
+}
+
+export function AIPrompt({ property, onChange }: AIPromptProps) {
+  const { selectedNode } = useAutomation();
+  const [promptText, setPromptText] = useState("");
+  const [connectors, setConnectors] = useState<Connector[]>([]);
+
+  useEffect(() => {
+    setPromptText("");
+    setConnectors([]);
+  }, [selectedNode?.component_id?.value]);
+
+  return (
+    <div className="space-y-4">
+      <CurlyBracketTextarea
+        value={promptText}
+        onChange={setPromptText}
+        onExtractedItemsChange={setConnectors}
+        label={property?.label || "Prompt"}
+        tooltip={property?.tooltip}
+        required={property?.is_required}
+        placeholder={
+          property?.placeholder ||
+          "Write your prompt and use {curly brackets} to create connectors..."
+        }
+        nodeId={selectedNode?.component_id?.value}
+        itemType="connector"
+      />
+
+      {connectors.length > 0 && (
+        <div className="flex-col gap-2">
+          {connectors.map((connector, index) => (
+            <div
+              key={connector.id}
+              className="flex items-center gap-24 p-2 rounded-md"
+            >
+              <span className="text-gray-500 text-sm">
+                Connector {index + 1}
+              </span>
+              <span className="text-sm">{connector.name}</span>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}

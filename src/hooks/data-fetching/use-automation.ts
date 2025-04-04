@@ -163,6 +163,9 @@ export const nodes: NodeGroup[] = [
             is_required: true,
             tooltip: "Set the recursion limit",
             auto_generated: false,
+            min: 0,
+            max: 1,
+            step: 0.1,
           },
         ],
         inputs: [
@@ -807,11 +810,15 @@ export const nodes: NodeGroup[] = [
           {
             id: "temperature",
             label: "Temperature",
-            type: "float",
+            type: "number",
             regex_validation: "[0-1]",
             is_required: true,
             tooltip: "Define the temperature for the prompt generator",
             auto_generated: false,
+            default_value: 1,
+            min: 0,
+            max: 1,
+            step: 0.1,
           },
           {
             id: "parameterized_brackets",

@@ -72,7 +72,11 @@ export function CurlyBracketTextarea({
 
   return (
     <div className="space-y-2">
-      <LabelWithTooltip label={label} tooltip={tooltip} required={required} />
+      <LabelWithTooltip
+        label={label}
+        tooltip={tooltip || ""}
+        required={required}
+      />
       <div className="relative">
         <Textarea
           ref={textAreaRef}

@@ -57,10 +57,11 @@ export interface KnowledgeBaseDetail extends KnowledgeBase {
   files: KnowledgeBaseFile[];
 }
 
-export const useGetKnowledgeBases = () => {
+export const useGetKnowledgeBases = (disabled?: boolean) => {
   return useQuery<MainResponse<{ knowledge_bases: KnowledgeBase[] }>, Error>({
     queryKey: ["knowledgeBases"],
-    queryFn: () => get("/knowledge-base")
+    queryFn: () => get("/knowledge-base"),
+    enabled: !disabled,
   });
 };
 

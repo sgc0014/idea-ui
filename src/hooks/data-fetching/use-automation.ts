@@ -459,7 +459,7 @@ export const nodes: NodeGroup[] = [
             id: "collection_name",
             label: "Collection Name",
             type: "api-dropdown",
-            api_endpoint: "/v1/knowledge_base",
+            api_endpoint: "/v1/knowledge-base",
             api_json_path_for_label: "$.data.name",
             api_json_path_for_value: "$.data.id",
             regex_validation: ".*",

@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
-// import { useQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { Textarea } from "@/components/ui/textarea";
 import {
   Select,
@@ -18,13 +18,20 @@ import cronstrue from "cronstrue";
 import { ConditionalRouter } from "./components/conditional-router/conditional-router";
 import { AIRouter } from "./components/ai-router/ai-router";
 import { PromptBuilder } from "./components/prompt-builder/prompt-builder";
-import { Plus, Minus } from "lucide-react";
+import { Plus, Minus, ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useGetAgents } from "@/hooks/data-fetching/useAgent";
+import { useGetKnowledgeBases } from "@/hooks/data-fetching/useKnowledgebase";
 
 interface ConfigurationFormProps {
   nodeData: any;
   onChange: (values: any, isValid: boolean) => void;
   onClose: () => void;
+}
+
+interface ApiDropdownOption {
+  label: string;
+  value: string;
 }
 
 export function ConfigurationForm({
@@ -108,6 +115,9 @@ export function ConfigurationForm({
       min,
       max,
       step,
+      api_endpoint,
+      api_json_path_for_label,
+      api_json_path_for_value,
     } = property;
 
     const error = form.touched[id] && form.errors[id];
@@ -224,7 +234,13 @@ export function ConfigurationForm({
               onValueChange={(value) => form.setFieldValue(id, value)}
               onOpenChange={() => form.setFieldTouched(id, true)}
             >
-              <SelectTrigger className="bg-transparent h-9">
+              <SelectTrigger
+                className={
+                  field?.value
+                    ? "bg-transparent h-9"
+                    : "bg-transparent h-9 text-gray-400"
+                }
+              >
                 <SelectValue placeholder={`Select ${label}`} />
               </SelectTrigger>
               <SelectContent>
@@ -267,6 +283,67 @@ export function ConfigurationForm({
               form.setFieldValue(id, values);
             }}
           />
+        );
+
+      case "api-dropdown":
+        const isAgentEndpoint = api_endpoint.includes("agents");
+        const isKnowledgeBaseEndpoint = api_endpoint.includes("knowledge-base");
+
+        const agentQuery = useGetAgents(isKnowledgeBaseEndpoint);
+        const knowledgeBaseQuery = useGetKnowledgeBases(isAgentEndpoint);
+
+        const { data: apiData, isLoading } = isAgentEndpoint
+          ? {
+              data: agentQuery.data?.data.agents.map((agent) => ({
+                label: agent.name,
+                value: agent.id,
+              })),
+              isLoading: agentQuery.isLoading,
+            }
+          : isKnowledgeBaseEndpoint
+          ? {
+              data: knowledgeBaseQuery.data?.data.knowledge_bases.map((kb) => ({
+                label: kb.name,
+                value: kb.id,
+              })),
+              isLoading: knowledgeBaseQuery.isLoading,
+            }
+          : { data: [], isLoading: false };
+
+        return (
+          <div className="space-y-2" key={id}>
+            <Label>
+              {label}
+              {is_required && <span className="text-destructive">*</span>}
+            </Label>
+            <Select
+              value={field.value}
+              onValueChange={(value) => form.setFieldValue(id, value)}
+              onOpenChange={() => form.setFieldTouched(id, true)}
+              disabled={isLoading}
+            >
+              <SelectTrigger
+                className={
+                  field?.value
+                    ? "bg-transparent h-9"
+                    : "bg-transparent h-9 text-gray-400"
+                }
+              >
+                <SelectValue
+                  placeholder={isLoading ? "Loading..." : `Select ${label}`}
+                  className={!field.value ? "text-muted-foreground" : ""}
+                />
+              </SelectTrigger>
+              <SelectContent>
+                {apiData?.map((option: ApiDropdownOption) => (
+                  <SelectItem key={option.value} value={option.value}>
+                    {option.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            {error && <p className="text-sm text-destructive">{error}</p>}
+          </div>
         );
 
       default:

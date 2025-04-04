@@ -56,10 +56,11 @@ export interface SavedTool {
   configs: Record<string, any>[];
 }
 
-export const useGetAgents = () => {
+export const useGetAgents = (disabled?: boolean) => {
   return useQuery<MainResponse<{ agents: Agent[] }>, Error>({
     queryKey: ["agents"],
-    queryFn: () => get("/agent")
+    queryFn: () => get("/agent"),
+    enabled: !disabled,
   });
 };
 

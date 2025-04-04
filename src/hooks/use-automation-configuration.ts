@@ -8,11 +8,6 @@ export function useAutomationConfiguration() {
   >({});
 
   const compileConfiguration = (nodeData: any, currentValues: any) => {
-    console.log(
-      "node validation status current values",
-      nodeData,
-      currentValues
-    );
     const type = nodeData?.component_type?.toLowerCase();
 
     if (type === "trigger") {
@@ -44,6 +39,34 @@ export function useAutomationConfiguration() {
       };
     }
 
+    if (type === "ai prompt") {
+      return {
+        predefined_properties: nodeData.predefined_properties
+          .filter((prop: any) => prop.is_required)
+          .map((prop: any) => {
+            if (prop.id === "parameterized_brackets") {
+              return {
+                id: prop.id,
+                extendable_component_properties: (
+                  currentValues[prop.id] || []
+                ).map((val: any) => {
+                  return {
+                    id: val.id,
+                    name: val.name,
+                    value: val.value,
+                    prompt: val.prompt,
+                  };
+                }),
+              };
+            }
+            return {
+              id: prop.id,
+              value: currentValues[prop.id],
+            };
+          }),
+      };
+    }
+
     return {
       predefined_properties: nodeData.predefined_properties
         .filter((prop: any) => prop.is_required)
@@ -58,40 +81,44 @@ export function useAutomationConfiguration() {
     const type = nodeData?.component_type?.toLowerCase();
 
     if (type === "trigger") {
-      return !!compiledConfig.predefined_properties?.find(
+      return compiledConfig.predefined_properties?.some(
         (prop: any) => prop.id === "schedule" && prop.value
       );
     }
 
-    if (type === "conditional router") {
-      const edges = compiledConfig.predefined_properties?.find(
-        (prop: any) => prop.id === "output_edges"
-      )?.extendable_component_properties;
-
+    if (type === "conditional router" || type === "ai-router") {
+      const edges =
+        compiledConfig.predefined_properties?.[0]
+          ?.extendable_component_properties;
       return edges?.every(
         (edge: any) =>
-          edge.id &&
-          edge.name &&
-          edge.input_edge_condition &&
-          edge.input_edge_value
+          edge.name && edge.input_edge_condition && edge.input_edge_value
       );
     }
 
-    if (type === "ai-router") {
-      const edges = compiledConfig.predefined_properties?.find(
-        (prop: any) => prop.id === "output_edges"
-      )?.extendable_component_properties;
-
-      return (
-        edges?.length >= 1 &&
-        edges?.every(
-          (edge: any) =>
-            edge.id &&
-            edge.name &&
-            edge.input_edge_condition &&
-            edge.input_edge_value
-        )
-      );
+    if (type === "ai prompt") {
+      // Check if all required properties are present and valid
+      return compiledConfig.predefined_properties?.every((prop: any) => {
+        // Special validation for parameterized brackets
+        if (prop.id === "parameterized_brackets") {
+          const connectors = prop.extendable_component_properties || [];
+          // Validate that we have at least one connector and all connectors have required fields
+          return (
+            connectors.length > 0 &&
+            connectors.every(
+              (connector: any) =>
+                connector.id &&
+                connector.name &&
+                connector.value &&
+                connector.prompt
+            )
+          );
+        }
+        // For other properties, just check if they have a value
+        return (
+          prop.value !== undefined && prop.value !== null && prop.value !== ""
+        );
+      });
     }
 
     const requiredProps = nodeData.predefined_properties

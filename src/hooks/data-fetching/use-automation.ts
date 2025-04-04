@@ -815,7 +815,7 @@ export const nodes: NodeGroup[] = [
             is_required: true,
             tooltip: "Define the temperature for the prompt generator",
             auto_generated: false,
-            default_value: 1,
+            default_value: 0.5,
             min: 0,
             max: 1,
             step: 0.1,

@@ -160,10 +160,14 @@ export function ConfigurationForm({
                 {...field}
                 type="text"
                 readOnly
-                value={Number(field.value ?? default_value).toFixed(1)}
+                value={
+                  Number.isInteger(step || 1)
+                    ? Math.round(field.value ?? default_value).toString()
+                    : Number(field.value ?? default_value).toFixed(1)
+                }
                 className={`${commonInputClasses} text-center pr-8 pl-8`}
               />
-              <div className="absolute inset-y-0 left-0 flex items-center">
+              <div className="absolute inset-y-0 left-2 flex items-center">
                 <Button
                   type="button"
                   variant="ghost"
@@ -173,7 +177,9 @@ export function ConfigurationForm({
                     const currentValue = Number(field.value ?? default_value);
                     const newValue = Math.max(
                       min ?? -Infinity,
-                      Number((currentValue - (step || 0.1)).toFixed(1))
+                      Number.isInteger(step || 1)
+                        ? Math.round(currentValue - (step || 1))
+                        : Number((currentValue - (step || 0.1)).toFixed(1))
                     );
                     form.setFieldValue(id, newValue);
                   }}
@@ -181,7 +187,7 @@ export function ConfigurationForm({
                   <Minus className="h-4 w-4" />
                 </Button>
               </div>
-              <div className="absolute inset-y-0 right-0 flex items-center">
+              <div className="absolute inset-y-0 right-2 flex items-center">
                 <Button
                   type="button"
                   variant="ghost"
@@ -191,7 +197,9 @@ export function ConfigurationForm({
                     const currentValue = Number(field.value ?? default_value);
                     const newValue = Math.min(
                       max ?? Infinity,
-                      Number((currentValue + (step || 0.1)).toFixed(1))
+                      Number.isInteger(step || 1)
+                        ? Math.round(currentValue + (step || 1))
+                        : Number((currentValue + (step || 0.1)).toFixed(1))
                     );
                     form.setFieldValue(id, newValue);
                   }}

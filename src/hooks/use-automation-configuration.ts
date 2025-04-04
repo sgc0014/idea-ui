@@ -39,7 +39,7 @@ export function useAutomationConfiguration() {
       };
     }
 
-    if (type === "ai prompt") {
+    if (type === "ai prompt" || type === "static prompt") {
       return {
         predefined_properties: nodeData.predefined_properties
           .filter((prop: any) => prop.is_required)
@@ -96,7 +96,7 @@ export function useAutomationConfiguration() {
       );
     }
 
-    if (type === "ai prompt") {
+    if (type === "ai prompt" || type === "static prompt") {
       // Check if all required properties are present and valid
       return compiledConfig.predefined_properties?.every((prop: any) => {
         // Special validation for parameterized brackets

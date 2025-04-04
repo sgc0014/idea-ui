@@ -94,7 +94,11 @@ export function CronBuilder({ onChange }: CronBuilderProps) {
               required
             />
             <Select value={minute} onValueChange={setMinute}>
-              <SelectTrigger className={!minute ? "text-gray-400" : ""}>
+              <SelectTrigger
+                className={
+                  !minute ? "bg-transparent text-gray-400" : "bg-transparent"
+                }
+              >
                 <SelectValue placeholder="Select" />
               </SelectTrigger>
               <SelectContent className="max-h-[200px] bg-background-second">
@@ -117,7 +121,11 @@ export function CronBuilder({ onChange }: CronBuilderProps) {
               required
             />
             <Select value={time} onValueChange={setTime}>
-              <SelectTrigger className={!time ? "text-gray-400" : ""}>
+              <SelectTrigger
+                className={
+                  !time ? "bg-transparent text-gray-400" : "bg-transparent"
+                }
+              >
                 <SelectValue placeholder="Select" />
               </SelectTrigger>
               <SelectContent className="max-h-[200px]  bg-background">
@@ -141,7 +149,13 @@ export function CronBuilder({ onChange }: CronBuilderProps) {
                 required
               />
               <Select value={dayOfWeek} onValueChange={setDayOfWeek}>
-                <SelectTrigger className={!dayOfWeek ? "text-gray-400" : ""}>
+                <SelectTrigger
+                  className={
+                    !dayOfWeek
+                      ? "bg-transparent text-gray-400"
+                      : "bg-transparent"
+                  }
+                >
                   <SelectValue placeholder="Select" />
                 </SelectTrigger>
                 <SelectContent className="max-h-[200px]  bg-background">
@@ -160,7 +174,11 @@ export function CronBuilder({ onChange }: CronBuilderProps) {
                 required
               />
               <Select value={time} onValueChange={setTime}>
-                <SelectTrigger className={!time ? "text-gray-400" : ""}>
+                <SelectTrigger
+                  className={
+                    !time ? "bg-transparent text-gray-400" : "bg-transparent"
+                  }
+                >
                   <SelectValue placeholder="Select" />
                 </SelectTrigger>
                 <SelectContent className="max-h-[200px]  bg-background">
@@ -185,7 +203,13 @@ export function CronBuilder({ onChange }: CronBuilderProps) {
                 required
               />
               <Select value={dayOfMonth} onValueChange={setDayOfMonth}>
-                <SelectTrigger className={!dayOfMonth ? "text-gray-400" : ""}>
+                <SelectTrigger
+                  className={
+                    !dayOfMonth
+                      ? "bg-transparent text-gray-400"
+                      : "bg-transparent"
+                  }
+                >
                   <SelectValue placeholder="Select" />
                 </SelectTrigger>
                 <SelectContent className="max-h-[200px]  bg-background">
@@ -204,7 +228,11 @@ export function CronBuilder({ onChange }: CronBuilderProps) {
                 required
               />
               <Select value={time} onValueChange={setTime}>
-                <SelectTrigger className={!time ? "text-gray-400" : ""}>
+                <SelectTrigger
+                  className={
+                    !time ? "bg-transparent text-gray-400" : "bg-transparent"
+                  }
+                >
                   <SelectValue placeholder="Select" />
                 </SelectTrigger>
                 <SelectContent className="max-h-[200px]  bg-background">
@@ -233,7 +261,11 @@ export function CronBuilder({ onChange }: CronBuilderProps) {
           required
         />
         <Select value={scheduleType} onValueChange={handleScheduleTypeChange}>
-          <SelectTrigger className={!scheduleType ? "text-gray-400" : ""}>
+          <SelectTrigger
+            className={
+              !scheduleType ? "bg-transparent text-gray-400" : "bg-transparent"
+            }
+          >
             <SelectValue placeholder="Select" />
           </SelectTrigger>
           <SelectContent className="bg-background">
@@ -255,7 +287,11 @@ export function CronBuilder({ onChange }: CronBuilderProps) {
           required
         />
         <Select value={timeZone} onValueChange={setTimeZone}>
-          <SelectTrigger className={!timeZone ? "text-gray-400" : ""}>
+          <SelectTrigger
+            className={
+              !timeZone ? "bg-transparent text-gray-400" : "bg-transparent"
+            }
+          >
             <SelectValue placeholder="Select" />
           </SelectTrigger>
           <SelectContent className="max-h-[200px]  bg-background">

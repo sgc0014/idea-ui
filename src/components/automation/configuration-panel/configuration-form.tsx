@@ -261,8 +261,11 @@ export function ConfigurationForm({
       case "extendable-component-brackets":
         return (
           <PromptBuilder
+            key={id}
             property={property}
-            onChange={(values) => onChange({ paths: values }, true)}
+            onChange={(values) => {
+              form.setFieldValue(id, values);
+            }}
           />
         );
 

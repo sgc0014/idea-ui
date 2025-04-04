@@ -259,7 +259,12 @@ export function ConfigurationForm({
         );
 
       case "extendable-component-brackets":
-        return <PromptBuilder property={property} onChange={onChange} />;
+        return (
+          <PromptBuilder
+            property={property}
+            onChange={(values) => onChange({ paths: values }, true)}
+          />
+        );
 
       default:
         return null;

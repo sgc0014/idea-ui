@@ -1,8 +1,16 @@
 import { useState } from "react";
 import { useAutomation } from "@/contexts/automation-context";
+import { useReactFlow } from "@xyflow/react";
+
+interface NodeValidationState {
+  isValid: boolean;
+  errors: string[];
+}
 
 export function useAutomationConfiguration() {
-  const { nodeValidationStates, updateNodeValidation } = useAutomation();
+  const { nodeValidationStates, updateNodeValidation, selectedNode } =
+    useAutomation();
+  const { getNodes, getEdges } = useReactFlow();
   const [nodeConfigurations, setNodeConfigurations] = useState<
     Record<string, any>
   >({});
@@ -74,6 +82,59 @@ export function useAutomationConfiguration() {
           value: currentValues[prop.id],
         })
       ),
+    };
+  };
+
+  const validateNodeConnections = (
+    nodeId: string,
+    nodeData: any
+  ): NodeValidationState => {
+    const nodes = getNodes();
+    const edges = getEdges();
+    const errors: string[] = [];
+
+    // Get all incoming edges to this node
+    const incomingEdges = edges.filter((edge) => edge.target === nodeId);
+
+    // Check each incoming connection
+    incomingEdges.forEach((edge) => {
+      const sourceNode = nodes.find((node) => node.id === edge.source);
+      if (!sourceNode?.data) return;
+
+      console.log("sourceNode", sourceNode);
+      // Get the output types from source node
+      const sourceOutputs = Array.isArray(sourceNode.data.outputs)
+        ? sourceNode.data.outputs.map((output: any) => output.data_type).flat()
+        : [];
+      if (!sourceOutputs) return;
+
+      // Get the supported input types for this node
+      const supportedInputs = Array.isArray(nodeData.inputs)
+        ? nodeData.inputs.map((input: any) => input.support_data_types).flat()
+        : [];
+      if (!supportedInputs) return;
+
+      // Check if any output type is supported as input
+      const hasCompatibleTypes = sourceOutputs.some((outputType: string) =>
+        supportedInputs.includes(outputType)
+      );
+
+      if (!hasCompatibleTypes) {
+        errors.push(
+          `Invalid connection from ${
+            sourceNode.data?.component_type || "node"
+          }: ` +
+            `Output types [${sourceOutputs.join(
+              ", "
+            )}] are not compatible with ` +
+            `input types [${supportedInputs.join(", ")}]`
+        );
+      }
+    });
+
+    return {
+      isValid: errors.length === 0,
+      errors,
     };
   };
 
@@ -188,5 +249,6 @@ export function useAutomationConfiguration() {
     updateNodeConfiguration,
     getNodeValidationState,
     getCompiledNodeConfiguration,
+    validateNodeConnections,
   };
 }

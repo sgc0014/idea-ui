@@ -40,8 +40,6 @@ export function PlusEdge({
     targetNode?.data?.component_family == NODE_FAMILIES.ACTION &&
     !targetNode?.data?.isHandler;
 
-  console.log("Is Deletable Edge", isDeletableEdge);
-
   const [edgePath, labelX, labelY] = getBezierPath({
     sourceX,
     sourceY,

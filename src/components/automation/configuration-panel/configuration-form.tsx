@@ -378,7 +378,9 @@ export function ConfigurationForm({
             <ConditionalRouter
               key={property.id}
               property={property}
-              onChange={(values) => onChange({ paths: values }, true)}
+              onChange={(values, isValid) => {
+                onChange({ paths: values }, isValid);
+              }}
             />
           );
         }

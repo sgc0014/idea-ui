@@ -34,6 +34,12 @@ export function NodeToolbar({ nodeType, onDelete, nodeId }: NodeToolbarProps) {
     if (!currentNode) return;
 
     if (currentNode.data.component_family === NODE_FAMILIES.ACTION) {
+      // Check if it's a router node
+      const isRouterType = currentNode.data.component_type
+        ?.toLowerCase()
+        .includes("router");
+
+      // Rest of the existing action node deletion logic
       const actionNodes = nodes.filter(
         (n) =>
           n.data.component_family === NODE_FAMILIES.ACTION && !n.data.isHandler
@@ -69,24 +75,64 @@ export function NodeToolbar({ nodeType, onDelete, nodeId }: NodeToolbarProps) {
         const currentNodePosition = nodes.find(
           (n) => n.id === nodeId
         )?.position;
-        const handlerEdge = edges.find(
-          (e) =>
-            e.source === nodeId &&
-            nodes.find((n) => n.id === e.target)?.data.isHandler
-        );
 
-        setNodes(
-          nodes.filter((n) => n.id !== nodeId && n.id !== handlerEdge?.target)
-        );
+        if (isRouterType) {
+          // Find all path nodes and their handlers connected to this router
+          const connectedEdges = edges.filter((e) => e.source === nodeId);
+          const pathNodeIds = connectedEdges.map((e) => e.target);
 
-        setEdges(
-          edges.filter(
+          // Find handler nodes connected to path nodes
+          const pathHandlerEdges = edges.filter((e) =>
+            pathNodeIds.includes(e.source)
+          );
+          const handlerNodeIds = pathHandlerEdges
+            .map((e) => e.target)
+            .filter(
+              (targetId) => nodes.find((n) => n.id === targetId)?.data.isHandler
+            );
+
+          // Remove router, path nodes, handlers, and all associated edges
+          setNodes((nodes) =>
+            nodes.filter(
+              (n) =>
+                n.id !== nodeId && // router node
+                !pathNodeIds.includes(n.id) && // path nodes
+                !handlerNodeIds.includes(n.id) // only handler nodes
+            )
+          );
+
+          setEdges((edges) =>
+            edges.filter(
+              (e) =>
+                e.source !== nodeId &&
+                e.target !== nodeId &&
+                !pathNodeIds.includes(e.source) &&
+                !pathNodeIds.includes(e.target) &&
+                !handlerNodeIds.includes(e.target)
+            )
+          );
+
+          setCurrentNode(null);
+        } else {
+          const handlerEdge = edges.find(
             (e) =>
-              e.source !== nodeId &&
-              e.target !== nodeId &&
-              e.target !== handlerEdge?.target
-          )
-        );
+              e.source === nodeId &&
+              nodes.find((n) => n.id === e.target)?.data.isHandler
+          );
+
+          setNodes(
+            nodes.filter((n) => n.id !== nodeId && n.id !== handlerEdge?.target)
+          );
+
+          setEdges(
+            edges.filter(
+              (e) =>
+                e.source !== nodeId &&
+                e.target !== nodeId &&
+                e.target !== handlerEdge?.target
+            )
+          );
+        }
 
         incomingEdges.forEach((incomingEdge) => {
           if (incomingEdge.source && currentNodePosition) {

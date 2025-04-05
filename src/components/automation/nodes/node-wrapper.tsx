@@ -1,6 +1,11 @@
 import { memo } from "react";
 import { useAutomationConfiguration } from "@/hooks/use-automation-configuration";
 import { useReactFlow } from "@xyflow/react";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 
 interface NodeWrapperProps {
   children: React.ReactNode;
@@ -23,12 +28,29 @@ export const NodeWrapper = memo(
       <div className="relative group">
         {children}
         {!isHandler && !isValid && (
-          <div
-            className="absolute top-7 right-2 cursor-help"
-            title={connectionValidation.errors.join("\n")}
+          <Tooltip
+            message={
+              <p>
+                {[
+                  ...connectionValidation.errors,
+                  !isConfigValid ? "Invalid Node Configuration" : "",
+                ].join("\n")}
+              </p>
+            }
+            side="bottom"
+            className="absolute top-0 left-20 bg-red-500 w-40"
+            arrowClassName="fill-red-500"
           >
-            <img src="/images/warning.svg" alt="warning" className="w-4 h-4" />
-          </div>
+            <TooltipTrigger>
+              <div className="absolute top-7 right-2 cursor-help">
+                <img
+                  src="/images/warning.svg"
+                  alt="warning"
+                  className="w-4 h-4"
+                />
+              </div>
+            </TooltipTrigger>
+          </Tooltip>
         )}
       </div>
     );

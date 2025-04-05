@@ -12,7 +12,7 @@ interface Path {
 
 interface AIRouterProps {
   property: any;
-  onChange: (values: any) => void;
+  onChange: (values: any[], isValid: boolean) => void;
 }
 
 export function AIRouter({ property, onChange }: AIRouterProps) {
@@ -21,6 +21,7 @@ export function AIRouter({ property, onChange }: AIRouterProps) {
   const [paths, setPaths] = useState<Path[]>([]);
 
   const handleExtractedItemsChange = (items: any[]) => {
+    console.log("items", items);
     const newPaths = items.map((item) => ({
       id: item.id,
       name: item.name,
@@ -32,7 +33,13 @@ export function AIRouter({ property, onChange }: AIRouterProps) {
       isValid: true,
     }));
     setPaths(newPaths);
-    onChange(newPaths);
+    onChange(newPaths, validatePaths(newPaths));
+  };
+
+  const validatePaths = (currentPaths: Path[]) => {
+    return (
+      currentPaths.length >= 1 && currentPaths.every((path) => path.isValid)
+    );
   };
 
   // Reset when node changes

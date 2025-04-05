@@ -34,7 +34,7 @@ export const NodeWrapper = memo(
                 {[
                   ...connectionValidation.errors,
                   !isConfigValid ? "Invalid Node Configuration" : "",
-                ].join("\n")}
+                ].join(",\n")}
               </p>
             }
             side="bottom"

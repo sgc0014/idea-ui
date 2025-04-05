@@ -7,11 +7,12 @@ interface Connector {
   name: string;
   value: string;
   prompt: string;
+  isValid: boolean;
 }
 
 interface PromptBuilderProps {
   property: any;
-  onChange: (values: any) => any;
+  onChange: (values: any[], isValid: boolean) => any;
 }
 
 export function PromptBuilder({ property, onChange }: PromptBuilderProps) {
@@ -25,9 +26,17 @@ export function PromptBuilder({ property, onChange }: PromptBuilderProps) {
       name: item.name,
       value: item.value,
       prompt: promptText,
+      isValid: true,
     }));
     setConnectors(newConnectors);
-    onChange(newConnectors);
+    onChange(newConnectors, validateConnectors(newConnectors));
+  };
+
+  const validateConnectors = (currentConnectors: Connector[]) => {
+    return (
+      currentConnectors.length >= 1 &&
+      currentConnectors.every((connector) => connector.isValid)
+    );
   };
 
   // Reset when node changes

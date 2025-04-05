@@ -38,7 +38,8 @@ export function PlusEdge({
 
   const isDeletableEdge =
     targetNode?.data?.component_family == NODE_FAMILIES.ACTION &&
-    !targetNode?.data?.isHandler;
+    !targetNode?.data?.isHandler &&
+    targetNode?.data?.component_type !== "path";
 
   const [edgePath, labelX, labelY] = getBezierPath({
     sourceX,
@@ -88,6 +89,7 @@ export function PlusEdge({
       />
       <EdgeToolbar
         isVisible={isHovered && isDeletableEdge}
+        isDeletable={isDeletableEdge}
         labelX={labelX}
         labelY={labelY}
         onDelete={handleDelete}

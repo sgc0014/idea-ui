@@ -46,7 +46,7 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
           data: {
             ...data,
             component_id: { value: path.id },
-            component_type: "Path",
+            component_type: "path",
             component_name: { default_value: path.name },
           },
         };

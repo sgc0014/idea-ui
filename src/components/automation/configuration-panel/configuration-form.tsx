@@ -69,6 +69,14 @@ export function ConfigurationForm({
           `Invalid ${prop.label.toLowerCase()} format`
         );
       }
+
+      if (prop.type === "extendable-component-brackets") {
+        schema[prop.id] = Yup.array()
+          .min(1, "At least one path is required")
+          .test("valid-paths", "All paths must be valid", (paths) =>
+            paths?.every((path: any) => path.isValid)
+          );
+      }
     });
 
     if (nodeData?.component_type?.toLowerCase() === "trigger") {
@@ -279,7 +287,7 @@ export function ConfigurationForm({
           <PromptBuilder
             key={id}
             property={property}
-            onChange={(values) => {
+            onChange={(values, isValid) => {
               form.setFieldValue(id, values);
             }}
           />

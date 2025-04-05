@@ -12,7 +12,7 @@ interface Connector {
 
 interface PromptBuilderProps {
   property: any;
-  onChange: (values: any[], isValid: boolean) => any;
+  onChange: (values: any[], isValid: boolean) => void;
 }
 
 export function PromptBuilder({ property, onChange }: PromptBuilderProps) {

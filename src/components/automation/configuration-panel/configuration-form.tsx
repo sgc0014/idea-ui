@@ -435,7 +435,13 @@ export function ConfigurationForm({
           onChange(formikProps.values, formikProps.isValid);
         }, [formikProps.values, formikProps.isValid]);
 
-        return <Form className="space-y-4">{renderContent()}</Form>;
+        return (
+          <Form
+            className={`${isConditionalRouterNode ? "space-y-0" : "space-y-4"}`}
+          >
+            {renderContent()}
+          </Form>
+        );
       }}
     </Formik>
   );

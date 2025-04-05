@@ -28,16 +28,9 @@ export function PathNode({ id, data }: PathNodeProps) {
   const { setOpen } = useSidebar();
   const { setActiveNodeFamily, activeNodeId, setCurrentNode } = useAutomation();
 
-  const handleDelete = () => {};
-
   return (
     <NodeWrapper nodeId={id} isHandler={data.isHandler}>
       <div className="group relative">
-        <NodeToolbar
-          nodeType={data.component_family || ""}
-          onDelete={handleDelete}
-          nodeId={id}
-        />
         <Handle
           type="target"
           position={Position.Left}

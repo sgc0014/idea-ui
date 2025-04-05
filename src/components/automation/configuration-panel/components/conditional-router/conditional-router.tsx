@@ -10,7 +10,7 @@ import WarningSvg from "../../../../../../public/images/warning.svg";
 
 interface ConditionalRouterProps {
   property: any;
-  onChange: (values: any) => void;
+  onChange: (values: any[], isValid: boolean) => void;
 }
 
 interface Path {
@@ -112,13 +112,13 @@ export function ConditionalRouter({
     setPaths(updatedPaths);
     setSelectedPath(newPath);
     setIsFormOpen(true);
-    onChange(updatedPaths);
+    onChange(updatedPaths, validatePaths(updatedPaths));
   };
 
   const handleDeletePath = (pathId: string) => {
     const updatedPaths = paths.filter((p) => p.id !== pathId);
     setPaths(updatedPaths);
-    onChange(updatedPaths);
+    onChange(updatedPaths, validatePaths(updatedPaths));
   };
 
   const handlePathUpdate = (pathId: string, updatedValues: any) => {
@@ -133,7 +133,7 @@ export function ConditionalRouter({
     );
     console.log("updatedPaths", updatedPaths);
     setPaths(updatedPaths);
-    onChange(updatedPaths);
+    onChange(updatedPaths, validatePaths(updatedPaths));
   };
 
   const handleCloseForm = () => {
@@ -146,11 +146,15 @@ export function ConditionalRouter({
     if (paths.length > 0) {
       const validatedPaths = validateAllPaths(paths);
       setPaths(validatedPaths);
-      onChange(validatedPaths);
+      onChange(validatedPaths, validatePaths(validatedPaths));
     }
   }, []);
 
   const isLastTwoPaths = paths.length <= 2;
+
+  const validatePaths = (currentPaths: Path[]) => {
+    return currentPaths.every((path) => path.isValid);
+  };
 
   return (
     <>

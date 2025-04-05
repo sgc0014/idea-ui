@@ -7,13 +7,91 @@ import { cn } from "@/lib/utils";
 import { Handle, Position } from "@xyflow/react";
 import { NodeToolbar } from "./node-toolbar/node-toolbar";
 import { NodeWrapper } from "./node-wrapper";
+import { useReactFlow } from "@xyflow/react";
+import { useEffect } from "react";
+import {
+  createEdgeData,
+  INITIAL_ACTION_NODE_DATA,
+} from "@/hooks/data-fetching/use-automation";
 
 export function ActionNode({ id, data }: { id: string; data: any }) {
   const { theme } = useTheme();
   const { setOpen } = useSidebar();
   const { setActiveNodeFamily, activeNodeId, setCurrentNode } = useAutomation();
+  const { getNode, setEdges, setNodes } = useReactFlow();
 
   const isHandler = data.isHandler;
+  const isConditionalRouter =
+    data.component_type?.toLowerCase() === "conditional router";
+
+  useEffect(() => {
+    if (isConditionalRouter) {
+      const currentNode = getNode(id);
+      if (!currentNode) return;
+
+      // Get or create default paths
+      const paths = data.paths || [
+        { id: `${id}-path-a`, name: "Path A" },
+        { id: `${id}-path-b`, name: "Path B" },
+      ];
+
+      // Create path nodes and their handlers
+      const newNodes = paths.flatMap((path: any, index: number) => {
+        const pathNode = {
+          id: path.id,
+          type: "path",
+          position: {
+            x: currentNode.position.x + 300,
+            y: currentNode.position.y + (index * 100 - (paths.length - 1) * 50),
+          },
+          data: {
+            ...data,
+            component_id: { value: path.id },
+            component_type: "Path",
+            component_name: { default_value: path.name },
+          },
+        };
+
+        const newHandlerId = `action-handler-${Math.random()}`;
+
+        let newHandlerData = {
+          ...INITIAL_ACTION_NODE_DATA,
+          component_id: {
+            ...INITIAL_ACTION_NODE_DATA.component_id,
+            value: newHandlerId,
+          },
+        };
+
+        const handlerNode = {
+          id: newHandlerId,
+          type: "action",
+          position: {
+            x: currentNode.position.x + 600,
+            y: currentNode.position.y + (index * 100 - (paths.length - 1) * 50),
+          },
+          data: newHandlerData,
+        };
+
+        return [pathNode, handlerNode];
+      });
+
+      setNodes((nodes) => [...nodes, ...newNodes]);
+
+      // Create edges for paths and handlers
+      const newEdges = paths
+        .map((path: any, index: number) => {
+          const pathNode = newNodes[index * 2]; // First node of each pair is path node
+          const handlerNode = newNodes[index * 2 + 1]; // Second node is handler node
+          return [
+            createEdgeData(id, pathNode.id),
+            createEdgeData(pathNode.id, handlerNode.id),
+          ];
+        })
+        .flat();
+
+      setEdges((eds) => [...eds, ...newEdges]);
+    }
+  }, [id, isConditionalRouter]);
 
   const handleDelete = () => {};
 

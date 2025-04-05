@@ -371,8 +371,8 @@ export function ConfigurationForm({
       return (
         <div className="space-y-2">
           <CronBuilder
-            onChange={(cronExpression) => {
-              onChange({ schedule: cronExpression }, true);
+            onChange={(cronExpression, isValid) => {
+              onChange({ schedule: cronExpression }, isValid);
             }}
           />
         </div>

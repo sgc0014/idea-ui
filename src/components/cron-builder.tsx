@@ -12,7 +12,7 @@ import { useCronBuilder } from "@/hooks/use-cron-builder";
 import { LabelWithTooltip } from "@/components/ui/label-with-tooltip";
 
 interface CronBuilderProps {
-  onChange: (cronExpression: string) => void;
+  onChange: (cronExpression: string, isValid: boolean) => void;
 }
 
 export function CronBuilder({ onChange }: CronBuilderProps) {
@@ -41,22 +41,44 @@ export function CronBuilder({ onChange }: CronBuilderProps) {
   // Effect to handle dropdown-based cron generation
   useEffect(() => {
     if (scheduleType && scheduleType !== "custom") {
-      const expression = generateCronExpression({
-        scheduleType,
-        minute,
-        time,
-        dayOfWeek,
-        dayOfMonth,
-      });
-      onChange(expression);
+      // Check required fields based on schedule type
+      const hasRequiredFields = () => {
+        switch (scheduleType) {
+          case "every_hour":
+            return minute !== "";
+          case "every_day":
+            return time !== "";
+          case "every_week":
+            return time !== "" && dayOfWeek !== "";
+          case "every_month":
+            return time !== "" && dayOfMonth !== "";
+          default:
+            return false;
+        }
+      };
+
+      // Only generate expression if all required fields are present
+      if (hasRequiredFields()) {
+        const expression = generateCronExpression({
+          scheduleType,
+          minute,
+          time,
+          dayOfWeek,
+          dayOfMonth,
+        });
+        onChange(expression, true);
+      } else {
+        onChange("", false); // Clear expression if required fields are missing
+      }
     }
   }, [scheduleType, minute, time, dayOfWeek, dayOfMonth]);
 
   // Effect to handle custom cron validation
   useEffect(() => {
     if (scheduleType === "custom" && cronExpression) {
-      const { description } = validateCronExpression(cronExpression);
+      const { isValid, description } = validateCronExpression(cronExpression);
       setCronDescription(description);
+      onChange(cronExpression, cronExpression != "" && isValid);
     }
   }, [cronExpression, scheduleType]);
 
@@ -74,7 +96,7 @@ export function CronBuilder({ onChange }: CronBuilderProps) {
               value={cronExpression}
               onChange={(e) => {
                 setCronExpression(e.target.value);
-                onChange(e.target.value);
+                onChange(e.target.value, e.target.value != "");
               }}
               placeholder="* * * * *"
               className="bg-transparent h-9"

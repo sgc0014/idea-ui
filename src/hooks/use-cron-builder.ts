@@ -1,4 +1,4 @@
-import cronstrue from 'cronstrue';
+import cronstrue from "cronstrue";
 
 interface UseCronBuilderReturn {
   generateCronExpression: (params: {
@@ -28,35 +28,35 @@ export function useCronBuilder(): UseCronBuilderReturn {
     dayOfWeek?: string;
     dayOfMonth?: string;
   }): string => {
-    if (!scheduleType) return '';
+    if (!scheduleType) return "";
 
     switch (scheduleType) {
-      case 'every_hour':
-        return minute ? `${minute} * * * *` : '0 * * * *';
-      
-      case 'every_day': {
-        if (!time) return '0 0 * * *';
-        const [hour, min] = time.split(':');
+      case "every_hour":
+        return minute ? `${minute} * * * *` : "0 * * * *";
+
+      case "every_day": {
+        if (!time) return "0 0 * * *";
+        const [hour, min] = time.split(":");
         return `${min} ${hour} * * *`;
       }
-      
-      case 'every_week': {
-        if (!time || !dayOfWeek) return '0 0 * * 0';
-        const [hour, min] = time.split(':');
+
+      case "every_week": {
+        if (!time || !dayOfWeek) return "0 0 * * 0";
+        const [hour, min] = time.split(":");
         return `${min} ${hour} * * ${dayOfWeek}`;
       }
-      
-      case 'every_month': {
-        if (!time || !dayOfMonth) return '0 0 1 * *';
-        const [hour, min] = time.split(':');
+
+      case "every_month": {
+        if (!time || !dayOfMonth) return "0 0 1 * *";
+        const [hour, min] = time.split(":");
         return `${min} ${hour} ${dayOfMonth} * *`;
       }
 
-      case 'custom':
-        return '* * * * *';
+      case "custom":
+        return "* * * * *";
 
       default:
-        return '';
+        return "";
     }
   };
 
@@ -64,7 +64,7 @@ export function useCronBuilder(): UseCronBuilderReturn {
     if (!expression) {
       return {
         isValid: false,
-        description: 'Please enter a cron expression'
+        description: "Please enter a cron expression",
       };
     }
 
@@ -72,18 +72,18 @@ export function useCronBuilder(): UseCronBuilderReturn {
       const description = cronstrue.toString(expression);
       return {
         isValid: true,
-        description
+        description,
       };
     } catch (error) {
       return {
         isValid: false,
-        description: 'Invalid cron expression'
+        description: "Invalid cron expression",
       };
     }
   };
 
   return {
     generateCronExpression,
-    validateCronExpression
+    validateCronExpression,
   };
-} 
+}

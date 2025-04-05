@@ -208,6 +208,10 @@ function AutomationCanvas() {
           },
         };
 
+        const isRouterType = nodeData.component_type
+          ?.toLowerCase()
+          .includes("router");
+
         setNodes((nds) => [
           ...nds.filter((n) => n.id !== activeNode.id),
           {
@@ -220,24 +224,34 @@ function AutomationCanvas() {
               isReplaced: true,
             },
           },
-          {
-            id: newHandlerId,
-            type: "action",
-            position: { x: lastNodeX + 300, y: lastNodeY },
-            data: newHandlerData,
-          },
+          // Only add handler node if not a router type
+          ...(isRouterType
+            ? []
+            : [
+                {
+                  id: newHandlerId,
+                  type: "action",
+                  position: { x: lastNodeX + 300, y: lastNodeY },
+                  data: newHandlerData,
+                },
+              ]),
         ]);
 
         setEdges((eds) => [
           ...eds,
-          {
-            id: `e-${Math.random()}`,
-            source: activeNode.id,
-            target: newHandlerId,
-            type: "plus",
-            animated: false,
-            style: { strokeWidth: 6 },
-          },
+          // Only add edge if not a router type
+          ...(isRouterType
+            ? []
+            : [
+                {
+                  id: `e-${Math.random()}`,
+                  source: activeNode.id,
+                  target: newHandlerId,
+                  type: "plus",
+                  animated: false,
+                  style: { strokeWidth: 6 },
+                },
+              ]),
         ]);
       }
 
@@ -275,7 +289,9 @@ function AutomationCanvas() {
       const nodeData = JSON.parse(
         event.dataTransfer.getData("application/reactflow")
       );
-
+      const isRouterType = nodeData.component_type
+        ?.toLowerCase()
+        .includes("router");
       // Get the drop position
       const position = reactFlowInstance.screenToFlowPosition({
         x: event.clientX,
@@ -349,22 +365,30 @@ function AutomationCanvas() {
                 isReplaced: true,
               },
             },
-            {
-              id: newHandlerId,
-              type: "action",
-              position: {
-                x: handlerNode.position.x + 300,
-                y: handlerNode.position.y,
-              },
-              data: newHandlerData,
-            },
+            ...(isRouterType
+              ? []
+              : [
+                  {
+                    id: newHandlerId,
+                    type: "action",
+                    position: {
+                      x: handlerNode.position.x + 300,
+                      y: handlerNode.position.y,
+                    },
+                    data: newHandlerData,
+                  },
+                ]),
           ]);
 
           if (incomingEdge?.source) {
             setEdges((eds) => [
               ...eds.filter((e) => e.target !== handlerNode.id),
-              createEdgeData(incomingEdge.source, handlerNode.id),
-              createEdgeData(handlerNode.id, newHandlerId),
+              ...(isRouterType
+                ? []
+                : [
+                    createEdgeData(incomingEdge.source, handlerNode.id),
+                    createEdgeData(handlerNode.id, newHandlerId),
+                  ]),
             ]);
           }
         }
@@ -406,15 +430,22 @@ function AutomationCanvas() {
               isReplaced: true,
             },
           },
-          {
-            id: newHandlerId,
-            type: "action",
-            position: { x: position.x + 300, y: position.y },
-            data: newHandlerData,
-          },
+          ...(isRouterType
+            ? []
+            : [
+                {
+                  id: newHandlerId,
+                  type: "action",
+                  position: { x: position.x + 300, y: position.y },
+                  data: newHandlerData,
+                },
+              ]),
         ]);
 
-        setEdges((eds) => [...eds, createEdgeData(newNodeId, newHandlerId)]);
+        setEdges((eds) => [
+          ...eds,
+          ...(isRouterType ? [] : [createEdgeData(newNodeId, newHandlerId)]),
+        ]);
 
         // Open config panel for node dropped on canvas
         setCurrentNode(nodeData);

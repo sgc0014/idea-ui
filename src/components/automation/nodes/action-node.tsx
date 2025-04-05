@@ -21,11 +21,10 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
   const { getNode, setEdges, setNodes } = useReactFlow();
 
   const isHandler = data.isHandler;
-  const isConditionalRouter =
-    data.component_type?.toLowerCase() === "conditional router";
+  const isRouterType = data.component_type?.toLowerCase().includes("router");
 
   useEffect(() => {
-    if (isConditionalRouter) {
+    if (isRouterType) {
       const currentNode = getNode(id);
       if (!currentNode) return;
 
@@ -91,7 +90,7 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
 
       setEdges((eds) => [...eds, ...newEdges]);
     }
-  }, [id, isConditionalRouter]);
+  }, [id, isRouterType]);
 
   const handleDelete = () => {};
 

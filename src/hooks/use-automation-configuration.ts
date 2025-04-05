@@ -41,9 +41,8 @@ export function useAutomationConfiguration() {
 
     if (type === "ai prompt" || type === "static prompt") {
       return {
-        predefined_properties: nodeData.predefined_properties
-          .filter((prop: any) => prop.is_required)
-          .map((prop: any) => {
+        predefined_properties: nodeData.predefined_properties.map(
+          (prop: any) => {
             if (prop.id === "parameterized_brackets") {
               return {
                 id: prop.id,
@@ -63,17 +62,18 @@ export function useAutomationConfiguration() {
               id: prop.id,
               value: currentValues[prop.id],
             };
-          }),
+          }
+        ),
       };
     }
 
     return {
-      predefined_properties: nodeData.predefined_properties
-        .filter((prop: any) => prop.is_required)
-        .map((prop: any) => ({
+      predefined_properties: nodeData.predefined_properties.map(
+        (prop: any) => ({
           id: prop.id,
           value: currentValues[prop.id],
-        })),
+        })
+      ),
     };
   };
 

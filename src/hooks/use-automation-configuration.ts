@@ -80,6 +80,24 @@ export function useAutomationConfiguration() {
   const validateConfiguration = (nodeData: any, compiledConfig: any) => {
     const type = nodeData?.component_type?.toLowerCase();
 
+    // First check if all required fields have values
+    const requiredProps = nodeData.predefined_properties
+      .filter((prop: any) => prop.is_required)
+      .map((prop: any) => prop.id);
+
+    const hasAllRequiredFields = requiredProps.every((propId: string) =>
+      compiledConfig.predefined_properties?.some(
+        (prop: any) =>
+          prop.id === propId &&
+          prop.value !== undefined &&
+          prop.value !== null &&
+          prop.value !== ""
+      )
+    );
+
+    if (!hasAllRequiredFields) return false;
+
+    // Then check specific node type validations
     if (type === "trigger") {
       return compiledConfig.predefined_properties?.some(
         (prop: any) => prop.id === "schedule" && prop.value
@@ -90,19 +108,19 @@ export function useAutomationConfiguration() {
       const edges =
         compiledConfig.predefined_properties?.[0]
           ?.extendable_component_properties;
-      return edges?.every(
-        (edge: any) =>
-          edge.name && edge.input_edge_condition && edge.input_edge_value
+      return (
+        edges?.length > 0 &&
+        edges?.every(
+          (edge: any) =>
+            edge.name && edge.input_edge_condition && edge.input_edge_value
+        )
       );
     }
 
     if (type === "ai prompt" || type === "static prompt") {
-      // Check if all required properties are present and valid
       return compiledConfig.predefined_properties?.every((prop: any) => {
-        // Special validation for parameterized brackets
         if (prop.id === "parameterized_brackets") {
           const connectors = prop.extendable_component_properties || [];
-          // Validate that we have at least one connector and all connectors have required fields
           return (
             connectors.length > 0 &&
             connectors.every(
@@ -114,22 +132,14 @@ export function useAutomationConfiguration() {
             )
           );
         }
-        // For other properties, just check if they have a value
-        return (
-          prop.value !== undefined && prop.value !== null && prop.value !== ""
-        );
+        return prop.is_required
+          ? prop.value !== undefined && prop.value !== null && prop.value !== ""
+          : true;
       });
     }
 
-    const requiredProps = nodeData.predefined_properties
-      .filter((prop: any) => prop.is_required)
-      .map((prop: any) => prop.id);
-
-    return requiredProps.every((propId: string) =>
-      compiledConfig.predefined_properties?.some(
-        (prop: any) => prop.id === propId && prop.value
-      )
-    );
+    // For other node types, just check if all required fields have values
+    return hasAllRequiredFields;
   };
 
   const updateNodeConfiguration = (nodeId: string, config: any) => {
@@ -140,6 +150,7 @@ export function useAutomationConfiguration() {
 
     const nodeData = config.nodeData;
     const compiledConfig = compileConfiguration(nodeData, config.values);
+    console.log("compiledConfig", compiledConfig, config);
     const isValid = validateConfiguration(nodeData, compiledConfig);
 
     updateNodeValidation(nodeId, isValid);

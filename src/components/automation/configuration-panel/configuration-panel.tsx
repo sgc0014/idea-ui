@@ -5,7 +5,6 @@ import { useTheme } from "next-themes";
 import { Button } from "@/components/ui/button";
 import { useState, useEffect } from "react";
 import PencilSvg from "../../../../public/images/pencilSvg";
-import { X } from "lucide-react";
 import { useAutomationConfiguration } from "@/hooks/use-automation-configuration";
 
 interface ConfigurationPanelProps {
@@ -20,24 +19,23 @@ export function ConfigurationPanel({
   const { selectedNode, activeNodeId } = useAutomation();
   const { theme } = useTheme();
   const [formValues, setFormValues] = useState<Record<string, any>>({});
+  const [isFormValid, setIsFormValid] = useState(false);
   const { updateNodeConfiguration } = useAutomationConfiguration();
 
-  // Reset form values when selected node changes
+  // Reset form values and validation when selected node changes
   useEffect(() => {
     setFormValues({});
+    setIsFormValid(false);
   }, [selectedNode?.component_id?.value]);
 
   const handleFormChange = (values: any, isValid: boolean) => {
     setFormValues(values);
+    setIsFormValid(isValid);
   };
 
   const handleClose = () => {
-    console.log(
-      "node validation status handle close",
-      selectedNode?.component_id?.value,
-      activeNodeId,
-      formValues
-    );
+    if (!isFormValid) return;
+
     updateNodeConfiguration(selectedNode?.component_id?.value, {
       nodeData: selectedNode,
       values: formValues,
@@ -48,12 +46,12 @@ export function ConfigurationPanel({
   return (
     <SidePanel
       isOpen={isOpen}
-      onClose={handleClose}
+      onClose={onClose}
       position="right"
       width="537px"
       height="85vh"
       className="bg-background-first dark:bg-background-first sm:mt-14 h-80 md:h-96 lg:h-1/2"
-      hideCloseButton={false}
+      hideCloseButton={true}
       headerContent={
         <div className="flex-col items-center justify-between w-full">
           <div className="flex items-center justify-start w-full">
@@ -96,7 +94,7 @@ export function ConfigurationPanel({
           </div>
         </div>
 
-        {/* <div className="border-t border-border p-4 flex justify-end gap-3 bg-background-first mb-6">
+        <div className="border-t border-border p-4 flex justify-end gap-3 bg-background-first mb-6">
           <Button
             variant="ghost"
             onClick={onClose}
@@ -104,10 +102,10 @@ export function ConfigurationPanel({
           >
             Cancel
           </Button>
-          <Button disabled={!isFormValid} onClick={handleSave}>
+          <Button disabled={!isFormValid} onClick={handleClose}>
             Save
           </Button>
-        </div> */}
+        </div>
       </div>
     </SidePanel>
   );

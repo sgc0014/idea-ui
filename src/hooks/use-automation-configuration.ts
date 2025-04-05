@@ -79,23 +79,10 @@ export function useAutomationConfiguration() {
 
   const validateConfiguration = (nodeData: any, compiledConfig: any) => {
     const type = nodeData?.component_type?.toLowerCase();
-
     // First check if all required fields have values
     const requiredProps = nodeData.predefined_properties
       .filter((prop: any) => prop.is_required)
       .map((prop: any) => prop.id);
-
-    const hasAllRequiredFields = requiredProps.every((propId: string) =>
-      compiledConfig.predefined_properties?.some(
-        (prop: any) =>
-          prop.id === propId &&
-          prop.value !== undefined &&
-          prop.value !== null &&
-          prop.value !== ""
-      )
-    );
-
-    if (!hasAllRequiredFields) return false;
 
     // Then check specific node type validations
     if (type === "trigger") {
@@ -104,15 +91,38 @@ export function useAutomationConfiguration() {
       );
     }
 
-    if (type === "conditional router" || type === "ai-router") {
-      const edges =
-        compiledConfig.predefined_properties?.[0]
-          ?.extendable_component_properties;
+    if (type === "conditional router") {
+      // Get the paths from the compiled config
+      console.log("compiledConfig compiledConfigfff", compiledConfig);
+      const paths = compiledConfig.predefined_properties?.find(
+        (prop: any) => prop.id === "output_edges"
+      )?.extendable_component_properties;
+
       return (
-        edges?.length > 0 &&
+        paths?.length >= 2 &&
+        paths?.every(
+          (path: any) =>
+            path.name &&
+            path.input_edge_condition &&
+            path.input_edge_value &&
+            path.id
+        )
+      );
+    }
+
+    if (type === "ai-router") {
+      const edges = compiledConfig.predefined_properties?.find(
+        (prop: any) => prop.id === "output_edges"
+      )?.extendable_component_properties;
+
+      return (
+        edges?.length >= 1 &&
         edges?.every(
           (edge: any) =>
-            edge.name && edge.input_edge_condition && edge.input_edge_value
+            edge.id &&
+            edge.name &&
+            edge.input_edge_condition &&
+            edge.input_edge_value
         )
       );
     }
@@ -138,7 +148,15 @@ export function useAutomationConfiguration() {
       });
     }
 
-    // For other node types, just check if all required fields have values
+    const hasAllRequiredFields = requiredProps.every((propId: string) =>
+      compiledConfig.predefined_properties?.some(
+        (prop: any) =>
+          prop.id === propId &&
+          prop.value !== undefined &&
+          prop.value !== null &&
+          prop.value !== ""
+      )
+    );
     return hasAllRequiredFields;
   };
 

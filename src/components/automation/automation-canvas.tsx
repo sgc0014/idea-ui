@@ -382,7 +382,7 @@ function AutomationCanvas() {
 
           if (incomingEdge?.source) {
             setEdges((eds) => [
-              ...eds.filter((e) => e.target !== handlerNode.id),
+              ...eds,
               ...(isRouterType
                 ? []
                 : [

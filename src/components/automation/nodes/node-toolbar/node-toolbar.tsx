@@ -36,7 +36,8 @@ export function NodeToolbar({ nodeType, onDelete, nodeId }: NodeToolbarProps) {
     if (currentNode.data.component_family === NODE_FAMILIES.ACTION) {
       // Check if it's a router node
       const isRouterType = currentNode.data.component_type
-        ?.toLowerCase()
+        ?.toString()
+        .toLowerCase()
         .includes("router");
 
       // Rest of the existing action node deletion logic

@@ -89,7 +89,7 @@ function AutomationCanvas() {
   useEffect(() => {
     const node = nodes.find((n) => n.id === activeNodeId);
     setActiveNode(node);
-  }, [activeNodeId]);
+  }, [activeNodeId, selectedNode]);
 
   const onNodesChange: OnNodesChange = useCallback(
     (changes) => setNodes((nds) => applyNodeChanges(changes, nds)),
@@ -256,7 +256,7 @@ function AutomationCanvas() {
       }
 
       // After node is added, open config panel
-      setCurrentNode(nodeData);
+      setCurrentNode({ ...nodeData, isHandler: false, isReplaced: true });
       setIsConfigPanelOpen(true);
     },
     [
@@ -393,7 +393,7 @@ function AutomationCanvas() {
           }
         }
         // Open config panel for node dropped on handler
-        setCurrentNode(nodeData);
+        setCurrentNode({ ...nodeData, isHandler: false, isReplaced: true });
         setIsConfigPanelOpen(true);
       } else {
         // Dropping on canvas (not on a handler)

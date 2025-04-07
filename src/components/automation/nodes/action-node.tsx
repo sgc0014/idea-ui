@@ -17,25 +17,44 @@ import {
 export function ActionNode({ id, data }: { id: string; data: any }) {
   const { theme } = useTheme();
   const { setOpen } = useSidebar();
-  const { setActiveNodeFamily, activeNodeId, setCurrentNode } = useAutomation();
-  const { getNode, setEdges, setNodes } = useReactFlow();
+  const { setActiveNodeFamily, activeNodeId, setCurrentNode, compiledConfigs } =
+    useAutomation();
+  const { getNode, setEdges, setNodes, getEdges } = useReactFlow();
 
   const isHandler = data.isHandler;
   const isRouterType = data.component_type?.toLowerCase().includes("router");
+
+  const getNodeConfig = () => {
+    const config = compiledConfigs.find((c) => c.component_id === id);
+    if (!config) return null;
+
+    // For router nodes, get paths from compiled config
+    if (isRouterType) {
+      const pathsConfig = config.predefined_properties?.find(
+        (prop: any) => prop.id === "output_edges"
+      );
+      return pathsConfig?.extendable_component_properties || [];
+    }
+    return null;
+  };
 
   useEffect(() => {
     if (isRouterType) {
       const currentNode = getNode(id);
       if (!currentNode) return;
 
-      // Get or create default paths
-      const paths = data.paths || [
-        { id: `${id}-path-a`, name: "Path A" },
-        { id: `${id}-path-b`, name: "Path B" },
-      ];
+      const paths = getNodeConfig() || [];
+      const existingEdges = getEdges();
 
-      // Create path nodes and their handlers
+      // Create path nodes and their handlers only for new paths
       const newNodes = paths.flatMap((path: any, index: number) => {
+        // Check if path node already exists with connections
+        const pathNodeExists = existingEdges.some(
+          (e) => e.source === path.id || e.target === path.id
+        );
+
+        if (pathNodeExists) return [];
+
         const pathNode = {
           id: path.id,
           type: "path",
@@ -51,46 +70,58 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
           },
         };
 
-        const newHandlerId = `action-handler-${Math.random()}`;
+        // Only create handler if path doesn't have outgoing edges
+        const hasOutgoingEdges = existingEdges.some(
+          (e) => e.source === path.id
+        );
+        if (!hasOutgoingEdges) {
+          const newHandlerId = `action-handler-${Math.random()}`;
+          const handlerNode = {
+            id: newHandlerId,
+            type: "action",
+            position: {
+              x: currentNode.position.x + 600,
+              y:
+                currentNode.position.y +
+                (index * 100 - (paths.length - 1) * 50),
+            },
+            data: {
+              ...INITIAL_ACTION_NODE_DATA,
+              component_id: {
+                ...INITIAL_ACTION_NODE_DATA.component_id,
+                value: newHandlerId,
+              },
+            },
+          };
+          return [pathNode, handlerNode];
+        }
 
-        let newHandlerData = {
-          ...INITIAL_ACTION_NODE_DATA,
-          component_id: {
-            ...INITIAL_ACTION_NODE_DATA.component_id,
-            value: newHandlerId,
-          },
-        };
-
-        const handlerNode = {
-          id: newHandlerId,
-          type: "action",
-          position: {
-            x: currentNode.position.x + 600,
-            y: currentNode.position.y + (index * 100 - (paths.length - 1) * 50),
-          },
-          data: newHandlerData,
-        };
-
-        return [pathNode, handlerNode];
+        return [pathNode];
       });
 
-      setNodes((nodes) => [...nodes, ...newNodes]);
+      if (newNodes.length > 0) {
+        setNodes((nodes) => [...nodes, ...newNodes]);
 
-      // Create edges for paths and handlers
-      const newEdges = paths
-        .map((path: any, index: number) => {
-          const pathNode = newNodes[index * 2]; // First node of each pair is path node
-          const handlerNode = newNodes[index * 2 + 1]; // Second node is handler node
-          return [
-            createEdgeData(id, pathNode.id),
-            createEdgeData(pathNode.id, handlerNode.id),
-          ];
-        })
-        .flat();
+        // Create edges only for new nodes
+        const newEdges = paths
+          .flatMap((path: any, index: number) => {
+            const pathNode = newNodes[index * 2]; // First node of each pair is path node
+            const handlerNode = newNodes[index * 2 + 1]; // Second node is handler node
 
-      setEdges((eds) => [...eds, ...newEdges]);
+            if (!pathNode) return []; // Skip if pathNode doesn't exist
+
+            const edges = [createEdgeData(id, pathNode.id)];
+            if (handlerNode) {
+              edges.push(createEdgeData(pathNode.id, handlerNode.id));
+            }
+            return edges;
+          })
+          .filter(Boolean); // Remove any empty arrays
+
+        setEdges((eds) => [...eds, ...newEdges]);
+      }
     }
-  }, [id, isRouterType]);
+  }, [id, isRouterType, compiledConfigs, getNodeConfig]);
 
   const handleDelete = () => {};
 

@@ -16,6 +16,7 @@ export function useAutomationConfiguration() {
   >({});
 
   const compileConfiguration = (nodeData: any, currentValues: any) => {
+    console.log("currentValues", nodeData, currentValues);
     const type = nodeData?.component_type?.toLowerCase();
 
     if (type === "trigger") {
@@ -54,6 +55,7 @@ export function useAutomationConfiguration() {
             if (prop.id === "parameterized_brackets") {
               return {
                 id: prop.id,
+                prompt: currentValues[prop.id]?.[0]?.prompt,
                 extendable_component_properties: (
                   currentValues[prop.id] || []
                 ).map((val: any) => {
@@ -101,7 +103,6 @@ export function useAutomationConfiguration() {
       const sourceNode = nodes.find((node) => node.id === edge.source);
       if (!sourceNode?.data) return;
 
-      console.log("sourceNode", sourceNode);
       // Get the output types from source node
       const sourceOutputs = Array.isArray(sourceNode.data.outputs)
         ? sourceNode.data.outputs.map((output: any) => output.data_type).flat()
@@ -229,7 +230,7 @@ export function useAutomationConfiguration() {
 
     const nodeData = config.nodeData;
     const compiledConfig = compileConfiguration(nodeData, config.values);
-    console.log("compiledConfig", compiledConfig, config);
+    console.log("currentValues compiledConfig", compiledConfig, config);
     const isValid = validateConfiguration(nodeData, compiledConfig);
 
     updateNodeValidation(nodeId, isValid);

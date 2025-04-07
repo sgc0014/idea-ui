@@ -8,7 +8,7 @@ interface NodeValidationState {
 }
 
 export function useAutomationConfiguration() {
-  const { nodeValidationStates, updateNodeValidation, selectedNode } =
+  const { nodeValidationStates, updateNodeValidation, updateCompiledConfig } =
     useAutomation();
   const { getNodes, getEdges } = useReactFlow();
   const [nodeConfigurations, setNodeConfigurations] = useState<
@@ -223,17 +223,36 @@ export function useAutomationConfiguration() {
   };
 
   const updateNodeConfiguration = (nodeId: string, config: any) => {
+    // Existing validation logic
+    const nodeData = config.nodeData;
+    const compiledProperties = compileConfiguration(nodeData, config.values);
+    console.log("currentValues compiledConfig", compiledProperties, config);
+    const isValid = validateConfiguration(nodeData, compiledProperties);
+    const node = getNodes().find((node) => node.id === nodeId);
+
     setNodeConfigurations((prev) => ({
       ...prev,
       [nodeId]: config,
     }));
+    // Create compiled config
+    const compiledConfig = {
+      component_type: nodeData.component_type,
+      component_name: nodeData.component_name?.default_value,
+      component_id: nodeId,
+      position: {
+        x: node?.position.x ?? 100,
+        y: node?.position.y ?? 100,
+      },
+      inputs: nodeData.inputs || [],
+      outputs: nodeData.outputs || [],
+      ...compiledProperties,
+    };
 
-    const nodeData = config.nodeData;
-    const compiledConfig = compileConfiguration(nodeData, config.values);
-    console.log("currentValues compiledConfig", compiledConfig, config);
-    const isValid = validateConfiguration(nodeData, compiledConfig);
-
+    // Update compiled config in context
     updateNodeValidation(nodeId, isValid);
+    updateCompiledConfig(nodeId, compiledConfig);
+
+    return compileConfiguration(nodeData, config.values);
   };
 
   const getNodeValidationState = (nodeId: string) => {

@@ -1,3 +1,4 @@
+import { useReactFlow } from "@xyflow/react";
 import { createContext, useContext, ReactNode, useState } from "react";
 
 interface CompiledNodeConfig {
@@ -8,14 +9,7 @@ interface CompiledNodeConfig {
     x: number;
     y: number;
   };
-  predefined_properties: Array<{
-    id: string;
-    value: string;
-    extendable_component_properties?: Array<{
-      id: string;
-      value: string;
-    }>;
-  }>;
+  predefined_properties: any;
   inputs: Array<{
     id: string;
     input_component_id: string;
@@ -101,6 +95,7 @@ export function AutomationProvider({ children }: { children: ReactNode }) {
         updated[existing] = config;
         return updated;
       }
+      console.log("currentValues updateCompiledConfig", [...prev, config]);
       return [...prev, config];
     });
   };

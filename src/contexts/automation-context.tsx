@@ -1,5 +1,35 @@
 import { createContext, useContext, ReactNode, useState } from "react";
 
+interface CompiledNodeConfig {
+  component_type: string;
+  component_name: string;
+  component_id: string;
+  position: {
+    x: number;
+    y: number;
+  };
+  predefined_properties: Array<{
+    id: string;
+    value: string;
+    extendable_component_properties?: Array<{
+      id: string;
+      value: string;
+    }>;
+  }>;
+  inputs: Array<{
+    id: string;
+    input_component_id: string;
+    input_component_type: string;
+    input_edge_id: string;
+  }>;
+  outputs: Array<{
+    id: string;
+    output_component_id: string;
+    output_component_type: string;
+    output_edge_id: string;
+  }>;
+}
+
 interface AutomationContextType {
   selectedTab: string;
   setSelectedTab: (tab: string) => void;
@@ -24,6 +54,8 @@ interface AutomationContextType {
   setCurrentNode: (node: any) => void;
   nodeValidationStates: Record<string, boolean>;
   updateNodeValidation: (nodeId: string, isValid: boolean) => void;
+  compiledConfigs: CompiledNodeConfig[];
+  updateCompiledConfig: (nodeId: string, config: CompiledNodeConfig) => void;
 }
 
 const AutomationContext = createContext<AutomationContextType | undefined>(
@@ -45,6 +77,9 @@ export function AutomationProvider({ children }: { children: ReactNode }) {
   const [nodeValidationStates, setNodeValidationStates] = useState<
     Record<string, boolean>
   >({});
+  const [compiledConfigs, setCompiledConfigs] = useState<CompiledNodeConfig[]>(
+    []
+  );
 
   const setCurrentNode = (node: any) => {
     setSelectedNode(node);
@@ -56,6 +91,18 @@ export function AutomationProvider({ children }: { children: ReactNode }) {
       ...prev,
       [nodeId]: isValid,
     }));
+  };
+
+  const updateCompiledConfig = (nodeId: string, config: CompiledNodeConfig) => {
+    setCompiledConfigs((prev) => {
+      const existing = prev.findIndex((c) => c.component_id === nodeId);
+      if (existing !== -1) {
+        const updated = [...prev];
+        updated[existing] = config;
+        return updated;
+      }
+      return [...prev, config];
+    });
   };
 
   return (
@@ -78,6 +125,8 @@ export function AutomationProvider({ children }: { children: ReactNode }) {
         setCurrentNode,
         nodeValidationStates,
         updateNodeValidation,
+        compiledConfigs,
+        updateCompiledConfig,
       }}
     >
       {children}

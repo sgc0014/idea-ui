@@ -22,16 +22,21 @@ export function AIRouter({ property, onChange }: AIRouterProps) {
 
   const handleExtractedItemsChange = (items: any[]) => {
     console.log("items", items);
-    const newPaths = items.map((item) => ({
-      id: item.id,
-      name: item.name,
-      input_edge_id: `edge-${Date.now()}-${item.id}`,
-      conditions: {
-        input_edge_condition: conditionText,
-        input_edge_value: item.value,
-      },
-      isValid: true,
-    }));
+    const newPaths = items.map((item) => {
+      // Check if path with same name already exists
+      const existingPath = paths.find((p) => p.name === item.name);
+      return {
+        id: existingPath?.id || `edge-${Date.now()}-${item.id}`, // Keep existing ID if found
+        name: item.name,
+        input_edge_id:
+          existingPath?.input_edge_id || `edge-${Date.now()}-${item.id}`,
+        conditions: {
+          input_edge_condition: conditionText,
+          input_edge_value: item.value,
+        },
+        isValid: true,
+      };
+    });
     setPaths(newPaths);
     onChange(newPaths, validatePaths(newPaths));
   };

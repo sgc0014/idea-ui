@@ -40,7 +40,7 @@ export function ConfigurationPanel({
   }, [selectedNode?.component_id?.value]);
 
   const handleFormChange = (values: any, isValid: boolean) => {
-    setFormValues(values);
+    setFormValues({ ...formValues, ...values });
     setIsFormValid(isValid);
   };
 

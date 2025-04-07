@@ -157,15 +157,15 @@ export const nodes: NodeGroup[] = [
           {
             id: "recursion_limit",
             label: "Recursion Limit",
-            type: "number",
+            type: "counter",
             regex_validation: "",
             default_value: 3,
             is_required: true,
             tooltip: "Set the recursion limit",
             auto_generated: false,
-            min: 0,
-            max: 10,
-            step: 1,
+            step_value: 1,
+            max_value: 10,
+            min_value: 0,
           },
         ],
         inputs: [
@@ -680,20 +680,13 @@ export const nodes: NodeGroup[] = [
         },
         predefined_properties: [
           {
-            id: "base_instruction",
-            label: "Base Instruction",
-            type: "text",
-            regex_validation: ".*",
-            is_required: true,
-            tooltip: "Define the base instruction for the prompt generator",
-            auto_generated: false,
-          },
-          {
             id: "parameterized_brackets",
-            label: "",
-            type: "extendable-component-brackets",
+            label: "Prompt",
+            type: "extendable-component-by-bracket",
             regex_validation: ".*",
             is_required: true,
+            edges: true,
+            edges_type: "input",
             tooltip:
               "Define the parameterized brackets for the prompt generator",
             auto_generated: true,
@@ -767,15 +760,6 @@ export const nodes: NodeGroup[] = [
         },
         predefined_properties: [
           {
-            id: "base_instruction",
-            label: "Base Instruction",
-            type: "text",
-            regex_validation: ".*",
-            is_required: true,
-            tooltip: "Define the base instruction for the prompt generator",
-            auto_generated: false,
-          },
-          {
             id: "llm-model",
             label: "Select Model",
             type: "dropdown",
@@ -810,22 +794,24 @@ export const nodes: NodeGroup[] = [
           {
             id: "temperature",
             label: "Temperature",
-            type: "number",
+            type: "counter",
             regex_validation: "[0-1]",
             is_required: true,
             tooltip: "Define the temperature for the prompt generator",
             auto_generated: false,
             default_value: 0.5,
-            min: 0,
-            max: 1,
-            step: 0.1,
+            step_value: 0.1,
+            max_value: 1,
+            min_value: 0,
           },
           {
             id: "parameterized_brackets",
-            label: "",
-            type: "extendable-component-brackets",
+            label: "prompt",
+            type: "extendable-component-by-bracket",
             regex_validation: ".*",
             is_required: true,
+            edges: true,
+            edges_type: "input",
             tooltip:
               "Define the parameterized brackets for the prompt generator",
             auto_generated: true,
@@ -1045,13 +1031,13 @@ export const nodes: NodeGroup[] = [
   },
   {
     group_name: "Human Review",
-    group_icon_light: "/images/automation/userInput.svg",
-    group_icon_dark: "/images/automation/userInput.svg",
+    group_icon_light: "/images/automation/human_int.svg",
+    group_icon_dark: "/images/automation/human_int.svg",
     component_family: "Action Nodes",
     components: [
       {
-        component_icon_light: "/images/automation/userInput.svg",
-        component_icon_dark: "/images/automation/userInput.svg",
+        component_icon_light: "/images/automation/human_int.svg",
+        component_icon_dark: "/images/automation/human_int.svg",
         component_type: "Human Review",
         component_description:
           "A human agent that can interrupt the workflow and provide feedback to the Workflow",
@@ -1068,7 +1054,7 @@ export const nodes: NodeGroup[] = [
           auto_generated: false,
         },
         component_id: {
-          id: "Component ID",
+          id: "component_id",
           label: "",
           type: "uuid",
           regex_validation: ".*",
@@ -1077,19 +1063,55 @@ export const nodes: NodeGroup[] = [
           default_value: "",
           auto_generated: true,
         },
-        predefined_properties: [],
-        inputs: [
+        predefined_properties: [
           {
-            id: "Input msg",
-            label: "Input msg",
-            support_data_types: ["Message"],
+            id: "approvers",
+            label: "Approvers",
+            type: "api-dropdown",
+            api_endpoint: "/user",
+            api_json_path_for_label: "$.data.name",
+            api_json_path_for_value: "$.data.id",
+            regex_validation: "",
             is_required: true,
-            tooltip: "The message that needs to be routed",
+            tooltip:
+              "The users who will be notified to approve or reject the workflow",
+            auto_generated: false,
+          },
+        ],
+        runtime_inputs: [
+          {
+            id: "action",
+            label: "Action",
+            type: "dropdown",
+            options: [
+              {
+                value: "approve",
+                label: "Approved",
+              },
+              {
+                value: "reject",
+                label: "Rejected",
+              },
+            ],
+            is_required: true,
+            tooltip:
+              "The action to be performed by the human review. if it's approved, the workflow will continue, if it's rejected, the workflow will stop",
+            auto_generated: false,
           },
           {
             id: "user_feedback",
-            label: "User Feedback In",
+            label: "User Feedback",
             support_data_types: ["Text"],
+            is_required: true,
+            tooltip:
+              "This will be used to improve the next execution of this workflow",
+          },
+        ],
+        inputs: [
+          {
+            id: "input_msg",
+            label: "Input msg",
+            support_data_types: ["Message"],
             is_required: true,
             tooltip: "The message that needs to be routed",
           },
@@ -1188,6 +1210,64 @@ export const nodes: NodeGroup[] = [
           },
         ],
         outputs: [],
+      },
+    ],
+  },
+  {
+    group_name: "Text Input",
+    group_icon_light: "/images/automation/agent.svg",
+    group_icon_dark: "/images/automation/agent.svg",
+    component_family: "Action Nodes",
+    components: [
+      {
+        component_icon_light: "/images/automation/agent.svg",
+        component_icon_dark: "/images/automation/agent.svg",
+        component_type: "Text Input",
+        component_tool_tip:
+          "A text input component that takes input from the user",
+        component_description:
+          "A text input component that takes input from the user",
+        component_name: {
+          id: "component_name",
+          label: "Component Name",
+          type: "text",
+          regex_validation: "^[a-zA-Z0-9]{32}$",
+          is_required: true,
+          tooltip: "Enter your Name for component",
+          default_value: "Text Input",
+          auto_generated: false,
+        },
+        component_id: {
+          id: "Component ID",
+          label: "",
+          type: "uuid",
+          regex_validation: ".*",
+          is_required: true,
+          tooltip: "",
+          default_value: "",
+          auto_generated: true,
+        },
+        predefined_properties: [
+          {
+            id: "text_input",
+            label: "Text Input",
+            type: "text",
+            regex_validation: "",
+            is_required: true,
+            tooltip: "description note for the agent",
+            default_value: "",
+            auto_generated: false,
+          },
+        ],
+        inputs: [],
+        outputs: [
+          {
+            id: "text_output",
+            label: "Text Output",
+            data_type: "Text",
+            tooltip: "The text input from the user",
+          },
+        ],
       },
     ],
   },

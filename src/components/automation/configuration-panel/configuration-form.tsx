@@ -46,6 +46,7 @@ export function ConfigurationForm({
     nodeData?.predefined_properties?.forEach((prop: any) => {
       // Initialize schema based on type
       switch (prop.type.toLowerCase()) {
+        case "counter":
         case "number":
           schema[prop.id] = Yup.number().typeError("Must be a number");
           break;
@@ -70,7 +71,7 @@ export function ConfigurationForm({
         );
       }
 
-      if (prop.type === "extendable-component-brackets") {
+      if (prop.type === "extendable-component-by-bracket") {
         schema[prop.id] = Yup.array()
           .min(1, "At least one path is required")
           .test("valid-paths", "All paths must be valid", (paths) =>
@@ -120,9 +121,9 @@ export function ConfigurationForm({
       default_value,
       is_required,
       tooltip,
-      min,
-      max,
-      step,
+      min_value,
+      max_value,
+      step_value,
       api_endpoint,
       api_json_path_for_label,
       api_json_path_for_value,
@@ -134,6 +135,7 @@ export function ConfigurationForm({
 
     switch (type.toLowerCase()) {
       case "text":
+      case "number":
         return (
           <div className="space-y-2" key={id}>
             <Label>
@@ -166,7 +168,7 @@ export function ConfigurationForm({
           </div>
         );
 
-      case "number":
+      case "counter":
         return (
           <div className="space-y-2" key={id}>
             <Label>
@@ -179,7 +181,7 @@ export function ConfigurationForm({
                 type="text"
                 readOnly
                 value={
-                  Number.isInteger(step || 1)
+                  Number.isInteger(step_value || 1)
                     ? Math.round(field.value ?? default_value).toString()
                     : Number(field.value ?? default_value).toFixed(1)
                 }
@@ -194,10 +196,12 @@ export function ConfigurationForm({
                   onClick={() => {
                     const currentValue = Number(field.value ?? default_value);
                     const newValue = Math.max(
-                      min ?? -Infinity,
-                      Number.isInteger(step || 1)
-                        ? Math.round(currentValue - (step || 1))
-                        : Number((currentValue - (step || 0.1)).toFixed(1))
+                      min_value ?? -Infinity,
+                      Number.isInteger(step_value || 1)
+                        ? Math.round(currentValue - (step_value || 1))
+                        : Number(
+                            (currentValue - (step_value || 0.1)).toFixed(1)
+                          )
                     );
                     form.setFieldValue(id, newValue);
                   }}
@@ -214,10 +218,12 @@ export function ConfigurationForm({
                   onClick={() => {
                     const currentValue = Number(field.value ?? default_value);
                     const newValue = Math.min(
-                      max ?? Infinity,
-                      Number.isInteger(step || 1)
-                        ? Math.round(currentValue + (step || 1))
-                        : Number((currentValue + (step || 0.1)).toFixed(1))
+                      max_value ?? Infinity,
+                      Number.isInteger(step_value || 1)
+                        ? Math.round(currentValue + (step_value || 1))
+                        : Number(
+                            (currentValue + (step_value || 0.1)).toFixed(1)
+                          )
                     );
                     form.setFieldValue(id, newValue);
                   }}
@@ -282,7 +288,7 @@ export function ConfigurationForm({
           </div>
         );
 
-      case "extendable-component-brackets":
+      case "extendable-component-by-bracket":
         return (
           <PromptBuilder
             key={id}

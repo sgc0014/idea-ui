@@ -2,7 +2,6 @@ import { useEffect } from "react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
-import { useQuery } from "@tanstack/react-query";
 import { Textarea } from "@/components/ui/textarea";
 import {
   Select,
@@ -18,7 +17,7 @@ import cronstrue from "cronstrue";
 import { ConditionalRouter } from "./components/conditional-router/conditional-router";
 import { AIRouter } from "./components/ai-router/ai-router";
 import { PromptBuilder } from "./components/prompt-builder/prompt-builder";
-import { Plus, Minus, ChevronDown } from "lucide-react";
+import { Plus, Minus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useGetAgents } from "@/hooks/data-fetching/useAgent";
 import { useGetKnowledgeBases } from "@/hooks/data-fetching/useKnowledgebase";
@@ -152,7 +151,7 @@ export function ConfigurationForm({
           </div>
         );
 
-      case "textarea":
+      case "text_area":
         return (
           <div className="space-y-2" key={id}>
             <Label>
@@ -162,7 +161,7 @@ export function ConfigurationForm({
             <Textarea
               {...field}
               placeholder={default_value}
-              className={commonInputClasses}
+              className="min-h-[80px] max-h-[80px] bg-transparent pr-10"
             />
             {error && <p className="text-sm text-destructive">{error}</p>}
           </div>

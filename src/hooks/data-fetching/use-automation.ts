@@ -918,6 +918,7 @@ export const nodes: NodeGroup[] = [
             label: "Google API Key",
             type: "text",
             default_value: "aswc-wjce-uiom-uhnp",
+            is_secured: true,
             regex_validation: ".*",
             is_required: true,
             tooltip:
@@ -1031,13 +1032,13 @@ export const nodes: NodeGroup[] = [
   },
   {
     group_name: "Human Review",
-    group_icon_light: "/images/automation/human_int.svg",
-    group_icon_dark: "/images/automation/human_int.svg",
+    group_icon_light: "/images/automation/promptGenerator.svg",
+    group_icon_dark: "/images/automation/promptGenerator.svg",
     component_family: "Action Nodes",
     components: [
       {
-        component_icon_light: "/images/automation/human_int.svg",
-        component_icon_dark: "/images/automation/human_int.svg",
+        component_icon_light: "/images/automation/promptGenerator.svg",
+        component_icon_dark: "/images/automation/promptGenerator.svg",
         component_type: "Human Review",
         component_description:
           "A human agent that can interrupt the workflow and provide feedback to the Workflow",
@@ -1251,7 +1252,7 @@ export const nodes: NodeGroup[] = [
           {
             id: "text_input",
             label: "Text Input",
-            type: "text",
+            type: "text_area",
             regex_validation: "",
             is_required: true,
             tooltip: "description note for the agent",

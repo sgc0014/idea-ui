@@ -93,7 +93,7 @@ export function ConfigurationPanel({
                         isFormValid
                       )
                     }
-                    className="text-sm font-semibold px-2 py-1 rounded-md border border-border focus:outline-none focus:ring-1 focus:ring-primary"
+                    className="text-sm font-semibold px-2 py-1 bg-transparent rounded-md border border-border focus:outline-none focus:ring-1 focus:ring-primary"
                     onKeyDown={(e) => {
                       if (e.key === "Enter") {
                         setIsEditing(false);

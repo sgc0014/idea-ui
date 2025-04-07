@@ -21,13 +21,17 @@ export function PromptBuilder({ property, onChange }: PromptBuilderProps) {
   const [connectors, setConnectors] = useState<Connector[]>([]);
 
   const handleExtractedItemsChange = (items: any[]) => {
-    const newConnectors = items.map((item) => ({
-      id: item.id,
-      name: item.name,
-      value: item.value,
-      prompt: promptText,
-      isValid: true,
-    }));
+    const newConnectors = items.map((item) => {
+      // Check if connector with same name already exists
+      const existingConnector = connectors.find((c) => c.name === item.name);
+      return {
+        id: existingConnector?.id || item.id,
+        name: item.name,
+        value: existingConnector?.value || item.value,
+        prompt: promptText,
+        isValid: true,
+      };
+    });
     setConnectors(newConnectors);
     onChange(newConnectors, validateConnectors(newConnectors));
   };

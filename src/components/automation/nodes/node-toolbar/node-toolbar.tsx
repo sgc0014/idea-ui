@@ -257,6 +257,7 @@ export function NodeToolbar({
       {isContextMenuOpen && (
         <div className="absolute top-full right-0 mt-0">
           <NodeContextMenu
+            componentFamily={nodeType}
             isOpen={isContextMenuOpen}
             onClose={() => setIsContextMenuOpen(false)}
             onOpen={handleOpen}

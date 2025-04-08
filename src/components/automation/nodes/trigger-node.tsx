@@ -1,17 +1,32 @@
 import { cn } from "@/lib/utils";
 import { useSidebar } from "@/components/ui/sidebar";
-import { useAutomation } from "@/contexts/automation-context";
+import {
+  CompiledNodeConfig,
+  useAutomation,
+} from "@/contexts/automation-context";
 import TriggerSvg from "../../../../public/images/triggerSvg";
 import { Handle, Position } from "@xyflow/react";
 import { NodeToolbar } from "./node-toolbar/node-toolbar";
 import { NodeWrapper } from "./node-wrapper";
+import { useState, useEffect } from "react";
 
 export function TriggerNode({ id, data }: { id: string; data: any }) {
   const { setOpen } = useSidebar();
-  const { setActiveNodeFamily, activeNodeId, setCurrentNode } = useAutomation();
+  const { setActiveNodeFamily, activeNodeId, setCurrentNode, compiledConfigs } =
+    useAutomation();
+  const [compiledConfig, setCompiledConfig] = useState<CompiledNodeConfig>();
 
   const isHandler = data.isHandler;
   const handleDelete = () => {};
+
+  const getNodeConfig = () => {
+    return compiledConfigs.find((c) => c.component_id === id);
+  };
+
+  useEffect(() => {
+    const config = getNodeConfig();
+    setCompiledConfig(config);
+  }, [id, compiledConfigs]);
 
   return (
     <NodeWrapper nodeId={id} isHandler={data.isHandler}>
@@ -62,7 +77,8 @@ export function TriggerNode({ id, data }: { id: string; data: any }) {
                     <img src={data.icon.light} className="w-4 h-4" alt="" />
                   )}
                   <span className="text-sm font-medium text-text">
-                    {data?.component_name?.default_value}
+                    {compiledConfig?.component_name ||
+                      data?.component_name?.default_value}
                   </span>
                 </div>
               </>

@@ -2,13 +2,16 @@ import CubeSvg from "../../../../public/images/cubeSvg";
 import { useTheme } from "next-themes";
 import { Plus, ChevronRight } from "lucide-react";
 import { useSidebar } from "@/components/ui/sidebar";
-import { useAutomation } from "@/contexts/automation-context";
+import {
+  CompiledNodeConfig,
+  useAutomation,
+} from "@/contexts/automation-context";
 import { cn } from "@/lib/utils";
 import { Handle, Position } from "@xyflow/react";
 import { NodeToolbar } from "./node-toolbar/node-toolbar";
 import { NodeWrapper } from "./node-wrapper";
 import { useReactFlow } from "@xyflow/react";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import {
   createEdgeData,
   INITIAL_ACTION_NODE_DATA,
@@ -20,30 +23,29 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
   const { setActiveNodeFamily, activeNodeId, setCurrentNode, compiledConfigs } =
     useAutomation();
   const { getNode, setEdges, setNodes, getEdges } = useReactFlow();
+  const [compiledConfig, setCompiledConfig] = useState<CompiledNodeConfig>();
 
   const isHandler = data.isHandler;
   const isRouterType = data.component_type?.toLowerCase().includes("router");
 
   const getNodeConfig = () => {
-    const config = compiledConfigs.find((c) => c.component_id === id);
-    if (!config) return null;
-
-    // For router nodes, get paths from compiled config
-    if (isRouterType) {
-      const pathsConfig = config.predefined_properties?.find(
-        (prop: any) => prop.id === "output_edges"
-      );
-      return pathsConfig?.extendable_component_properties || [];
-    }
-    return null;
+    return compiledConfigs.find((c) => c.component_id === id);
   };
 
   useEffect(() => {
+    const config = getNodeConfig();
+    setCompiledConfig(config);
     if (isRouterType) {
       const currentNode = getNode(id);
       if (!currentNode) return;
 
-      const paths = getNodeConfig() || [];
+      if (!config) return;
+
+      // Extract paths from config for router nodes
+      const pathsConfig = config.predefined_properties?.find(
+        (prop: any) => prop.id === "output_edges"
+      );
+      const paths = pathsConfig?.extendable_component_properties || [];
       const existingEdges = getEdges();
 
       // Create path nodes and their handlers only for new paths
@@ -121,7 +123,7 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
         setEdges((eds) => [...eds, ...newEdges]);
       }
     }
-  }, [id, isRouterType, compiledConfigs, getNodeConfig]);
+  }, [id, isRouterType, compiledConfigs]);
 
   const handleDelete = () => {};
 
@@ -234,7 +236,8 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
               />
             )}
             <span className="text-sm font-medium text-text">
-              {data?.component_name?.default_value}
+              {compiledConfig?.component_name ||
+                data?.component_name?.default_value}
             </span>
           </div>
         </div>

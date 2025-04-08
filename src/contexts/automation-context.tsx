@@ -1,7 +1,7 @@
 import { useReactFlow } from "@xyflow/react";
 import { createContext, useContext, ReactNode, useState } from "react";
 
-interface CompiledNodeConfig {
+export interface CompiledNodeConfig {
   component_type: string;
   component_name: string;
   component_id: string;

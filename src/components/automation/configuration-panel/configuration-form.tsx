@@ -298,7 +298,7 @@ export function ConfigurationForm({
           />
         );
 
-      case "api-dropdown":
+      case "api_dropdown":
         const isAgentEndpoint = api_endpoint.includes("agents");
         const isKnowledgeBaseEndpoint = api_endpoint.includes("knowledge-base");
 

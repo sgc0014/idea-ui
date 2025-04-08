@@ -25,6 +25,7 @@ export function NodeToolbar({ nodeType, onDelete, nodeId }: NodeToolbarProps) {
   const toolbarRef = useRef<HTMLDivElement>(null);
   const { getNodes, setNodes, getEdges, setEdges } = useReactFlow();
   const { setIsConfigPanelOpen, setCurrentNode } = useAutomation();
+  const [isEditing, setIsEditing] = useState(false);
 
   const handleDelete = () => {
     const nodes = getNodes();
@@ -195,7 +196,8 @@ export function NodeToolbar({ nodeType, onDelete, nodeId }: NodeToolbarProps) {
   };
 
   const handleRename = () => {
-    setSelectedOption("rename");
+    setIsConfigPanelOpen(true);
+    setIsEditing(true);
   };
 
   const handleDuplicate = () => {

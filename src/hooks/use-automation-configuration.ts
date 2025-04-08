@@ -237,7 +237,8 @@ export function useAutomationConfiguration() {
     // Create compiled config
     const compiledConfig = {
       component_type: nodeData.component_type,
-      component_name: nodeData.component_name?.default_value,
+      component_name:
+        config.values?.name || nodeData.component_name?.default_value,
       component_id: nodeId,
       position: {
         x: node?.position.x ?? 100,

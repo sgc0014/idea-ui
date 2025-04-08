@@ -124,7 +124,7 @@ export const nodes: NodeGroup[] = [
           {
             id: "agent",
             label: "Agent",
-            type: "api-dropdown",
+            type: "api_dropdown",
             api_endpoint: "/v1/agents",
             api_json_path_for_label: "$.data.name",
             api_json_path_for_value: "$.data.id",
@@ -458,7 +458,7 @@ export const nodes: NodeGroup[] = [
           {
             id: "collection_name",
             label: "Collection Name",
-            type: "api-dropdown",
+            type: "api_dropdown",
             api_endpoint: "/v1/knowledge-base",
             api_json_path_for_label: "$.data.name",
             api_json_path_for_value: "$.data.id",
@@ -1068,7 +1068,7 @@ export const nodes: NodeGroup[] = [
           {
             id: "approvers",
             label: "Approvers",
-            type: "api-dropdown",
+            type: "api_dropdown",
             api_endpoint: "/user",
             api_json_path_for_label: "$.data.name",
             api_json_path_for_value: "$.data.id",

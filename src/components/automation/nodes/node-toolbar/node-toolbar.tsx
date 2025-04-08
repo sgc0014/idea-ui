@@ -12,20 +12,33 @@ import {
   createEdgeData,
 } from "@/hooks/data-fetching/use-automation";
 import { useAutomation } from "@/contexts/automation-context";
+import ExpandSvg from "../../../../../public/images/expandSvg";
 
 interface NodeToolbarProps {
   onDelete: () => void;
   nodeType: string;
   nodeId: string;
+  componentType?: string;
 }
 
-export function NodeToolbar({ nodeType, onDelete, nodeId }: NodeToolbarProps) {
+export function NodeToolbar({
+  nodeType,
+  onDelete,
+  nodeId,
+  componentType,
+}: NodeToolbarProps) {
   const [isContextMenuOpen, setIsContextMenuOpen] = useState(false);
   const [selectedOption, setSelectedOption] = useState<string>();
   const toolbarRef = useRef<HTMLDivElement>(null);
   const { getNodes, setNodes, getEdges, setEdges } = useReactFlow();
   const { setIsConfigPanelOpen, setCurrentNode } = useAutomation();
   const [isEditing, setIsEditing] = useState(false);
+
+  const showExpandButton = [
+    "Text Input",
+    "Static Prompt",
+    "AI Prompt",
+  ].includes(componentType || "");
 
   const handleDelete = () => {
     const nodes = getNodes();
@@ -221,6 +234,15 @@ export function NodeToolbar({ nodeType, onDelete, nodeId }: NodeToolbarProps) {
       >
         <Trash2 className="h-4 w-4" />
       </Button>
+      {showExpandButton && (
+        <Button
+          variant="ghost"
+          size="icon"
+          className="h-8 w-8 hover:bg-background-hover border border-border bg-automation-action-bg"
+        >
+          <ExpandSvg className="h-4 w-4" />
+        </Button>
+      )}
       <Button
         variant="ghost"
         size="icon"

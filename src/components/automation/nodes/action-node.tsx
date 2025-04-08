@@ -136,6 +136,7 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
               nodeType={data.component_family}
               onDelete={handleDelete}
               nodeId={id}
+              componentType={data.component_type}
             />
           )}
           <Handle
@@ -190,6 +191,7 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
           nodeType={data.component_family}
           onDelete={handleDelete}
           nodeId={id}
+          componentType={data.component_type}
         />
         <Handle
           type="target"

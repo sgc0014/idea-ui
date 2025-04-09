@@ -1,10 +1,12 @@
 import { cn } from "@/lib/utils";
+import { useEffect } from "react";
 
 interface NodeDescriptionProps {
   description?: string;
   descriptionId?: string;
   compiledConfig?: any;
   isExpanded?: boolean;
+  setHasDescription?: (hasDescription: boolean) => void;
 }
 
 export function NodeDescription({
@@ -12,6 +14,7 @@ export function NodeDescription({
   descriptionId,
   compiledConfig,
   isExpanded = false,
+  setHasDescription,
 }: NodeDescriptionProps) {
   // If descriptionId exists, get description from compiled config
   const getDescription = () => {
@@ -39,6 +42,14 @@ export function NodeDescription({
   const descriptionText = getDescription();
 
   if (!descriptionText) return null;
+
+  useEffect(() => {
+    if (descriptionText) {
+      setHasDescription?.(true);
+    } else {
+      setHasDescription?.(false);
+    }
+  }, [descriptionText, setHasDescription]);
 
   return (
     <div

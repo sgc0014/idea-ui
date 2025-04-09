@@ -26,6 +26,7 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
   const { getNode, setEdges, setNodes, getEdges } = useReactFlow();
   const [compiledConfig, setCompiledConfig] = useState<CompiledNodeConfig>();
   const [isExpanded, setIsExpanded] = useState(false);
+  const [hasDescription, setHasDescription] = useState(false);
 
   const isHandler = data.isHandler;
   const isRouterType = data.component_type?.toLowerCase().includes("router");
@@ -214,7 +215,9 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
         </Handle>
         <div
           className={cn(
-            "w-[240px] min-h-[80px] rounded-lg cursor-pointer",
+            hasDescription
+              ? "w-[240px] min-h-[80px] rounded-lg cursor-pointer"
+              : "w-[240px] h-[80px] rounded-lg cursor-pointer",
             "bg-automation-action-bg",
             "border-2 relative",
             activeNodeId === id
@@ -251,6 +254,7 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
               descriptionId={data?.description_id}
               compiledConfig={compiledConfig}
               isExpanded={isExpanded}
+              setHasDescription={setHasDescription}
             />
           </div>
         </div>

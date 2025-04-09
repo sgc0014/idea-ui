@@ -10,7 +10,7 @@ import {
   INITIAL_TRIGGER_NODE_DATA,
   INITIAL_ACTION_NODE_DATA,
   createEdgeData,
-  nodes,
+  useWorkflowManifest,
 } from "@/hooks/data-fetching/use-automation";
 import { useAutomation } from "@/contexts/automation-context";
 import ExpandSvg from "../../../../../public/images/expandSvg";
@@ -34,6 +34,8 @@ export function NodeToolbar({
   const { getNodes, setNodes, getEdges, setEdges } = useReactFlow();
   const { setIsConfigPanelOpen, setCurrentNode } = useAutomation();
   const [isEditing, setIsEditing] = useState(false);
+  const { data: manifestResponse } = useWorkflowManifest();
+  const nodes = manifestResponse?.data.components || [];
 
   const showExpandButton = [
     "Text Input",
@@ -218,15 +220,10 @@ export function NodeToolbar({
     const currentNode = getNodes().find((n) => n.id === nodeId);
     if (!currentNode) return;
 
-    // Find the node type data from nodes array
-    const nodeData = nodes
-      .flatMap((group) =>
-        group.components.find(
-          (component) =>
-            component.component_type === currentNode.data.component_type
-        )
-      )
-      .filter(Boolean)[0];
+    const nodeData = nodes.find(
+      (component) =>
+        component.component_type === currentNode.data.component_type
+    );
 
     if (!nodeData) return;
 

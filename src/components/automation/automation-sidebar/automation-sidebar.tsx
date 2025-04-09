@@ -12,15 +12,12 @@ import { cn } from "@/lib/utils";
 import * as React from "react";
 import { Tooltip } from "@/components/ui/tooltip";
 import SearchComponent from "@/components/ui/search-component";
-import {
-  nodes,
-  Component,
-  NodeGroup,
-} from "@/hooks/data-fetching/use-automation";
+import { Component, NodeGroup } from "@/hooks/data-fetching/use-automation";
 import { ChevronDown } from "lucide-react";
 import { useState } from "react";
 import { useTheme } from "next-themes";
 import { useAutomation } from "@/contexts/automation-context";
+import { useWorkflowManifest } from "@/hooks/data-fetching/use-automation";
 
 function GroupMenuItem({ group }: { group: NodeGroup }) {
   const [isOpen, setIsOpen] = useState(false);
@@ -197,10 +194,9 @@ function NodeFamilySection({
 }
 
 export function AutomationSidebar() {
-  return <SidebarComponent />;
-}
+  const { data: manifestResponse } = useWorkflowManifest();
+  const nodes = manifestResponse?.data.result.manifest || [];
 
-function SidebarComponent({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const { state, isMobile } = useSidebar();
   const isCollapsed = !isMobile && state === "collapsed";
   const [searchValue, setSearchValue] = useState("");
@@ -213,7 +209,7 @@ function SidebarComponent({ ...props }: React.ComponentProps<typeof Sidebar>) {
   }, [state]);
 
   // Filter nodes based on search and component family
-  const filteredNodes = nodes.filter((group) => {
+  const filteredNodes = nodes.filter((group: NodeGroup) => {
     const matchesSearch = group.components.some(
       (component) =>
         component.component_type
@@ -243,7 +239,7 @@ function SidebarComponent({ ...props }: React.ComponentProps<typeof Sidebar>) {
 
   return (
     <>
-      <Sidebar collapsible="icon" {...props} className="left-auto z-0">
+      <Sidebar collapsible="icon" className="left-auto z-0">
         <SidebarHeader className={cn(isCollapsed && "pt-4")}>
           <SidebarMenu>
             <SidebarMenuItem

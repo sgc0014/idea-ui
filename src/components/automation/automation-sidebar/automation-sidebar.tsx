@@ -22,8 +22,6 @@ import { useState } from "react";
 import { useTheme } from "next-themes";
 import { useAutomation } from "@/contexts/automation-context";
 
-export type Chat = { id: string; title: string; group: string };
-
 function GroupMenuItem({ group }: { group: NodeGroup }) {
   const [isOpen, setIsOpen] = useState(false);
   const { theme } = useTheme();

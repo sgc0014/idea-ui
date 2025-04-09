@@ -8,7 +8,7 @@ interface NodeValidationState {
 }
 
 export function useAutomationConfiguration() {
-  const { nodeValidationStates, updateNodeValidation, updateCompiledConfig } =
+  const { nodeValidationStates, updateNodeValidation, updateWorkflowConfig } =
     useAutomation();
   const { getNodes, getEdges } = useReactFlow();
   const [nodeConfigurations, setNodeConfigurations] = useState<
@@ -251,7 +251,7 @@ export function useAutomationConfiguration() {
 
     // Update compiled config in context
     updateNodeValidation(nodeId, isValid);
-    updateCompiledConfig(nodeId, compiledConfig);
+    updateWorkflowConfig(nodeId, compiledConfig);
 
     return compileConfiguration(nodeData, config.values);
   };

@@ -13,7 +13,7 @@ import { NodeDescription } from "./node-description";
 
 export function TriggerNode({ id, data }: { id: string; data: any }) {
   const { setOpen } = useSidebar();
-  const { setActiveNodeFamily, activeNodeId, setCurrentNode, compiledConfigs } =
+  const { setActiveNodeFamily, activeNodeId, setCurrentNode, workflowConfig } =
     useAutomation();
   const [compiledConfig, setCompiledConfig] = useState<CompiledNodeConfig>();
 
@@ -21,13 +21,13 @@ export function TriggerNode({ id, data }: { id: string; data: any }) {
   const handleDelete = () => {};
 
   const getNodeConfig = () => {
-    return compiledConfigs.find((c) => c.component_id === id);
+    return workflowConfig?.workflow.triggers[id];
   };
 
   useEffect(() => {
     const config = getNodeConfig();
     setCompiledConfig(config);
-  }, [id, compiledConfigs]);
+  }, [id, workflowConfig]);
 
   return (
     <NodeWrapper nodeId={id} isHandler={data.isHandler}>

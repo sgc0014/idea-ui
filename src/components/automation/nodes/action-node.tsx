@@ -21,7 +21,7 @@ import { NodeDescription } from "./node-description";
 export function ActionNode({ id, data }: { id: string; data: any }) {
   const { theme } = useTheme();
   const { setOpen } = useSidebar();
-  const { setActiveNodeFamily, activeNodeId, setCurrentNode, compiledConfigs } =
+  const { setActiveNodeFamily, activeNodeId, setCurrentNode, workflowConfig } =
     useAutomation();
   const { getNode, setEdges, setNodes, getEdges } = useReactFlow();
   const [compiledConfig, setCompiledConfig] = useState<CompiledNodeConfig>();
@@ -30,7 +30,7 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
   const isRouterType = data.component_type?.toLowerCase().includes("router");
 
   const getNodeConfig = () => {
-    return compiledConfigs.find((c) => c.component_id === id);
+    return workflowConfig?.workflow.config[id];
   };
 
   useEffect(() => {
@@ -124,7 +124,7 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
         setEdges((eds) => [...eds, ...newEdges]);
       }
     }
-  }, [id, isRouterType, compiledConfigs]);
+  }, [id, isRouterType, workflowConfig]);
 
   const handleDelete = () => {};
 

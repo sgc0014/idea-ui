@@ -282,6 +282,64 @@ function AutomationCanvas() {
     };
   }, [addNode]);
 
+  useEffect(() => {
+    const handleDuplicateNode = (event: CustomEvent) => {
+      const { nodeData, position } = event.detail;
+
+      const newNodeId = `${nodeData.component_type}-${Date.now()}`;
+      const newHandlerId = `action-handler-${Date.now()}`;
+
+      const newNode = {
+        id: newNodeId,
+        type:
+          nodeData.component_family === NODE_FAMILIES.TRIGGER
+            ? "trigger"
+            : "action",
+        position: position,
+        data: {
+          ...nodeData,
+          component_id: {
+            ...nodeData.component_id,
+            value: newNodeId,
+          },
+          isHandler: false,
+        },
+      };
+
+      // Create handler node
+      const handlerNode = {
+        id: newHandlerId,
+        type: "action",
+        position: {
+          x: position.x + 300,
+          y: position.y,
+        },
+        data: {
+          ...INITIAL_ACTION_NODE_DATA,
+          component_id: {
+            ...INITIAL_ACTION_NODE_DATA.component_id,
+            value: newHandlerId,
+          },
+        },
+      };
+
+      // Add nodes and connect them
+      setNodes((nodes) => [...nodes, newNode, handlerNode]);
+      setEdges((edges) => [...edges, createEdgeData(newNodeId, newHandlerId)]);
+    };
+
+    document.addEventListener(
+      "duplicateNode",
+      handleDuplicateNode as EventListener
+    );
+    return () => {
+      document.removeEventListener(
+        "duplicateNode",
+        handleDuplicateNode as EventListener
+      );
+    };
+  }, [setNodes, setEdges]);
+
   const onDrop = useCallback(
     (event: React.DragEvent) => {
       event.preventDefault();

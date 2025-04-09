@@ -10,6 +10,7 @@ import {
   INITIAL_TRIGGER_NODE_DATA,
   INITIAL_ACTION_NODE_DATA,
   createEdgeData,
+  nodes,
 } from "@/hooks/data-fetching/use-automation";
 import { useAutomation } from "@/contexts/automation-context";
 import ExpandSvg from "../../../../../public/images/expandSvg";
@@ -214,7 +215,39 @@ export function NodeToolbar({
   };
 
   const handleDuplicate = () => {
-    setSelectedOption("duplicate");
+    const currentNode = getNodes().find((n) => n.id === nodeId);
+    if (!currentNode) return;
+
+    // Find the node type data from nodes array
+    const nodeData = nodes
+      .flatMap((group) =>
+        group.components.find(
+          (component) =>
+            component.component_type === currentNode.data.component_type
+        )
+      )
+      .filter(Boolean)[0];
+
+    if (!nodeData) return;
+
+    // Dispatch custom event with node data
+    const event = new CustomEvent("duplicateNode", {
+      detail: {
+        nodeData: {
+          ...nodeData,
+          icon: {
+            light: nodeData.component_icon_light,
+            dark: nodeData.component_icon_dark,
+          },
+        },
+        position: {
+          x: currentNode.position.x + 50,
+          y: currentNode.position.y + 50,
+        },
+      },
+    });
+    document.dispatchEvent(event);
+    setIsContextMenuOpen(false);
   };
 
   return (

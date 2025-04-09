@@ -20,6 +20,8 @@ interface NodeToolbarProps {
   nodeType: string;
   nodeId: string;
   componentType?: string;
+  onExpand?: () => void;
+  isExpanded?: boolean;
 }
 
 export function NodeToolbar({
@@ -27,6 +29,8 @@ export function NodeToolbar({
   onDelete,
   nodeId,
   componentType,
+  onExpand,
+  isExpanded,
 }: NodeToolbarProps) {
   const [isContextMenuOpen, setIsContextMenuOpen] = useState(false);
   const [selectedOption, setSelectedOption] = useState<string>();
@@ -271,8 +275,9 @@ export function NodeToolbar({
           variant="ghost"
           size="icon"
           className="h-8 w-8 hover:bg-background-hover border border-border bg-automation-action-bg"
+          onClick={onExpand}
         >
-          <ExpandSvg className="h-4 w-4" />
+          <ExpandSvg className={cn("h-4 w-4", isExpanded && "rotate-180")} />
         </Button>
       )}
       <Button

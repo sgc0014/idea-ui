@@ -1,13 +1,17 @@
+import { cn } from "@/lib/utils";
+
 interface NodeDescriptionProps {
   description?: string;
   descriptionId?: string;
   compiledConfig?: any;
+  isExpanded?: boolean;
 }
 
 export function NodeDescription({
   description,
   descriptionId,
   compiledConfig,
+  isExpanded = false,
 }: NodeDescriptionProps) {
   // If descriptionId exists, get description from compiled config
   const getDescription = () => {
@@ -38,12 +42,16 @@ export function NodeDescription({
 
   return (
     <div
-      className="mt-2 gap-[10px] rounded-[4px] px-2 bg-gray-200/90 dark:bg-background-hover w-full items-center min-h-[25px] max-h-[40px] overflow-y-auto
-      [&::-webkit-scrollbar]:w-2
-      [&::-webkit-scrollbar-thumb]:rounded-lg
-      [&::-webkit-scrollbar-thumb]:bg-gray-400/50
-      [&::-webkit-scrollbar-track]:bg-transparent
-      hover:[&::-webkit-scrollbar-thumb]:bg-gray-300"
+      className={cn(
+        "mt-2 gap-[10px] rounded-[4px] px-2 bg-gray-200/90 dark:bg-background-hover w-full items-center",
+        isExpanded ? "max-h-none" : "min-h-[25px] max-h-[40px]",
+        "overflow-y-auto",
+        "[&::-webkit-scrollbar]:w-2",
+        "[&::-webkit-scrollbar-thumb]:rounded-lg",
+        "[&::-webkit-scrollbar-thumb]:bg-gray-400/50",
+        "[&::-webkit-scrollbar-track]:bg-transparent",
+        "hover:[&::-webkit-scrollbar-thumb]:bg-gray-300"
+      )}
     >
       <p className="text-sm text-text dark:text-gray-400 pr-1 items-center">
         {descriptionText}

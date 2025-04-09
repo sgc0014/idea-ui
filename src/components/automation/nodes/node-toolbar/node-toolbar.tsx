@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button";
-import { Trash2, MoreHorizontal } from "lucide-react";
+import { Trash2, MoreHorizontal, ChevronUp } from "lucide-react";
 import { useState, useRef } from "react";
 import { NodeContextMenu } from "./node-context-menu";
 import { cn } from "@/lib/utils";
@@ -14,6 +14,7 @@ import {
 } from "@/hooks/data-fetching/use-automation";
 import { useAutomation } from "@/contexts/automation-context";
 import ExpandSvg from "../../../../../public/images/expandSvg";
+import CollapseSvg from "../../../../../public/images/collapseSvg";
 
 interface NodeToolbarProps {
   onDelete: () => void;
@@ -274,10 +275,16 @@ export function NodeToolbar({
         <Button
           variant="ghost"
           size="icon"
-          className="h-8 w-8 hover:bg-background-hover border border-border bg-automation-action-bg"
+          className={cn(
+            "h-8 hover:bg-background-hover border border-border bg-automation-action-bg w-8"
+          )}
           onClick={onExpand}
         >
-          <ExpandSvg className={cn("h-4 w-4", isExpanded && "rotate-180")} />
+          {isExpanded ? (
+            <CollapseSvg className="h-4 w-4" />
+          ) : (
+            <ExpandSvg className="h-4 w-4" />
+          )}
         </Button>
       )}
       <Button

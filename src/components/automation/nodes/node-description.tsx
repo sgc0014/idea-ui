@@ -55,7 +55,7 @@ export function NodeDescription({
     <div
       className={cn(
         "mt-2 gap-[10px] rounded-[4px] px-2 bg-gray-200/90 dark:bg-background-hover w-full items-center",
-        isExpanded ? "max-h-none" : "min-h-[25px] max-h-[40px]",
+        isExpanded ? "max-h-none" : "min-h-[25px] max-h-[30px]",
         "overflow-y-auto",
         "[&::-webkit-scrollbar]:w-2",
         "[&::-webkit-scrollbar-thumb]:rounded-lg",
@@ -64,7 +64,7 @@ export function NodeDescription({
         "hover:[&::-webkit-scrollbar-thumb]:bg-gray-300"
       )}
     >
-      <p className="text-sm text-text dark:text-gray-400 pr-1 items-center">
+      <p className="text-sm text-text dark:text-gray-400 py-1 pr-1 items-center">
         {descriptionText}
       </p>
     </div>

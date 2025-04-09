@@ -41,7 +41,7 @@ export function TriggerNode({ id, data }: { id: string; data: any }) {
         )}
         <div
           className={cn(
-            "w-[240px] h-[70px] rounded-lg cursor-pointer",
+            "w-[240px] h-[75px] rounded-lg cursor-pointer",
             "bg-background",
             "border-2 relative",
             activeNodeId === id
@@ -82,7 +82,10 @@ export function TriggerNode({ id, data }: { id: string; data: any }) {
                       data?.component_name?.default_value}
                   </span>
                 </div>
-                <NodeDescription description={data?.component_description} />
+                <NodeDescription
+                  descriptionId={data?.description_id}
+                  compiledConfig={compiledConfig}
+                />
               </>
             )}
           </div>

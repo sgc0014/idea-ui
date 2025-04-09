@@ -25,7 +25,6 @@ export interface CompiledNodeConfig {
 }
 
 export interface WorkflowCompiledConfig {
-  user_id: string;
   workflow: {
     workflow_id: string;
     workflow_name: string;
@@ -109,7 +108,6 @@ export function AutomationProvider({ children }: { children: ReactNode }) {
 
       if (!prev) {
         return {
-          user_id: "",
           workflow: {
             workflow_id: "",
             workflow_name: "",

@@ -41,7 +41,7 @@ export function TriggerNode({ id, data }: { id: string; data: any }) {
         )}
         <div
           className={cn(
-            "w-[240px] h-[75px] rounded-lg cursor-pointer",
+            "w-[240px] h-[80px] rounded-lg cursor-pointer",
             "bg-background",
             "border-2 relative",
             activeNodeId === id

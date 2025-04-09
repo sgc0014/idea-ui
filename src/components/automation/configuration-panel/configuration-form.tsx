@@ -70,7 +70,7 @@ export function ConfigurationForm({
         );
       }
 
-      if (prop.type === "extendable-component-by-bracket") {
+      if (prop.type === "extendable_component_by_bracket") {
         schema[prop.id] = Yup.array()
           .min(1, "At least one path is required")
           .test("valid-paths", "All paths must be valid", (paths) =>
@@ -287,7 +287,7 @@ export function ConfigurationForm({
           </div>
         );
 
-      case "extendable-component-by-bracket":
+      case "extendable_component_by_bracket":
         return (
           <PromptBuilder
             key={id}
@@ -386,7 +386,7 @@ export function ConfigurationForm({
 
     if (isConditionalRouterNode) {
       return nodeData.predefined_properties.map((property: any) => {
-        if (property.type === "extendable-component-by-button") {
+        if (property.type === "extendable_component_by_button") {
           return (
             <ConditionalRouter
               key={property.id}
@@ -405,7 +405,7 @@ export function ConfigurationForm({
       });
     } else if (isAIRouterNode) {
       return nodeData.predefined_properties.map((property: any) => {
-        if (property.type === "extendable-component-by-bracket") {
+        if (property.type === "extendable_component_by_bracket") {
           return (
             <AIRouter
               key={property.id}

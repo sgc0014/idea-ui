@@ -35,7 +35,7 @@ export function NodeToolbar({
   const { setIsConfigPanelOpen, setCurrentNode } = useAutomation();
   const [isEditing, setIsEditing] = useState(false);
   const { data: manifestResponse } = useWorkflowManifest();
-  const nodes = manifestResponse?.data.components || [];
+  const nodes = manifestResponse?.data.result.manifest || [];
 
   const showExpandButton = [
     "Text Input",
@@ -220,10 +220,12 @@ export function NodeToolbar({
     const currentNode = getNodes().find((n) => n.id === nodeId);
     if (!currentNode) return;
 
-    const nodeData = nodes.find(
-      (component) =>
-        component.component_type === currentNode.data.component_type
-    );
+    const nodeData = nodes
+      .flatMap((group) => group.components)
+      .find(
+        (component) =>
+          component.component_type === currentNode.data.component_type
+      );
 
     if (!nodeData) return;
 

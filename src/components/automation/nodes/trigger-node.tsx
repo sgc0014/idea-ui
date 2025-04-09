@@ -9,6 +9,7 @@ import { Handle, Position } from "@xyflow/react";
 import { NodeToolbar } from "./node-toolbar/node-toolbar";
 import { NodeWrapper } from "./node-wrapper";
 import { useState, useEffect } from "react";
+import { NodeDescription } from "./node-description";
 
 export function TriggerNode({ id, data }: { id: string; data: any }) {
   const { setOpen } = useSidebar();
@@ -57,18 +58,18 @@ export function TriggerNode({ id, data }: { id: string; data: any }) {
         >
           <div
             className={cn(
-              `flex items-center gap-2 w-full h-full rounded-[6px] bg-automation-trigger-bg px-3`,
-              `flex items-center ${
-                !data.isHandler ? "justify-start" : "justify-center"
-              }`
+              `flex items-center w-full h-full rounded-[6px] bg-automation-trigger-bg px-3`,
+              `flex-col items-start justify-center py-2`
             )}
           >
             {isHandler ? (
               <>
-                <TriggerSvg className="w-4 h-4" />
-                <span className="text-sm font-medium text-text">
-                  Add Trigger
-                </span>
+                <div className="flex items-center gap-2">
+                  <TriggerSvg className="w-4 h-4" />
+                  <span className="text-sm font-medium text-text">
+                    Add Trigger
+                  </span>
+                </div>
               </>
             ) : (
               <>
@@ -81,6 +82,7 @@ export function TriggerNode({ id, data }: { id: string; data: any }) {
                       data?.component_name?.default_value}
                   </span>
                 </div>
+                <NodeDescription description={data?.component_description} />
               </>
             )}
           </div>

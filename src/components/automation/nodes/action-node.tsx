@@ -16,6 +16,7 @@ import {
   createEdgeData,
   INITIAL_ACTION_NODE_DATA,
 } from "@/hooks/data-fetching/use-automation";
+import { NodeDescription } from "./node-description";
 
 export function ActionNode({ id, data }: { id: string; data: any }) {
   const { theme } = useTheme();
@@ -226,21 +227,24 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
         >
           <div
             className={cn(
-              "flex items-center gap-2 w-full h-full rounded-[6px] bg-automation-action-bg px-3",
-              "flex items-center justify-start"
+              "flex items-center w-full h-full rounded-[6px] bg-automation-action-bg px-3",
+              "flex-col items-start justify-center py-2"
             )}
           >
-            {data.icon && (
-              <img
-                src={theme === "dark" ? data.icon.dark : data.icon.light}
-                className="w-4 h-4"
-                alt=""
-              />
-            )}
-            <span className="text-sm font-medium text-text">
-              {compiledConfig?.component_name ||
-                data?.component_name?.default_value}
-            </span>
+            <div className="flex items-center gap-2">
+              {data.icon && (
+                <img
+                  src={theme === "dark" ? data.icon.dark : data.icon.light}
+                  className="w-4 h-4"
+                  alt=""
+                />
+              )}
+              <span className="text-sm font-medium text-text">
+                {compiledConfig?.component_name ||
+                  data?.component_name?.default_value}
+              </span>
+            </div>
+            <NodeDescription description={data?.component_description} />
           </div>
         </div>
         {!data.isHandler && (

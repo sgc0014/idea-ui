@@ -16,17 +16,18 @@ export function useAutomationConfiguration() {
   >({});
 
   const compileConfiguration = (nodeData: any, currentValues: any) => {
-    console.log("currentValues", nodeData, currentValues);
     const type = nodeData?.component_type?.toLowerCase();
 
     if (type === "trigger") {
+      const scheduleProperties = Object.entries(currentValues.schedule).map(
+        ([key, value]) => ({
+          id: key,
+          value: value as string,
+        })
+      );
+
       return {
-        predefined_properties: [
-          {
-            id: "schedule",
-            value: currentValues.schedule,
-          },
-        ],
+        predefined_properties: [...scheduleProperties],
       };
     }
 

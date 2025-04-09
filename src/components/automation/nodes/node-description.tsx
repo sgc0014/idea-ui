@@ -13,13 +13,6 @@ export function NodeDescription({
   const getDescription = () => {
     if (descriptionId && compiledConfig) {
       if (compiledConfig.component_type?.toLowerCase()?.includes("prompt")) {
-        console.log(
-          "PARAMETERIZED BRACKETS",
-          descriptionId,
-          compiledConfig?.predefined_properties?.find(
-            (prop: any) => prop.id === "parameterized_brackets"
-          )
-        );
         const parameterizedBrackets =
           compiledConfig?.predefined_properties?.find(
             (prop: any) => prop.id === "parameterized_brackets"

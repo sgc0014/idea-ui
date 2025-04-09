@@ -573,7 +573,7 @@ function AutomationCanvas() {
           onPaneClick={onPaneClick}
           onConnect={onConnect}
           connectOnClick={false}
-          defaultViewport={{ x: 280, y: 130, zoom: 0.9 }}
+          defaultViewport={{ x: 280, y: 130, zoom: 0.8 }}
           defaultEdgeOptions={{
             type: "plus",
             animated: false,

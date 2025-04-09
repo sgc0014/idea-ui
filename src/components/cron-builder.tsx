@@ -12,7 +12,18 @@ import { useCronBuilder } from "@/hooks/use-cron-builder";
 import { LabelWithTooltip } from "@/components/ui/label-with-tooltip";
 
 interface CronBuilderProps {
-  onChange: (cronExpression: string, isValid: boolean) => void;
+  onChange: (
+    config: {
+      schedule: string;
+      schedule_type: string;
+      minute?: string;
+      time?: string;
+      day_of_week?: string;
+      day_of_month?: string;
+      timezone: string;
+    },
+    isValid: boolean
+  ) => void;
 }
 
 export function CronBuilder({ onChange }: CronBuilderProps) {
@@ -38,10 +49,9 @@ export function CronBuilder({ onChange }: CronBuilderProps) {
     setCronDescription("");
   };
 
-  // Effect to handle dropdown-based cron generation
+  // Update effect to send all values
   useEffect(() => {
     if (scheduleType && scheduleType !== "custom") {
-      // Check required fields based on schedule type
       const hasRequiredFields = () => {
         switch (scheduleType) {
           case "every_hour":
@@ -57,7 +67,6 @@ export function CronBuilder({ onChange }: CronBuilderProps) {
         }
       };
 
-      // Only generate expression if all required fields are present
       if (hasRequiredFields()) {
         const expression = generateCronExpression({
           scheduleType,
@@ -66,21 +75,47 @@ export function CronBuilder({ onChange }: CronBuilderProps) {
           dayOfWeek,
           dayOfMonth,
         });
-        onChange(expression, true);
+
+        onChange(
+          {
+            schedule: expression,
+            schedule_type: scheduleType,
+            minute: minute || undefined,
+            time: time || undefined,
+            day_of_week: dayOfWeek || undefined,
+            day_of_month: dayOfMonth || undefined,
+            timezone: timeZone,
+          },
+          true
+        );
       } else {
-        onChange("", false); // Clear expression if required fields are missing
+        onChange(
+          {
+            schedule: "",
+            schedule_type: scheduleType,
+            timezone: timeZone,
+          },
+          false
+        );
       }
     }
-  }, [scheduleType, minute, time, dayOfWeek, dayOfMonth]);
+  }, [scheduleType, minute, time, dayOfWeek, dayOfMonth, timeZone]);
 
-  // Effect to handle custom cron validation
+  // Update custom cron effect
   useEffect(() => {
     if (scheduleType === "custom" && cronExpression) {
       const { isValid, description } = validateCronExpression(cronExpression);
       setCronDescription(description);
-      onChange(cronExpression, cronExpression != "" && isValid);
+      onChange(
+        {
+          schedule: cronExpression,
+          schedule_type: "custom",
+          timezone: timeZone,
+        },
+        cronExpression !== "" && isValid
+      );
     }
-  }, [cronExpression, scheduleType]);
+  }, [cronExpression, scheduleType, timeZone]);
 
   const renderDynamicFields = () => {
     switch (scheduleType) {

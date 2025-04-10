@@ -287,7 +287,9 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
         )}
         <div
           className={cn(
-            "w-[240px] rounded-lg cursor-pointer",
+            `w-[240px] rounded-lg cursor-pointer ${
+              hasDescription ? "" : "h-[80px]"
+            }`,
             "bg-automation-action-bg",
             "border-2 relative",
             activeNodeId === id

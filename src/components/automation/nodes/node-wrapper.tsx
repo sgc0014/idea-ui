@@ -6,7 +6,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import WarningSvg from "../../../../public/images/warningSvg";
+import { TriangleAlert } from "lucide-react";
 
 interface NodeWrapperProps {
   children: React.ReactNode;
@@ -44,7 +44,7 @@ export const NodeWrapper = memo(
           >
             <TooltipTrigger>
               <div className="absolute top-7 right-2 cursor-help">
-                <WarningSvg className="w-4 h-4 text-red-700" />
+                <TriangleAlert className="w-4 h-4 text-error" />
               </div>
             </TooltipTrigger>
           </Tooltip>

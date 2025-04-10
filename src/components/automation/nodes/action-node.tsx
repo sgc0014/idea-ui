@@ -30,6 +30,7 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
 
   const isHandler = data.isHandler;
   const isRouterType = data.component_type?.toLowerCase().includes("router");
+  const isPromptType = data.component_type?.toLowerCase()?.includes("prompt");
 
   const getNodeConfig = () => {
     return workflowConfig?.workflow.config[id];
@@ -130,6 +131,55 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
 
   const handleDelete = () => {};
 
+  const renderPromptConnectors = () => {
+    if (!isPromptType || !compiledConfig) return null;
+
+    const parameterizedBrackets = compiledConfig.predefined_properties?.find(
+      (prop: any) => prop.id === "parameterized_brackets"
+    );
+
+    const connectors =
+      parameterizedBrackets?.extendable_component_properties || [];
+
+    return connectors.map((connector: any, index: number) => (
+      <div
+        key={connector.id}
+        className="absolute flex items-center gap-[10px]"
+        style={{
+          top: `${30 + index * 20}%`,
+        }}
+      >
+        <div
+          className={cn(
+            "absolute flex text-xs text-text whitespace-nowrap",
+            "bg-gray-100 dark:bg-gray-800",
+            "h-[16px]",
+            "rounded-[2px]",
+            "py-[2px] px-[4px]",
+            "flex items-center justify-end"
+          )}
+          style={{
+            right: "24px",
+          }}
+        >
+          {connector.name}
+        </div>
+        <Handle
+          type="target"
+          id={connector.id}
+          position={Position.Left}
+          className="!w-3 !h-3 !rounded-sm !bg-background !border-gray-300 !flex !items-center !justify-center z-50"
+          isConnectable={true}
+          isValidConnection={(connection) => {
+            return connection.targetHandle === connector.id;
+          }}
+        >
+          <ChevronRight className="text-gray-500 z-50 w-3 h-3" />
+        </Handle>
+      </div>
+    ));
+  };
+
   if (isHandler) {
     return (
       <NodeWrapper nodeId={id} isHandler={data.isHandler}>
@@ -198,25 +248,21 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
           onExpand={() => setIsExpanded(!isExpanded)}
           isExpanded={isExpanded}
         />
-        <Handle
-          type="target"
-          position={Position.Left}
-          className={`${
-            data.isHandler
-              ? "!w-3 !h-3 !rounded-sm !bg-transparent !border-transparent"
-              : "!w-3 !h-3 !rounded-sm !bg-background !border-gray-300 !flex !items-center !justify-center z-50"
-          }`}
-        >
-          <ChevronRight
-            className={`${
-              data.isHandler ? "text-transparent" : "text-gray-500 z-50"
-            } w-3 h-3`}
-          />
-        </Handle>
+        {!isPromptType ? (
+          <Handle
+            type="target"
+            position={Position.Left}
+            className="!w-3 !h-3 !rounded-sm !bg-background !border-gray-300 !flex !items-center !justify-center z-50"
+          >
+            <ChevronRight className="text-gray-500 z-50 w-3 h-3" />
+          </Handle>
+        ) : (
+          renderPromptConnectors()
+        )}
         <div
           className={cn(
             hasDescription
-              ? "w-[240px] min-h-[80px] rounded-lg cursor-pointer"
+              ? "w-[240px] min-h-[70px] rounded-lg cursor-pointer"
               : "w-[240px] h-[80px] rounded-lg cursor-pointer",
             "bg-automation-action-bg",
             "border-2 relative",
@@ -262,11 +308,7 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
           <Handle
             type="source"
             position={Position.Right}
-            className={`${
-              data.isHandler
-                ? "!w-3 !h-3 !rounded-sm !bg-transparent !border-transparent"
-                : "!w-3 !h-3 !rounded-sm !bg-background !border-gray-300 !flex !items-center !justify-center"
-            }`}
+            className="!w-3 !h-3 !rounded-sm !bg-background !border-gray-300"
           />
         )}
       </div>

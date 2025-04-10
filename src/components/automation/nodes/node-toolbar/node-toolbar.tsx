@@ -217,6 +217,9 @@ export function NodeToolbar({
   };
 
   const handleRename = () => {
+    const node = getNodes().find((n) => n.id === nodeId);
+    setSelectedOption("rename");
+    setCurrentNode(node?.data);
     setIsConfigPanelOpen(true);
     setIsEditing(true);
   };
@@ -278,7 +281,11 @@ export function NodeToolbar({
           className={cn(
             "h-8 hover:bg-background-hover border border-border bg-automation-action-bg w-8"
           )}
-          onClick={onExpand}
+          onClick={() => {
+            onExpand?.();
+            const node = getNodes().find((n) => n.id === nodeId);
+            setCurrentNode(node?.data);
+          }}
         >
           {isExpanded ? (
             <CollapseSvg className="h-4 w-4" />

@@ -18,17 +18,6 @@ import {
 } from "@/hooks/data-fetching/use-automation";
 import { NodeDescription } from "./node-description";
 
-const calculateNodeHeight = (
-  connectorCount: number,
-  hasDescription: boolean
-) => {
-  if (!hasDescription) return 80; // Default height
-  const baseHeight = 70; // Base height with description
-  const additionalHeightPerConnector = 30; // Increased from 20 to 30
-  const minConnectorSpace = connectorCount * additionalHeightPerConnector;
-  return Math.max(baseHeight, minConnectorSpace + 70); // Increased buffer from 50 to 70
-};
-
 export function ActionNode({ id, data }: { id: string; data: any }) {
   const { theme } = useTheme();
   const { setOpen } = useSidebar();
@@ -152,16 +141,15 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
     const connectors =
       parameterizedBrackets?.extendable_component_properties || [];
 
-    const FIRST_CONNECTOR_Y = 30; // Starting Y position
-    const CONNECTOR_GAP = 25; // Fixed gap between connectors
+    const FIRST_CONNECTOR_Y = 50;
+    const CONNECTOR_GAP = 35;
 
     return connectors.map((connector: any, index: number) => (
       <div
         key={connector.id}
         className="absolute flex items-center"
         style={{
-          top: `${FIRST_CONNECTOR_Y + index * CONNECTOR_GAP}px`, // Fixed pixel values
-          left: "-7px",
+          top: `${FIRST_CONNECTOR_Y + index * CONNECTOR_GAP}px`,
         }}
       >
         <div
@@ -174,7 +162,7 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
             "flex items-center justify-end"
           )}
           style={{
-            transform: "translateX(-100%)",
+            transform: "translateX(-140%)",
             marginRight: "10px",
           }}
         >
@@ -202,6 +190,18 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
       (prop: any) => prop.id === "parameterized_brackets"
     );
     return parameterizedBrackets?.extendable_component_properties?.length || 0;
+  };
+
+  const calculateNodeHeight = (
+    connectorCount: number,
+    hasDescription: boolean
+  ) => {
+    if (!hasDescription) return 80;
+    if (connectorCount === 1) return 40;
+    const baseHeight = 70;
+    const additionalHeightPerConnector = 25;
+    const minConnectorSpace = connectorCount * additionalHeightPerConnector;
+    return Math.max(baseHeight, minConnectorSpace + 45);
   };
 
   const nodeHeight = calculateNodeHeight(getConnectorCount(), hasDescription);

@@ -7,6 +7,7 @@ interface NodeDescriptionProps {
   compiledConfig?: any;
   isExpanded?: boolean;
   setHasDescription?: (hasDescription: boolean) => void;
+  nodeHeight?: number;
 }
 
 export function NodeDescription({
@@ -15,6 +16,7 @@ export function NodeDescription({
   compiledConfig,
   isExpanded = false,
   setHasDescription,
+  nodeHeight,
 }: NodeDescriptionProps) {
   // If descriptionId exists, get description from compiled config
   const getDescription = () => {
@@ -63,6 +65,7 @@ export function NodeDescription({
         "[&::-webkit-scrollbar-track]:bg-transparent",
         "hover:[&::-webkit-scrollbar-thumb]:bg-gray-300"
       )}
+      style={{ minHeight: `${nodeHeight}px` }}
     >
       <p className="text-sm text-text dark:text-gray-400 py-1 pr-1 items-center">
         {descriptionText}

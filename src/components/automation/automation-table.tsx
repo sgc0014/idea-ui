@@ -127,12 +127,12 @@ export const columns: ColumnDef<Automation>[] = [
           {status?.toLowerCase() === "completed" ? (
             <>
               <CircleCheck size={14} className="text-success" />
-              {humanise(status)}
+              {status ? humanise(status) : "Completed"}
             </>
           ) : status?.toLowerCase() === "error" ? (
             <>
               <TriangleAlert size={14} className="text-error" />
-              {humanise(status)}
+              {status ? humanise(status) : "Errored"}
             </>
           ) : status?.toLowerCase() === "running" ? (
             <>
@@ -141,17 +141,17 @@ export const columns: ColumnDef<Automation>[] = [
                 className="text-secondary animate-spin"
                 strokeWidth={3}
               />
-              {status ? humanise(status) : "-"}
+              {status ? humanise(status) : "Running"}
             </>
           ) : status?.toLowerCase() === "stopped" ? (
             <>
               <Pause size={14} className="text-text" />
-              {status ? humanise(status) : "-"}
+              {status ? humanise(status) : "Stopped"}
             </>
           ) : (
             <>
               <NotStartedSvg className="w-3.5 h-3.5 text-text" />
-              {status ? humanise(status) : "-"}
+              {status ? humanise(status) : "Not Started"}
             </>
           )}
         </div>

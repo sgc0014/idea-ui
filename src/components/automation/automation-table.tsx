@@ -8,6 +8,7 @@ import {
   Play,
   CalendarOff,
   Calendar,
+  Square,
 } from "lucide-react";
 import { DataTable } from "../ui/data-table";
 import { Button } from "@/components/ui/button";
@@ -200,16 +201,23 @@ export const columns: ColumnDef<Automation>[] = [
   {
     id: "action",
     header: () => <div className="pl-0 text-gray-700">Action</div>,
-    cell: ({ row }) => (
-      <Button
-        variant="ghost"
-        className="pl-0 text-gray-700"
-        size="icon"
-        onClick={() => console.log("Run automation:", row.original.id)}
-      >
-        <Play className="h-5 w-5" />
-      </Button>
-    ),
+    cell: ({ row }) => {
+      const status = row.getValue("last_execution_status") as string;
+      return (
+        <Button
+          variant="ghost"
+          className="pl-0 text-gray-700 p-4 border border-gray-200 rounded-md"
+          size="icon"
+          onClick={() => console.log("Run automation:", row.original.id)}
+        >
+          {status?.toLowerCase() === "running" ? (
+            <Square className="h-5 w-5 text-error" />
+          ) : (
+            <Play className="h-5 w-5" />
+          )}
+        </Button>
+      );
+    },
   },
 ];
 

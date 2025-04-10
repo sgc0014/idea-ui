@@ -1,5 +1,5 @@
 import { NODE_FAMILIES } from "@/utilities/constants";
-import SmallAgentSvg from "../../../public/images/smallAgentSvg";
+import { Edge } from "@xyflow/react";
 import { ComponentType } from "react";
 
 export interface Automation {
@@ -1326,7 +1326,7 @@ export const INITIAL_ACTION_NODE_DATA = {
 
 const EDGE_COLOR = "hsl(var(--gray-400))";
 
-export const createEdgeData = (sourceId: string, targetId: string) => ({
+export const createEdgeData = (sourceId: string, targetId: string, otherOptions: Partial<Edge> = {}) => ({
   id: `e-${Math.random()}`,
   source: sourceId,
   target: targetId,
@@ -1336,4 +1336,5 @@ export const createEdgeData = (sourceId: string, targetId: string) => ({
     strokeWidth: 6,
     stroke: EDGE_COLOR,
   },
+  ...otherOptions
 });

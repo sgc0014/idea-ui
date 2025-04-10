@@ -1,27 +1,29 @@
-import CubeSvg from "../../../../public/images/cubeSvg";
-import { useTheme } from "next-themes";
-import { Plus, ChevronRight } from "lucide-react";
 import { useSidebar } from "@/components/ui/sidebar";
 import { useAutomation } from "@/contexts/automation-context";
-import { cn } from "@/lib/utils";
-import { Handle, Position } from "@xyflow/react";
-import { NodeToolbar } from "./node-toolbar/node-toolbar";
-import { NodeWrapper } from "./node-wrapper";
-import { useReactFlow } from "@xyflow/react";
-import { useEffect } from "react";
 import {
   createEdgeData,
   INITIAL_ACTION_NODE_DATA,
 } from "@/hooks/data-fetching/use-automation";
+import { cn } from "@/lib/utils";
+import { Handle, Position, useReactFlow } from "@xyflow/react";
+import { ChevronRight, Plus } from "lucide-react";
+import { useTheme } from "next-themes";
+import { useEffect } from "react";
+import { NodeToolbar } from "./node-toolbar/node-toolbar";
+import { NodeWrapper } from "./node-wrapper";
 
 export function ActionNode({ id, data }: { id: string; data: any }) {
   const { theme } = useTheme();
   const { setOpen } = useSidebar();
   const { setActiveNodeFamily, activeNodeId, setCurrentNode } = useAutomation();
-  const { getNode, setEdges, setNodes } = useReactFlow();
-
+  const { getNode, setEdges, setNodes, getNodes } = useReactFlow();
+console.log("getNodes", getNodes())
   const isHandler = data.isHandler;
   const isRouterType = data.component_type?.toLowerCase().includes("router");
+
+  const isIterateType = data.component_type
+       ?.toLowerCase()
+       .includes("iterate");
 
   useEffect(() => {
     if (isRouterType) {
@@ -90,7 +92,58 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
 
       setEdges((eds) => [...eds, ...newEdges]);
     }
-  }, [id, isRouterType]);
+    if(data.component_type === 'Iterate') {
+      const currentNode = getNode(id);
+      if (!currentNode) return;
+      const newHandlerId = `action-handler-${Math.random()}`;
+      let newHandlerData = {
+       ...INITIAL_ACTION_NODE_DATA,
+        component_id: {
+         ...INITIAL_ACTION_NODE_DATA.component_id,
+          value: newHandlerId,
+        },
+      };
+      const handlerNode = {
+        id: newHandlerId,
+        type: "action",
+        position: {
+          x: currentNode.position.x + 300,
+          y: currentNode.position.y,   
+        },
+        data: newHandlerData,
+      }
+      const loopNodeId = `loop-node-${Math.random()}`;
+      // let loopNodeData = {
+      //  ...INITIAL_ACTION_NODE_DATA,
+      //   component_id: {
+      //    ...INITIAL_ACTION_NODE_DATA.component_id,
+      //     value: newHandlerId,
+      //   },
+      // };
+      const loopNode = {
+        // id: loopNodeId,
+        ...currentNode,
+        type: "iterate",
+        // position: {
+        //   x: currentNode.position.x + 300,
+        //   y: currentNode.position.y,   
+        // },
+        data: {...currentNode.data, node_type: 'iterate'},
+        
+      }
+
+      console.log("currentNode.data", currentNode.data)
+
+      setNodes((nodes) => [...(nodes.map(node => node.id === id ? loopNode : node))]);
+
+      // setNodes((nodes) => [...(nodes), loopNode, handlerNode]);
+      
+      // const newEdges = [
+      //   createEdgeData(id, handlerNode.id),
+      // ];
+      // setEdges((eds) => [...eds,...newEdges]);
+    }
+  }, [id, isRouterType, isIterateType]);
 
   const handleDelete = () => {};
 

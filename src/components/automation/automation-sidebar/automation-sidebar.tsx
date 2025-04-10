@@ -1,3 +1,4 @@
+import SearchComponent from "@/components/ui/search-component";
 import {
   Sidebar,
   SidebarContent,
@@ -7,20 +8,19 @@ import {
   SidebarTrigger,
   useSidebar,
 } from "@/components/ui/sidebar";
-import { ExtraSmall } from "@/components/ui/typography";
-import { cn } from "@/lib/utils";
-import * as React from "react";
 import { Tooltip } from "@/components/ui/tooltip";
-import SearchComponent from "@/components/ui/search-component";
+import { ExtraSmall } from "@/components/ui/typography";
+import { useAutomation } from "@/contexts/automation-context";
 import {
-  nodes,
   Component,
   NodeGroup,
+  nodes,
 } from "@/hooks/data-fetching/use-automation";
+import { cn } from "@/lib/utils";
 import { ChevronDown } from "lucide-react";
-import { useState } from "react";
 import { useTheme } from "next-themes";
-import { useAutomation } from "@/contexts/automation-context";
+import * as React from "react";
+import { useState } from "react";
 
 export type Chat = { id: string; title: string; group: string };
 

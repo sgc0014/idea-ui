@@ -6,6 +6,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import WarningSvg from "../../../../public/images/warningSvg";
 
 interface NodeWrapperProps {
   children: React.ReactNode;
@@ -43,11 +44,7 @@ export const NodeWrapper = memo(
           >
             <TooltipTrigger>
               <div className="absolute top-7 right-2 cursor-help">
-                <img
-                  src="/images/warning.svg"
-                  alt="warning"
-                  className="w-4 h-4"
-                />
+                <WarningSvg className="w-4 h-4 text-red-700" />
               </div>
             </TooltipTrigger>
           </Tooltip>

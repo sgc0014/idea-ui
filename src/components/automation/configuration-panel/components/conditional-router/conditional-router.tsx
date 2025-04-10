@@ -6,7 +6,7 @@ import { PathForm } from "./path-form";
 import { useAutomation } from "@/contexts/automation-context";
 import { useTheme } from "next-themes";
 import ConfigurationWheelSvg from "../../../../../../public/images/configurationWheelSvg";
-import WarningSvg from "../../../../../../public/images/warning.svg";
+import WarningSvg from "../../../../../../public/images/warningSvg";
 
 interface ConditionalRouterProps {
   property: any;
@@ -195,11 +195,7 @@ export function ConditionalRouter({
               </div>
               <div className="flex items-center gap-2">
                 {!path.isValid && (
-                  <img
-                    src={"/images/warning.svg"}
-                    alt="warning"
-                    className="w-5 h-5"
-                  />
+                  <WarningSvg className="w-5 h-5 text-red-500" />
                 )}
                 <Button
                   variant="ghost"

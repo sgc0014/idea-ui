@@ -7,6 +7,7 @@ import {
   AutomationProvider,
   useAutomation,
 } from "@/contexts/automation-context";
+import { RunLogs } from "@/components/automation/run-logs/run-logs";
 
 function AutomationHomeContent() {
   const { selectedTab } = useAutomation();
@@ -17,7 +18,7 @@ function AutomationHomeContent() {
         <AutomationCanvas />
       </TabsContent>
       <TabsContent value="runLogs" className="w-full h-full p-6">
-        Run Logs Content
+        <RunLogs />
       </TabsContent>
     </Tabs>
   );

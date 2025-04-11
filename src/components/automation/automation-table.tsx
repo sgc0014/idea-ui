@@ -1,13 +1,29 @@
 import { ColumnDef } from "@tanstack/react-table";
-import { ArrowUpDown, AlertTriangle } from "lucide-react";
+import {
+  ArrowUpDown,
+  PlayCircle,
+  CircleCheck,
+  TriangleAlert,
+  Pause,
+  Play,
+  CalendarOff,
+  Calendar,
+  Square,
+} from "lucide-react";
 import { DataTable } from "../ui/data-table";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { cn } from "@/lib/utils";
 import Link from "next/link";
 import { Switch } from "@/components/ui/switch";
-import { Avatar } from "@/components/ui/avatar";
-import { Automation } from "@/hooks/data-fetching/use-automation";
+import { Automation } from "@/hooks/data-fetching/useAutomation";
+import { useWorkflowList } from "@/hooks/data-fetching/useAutomation";
+import { humanise } from "@/utilities/string";
+import { Loader2 } from "lucide-react";
+import NotStartedSvg from "../../../public/images/notStartedSvg";
+import WorkflowAutomationSvg from "../../../public/images/workflowAutomationSvg";
+import PausedScheduleSvg from "@/components/icons/paused-schedule-svg";
+import { useState } from "react";
 
 export const columns: ColumnDef<Automation>[] = [
   {
@@ -42,78 +58,126 @@ export const columns: ColumnDef<Automation>[] = [
   },
   {
     accessorKey: "name",
-    header: ({ column }) => {
-      return (
-        <Button
-          className="pl-0 text-gray-900"
-          variant="ghost"
-          onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-        >
-          Automation Name
-          <ArrowUpDown className="ml-2 h-4 w-4" />
-        </Button>
-      );
-    },
-    cell: ({ row }) => {
-      return (
-        <Link href={`/dashboard/automation/${row.original.id}`}>
+    header: ({ column }) => (
+      <Button
+        variant="ghost"
+        className="pl-0 text-gray-700"
+        onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
+      >
+        Name
+        <ArrowUpDown className="ml-2 h-4 w-4" />
+      </Button>
+    ),
+    cell: ({ row }) => (
+      <Link href={`/dashboard/automation/${row.original.id}`}>
+        <div className="flex items-center gap-2">
+          <WorkflowAutomationSvg width={16} height={16} className="text-text" />
           <span className="font-medium hover:underline hover:text-primary text-gray-900">
             {row.getValue("name")}
           </span>
-        </Link>
+        </div>
+      </Link>
+    ),
+  },
+  {
+    accessorKey: "next_execution",
+    header: ({ column }) => (
+      <Button
+        variant="ghost"
+        className="pl-0 text-gray-700"
+        onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
+      >
+        Next Execution
+        <ArrowUpDown className="ml-2 h-4 w-4" />
+      </Button>
+    ),
+    cell: ({ row }) => {
+      const status = row.getValue("last_execution_status") as string;
+      const value = row.getValue("next_execution")
+        ? new Date(row.getValue("next_execution"))
+        : null;
+
+      return (
+        <div className="flex items-center gap-2">
+          {status === "paused" ? (
+            <PausedScheduleSvg className="w-3.5 h-3.5 text-text" />
+          ) : value ? (
+            <Calendar className="w-3.5 h-3.5 text-text" />
+          ) : (
+            <CalendarOff className="w-3.5 h-3.5 text-text" />
+          )}
+          {value
+            ? value.toLocaleDateString("en-US", {
+                year: "numeric",
+                month: "short",
+                day: "numeric",
+                hour: "numeric",
+                minute: "2-digit",
+                hour12: true,
+              })
+            : "UnScheduled"}
+        </div>
       );
     },
   },
   {
-    accessorKey: "last_executed",
-    header: ({ column }) => {
-      return (
-        <Button
-          variant="ghost"
-          className="pl-0 text-gray-900"
-          onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-        >
-          Last Executed
-          <ArrowUpDown className="ml-2 h-4 w-4" />
-        </Button>
-      );
-    },
+    accessorKey: "last_execution_status",
+    header: () => <div className="pl-0 text-gray-700">Last Execution</div>,
     cell: ({ row }) => {
-      const date = row.getValue("last_executed");
-      if (!date) return "-";
+      const status = row.getValue("last_execution_status") as string;
       return (
-        <div className="text-sm text-gray-900">
-          {new Date(date as string).toLocaleDateString("en-US", {
-            year: "numeric",
-            month: "short",
-            day: "numeric",
-            hour: "numeric",
-            minute: "2-digit",
-            hour12: true,
-          })}
+        <div className="flex items-center gap-2">
+          {status?.toLowerCase() === "completed" ? (
+            <>
+              <CircleCheck size={14} className="text-success" />
+              {status ? humanise(status) : "Completed"}
+            </>
+          ) : status?.toLowerCase() === "error" ? (
+            <>
+              <TriangleAlert size={14} className="text-error" />
+              {status ? humanise(status) : "Errored"}
+            </>
+          ) : status?.toLowerCase() === "running" ? (
+            <>
+              <Loader2
+                size={14}
+                className="text-secondary animate-spin"
+                strokeWidth={3}
+              />
+              {status ? humanise(status) : "Running"}
+            </>
+          ) : status?.toLowerCase() === "stopped" ? (
+            <>
+              <Pause size={14} className="text-text" />
+              {status ? humanise(status) : "Stopped"}
+            </>
+          ) : (
+            <>
+              <NotStartedSvg className="w-3.5 h-3.5 text-text" />
+              {status ? humanise(status) : "Not Started"}
+            </>
+          )}
         </div>
       );
     },
   },
   {
     accessorKey: "last_modified",
-    header: ({ column }) => {
-      return (
-        <Button
-          variant="ghost"
-          className="pl-0 text-gray-900"
-          onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-        >
-          Last Modified
-          <ArrowUpDown className="ml-2 h-4 w-4" />
-        </Button>
-      );
-    },
+    header: ({ column }) => (
+      <Button
+        variant="ghost"
+        className="pl-0 text-gray-700"
+        onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
+      >
+        Last Modified
+        <ArrowUpDown className="ml-2 h-4 w-4" />
+      </Button>
+    ),
     cell: ({ row }) => {
-      const date = row.getValue("last_modified");
+      const date = new Date(row.getValue("last_modified"));
       return (
-        <div className="text-sm text-gray-900">
-          {new Date(date as string).toLocaleDateString("en-US", {
+        <div className="text-sm text-gray-700">
+          {date.toLocaleDateString("en-US", {
             year: "numeric",
             month: "short",
             day: "numeric",
@@ -126,77 +190,61 @@ export const columns: ColumnDef<Automation>[] = [
     },
   },
   {
-    accessorKey: "run_status",
-    header: "Run Status",
-    cell: ({ row }) => {
-      const status = row.getValue("run_status") as string;
-      if (status === "error") {
-        return (
-          <div className="flex items-center gap-1 text-error">
-            <AlertTriangle className="h-4 w-4" />
-            <span className="text-sm">Error</span>
-          </div>
-        );
-      }
-      return (
-        <div className="text-sm text-gray-900">
-          {status === "scheduled" ? "Scheduled: Jan 30, 2025, 11:23 AM" : "-"}
-        </div>
-      );
-    },
+    accessorKey: "is_active",
+    header: () => <div className="pl-0 text-gray-700">Status</div>,
+    cell: ({ row }) => (
+      <Switch
+        checked={row.getValue("is_active") as boolean}
+        onCheckedChange={(checked) => {
+          console.log("Toggle automation:", row.original.id, checked);
+        }}
+      />
+    ),
   },
   {
-    accessorKey: "created_by",
-    header: "Create By",
+    id: "action",
+    header: () => <div className="pl-0 text-gray-700">Action</div>,
     cell: ({ row }) => {
-      const createdBy = row.original.created_by;
+      const status = row.getValue("last_execution_status") as string;
       return (
-        <div className="flex items-center gap-2">
-          <Avatar className="h-6 w-6">
-            {createdBy.avatar && (
-              <img src={createdBy.avatar} alt={createdBy.name} />
-            )}
-          </Avatar>
-          <span className="text-sm text-gray-900">{createdBy.name}</span>
-        </div>
-      );
-    },
-  },
-  {
-    id: "is_active",
-    cell: ({ row }) => {
-      return (
-        <Switch
-          checked={row.original.is_active}
-          onCheckedChange={(checked) => {
-            console.log("Toggle automation:", row.original.id, checked);
-          }}
-        />
+        <Button
+          variant="ghost"
+          className="pl-0 text-gray-700 p-4 border border-gray-200 rounded-md"
+          size="icon"
+          onClick={() => console.log("Run automation:", row.original.id)}
+        >
+          {status?.toLowerCase() === "running" ? (
+            <Square className="h-5 w-5 text-error" />
+          ) : (
+            <Play className="h-5 w-5" />
+          )}
+        </Button>
       );
     },
   },
 ];
 
-export function AutomationTable({
-  automations,
-  isFetching,
-  onSelectionChange,
-}: {
-  automations?: Automation[];
-  isFetching?: boolean;
-  onSelectionChange?: (selectedRows: Automation[]) => void;
-}) {
+export function AutomationTable() {
+  const [currentPage, setCurrentPage] = useState(1);
+  const { data, isLoading } = useWorkflowList({
+    page: currentPage,
+    pageSize: 10,
+  });
+
   return (
     <div>
       <DataTable
         columns={columns}
-        data={automations}
-        isLoading={isFetching}
+        data={data?.data || []}
+        isLoading={isLoading}
         searchPlaceholder="Search for automation"
         tableContentName="Automation"
-        // meta={{
-        //   onSelectionChange: onSelectionChange || (() => {})
-        // }}
+        serverSidePaginationEnabled={true}
+        pagination={{
+          pageCount: Math.ceil((data?.pagination.totalCount || 0) / 10),
+          currentPage: currentPage,
+          onPageChange: setCurrentPage,
+        }}
       />
     </div>
   );

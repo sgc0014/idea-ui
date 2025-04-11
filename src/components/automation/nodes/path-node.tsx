@@ -47,7 +47,7 @@ export function PathNode({ id, data }: PathNodeProps) {
         </Handle>
         <div
           className={cn(
-            "w-[240px] h-[70px] rounded-lg cursor-pointer",
+            "w-[240px] h-[80px] rounded-lg cursor-pointer",
             "bg-automation-action-bg",
             "border-2 relative",
             activeNodeId === id

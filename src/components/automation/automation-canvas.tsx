@@ -1,9 +1,8 @@
-import { useAutomation } from "@/contexts/automation-context";
 import {
   INITIAL_ACTION_NODE_DATA,
   INITIAL_TRIGGER_NODE_DATA,
   createEdgeData,
-} from "@/hooks/data-fetching/use-automation";
+} from "@/hooks/data-fetching/useAutomation";
 import { NODE_FAMILIES } from "@/utilities/constants";
 import {
   Background,
@@ -19,14 +18,17 @@ import {
   useReactFlow
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { ConfigurationPanel } from "./configuration-panel/configuration-panel";
-import { LoopEdge } from "./edges/loop-edge";
 import { PlusEdge } from "./edges/plus-edge";
-import { ActionNode } from "./nodes/action-node";
-import { IterateNode } from "./nodes/iterate-node";
-import { PathNode } from "./nodes/path-node";
+import { useState, useCallback, useEffect, useMemo } from "react";
 import { TriggerNode } from "./nodes/trigger-node";
+import { ActionNode } from "./nodes/action-node";
+
+import { ConfigurationPanel } from "./configuration-panel/configuration-panel";
+import { PathNode } from "./nodes/path-node";
+
+import { IterateNode } from "./nodes/iterate-node";
+import { LoopEdge } from "./edges/loop-edge";
+import { useAutomation } from "@/contexts/automation-context";
 
 const EDGE_COLOR = "hsl(215 20.2% 65.1%)"; // Tailwind gray-400
 
@@ -291,6 +293,64 @@ function AutomationCanvas() {
     };
   }, [addNode]);
 
+  useEffect(() => {
+    const handleDuplicateNode = (event: CustomEvent) => {
+      const { nodeData, position } = event.detail;
+
+      const newNodeId = `${nodeData.component_type}-${Date.now()}`;
+      const newHandlerId = `action-handler-${Date.now()}`;
+
+      const newNode = {
+        id: newNodeId,
+        type:
+          nodeData.component_family === NODE_FAMILIES.TRIGGER
+            ? "trigger"
+            : "action",
+        position: position,
+        data: {
+          ...nodeData,
+          component_id: {
+            ...nodeData.component_id,
+            value: newNodeId,
+          },
+          isHandler: false,
+        },
+      };
+
+      // Create handler node
+      const handlerNode = {
+        id: newHandlerId,
+        type: "action",
+        position: {
+          x: position.x + 300,
+          y: position.y,
+        },
+        data: {
+          ...INITIAL_ACTION_NODE_DATA,
+          component_id: {
+            ...INITIAL_ACTION_NODE_DATA.component_id,
+            value: newHandlerId,
+          },
+        },
+      };
+
+      // Add nodes and connect them
+      setNodes((nodes) => [...nodes, newNode, handlerNode]);
+      setEdges((edges) => [...edges, createEdgeData(newNodeId, newHandlerId)]);
+    };
+
+    document.addEventListener(
+      "duplicateNode",
+      handleDuplicateNode as EventListener
+    );
+    return () => {
+      document.removeEventListener(
+        "duplicateNode",
+        handleDuplicateNode as EventListener
+      );
+    };
+  }, [setNodes, setEdges]);
+
   const onDrop = useCallback(
     (event: React.DragEvent) => {
       event.preventDefault();
@@ -529,7 +589,7 @@ function AutomationCanvas() {
           onPaneClick={onPaneClick}
           onConnect={onConnect}
           connectOnClick={false}
-          defaultViewport={{ x: 280, y: 130, zoom: 0.9 }}
+          defaultViewport={{ x: 280, y: 130, zoom: 0.8 }}
           defaultEdgeOptions={{
             type: "plus",
             animated: false,

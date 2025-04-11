@@ -1,7 +1,7 @@
 import { EDGE_PROPERTIES, HANDLE_SUFFIXES } from "@/utilities/constants";
 import { useReactFlow, useUpdateNodeInternals } from "@xyflow/react";
 import { useEffect, useState } from "react";
-import { createEdgeData, INITIAL_ACTION_NODE_DATA } from "./data-fetching/use-automation";
+import { createEdgeData, INITIAL_ACTION_NODE_DATA } from "./data-fetching/useAutomation";
 
 interface Offsets {
   vertical: number;

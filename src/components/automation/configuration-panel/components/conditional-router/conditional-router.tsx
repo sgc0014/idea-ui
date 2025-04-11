@@ -1,12 +1,11 @@
 import { Button } from "@/components/ui/button";
-import { PlusIcon, Settings2, X } from "lucide-react";
+import { PlusIcon, Settings2, TriangleAlert, X } from "lucide-react";
 import { useState, useEffect } from "react";
 import { SidePanel } from "@/components/ui/side-panel";
 import { PathForm } from "./path-form";
 import { useAutomation } from "@/contexts/automation-context";
 import { useTheme } from "next-themes";
 import ConfigurationWheelSvg from "../../../../../../public/images/configurationWheelSvg";
-import WarningSvg from "../../../../../../public/images/warning.svg";
 
 interface ConditionalRouterProps {
   property: any;
@@ -195,11 +194,7 @@ export function ConditionalRouter({
               </div>
               <div className="flex items-center gap-2">
                 {!path.isValid && (
-                  <img
-                    src={"/images/warning.svg"}
-                    alt="warning"
-                    className="w-5 h-5"
-                  />
+                  <TriangleAlert className="w-4 h-4 text-error" />
                 )}
                 <Button
                   variant="ghost"

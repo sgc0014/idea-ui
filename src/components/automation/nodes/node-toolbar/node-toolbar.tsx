@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button";
-import { Trash2, MoreHorizontal } from "lucide-react";
+import { Trash2, MoreHorizontal, ChevronUp } from "lucide-react";
 import { useState, useRef } from "react";
 import { NodeContextMenu } from "./node-context-menu";
 import { cn } from "@/lib/utils";
@@ -10,21 +10,43 @@ import {
   INITIAL_TRIGGER_NODE_DATA,
   INITIAL_ACTION_NODE_DATA,
   createEdgeData,
-} from "@/hooks/data-fetching/use-automation";
+  useWorkflowManifest,
+} from "@/hooks/data-fetching/useAutomation";
 import { useAutomation } from "@/contexts/automation-context";
+import ExpandSvg from "../../../../../public/images/expandSvg";
+import CollapseSvg from "../../../../../public/images/collapseSvg";
 
 interface NodeToolbarProps {
   onDelete: () => void;
   nodeType: string;
   nodeId: string;
+  componentType?: string;
+  onExpand?: () => void;
+  isExpanded?: boolean;
 }
 
-export function NodeToolbar({ nodeType, onDelete, nodeId }: NodeToolbarProps) {
+export function NodeToolbar({
+  nodeType,
+  onDelete,
+  nodeId,
+  componentType,
+  onExpand,
+  isExpanded,
+}: NodeToolbarProps) {
   const [isContextMenuOpen, setIsContextMenuOpen] = useState(false);
   const [selectedOption, setSelectedOption] = useState<string>();
   const toolbarRef = useRef<HTMLDivElement>(null);
   const { getNodes, setNodes, getEdges, setEdges } = useReactFlow();
   const { setIsConfigPanelOpen, setCurrentNode } = useAutomation();
+  const [isEditing, setIsEditing] = useState(false);
+  const { data: manifestResponse } = useWorkflowManifest();
+  const nodes = manifestResponse?.data.result.manifest || [];
+
+  const showExpandButton = [
+    "Text Input",
+    "Static Prompt",
+    "AI Prompt",
+  ].includes(componentType || "");
 
   const handleDelete = () => {
     const nodes = getNodes();
@@ -195,11 +217,44 @@ export function NodeToolbar({ nodeType, onDelete, nodeId }: NodeToolbarProps) {
   };
 
   const handleRename = () => {
+    const node = getNodes().find((n) => n.id === nodeId);
     setSelectedOption("rename");
+    setCurrentNode(node?.data);
+    setIsConfigPanelOpen(true);
+    setIsEditing(true);
   };
 
   const handleDuplicate = () => {
-    setSelectedOption("duplicate");
+    const currentNode = getNodes().find((n) => n.id === nodeId);
+    if (!currentNode) return;
+
+    const nodeData = nodes
+      .flatMap((group) => group.components)
+      .find(
+        (component) =>
+          component.component_type === currentNode.data.component_type
+      );
+
+    if (!nodeData) return;
+
+    // Dispatch custom event with node data
+    const event = new CustomEvent("duplicateNode", {
+      detail: {
+        nodeData: {
+          ...nodeData,
+          icon: {
+            light: nodeData.component_icon_light,
+            dark: nodeData.component_icon_dark,
+          },
+        },
+        position: {
+          x: currentNode.position.x + 50,
+          y: currentNode.position.y + 50,
+        },
+      },
+    });
+    document.dispatchEvent(event);
+    setIsContextMenuOpen(false);
   };
 
   return (
@@ -219,6 +274,26 @@ export function NodeToolbar({ nodeType, onDelete, nodeId }: NodeToolbarProps) {
       >
         <Trash2 className="h-4 w-4" />
       </Button>
+      {showExpandButton && (
+        <Button
+          variant="ghost"
+          size="icon"
+          className={cn(
+            "h-8 hover:bg-background-hover border border-border bg-automation-action-bg w-8"
+          )}
+          onClick={() => {
+            onExpand?.();
+            const node = getNodes().find((n) => n.id === nodeId);
+            setCurrentNode(node?.data);
+          }}
+        >
+          {isExpanded ? (
+            <CollapseSvg className="h-4 w-4" />
+          ) : (
+            <ExpandSvg className="h-4 w-4" />
+          )}
+        </Button>
+      )}
       <Button
         variant="ghost"
         size="icon"
@@ -233,6 +308,7 @@ export function NodeToolbar({ nodeType, onDelete, nodeId }: NodeToolbarProps) {
       {isContextMenuOpen && (
         <div className="absolute top-full right-0 mt-0">
           <NodeContextMenu
+            componentFamily={nodeType}
             isOpen={isContextMenuOpen}
             onClose={() => setIsContextMenuOpen(false)}
             onOpen={handleOpen}

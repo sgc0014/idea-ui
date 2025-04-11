@@ -3,6 +3,7 @@ import { cn } from "@/lib/utils";
 import OpenSvg from "../../../../../public/images/openSvg";
 import PencilSvg from "../../../../../public/images/pencilSvg";
 import DuplicateSvg from "../../../../../public/images/duplicateSvg";
+import { NODE_FAMILIES } from "@/utilities/constants";
 
 interface NodeContextMenuProps {
   isOpen: boolean;
@@ -11,9 +12,11 @@ interface NodeContextMenuProps {
   onRename: () => void;
   onDuplicate: () => void;
   selectedOption?: string;
+  componentFamily?: string;
 }
 
 export function NodeContextMenu({
+  componentFamily,
   isOpen,
   onClose,
   onOpen,
@@ -47,17 +50,19 @@ export function NodeContextMenu({
         <PencilSvg className="h-4 w-4" />
         Rename
       </Button>
-      <Button
-        variant="ghost"
-        className={cn(
-          "w-full flex items-center gap-2 justify-start px-3 py-1.5 text-sm font-normal",
-          selectedOption === "duplicate" && "bg-primary-light/20"
-        )}
-        onClick={onDuplicate}
-      >
-        <DuplicateSvg className="h-4 w-4" />
-        Duplicate
-      </Button>
+      {componentFamily !== NODE_FAMILIES.TRIGGER && (
+        <Button
+          variant="ghost"
+          className={cn(
+            "w-full flex items-center gap-2 justify-start px-3 py-1.5 text-sm font-normal",
+            selectedOption === "duplicate" && "bg-primary-light/20"
+          )}
+          onClick={onDuplicate}
+        >
+          <DuplicateSvg className="h-4 w-4" />
+          Duplicate
+        </Button>
+      )}
     </div>
   );
 }

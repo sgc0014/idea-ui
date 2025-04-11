@@ -9,20 +9,14 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar";
 import { Tooltip } from "@/components/ui/tooltip";
-import { ExtraSmall } from "@/components/ui/typography";
-import { useAutomation } from "@/contexts/automation-context";
-import {
-  Component,
-  NodeGroup,
-  nodes,
-} from "@/hooks/data-fetching/use-automation";
-import { cn } from "@/lib/utils";
+import { Component, NodeGroup } from "@/hooks/data-fetching/useAutomation";
 import { ChevronDown } from "lucide-react";
 import { useTheme } from "next-themes";
-import * as React from "react";
-import { useState } from "react";
-
-export type Chat = { id: string; title: string; group: string };
+import { useAutomation } from "@/contexts/automation-context";
+import { useWorkflowManifest } from "@/hooks/data-fetching/useAutomation";
+import { useEffect, useState } from "react";
+import { cn } from "@/lib/utils";
+import { ExtraSmall } from "@/components/ui/typography";
 
 function GroupMenuItem({ group }: { group: NodeGroup }) {
   const [isOpen, setIsOpen] = useState(false);
@@ -199,23 +193,22 @@ function NodeFamilySection({
 }
 
 export function AutomationSidebar() {
-  return <SidebarComponent />;
-}
+  const { data: manifestResponse } = useWorkflowManifest();
+  const nodes = manifestResponse?.data.result.manifest || [];
 
-function SidebarComponent({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const { state, isMobile } = useSidebar();
   const isCollapsed = !isMobile && state === "collapsed";
   const [searchValue, setSearchValue] = useState("");
   const { activeNodeFamily, setActiveNodeFamily } = useAutomation();
 
-  React.useEffect(() => {
+  useEffect(() => {
     if (!isMobile && state === "collapsed") {
       setActiveNodeFamily(null);
     }
   }, [state]);
 
   // Filter nodes based on search and component family
-  const filteredNodes = nodes.filter((group) => {
+  const filteredNodes = nodes.filter((group: NodeGroup) => {
     const matchesSearch = group.components.some(
       (component) =>
         component.component_type
@@ -245,7 +238,7 @@ function SidebarComponent({ ...props }: React.ComponentProps<typeof Sidebar>) {
 
   return (
     <>
-      <Sidebar collapsible="icon" {...props} className="left-auto z-0">
+      <Sidebar collapsible="icon" className="left-auto z-0">
         <SidebarHeader className={cn(isCollapsed && "pt-4")}>
           <SidebarMenu>
             <SidebarMenuItem

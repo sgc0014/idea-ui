@@ -3,9 +3,10 @@ import { ConfigurationForm } from "./configuration-form";
 import { useAutomation } from "@/contexts/automation-context";
 import { useTheme } from "next-themes";
 import { Button } from "@/components/ui/button";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import PencilSvg from "../../../../public/images/pencilSvg";
 import { useAutomationConfiguration } from "@/hooks/use-automation-configuration";
+import { X, Check } from "lucide-react";
 
 interface ConfigurationPanelProps {
   isOpen: boolean;
@@ -20,26 +21,36 @@ export function ConfigurationPanel({
   const { theme } = useTheme();
   const [formValues, setFormValues] = useState<Record<string, any>>({});
   const [isFormValid, setIsFormValid] = useState(false);
+  const [isEditing, setIsEditing] = useState(false);
+  const nameInputRef = useRef<HTMLInputElement>(null);
   const { updateNodeConfiguration } = useAutomationConfiguration();
 
-  // Reset form values and validation when selected node changes
+  useEffect(() => {
+    // Focus name input when editing mode is enabled
+    if (isEditing && nameInputRef.current) {
+      nameInputRef.current.focus();
+    }
+  }, [isEditing]);
+
+  // Reset states when selected node changes
   useEffect(() => {
     setFormValues({});
     setIsFormValid(false);
+    setIsEditing(false);
   }, [selectedNode?.component_id?.value]);
 
   const handleFormChange = (values: any, isValid: boolean) => {
-    setFormValues(values);
+    setFormValues({ ...formValues, ...values });
     setIsFormValid(isValid);
   };
 
   const handleClose = () => {
     if (!isFormValid) return;
-
     updateNodeConfiguration(selectedNode?.component_id?.value, {
       nodeData: selectedNode,
       values: formValues,
     });
+    setIsEditing(false);
     onClose();
   };
 
@@ -53,9 +64,9 @@ export function ConfigurationPanel({
       className="bg-background-first dark:bg-background-first sm:mt-14 h-80 md:h-96 lg:h-1/2"
       hideCloseButton={true}
       headerContent={
-        <div className="flex-col items-center justify-between w-full">
-          <div className="flex items-center justify-start w-full">
-            <div className="flex items-center gap-3">
+        <div className="space-y-2">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
               {selectedNode?.icon && (
                 <img
                   src={
@@ -67,13 +78,57 @@ export function ConfigurationPanel({
                   className="w-5 h-5"
                 />
               )}
-              <h2 className="text-md font-semibold">
-                {selectedNode?.component_name?.default_value || "Configuration"}
-              </h2>
+              {isEditing ? (
+                <div className="flex items-center gap-2">
+                  <input
+                    ref={nameInputRef}
+                    type="text"
+                    value={
+                      formValues.name ||
+                      selectedNode?.component_name?.default_value
+                    }
+                    onChange={(e) =>
+                      handleFormChange(
+                        { ...formValues, name: e.target.value },
+                        isFormValid
+                      )
+                    }
+                    className="text-sm font-semibold px-2 py-1 bg-transparent rounded-md border border-border focus:outline-none focus:ring-1 focus:ring-primary"
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") {
+                        setIsEditing(false);
+                      }
+                    }}
+                  />
+                  <div className="flex items-center gap-1">
+                    <button
+                      onClick={() => {
+                        if (formValues.name?.trim()) {
+                          setIsEditing(false);
+                        }
+                      }}
+                      className="hover:bg-background-hover p-1.5 rounded-md"
+                    >
+                      <Check className="w-4 h-4 text-primary" />
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <div className="flex items-center gap-2">
+                  <h2 className="text-md font-semibold">
+                    {formValues.name ||
+                      selectedNode?.component_name?.default_value ||
+                      "Configuration"}
+                  </h2>
+                  <button
+                    className="hover:bg-background-hover p-2 rounded-md"
+                    onClick={() => setIsEditing(true)}
+                  >
+                    <PencilSvg className="w-4 h-4" />
+                  </button>
+                </div>
+              )}
             </div>
-            <button className="hover:bg-background-hover p-2 rounded-md">
-              <PencilSvg className="w-4 h-4" />
-            </button>
           </div>
           {selectedNode?.component_description && (
             <p className="text-sm text-gray-500">

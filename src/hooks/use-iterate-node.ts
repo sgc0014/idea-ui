@@ -1,4 +1,4 @@
-import { createEdgeData, INITIAL_ACTION_NODE_DATA } from "@/hooks/data-fetching/use-automation";
+import { createEdgeData, INITIAL_ACTION_NODE_DATA } from "@/hooks/data-fetching/useAutomation";
 import { EDGE_PROPERTIES, HANDLE_SUFFIXES, MARKER_PROPERTIES } from "@/utilities/constants";
 import { MarkerType, useReactFlow } from "@xyflow/react";
 import { useEffect } from "react";

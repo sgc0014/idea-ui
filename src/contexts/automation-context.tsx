@@ -1,7 +1,6 @@
-import { useReactFlow } from "@xyflow/react";
 import { createContext, useContext, ReactNode, useState } from "react";
 
-interface CompiledNodeConfig {
+export interface CompiledNodeConfig {
   component_type: string;
   component_name: string;
   component_id: string;
@@ -22,6 +21,20 @@ interface CompiledNodeConfig {
     output_component_type: string;
     output_edge_id: string;
   }>;
+}
+
+export interface WorkflowCompiledConfig {
+  workflow: {
+    workflow_id: string;
+    workflow_name: string;
+    description: string;
+    config: {
+      [key: string]: CompiledNodeConfig;
+    };
+    triggers: {
+      [key: string]: CompiledNodeConfig;
+    };
+  };
 }
 
 interface AutomationContextType {
@@ -48,8 +61,9 @@ interface AutomationContextType {
   setCurrentNode: (node: any) => void;
   nodeValidationStates: Record<string, boolean>;
   updateNodeValidation: (nodeId: string, isValid: boolean) => void;
-  compiledConfigs: CompiledNodeConfig[];
-  updateCompiledConfig: (nodeId: string, config: CompiledNodeConfig) => void;
+  workflowConfig: WorkflowCompiledConfig | null;
+  updateWorkflowConfig: (nodeId: string, config: CompiledNodeConfig) => void;
+  updateWorkflowMetadata: (metadata: Partial<WorkflowCompiledConfig>) => void;
 }
 
 const AutomationContext = createContext<AutomationContextType | undefined>(
@@ -71,9 +85,8 @@ export function AutomationProvider({ children }: { children: ReactNode }) {
   const [nodeValidationStates, setNodeValidationStates] = useState<
     Record<string, boolean>
   >({});
-  const [compiledConfigs, setCompiledConfigs] = useState<CompiledNodeConfig[]>(
-    []
-  );
+  const [workflowConfig, setWorkflowConfig] =
+    useState<WorkflowCompiledConfig | null>(null);
 
   const setCurrentNode = (node: any) => {
     setSelectedNode(node);
@@ -87,16 +100,42 @@ export function AutomationProvider({ children }: { children: ReactNode }) {
     }));
   };
 
-  const updateCompiledConfig = (nodeId: string, config: CompiledNodeConfig) => {
-    setCompiledConfigs((prev) => {
-      const existing = prev.findIndex((c) => c.component_id === nodeId);
-      if (existing !== -1) {
-        const updated = [...prev];
-        updated[existing] = config;
-        return updated;
+  const updateWorkflowConfig = (nodeId: string, config: CompiledNodeConfig) => {
+    setWorkflowConfig((prev) => {
+      const isTrigger = config.component_type.toLowerCase() === "trigger";
+      const section = isTrigger ? "triggers" : "config";
+
+      if (!prev) {
+        return {
+          workflow: {
+            workflow_id: "",
+            workflow_name: "",
+            description: "",
+            config: isTrigger ? {} : { [nodeId]: config },
+            triggers: isTrigger ? { [nodeId]: config } : {},
+          },
+        };
       }
-      console.log("currentValues updateCompiledConfig", [...prev, config]);
-      return [...prev, config];
+
+      return {
+        ...prev,
+        workflow: {
+          ...prev.workflow,
+          [section]: {
+            ...prev.workflow[section],
+            [nodeId]: config,
+          },
+        },
+      };
+    });
+  };
+
+  const updateWorkflowMetadata = (
+    metadata: Partial<WorkflowCompiledConfig>
+  ) => {
+    setWorkflowConfig((prev) => {
+      if (!prev) return metadata as WorkflowCompiledConfig;
+      return { ...prev, ...metadata };
     });
   };
 
@@ -120,8 +159,9 @@ export function AutomationProvider({ children }: { children: ReactNode }) {
         setCurrentNode,
         nodeValidationStates,
         updateNodeValidation,
-        compiledConfigs,
-        updateCompiledConfig,
+        workflowConfig,
+        updateWorkflowConfig,
+        updateWorkflowMetadata,
       }}
     >
       {children}

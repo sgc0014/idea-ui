@@ -1,17 +1,33 @@
 import { cn } from "@/lib/utils";
 import { useSidebar } from "@/components/ui/sidebar";
-import { useAutomation } from "@/contexts/automation-context";
+import {
+  CompiledNodeConfig,
+  useAutomation,
+} from "@/contexts/automation-context";
 import TriggerSvg from "../../../../public/images/triggerSvg";
 import { Handle, Position } from "@xyflow/react";
 import { NodeToolbar } from "./node-toolbar/node-toolbar";
 import { NodeWrapper } from "./node-wrapper";
+import { useState, useEffect } from "react";
+import { NodeDescription } from "./node-description";
 
 export function TriggerNode({ id, data }: { id: string; data: any }) {
   const { setOpen } = useSidebar();
-  const { setActiveNodeFamily, activeNodeId, setCurrentNode } = useAutomation();
+  const { setActiveNodeFamily, activeNodeId, setCurrentNode, workflowConfig } =
+    useAutomation();
+  const [compiledConfig, setCompiledConfig] = useState<CompiledNodeConfig>();
 
   const isHandler = data.isHandler;
   const handleDelete = () => {};
+
+  const getNodeConfig = () => {
+    return workflowConfig?.workflow.triggers[id];
+  };
+
+  useEffect(() => {
+    const config = getNodeConfig();
+    setCompiledConfig(config);
+  }, [id, workflowConfig]);
 
   return (
     <NodeWrapper nodeId={id} isHandler={data.isHandler}>
@@ -25,7 +41,7 @@ export function TriggerNode({ id, data }: { id: string; data: any }) {
         )}
         <div
           className={cn(
-            "w-[240px] h-[70px] rounded-lg cursor-pointer",
+            "w-[240px] h-[80px] rounded-lg cursor-pointer",
             "bg-background",
             "border-2 relative",
             activeNodeId === id
@@ -42,18 +58,18 @@ export function TriggerNode({ id, data }: { id: string; data: any }) {
         >
           <div
             className={cn(
-              `flex items-center gap-2 w-full h-full rounded-[6px] bg-automation-trigger-bg px-3`,
-              `flex items-center ${
-                !data.isHandler ? "justify-start" : "justify-center"
-              }`
+              `flex items-center w-full h-full rounded-[6px] bg-automation-trigger-bg px-3`,
+              `flex-col items-start justify-center py-2`
             )}
           >
             {isHandler ? (
               <>
-                <TriggerSvg className="w-4 h-4" />
-                <span className="text-sm font-medium text-text">
-                  Add Trigger
-                </span>
+                <div className="flex items-center gap-2">
+                  <TriggerSvg className="w-4 h-4" />
+                  <span className="text-sm font-medium text-text">
+                    Add Trigger
+                  </span>
+                </div>
               </>
             ) : (
               <>
@@ -62,9 +78,14 @@ export function TriggerNode({ id, data }: { id: string; data: any }) {
                     <img src={data.icon.light} className="w-4 h-4" alt="" />
                   )}
                   <span className="text-sm font-medium text-text">
-                    {data?.component_name?.default_value}
+                    {compiledConfig?.component_name ||
+                      data?.component_name?.default_value}
                   </span>
                 </div>
+                <NodeDescription
+                  descriptionId={data?.description_id}
+                  compiledConfig={compiledConfig}
+                />
               </>
             )}
           </div>

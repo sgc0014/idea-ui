@@ -8,7 +8,7 @@ interface NodeValidationState {
 }
 
 export function useAutomationConfiguration() {
-  const { nodeValidationStates, updateNodeValidation, updateCompiledConfig } =
+  const { nodeValidationStates, updateNodeValidation, updateWorkflowConfig } =
     useAutomation();
   const { getNodes, getEdges } = useReactFlow();
   const [nodeConfigurations, setNodeConfigurations] = useState<
@@ -16,17 +16,18 @@ export function useAutomationConfiguration() {
   >({});
 
   const compileConfiguration = (nodeData: any, currentValues: any) => {
-    console.log("currentValues", nodeData, currentValues);
     const type = nodeData?.component_type?.toLowerCase();
 
     if (type === "trigger") {
+      const scheduleProperties = Object.entries(currentValues.schedule).map(
+        ([key, value]) => ({
+          id: key,
+          value: value as string,
+        })
+      );
+
       return {
-        predefined_properties: [
-          {
-            id: "schedule",
-            value: currentValues.schedule,
-          },
-        ],
+        predefined_properties: [...scheduleProperties],
       };
     }
 
@@ -237,7 +238,8 @@ export function useAutomationConfiguration() {
     // Create compiled config
     const compiledConfig = {
       component_type: nodeData.component_type,
-      component_name: nodeData.component_name?.default_value,
+      component_name:
+        config.values?.name || nodeData.component_name?.default_value,
       component_id: nodeId,
       position: {
         x: node?.position.x ?? 100,
@@ -250,7 +252,7 @@ export function useAutomationConfiguration() {
 
     // Update compiled config in context
     updateNodeValidation(nodeId, isValid);
-    updateCompiledConfig(nodeId, compiledConfig);
+    updateWorkflowConfig(nodeId, compiledConfig);
 
     return compileConfiguration(nodeData, config.values);
   };

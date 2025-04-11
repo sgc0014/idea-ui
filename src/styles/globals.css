@@ -77,6 +77,8 @@ body {
     --automation-action-text: 195 100% 30%;
     --automation-node-border-from: 251 87% 57%;
     --automation-node-border-to: 195 99% 55%;
+
+    --logs-background: 0 0% 11%;
   }
   .dark {
     --popover: 240 10% 3.9%;
@@ -147,6 +149,8 @@ body {
     --automation-action-text: 195 100% 30%;
     --automation-node-border-from: 251 87% 57%;
     --automation-node-border-to: 195 99% 55%;
+
+    --logs-background: 0 0% 11%;
   }
 }
 

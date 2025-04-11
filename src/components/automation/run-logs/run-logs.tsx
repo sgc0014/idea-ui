@@ -10,7 +10,10 @@ import {
 } from "lucide-react";
 import { useParams } from "next/navigation";
 import { DataTable } from "@/components/ui/data-table";
-import { AutomationLog, useAutomationLogs } from "@/hooks/use-automation-logs";
+import {
+  AutomationLog,
+  useAutomationLogs,
+} from "@/hooks/data-fetching/useAutomationLogs";
 import { Button } from "@/components/ui/button";
 import LogsSvg from "../../../../public/images/logsSvg";
 import NotStartedSvg from "../../../../public/images/notStartedSvg";
@@ -18,7 +21,6 @@ import { useState } from "react";
 import { LogViewerDialog } from "./log-viewer-dialog";
 import PausedScheduleSvg from "@/components/icons/paused-schedule-svg";
 import { humanise } from "@/utilities/string";
-import { Switch } from "@/components/ui/switch";
 
 export function RunLogs() {
   const params = useParams();

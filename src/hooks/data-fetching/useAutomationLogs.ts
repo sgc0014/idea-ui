@@ -91,7 +91,7 @@ export const useExecutionLogs = (
   executionId: string | null,
   enabled: boolean = false,
   pollingInterval: number = 2000
-): UseQueryResult<string[]> => {
+): UseQueryResult<FormattedLog[]> => {
   return useQuery({
     queryKey: ["workflow", "execution", executionId, "logs"],
     queryFn: async () => {

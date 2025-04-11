@@ -7,7 +7,7 @@ import CollapseSvg from "../../../../public/images/collapseSvg";
 interface LogViewerDialogProps {
   isOpen: boolean;
   onClose: () => void;
-  logs: string[];
+  logs: Array<{ text: string; isError: boolean }>;
 }
 
 export function LogViewerDialog({

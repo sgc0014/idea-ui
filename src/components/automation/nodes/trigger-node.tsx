@@ -21,7 +21,6 @@ export function TriggerNode({ id, data }: { id: string; data: any }) {
   const isHandler = data.isHandler;
   const handleDelete = () => {};
 
-  // Wrap getNodeConfig in useCallback to prevent it from changing on every render
   const getNodeConfig = useCallback(() => {
     return workflowConfig?.workflow.triggers[id];
   }, [workflowConfig, id]);

@@ -24,7 +24,6 @@ interface PathFormProps {
   onClose: () => void;
 }
 
-// Create a separate component for form content to properly use hooks
 function FormContent({
   formikProps,
   path,
@@ -40,20 +39,16 @@ function FormContent({
   properties: any[];
   renderHeader: (formikProps: FormikProps<any>) => React.ReactNode;
 }) {
-  // Use refs to track previous values and prevent infinite loops
   const prevValuesRef = useRef<any>(null);
   const isFirstRun = useRef(true);
 
-  // Only run effect when formik has been touched or values have actually changed
   useEffect(() => {
-    // Skip the first render to prevent immediate update on mount
     if (isFirstRun.current) {
       isFirstRun.current = false;
       prevValuesRef.current = JSON.stringify(formikProps.values);
       return;
     }
 
-    // Check if values changed
     const currentValuesString = JSON.stringify(formikProps.values);
     if (prevValuesRef.current === currentValuesString) {
       return;
@@ -73,7 +68,6 @@ function FormContent({
       }, {} as Record<string, any>),
     };
 
-    // Only call onSave if the form is valid to prevent unnecessary updates
     if (formikProps.isValid) {
       onSave(updatedValues);
     }

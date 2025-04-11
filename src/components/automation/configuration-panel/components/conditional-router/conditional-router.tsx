@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { PlusIcon, TriangleAlert, X } from "lucide-react";
 import { SidePanel } from "@/components/ui/side-panel";
@@ -48,10 +48,11 @@ export function ConditionalRouter({
   });
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [selectedPath, setSelectedPath] = useState<Path | null>(null);
+  const previousPathsRef = useRef<Path[]>([]);
 
   // Reset paths when node changes
   useEffect(() => {
-    setPaths([
+    const defaultPaths = [
       {
         id: `path-1-${selectedNode?.component_id?.value}`,
         name: "Path A",
@@ -66,29 +67,26 @@ export function ConditionalRouter({
         conditions: {},
         isValid: false,
       },
-    ]);
+    ];
+    previousPathsRef.current = defaultPaths;
+    setPaths(defaultPaths);
     setSelectedPath(null);
     setIsFormOpen(false);
   }, [selectedNode?.component_id?.value]);
 
-  // Memoized path validation functions to prevent dependency changes on every render
   const validatePath = useCallback(
     (path: Path) => {
       const requiredFields = property.extendable_component_properties
         .filter((prop: any) => prop.is_required && !prop.auto_generated)
         .map((prop: any) => prop.id);
 
-      // Check if all required fields have values
       const hasAllRequiredFields = requiredFields.every((fieldId: string) => {
-        // input_edge_name is stored in path.name
         if (fieldId === "input_edge_name") {
           return !!path.name;
         }
-        // input_edge_id is auto-generated
         if (fieldId === "input_edge_id") {
           return !!path.input_edge_id;
         }
-        // All other fields are in conditions
         return !!path.conditions[fieldId];
       });
 
@@ -111,11 +109,12 @@ export function ConditionalRouter({
     const newPath = {
       id: `path-${paths.length + 1}`,
       name: `Path ${String.fromCharCode(65 + paths.length)}`,
-      input_edge_id: `edge-${Date.now()}`, // Auto-generated input edge ID
+      input_edge_id: `edge-${Date.now()}`,
       conditions: {},
       isValid: false,
     };
     const updatedPaths = [...paths, newPath];
+    previousPathsRef.current = updatedPaths;
     setPaths(updatedPaths);
     setSelectedPath(newPath);
     setIsFormOpen(true);
@@ -124,6 +123,7 @@ export function ConditionalRouter({
 
   const handleDeletePath = (pathId: string) => {
     const updatedPaths = paths.filter((p) => p.id !== pathId);
+    previousPathsRef.current = updatedPaths;
     setPaths(updatedPaths);
     onChange(updatedPaths, validatePaths(updatedPaths));
   };
@@ -138,7 +138,7 @@ export function ConditionalRouter({
           }
         : path
     );
-    console.log("updatedPaths", updatedPaths);
+    previousPathsRef.current = updatedPaths;
     setPaths(updatedPaths);
     onChange(updatedPaths, validatePaths(updatedPaths));
   };
@@ -154,9 +154,23 @@ export function ConditionalRouter({
 
   useEffect(() => {
     if (paths.length > 0) {
-      const validatedPaths = validateAllPaths(paths);
-      setPaths(validatedPaths);
-      onChange(validatedPaths, validatePaths(validatedPaths));
+      const pathsHaveChanged =
+        paths.length !== previousPathsRef.current.length ||
+        JSON.stringify(paths) !== JSON.stringify(previousPathsRef.current);
+
+      if (pathsHaveChanged) {
+        const validatedPaths = validateAllPaths(paths);
+
+        const validateDependency =
+          JSON.stringify(validatedPaths) !== JSON.stringify(paths);
+
+        if (validateDependency) {
+          previousPathsRef.current = [...validatedPaths];
+          setPaths(validatedPaths);
+        }
+
+        onChange(validatedPaths, validatePaths(validatedPaths));
+      }
     }
   }, [paths, validateAllPaths, onChange, validatePaths]);
 

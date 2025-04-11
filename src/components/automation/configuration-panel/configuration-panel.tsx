@@ -33,7 +33,6 @@ export function ConfigurationPanel({
     }
   }, [isEditing]);
 
-  // Reset states when selected node changes
   useEffect(() => {
     setFormValues({});
     setIsFormValid(false);

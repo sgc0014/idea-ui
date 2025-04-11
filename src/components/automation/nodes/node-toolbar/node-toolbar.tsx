@@ -53,13 +53,11 @@ export function NodeToolbar({
     if (!currentNode) return;
 
     if (currentNode.data.component_family === NODE_FAMILIES.ACTION) {
-      // Check if it's a router node
       const isRouterType = currentNode.data.component_type
         ?.toString()
         .toLowerCase()
         .includes("router");
 
-      // Rest of the existing action node deletion logic
       const actionNodes = nodes.filter(
         (n) =>
           n.data.component_family === NODE_FAMILIES.ACTION && !n.data.isHandler
@@ -115,9 +113,9 @@ export function NodeToolbar({
           setNodes((nodes) =>
             nodes.filter(
               (n) =>
-                n.id !== nodeId && // router node
-                !pathNodeIds.includes(n.id) && // path nodes
-                !handlerNodeIds.includes(n.id) // only handler nodes
+                n.id !== nodeId &&
+                !pathNodeIds.includes(n.id) &&
+                !handlerNodeIds.includes(n.id)
             )
           );
 

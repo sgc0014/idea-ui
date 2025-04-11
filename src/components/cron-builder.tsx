@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import {
   Select,
   SelectContent,
@@ -38,6 +38,15 @@ export function CronBuilder({ onChange }: CronBuilderProps) {
 
   const { generateCronExpression, validateCronExpression } = useCronBuilder();
 
+  // Use refs to track previous values and prevent infinite loops
+  const prevScheduleTypeRef = useRef(scheduleType);
+  const prevMinuteRef = useRef(minute);
+  const prevTimeRef = useRef(time);
+  const prevDayOfWeekRef = useRef(dayOfWeek);
+  const prevDayOfMonthRef = useRef(dayOfMonth);
+  const prevTimeZoneRef = useRef(timeZone);
+  const prevCronExpressionRef = useRef(cronExpression);
+
   // Reset other fields when schedule type changes
   const handleScheduleTypeChange = (value: string) => {
     setScheduleType(value);
@@ -51,6 +60,26 @@ export function CronBuilder({ onChange }: CronBuilderProps) {
 
   // General schedule type effect
   useEffect(() => {
+    // Skip if values haven't changed
+    if (
+      prevScheduleTypeRef.current === scheduleType &&
+      prevMinuteRef.current === minute &&
+      prevTimeRef.current === time &&
+      prevDayOfWeekRef.current === dayOfWeek &&
+      prevDayOfMonthRef.current === dayOfMonth &&
+      prevTimeZoneRef.current === timeZone
+    ) {
+      return;
+    }
+
+    // Update ref values
+    prevScheduleTypeRef.current = scheduleType;
+    prevMinuteRef.current = minute;
+    prevTimeRef.current = time;
+    prevDayOfWeekRef.current = dayOfWeek;
+    prevDayOfMonthRef.current = dayOfMonth;
+    prevTimeZoneRef.current = timeZone;
+
     if (scheduleType && scheduleType !== "custom") {
       if (
         (scheduleType === "every_hour" && minute) ||
@@ -58,17 +87,17 @@ export function CronBuilder({ onChange }: CronBuilderProps) {
         (scheduleType === "every_week" && dayOfWeek && time) ||
         (scheduleType === "every_month" && dayOfMonth && time)
       ) {
-        const cronExpression = generateCronExpression({
+        const cronExpr = generateCronExpression({
           scheduleType,
           minute,
           time,
           dayOfWeek,
           dayOfMonth,
         });
-        const { isValid } = validateCronExpression(cronExpression);
+        const { isValid } = validateCronExpression(cronExpr);
         onChange(
           {
-            schedule: cronExpression,
+            schedule: cronExpr,
             schedule_type: scheduleType,
             timezone: timeZone,
           },
@@ -90,6 +119,20 @@ export function CronBuilder({ onChange }: CronBuilderProps) {
 
   // Update custom cron effect
   useEffect(() => {
+    // Skip if values haven't changed
+    if (
+      prevCronExpressionRef.current === cronExpression &&
+      prevScheduleTypeRef.current === scheduleType &&
+      prevTimeZoneRef.current === timeZone
+    ) {
+      return;
+    }
+
+    // Update ref values
+    prevCronExpressionRef.current = cronExpression;
+    prevScheduleTypeRef.current = scheduleType;
+    prevTimeZoneRef.current = timeZone;
+
     if (scheduleType === "custom" && cronExpression) {
       const { isValid, description } = validateCronExpression(cronExpression);
       setCronDescription(description);

@@ -64,6 +64,8 @@ interface AutomationContextType {
   workflowConfig: WorkflowCompiledConfig | null;
   updateWorkflowConfig: (nodeId: string, config: CompiledNodeConfig) => void;
   updateWorkflowMetadata: (metadata: Partial<WorkflowCompiledConfig>) => void;
+  setIsExecutionRunning: (isRunning: boolean) => void;
+  isExecutionRunning: boolean;
 }
 
 const AutomationContext = createContext<AutomationContextType | undefined>(
@@ -87,6 +89,7 @@ export function AutomationProvider({ children }: { children: ReactNode }) {
   >({});
   const [workflowConfig, setWorkflowConfig] =
     useState<WorkflowCompiledConfig | null>(null);
+  const [isExecutionRunning, setIsExecutionRunning] = useState<boolean>(false);
 
   const setCurrentNode = (node: any) => {
     setSelectedNode(node);
@@ -162,6 +165,8 @@ export function AutomationProvider({ children }: { children: ReactNode }) {
         workflowConfig,
         updateWorkflowConfig,
         updateWorkflowMetadata,
+        setIsExecutionRunning,
+        isExecutionRunning,
       }}
     >
       {children}

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useExecutionLogs } from "./data-fetching/useAutomationLogs";
 import { useTriggerWorkflow } from "./data-fetching/useAutomation";
+import { useAutomation } from "@/contexts/automation-context";
 
 export const useWorkflowExecution = () => {
   const [executionId, setExecutionId] = useState<string | null>(null);
@@ -11,10 +12,12 @@ export const useWorkflowExecution = () => {
     !!executionId && showTestProgress,
     2000
   );
+  const { setIsExecutionRunning } = useAutomation();
 
   const isExecutionRunning = executionData?.executionStatus === "running";
   const isDisabled =
     triggerWorkflow.isPending || isExecutionRunning || isPolling;
+  setIsExecutionRunning(isDisabled);
 
   const handleTriggerExecution = async (workflowId: string) => {
     try {

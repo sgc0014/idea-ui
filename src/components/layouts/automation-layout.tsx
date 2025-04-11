@@ -6,7 +6,6 @@ import { Switch } from "@/components/ui/switch";
 import { AutomationSidebar } from "../automation/automation-sidebar/automation-sidebar";
 import { Header } from "../ui/header";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import HistorySvg from "../icons/history-svg";
 import { useAutomation } from "@/contexts/automation-context";
 import { SidebarProvider } from "../ui/sidebar";
 import { useWorkflowExecution } from "@/hooks/use-workflow-execution";
@@ -19,14 +18,13 @@ interface AutomationLayoutProps {
 export default function AutomationLayout({ children }: AutomationLayoutProps) {
   const router = useRouter();
   const automationId = router.query.automation as string;
-  const { selectedTab, setSelectedTab } = useAutomation();
+  const { selectedTab, setSelectedTab, isExecutionRunning } = useAutomation();
   const {
     handleTriggerExecution,
     showTestProgress,
     executionId,
     closeExecutionProgress,
     isPending,
-    isExecutionRunning,
     isDisabled,
   } = useWorkflowExecution();
 
@@ -77,7 +75,7 @@ export default function AutomationLayout({ children }: AutomationLayoutProps) {
         variant="default"
         className="h-10 px-4 gap-2.5 bg-primary/90 hover:bg-primary/80 text-white rounded-md"
         onClick={() => handleTriggerExecution(automationId)}
-        disabled={isDisabled}
+        disabled={isExecutionRunning}
       >
         {isPending ? (
           <Loader2 className="h-4 w-4 animate-spin" />

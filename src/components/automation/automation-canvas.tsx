@@ -76,6 +76,7 @@ function AutomationCanvas() {
     setIsConfigPanelOpen,
     selectedNode,
     setCurrentNode,
+    isExecutionRunning,
   } = useAutomation();
   const [activeNode, setActiveNode] = useState<any | null>(null);
   const params = useParams();
@@ -85,8 +86,6 @@ function AutomationCanvas() {
     executionId,
     closeExecutionProgress,
     isPending,
-    isExecutionRunning,
-    isDisabled,
   } = useWorkflowExecution();
 
   const nodeTypes = useMemo(
@@ -608,7 +607,7 @@ function AutomationCanvas() {
       <div className="absolute bottom-[40px] left-1/2 -translate-x-1/2">
         <Button
           onClick={() => handleTriggerExecution(params.automation as string)}
-          disabled={isDisabled}
+          disabled={isExecutionRunning}
           className={cn(
             "w-[121px] h-[40px] rounded-[6px] px-4 py-2 text-white gap-[10px] shadow-lg",
             "bg-primary/90 hover:bg-primary/80"

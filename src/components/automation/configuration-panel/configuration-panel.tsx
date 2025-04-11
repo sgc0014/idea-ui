@@ -2,7 +2,6 @@ import { SidePanel } from "@/components/ui/side-panel";
 import { ConfigurationForm } from "./configuration-form";
 import { useAutomation } from "@/contexts/automation-context";
 import { useTheme } from "next-themes";
-import { Button } from "@/components/ui/button";
 import { useState, useEffect, useRef } from "react";
 import PencilSvg from "../../../../public/images/pencilSvg";
 import { useAutomationConfiguration } from "@/hooks/use-automation-configuration";

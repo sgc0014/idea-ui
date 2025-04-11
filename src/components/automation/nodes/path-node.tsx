@@ -4,7 +4,6 @@ import { cn } from "@/lib/utils";
 import { useTheme } from "next-themes";
 import { useSidebar } from "@/components/ui/sidebar";
 import { useAutomation } from "@/contexts/automation-context";
-import { NodeWrapper } from "./node-wrapper";
 import Image from "next/image";
 
 interface PathNodeProps {

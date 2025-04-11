@@ -231,7 +231,7 @@ function AutomationCanvas() {
               isReplaced: true,
             },
           },
-          // Only add handler node if not a router type
+          // Only add handler node if not a router or iterate type
           ...(isRouterType || isIterateType
             ? []
             : [
@@ -246,7 +246,7 @@ function AutomationCanvas() {
 
         setEdges((eds) => [
           ...eds,
-          // Only add edge if not a router type
+          // Only add edge if not a router or iterate type
           ...(isRouterType || isIterateType
             ? []
             : [

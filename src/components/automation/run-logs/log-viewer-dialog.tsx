@@ -17,19 +17,14 @@ export function LogViewerDialog({
 }: LogViewerDialogProps) {
   const headerContent = (
     <Header
-      start={
-        <span className="text-sm font-medium text-gray-300">
-          Execution Logs
-        </span>
-      }
       end={
         <Button
           variant="ghost"
           size="icon"
           onClick={onClose}
-          className="hover:bg-gray-700 bg-gray-800"
+          className="hover:bg-background-hover bg-background-first"
         >
-          <CollapseSvg className="h-4 w-4 text-gray-300" />
+          <CollapseSvg className="h-3 w-3 text-text" />
         </Button>
       }
       className="px-4 py-3 bg-logsBackground border-none"

@@ -9,12 +9,20 @@ interface LogEntry {
   [key: string]: any;
 }
 
-export const formatLogs = (logs: LogEntry[]): string[] => {
+interface FormattedLog {
+  text: string;
+  isError: boolean;
+}
+
+export const formatLogs = (logs: LogEntry[]): FormattedLog[] => {
   return logs.map((log) => {
     const timestamp = new Date(log.log_time).toLocaleTimeString();
     const blockInfo = log.block_uuid ? `[${log.block_uuid}] ` : "";
     const level = `[${log.level}]`;
 
-    return `${timestamp} ${level} ${blockInfo}${log.message}`;
+    return {
+      text: `${timestamp} ${level} ${blockInfo}${log.message}`,
+      isError: log.level === "ERROR",
+    };
   });
 };

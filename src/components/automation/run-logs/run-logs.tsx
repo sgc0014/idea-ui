@@ -13,6 +13,7 @@ import { DataTable } from "@/components/ui/data-table";
 import {
   AutomationLog,
   useAutomationLogs,
+  useExecutionLogs,
 } from "@/hooks/data-fetching/useAutomationLogs";
 import { Button } from "@/components/ui/button";
 import LogsSvg from "../../../../public/images/logsSvg";
@@ -30,6 +31,11 @@ export function RunLogs() {
     pageSize: 10,
   });
   const [selectedLog, setSelectedLog] = useState<AutomationLog | null>(null);
+  const { data: logs, isLoading: logsLoading } = useExecutionLogs(
+    params.automation as string,
+    selectedLog?.id ?? null,
+    !!selectedLog
+  );
 
   const columns: ColumnDef<AutomationLog>[] = [
     {
@@ -173,7 +179,7 @@ export function RunLogs() {
       <LogViewerDialog
         isOpen={!!selectedLog}
         onClose={() => setSelectedLog(null)}
-        logs={[]}
+        logs={logs || []}
       />
     </>
   );

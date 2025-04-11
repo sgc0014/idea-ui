@@ -1,5 +1,6 @@
 import { useQuery, UseQueryResult } from "@tanstack/react-query";
 import { get } from "@/lib/http-client";
+import { formatLogs } from "@/utilities/formatLogs";
 
 interface ExecutionResponse {
   message: string;
@@ -63,5 +64,43 @@ export const useAutomationLogs = (
         },
       };
     },
+  });
+};
+
+interface LogsResponse {
+  data: {
+    result: {
+      status: boolean;
+      message: string;
+      logs: Array<{
+        level: string;
+        message: string;
+        log_time: string;
+        block_uuid?: string;
+        pipeline_run_id?: number;
+        cpu?: number;
+        memory?: number;
+        [key: string]: any;
+      }>;
+    };
+  };
+}
+
+export const useExecutionLogs = (
+  workflowId: string,
+  executionId: string | null,
+  enabled: boolean = false,
+  pollingInterval: number = 2000
+): UseQueryResult<string[]> => {
+  return useQuery({
+    queryKey: ["workflow", "execution", executionId, "logs"],
+    queryFn: async () => {
+      const response = await get<LogsResponse>(
+        `/workflow/logs/fetch/${executionId}`
+      );
+      return formatLogs(response.data.result.logs);
+    },
+    enabled: enabled && !!executionId,
+    refetchInterval: pollingInterval,
   });
 };

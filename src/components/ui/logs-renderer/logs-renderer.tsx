@@ -5,7 +5,7 @@ import CollapseSvg from "../../../../public/images/collapseSvg";
 import { Button } from "@/components/ui/button";
 
 interface LogsRendererProps {
-  logs: string[];
+  logs: Array<{ text: string; isError: boolean }>;
   header?: React.ReactNode;
   className?: string;
   autoScroll?: boolean;
@@ -55,8 +55,11 @@ export function LogsRenderer({
       >
         <pre className="whitespace-pre-wrap">
           {logs.map((log, index) => (
-            <div key={index} className="py-1">
-              {log}
+            <div
+              key={index}
+              className={cn("py-1", log.isError && "text-red-500")}
+            >
+              {log.text}
             </div>
           ))}
         </pre>

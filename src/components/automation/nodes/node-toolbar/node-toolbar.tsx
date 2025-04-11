@@ -11,7 +11,7 @@ import {
   INITIAL_ACTION_NODE_DATA,
   createEdgeData,
   useWorkflowManifest,
-} from "@/hooks/data-fetching/use-automation";
+} from "@/hooks/data-fetching/useAutomation";
 import { useAutomation } from "@/contexts/automation-context";
 import ExpandSvg from "../../../../../public/images/expandSvg";
 import CollapseSvg from "../../../../../public/images/collapseSvg";

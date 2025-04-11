@@ -7,10 +7,6 @@ import {
 import { useState } from "react";
 import { EdgeToolbar } from "./edge-toolbar";
 import { NODE_FAMILIES } from "@/utilities/constants";
-import {
-  createEdgeData,
-  INITIAL_ACTION_NODE_DATA,
-} from "@/hooks/data-fetching/use-automation";
 import { useAutomation } from "@/contexts/automation-context";
 import { useSidebar } from "@/components/ui/sidebar";
 

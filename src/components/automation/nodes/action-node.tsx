@@ -15,7 +15,7 @@ import { useEffect, useState } from "react";
 import {
   createEdgeData,
   INITIAL_ACTION_NODE_DATA,
-} from "@/hooks/data-fetching/use-automation";
+} from "@/hooks/data-fetching/useAutomation";
 import { NodeDescription } from "./node-description";
 
 export function ActionNode({ id, data }: { id: string; data: any }) {

@@ -24,9 +24,8 @@ import {
   INITIAL_TRIGGER_NODE_DATA,
   INITIAL_ACTION_NODE_DATA,
   createEdgeData,
-} from "@/hooks/data-fetching/use-automation";
+} from "@/hooks/data-fetching/useAutomation";
 import { ConfigurationPanel } from "./configuration-panel/configuration-panel";
-import { useAutomationConfiguration } from "@/hooks/use-automation-configuration";
 import { PathNode } from "./nodes/path-node";
 
 const EDGE_COLOR = "hsl(215 20.2% 65.1%)"; // Tailwind gray-400

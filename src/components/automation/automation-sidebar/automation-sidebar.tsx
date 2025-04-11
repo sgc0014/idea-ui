@@ -12,12 +12,12 @@ import { cn } from "@/lib/utils";
 import * as React from "react";
 import { Tooltip } from "@/components/ui/tooltip";
 import SearchComponent from "@/components/ui/search-component";
-import { Component, NodeGroup } from "@/hooks/data-fetching/use-automation";
+import { Component, NodeGroup } from "@/hooks/data-fetching/useAutomation";
 import { ChevronDown } from "lucide-react";
 import { useState } from "react";
 import { useTheme } from "next-themes";
 import { useAutomation } from "@/contexts/automation-context";
-import { useWorkflowManifest } from "@/hooks/data-fetching/use-automation";
+import { useWorkflowManifest } from "@/hooks/data-fetching/useAutomation";
 
 function GroupMenuItem({ group }: { group: NodeGroup }) {
   const [isOpen, setIsOpen] = useState(false);

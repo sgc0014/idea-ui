@@ -66,9 +66,9 @@ export function TriggerNode({ id, data }: { id: string; data: any }) {
           >
             {isHandler ? (
               <>
-                <div className="flex items-center gap-2">
+                <div className="flex w-full justify-center items-center gap-2">
                   <TriggerSvg className="w-4 h-4" />
-                  <span className="text-sm font-medium text-text">
+                  <span className="text-sm font-medium text-gray-500">
                     Add Trigger
                   </span>
                 </div>

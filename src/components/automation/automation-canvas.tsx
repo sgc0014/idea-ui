@@ -7,11 +7,9 @@ import {
   useReactFlow,
   OnNodesChange,
   OnEdgesChange,
-  OnConnect,
   applyNodeChanges,
   applyEdgeChanges,
   ReactFlow,
-  NodeProps,
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
 import { PlusEdge } from "./edges/plus-edge";
@@ -24,7 +22,6 @@ import {
   INITIAL_TRIGGER_NODE_DATA,
   INITIAL_ACTION_NODE_DATA,
   createEdgeData,
-  useTriggerWorkflow,
 } from "@/hooks/data-fetching/useAutomation";
 import { ConfigurationPanel } from "./configuration-panel/configuration-panel";
 import { PathNode } from "./nodes/path-node";

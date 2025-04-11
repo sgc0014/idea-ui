@@ -25,7 +25,6 @@ export default function AutomationLayout({ children }: AutomationLayoutProps) {
     executionId,
     closeExecutionProgress,
     isPending,
-    isDisabled,
   } = useWorkflowExecution();
 
   const breadcrumbs = (

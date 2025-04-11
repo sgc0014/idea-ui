@@ -2,7 +2,7 @@ import { NODE_FAMILIES } from "@/utilities/constants";
 import SmallAgentSvg from "../../../public/images/smallAgentSvg";
 import { ComponentType } from "react";
 import { useQuery, UseQueryResult } from "@tanstack/react-query";
-import { get } from "@/lib/http-client";
+import { get, post } from "@/lib/http-client";
 
 export interface Automation {
   id: string;
@@ -256,4 +256,17 @@ export const useWorkflowList = ({
       };
     },
   });
+};
+
+interface TriggerResponse {
+  data: {
+    execution_id: string;
+  };
+}
+
+export const triggerWorkflow = async (workflowId: string): Promise<string> => {
+  const response = await post<TriggerResponse>(
+    `/workflow/invoke/${workflowId}`
+  );
+  return response.data.execution_id;
 };

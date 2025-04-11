@@ -1,4 +1,5 @@
 import { cn } from "@/lib/utils";
+import { humaniseSnakeCase } from "@/utilities/string";
 import { useEffect } from "react";
 
 interface NodeDescriptionProps {
@@ -68,7 +69,7 @@ export function NodeDescription({
       style={{ minHeight: `${nodeHeight}px` }}
     >
       <p className="text-sm text-text dark:text-gray-400 py-1 pr-1 items-center">
-        {descriptionText}
+        {descriptionText ? humaniseSnakeCase(descriptionText) : ""}
       </p>
     </div>
   );

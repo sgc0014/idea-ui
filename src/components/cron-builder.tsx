@@ -117,6 +117,18 @@ export function CronBuilder({ onChange }: CronBuilderProps) {
     }
   }, [cronExpression, scheduleType, timeZone]);
 
+  const handleTextChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setCronExpression(e.target.value);
+    onChange(
+      {
+        schedule: e.target.value,
+        schedule_type: "custom",
+        timezone: timeZone,
+      },
+      e.target.value !== ""
+    );
+  };
+
   const renderDynamicFields = () => {
     switch (scheduleType) {
       case "custom":
@@ -129,10 +141,7 @@ export function CronBuilder({ onChange }: CronBuilderProps) {
             />
             <Input
               value={cronExpression}
-              onChange={(e) => {
-                setCronExpression(e.target.value);
-                onChange(e.target.value, e.target.value != "");
-              }}
+              onChange={handleTextChange}
               placeholder="* * * * *"
               className="bg-transparent h-9"
             />

@@ -92,7 +92,9 @@ export const columns: ColumnDef<Automation>[] = [
     ),
     cell: ({ row }) => {
       const status = row.getValue("last_execution_status") as string;
-      const value = new Date(row.getValue("next_execution"));
+      const value = row.getValue("next_execution")
+        ? new Date(row.getValue("next_execution"))
+        : null;
 
       return (
         <div className="flex items-center gap-2">

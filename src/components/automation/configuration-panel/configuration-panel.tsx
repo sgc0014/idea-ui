@@ -45,7 +45,7 @@ export function ConfigurationPanel({
   };
 
   const handleClose = () => {
-    if (!isFormValid) return;
+    // if (!isFormValid) return;
     updateNodeConfiguration(selectedNode?.component_id?.value, {
       nodeData: selectedNode,
       values: formValues,
@@ -57,12 +57,12 @@ export function ConfigurationPanel({
   return (
     <SidePanel
       isOpen={isOpen}
-      onClose={onClose}
+      onClose={handleClose}
       position="right"
       width="537px"
       height="85vh"
+      hideCloseButton={false}
       className="bg-background-first dark:bg-background-first sm:mt-14 h-80 md:h-96 lg:h-1/2"
-      hideCloseButton={true}
       headerContent={
         <div className="space-y-2">
           <div className="flex items-center justify-between">
@@ -150,7 +150,7 @@ export function ConfigurationPanel({
           </div>
         </div>
 
-        <div className="border-t border-border p-4 flex justify-end gap-3 bg-background-first mb-6">
+        {/* <div className="border-t border-border p-4 flex justify-end gap-3 bg-background-first mb-6">
           <Button
             variant="ghost"
             onClick={onClose}
@@ -161,7 +161,7 @@ export function ConfigurationPanel({
           <Button disabled={!isFormValid} onClick={handleClose}>
             Save
           </Button>
-        </div>
+        </div> */}
       </div>
     </SidePanel>
   );

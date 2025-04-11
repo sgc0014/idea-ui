@@ -33,7 +33,6 @@ interface ApiDropdownOption {
   value: string;
 }
 
-// Create a separate component for form content to properly use hooks
 function FormContent({
   formikProps,
   handleFormChange,
@@ -45,13 +44,10 @@ function FormContent({
   renderContent: () => React.ReactNode;
   isConditionalRouterNode: boolean;
 }) {
-  // Use refs to track previous values to prevent unnecessary onChange calls
   const prevValues = React.useRef(formikProps.values);
   const prevIsValid = React.useRef(formikProps.isValid);
 
-  // Use useEffect with a more careful dependency array
   useEffect(() => {
-    // Only call onChange when values or validity actually change
     if (
       JSON.stringify(prevValues.current) !==
         JSON.stringify(formikProps.values) ||
@@ -74,11 +70,9 @@ export function ConfigurationForm({
   nodeData,
   onChange,
 }: ConfigurationFormProps) {
-  // Fetch data outside of render functions to comply with hooks rules
   const agentQuery = useGetAgents();
   const knowledgeBaseQuery = useGetKnowledgeBases();
 
-  // Memoize the onChange handler to prevent unnecessary rerenders
   const handleFormChange = useCallback(
     (values: any, isValid: boolean) => {
       onChange(values, isValid);
@@ -86,7 +80,6 @@ export function ConfigurationForm({
     [onChange]
   );
 
-  // Generate validation schema based on predefined properties
   const generateValidationSchema = () => {
     const schema: { [key: string]: any } = {};
 

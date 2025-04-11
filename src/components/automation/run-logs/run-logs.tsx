@@ -22,9 +22,11 @@ import { Switch } from "@/components/ui/switch";
 
 export function RunLogs() {
   const params = useParams();
-  const { data: logs, isLoading } = useAutomationLogs(
-    params.automation as string
-  );
+  const [currentPage, setCurrentPage] = useState(1);
+  const { data, isLoading } = useAutomationLogs(params.automation as string, {
+    page: currentPage,
+    pageSize: 10,
+  });
   const [selectedLog, setSelectedLog] = useState<AutomationLog | null>(null);
 
   const columns: ColumnDef<AutomationLog>[] = [
@@ -151,16 +153,22 @@ export function RunLogs() {
     <>
       <DataTable
         columns={columns}
-        data={logs || []}
+        data={data?.data || []}
         isLoading={isLoading}
         searchPlaceholder="Search run logs"
         tableContentName="Run Logs"
         getRowId={(row: AutomationLog) => row.id}
+        serverSidePaginationEnabled={true}
+        pagination={{
+          pageCount: Math.ceil((data?.pagination.totalCount || 0) / 10),
+          currentPage: currentPage,
+          onPageChange: setCurrentPage,
+        }}
       />
       <LogViewerDialog
         isOpen={!!selectedLog}
         onClose={() => setSelectedLog(null)}
-        logs={[]} // TODO: Add logs from API
+        logs={[]}
       />
     </>
   );

@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, UseQueryResult } from "@tanstack/react-query";
 import { get } from "@/lib/http-client";
 
 interface ExecutionResponse {
@@ -31,14 +31,37 @@ interface ExecutionResponse {
 
 export type AutomationLog = ExecutionResponse["data"]["results"][0];
 
-export const useAutomationLogs = (workflowId: string) => {
-  return useQuery<AutomationLog[]>({
-    queryKey: ["workflow", workflowId, "executions"],
+interface PaginationParams {
+  page: number;
+  pageSize: number;
+}
+
+export const useAutomationLogs = (
+  workflowId: string,
+  { page = 1, pageSize = 10 }: PaginationParams
+): UseQueryResult<{
+  data: AutomationLog[];
+  pagination: {
+    totalCount: number;
+    currentPage: number;
+    pageSize: number;
+  };
+}> => {
+  return useQuery({
+    queryKey: ["workflow", workflowId, "executions", page, pageSize],
     queryFn: async () => {
       const response = await get<ExecutionResponse>(
-        `/workflow/fetch/${workflowId}/executions?page=1&page_size=10`
+        `/workflow/fetch/${workflowId}/executions?page=${page}&page_size=${pageSize}`
       );
-      return response.data.results;
+
+      return {
+        data: response.data.results,
+        pagination: {
+          totalCount: response.data.total_count,
+          currentPage: page,
+          pageSize: pageSize,
+        },
+      };
     },
   });
 };

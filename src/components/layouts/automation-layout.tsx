@@ -63,14 +63,6 @@ export default function AutomationLayout({ children }: AutomationLayoutProps) {
   const actions = (
     <div className="flex items-center gap-4">
       <Button
-        variant="outline"
-        size="icon"
-        className="w-8 h-8 rounded-full border-[0.8px] bg-background hover:bg-background-hover"
-      >
-        <HistorySvg className="text-gray-900" />
-      </Button>
-
-      <Button
         variant="default"
         className="h-10 px-4 gap-2.5 bg-primary/90 hover:bg-primary/80 text-white rounded-md"
       >

@@ -23,6 +23,7 @@ import { Loader2 } from "lucide-react";
 import NotStartedSvg from "../../../public/images/notStartedSvg";
 import WorkflowAutomationSvg from "../../../public/images/workflowAutomationSvg";
 import PausedScheduleSvg from "@/components/icons/paused-schedule-svg";
+import { useState } from "react";
 
 export const columns: ColumnDef<Automation>[] = [
   {
@@ -224,17 +225,26 @@ export const columns: ColumnDef<Automation>[] = [
 ];
 
 export function AutomationTable() {
-  const { data: workflows, isLoading } = useWorkflowList();
+  const [currentPage, setCurrentPage] = useState(1);
+  const { data, isLoading } = useWorkflowList({
+    page: currentPage,
+    pageSize: 10,
+  });
 
-  console.log("workflows", workflows);
   return (
     <div>
       <DataTable
         columns={columns}
-        data={workflows || []}
+        data={data?.data || []}
         isLoading={isLoading}
         searchPlaceholder="Search for automation"
         tableContentName="Automation"
+        serverSidePaginationEnabled={true}
+        pagination={{
+          pageCount: Math.ceil((data?.pagination.totalCount || 0) / 10),
+          currentPage: currentPage,
+          onPageChange: setCurrentPage,
+        }}
       />
     </div>
   );

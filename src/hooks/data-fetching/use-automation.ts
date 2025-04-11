@@ -1,7 +1,7 @@
 import { NODE_FAMILIES } from "@/utilities/constants";
 import SmallAgentSvg from "../../../public/images/smallAgentSvg";
 import { ComponentType } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, UseQueryResult } from "@tanstack/react-query";
 import { get } from "@/lib/http-client";
 
 export interface Automation {
@@ -209,15 +209,30 @@ interface WorkflowListResponse {
   };
 }
 
-export const useWorkflowList = () => {
-  return useQuery<Automation[]>({
-    queryKey: ["workflows"],
+interface PaginationParams {
+  page: number;
+  pageSize: number;
+}
+
+export const useWorkflowList = ({
+  page = 1,
+  pageSize = 10,
+}: PaginationParams): UseQueryResult<{
+  data: Automation[];
+  pagination: {
+    totalCount: number;
+    currentPage: number;
+    pageSize: number;
+  };
+}> => {
+  return useQuery({
+    queryKey: ["workflows", page, pageSize],
     queryFn: async () => {
       const response = await get<WorkflowListResponse>(
-        "/workflow/fetch?page=1&page_size=10"
+        `/workflow/fetch?page=${page}&page_size=${pageSize}`
       );
 
-      return response.data.results.map((workflow) => ({
+      const workflows = response.data.results.map((workflow) => ({
         id: workflow.id,
         name: workflow.title,
         last_executed: workflow.updated_at,
@@ -230,6 +245,15 @@ export const useWorkflowList = () => {
         is_active: workflow.is_active,
         next_execution: workflow.next_execution,
       }));
+
+      return {
+        data: workflows,
+        pagination: {
+          totalCount: response.data.total_count,
+          currentPage: page,
+          pageSize: pageSize,
+        },
+      };
     },
   });
 };

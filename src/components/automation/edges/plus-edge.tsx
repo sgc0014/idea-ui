@@ -1,14 +1,16 @@
+import { useSidebar } from "@/components/ui/sidebar";
+import { useAutomation } from "@/contexts/automation-context";
+import { NODE_FAMILIES } from "@/utilities/constants";
 import {
   BaseEdge,
+  Edge,
+  EdgeLabelRenderer,
   EdgeProps,
   getBezierPath,
   useReactFlow,
 } from "@xyflow/react";
 import { useState } from "react";
 import { EdgeToolbar } from "./edge-toolbar";
-import { NODE_FAMILIES } from "@/utilities/constants";
-import { useAutomation } from "@/contexts/automation-context";
-import { useSidebar } from "@/components/ui/sidebar";
 
 export function PlusEdge({
   id,
@@ -18,9 +20,10 @@ export function PlusEdge({
   targetY,
   sourcePosition,
   targetPosition,
+  data,
   style = {},
   ...props
-}: EdgeProps) {
+}: EdgeProps<Edge<{ startLabel: string; endLabel: string }>>) {
   const [isHovered, setIsHovered] = useState(false);
   const { setEdges, getEdges, getNodes } = useReactFlow();
   const { setActiveNodeFamily, setIntermediateEdgeInfo } = useAutomation();
@@ -90,6 +93,32 @@ export function PlusEdge({
         onDelete={handleDelete}
         onAdd={handleAddIntermediateNode}
       />
+      <EdgeLabelRenderer>
+        {data?.startLabel && (
+          <EdgeLabel
+            transform={`translate(-50%, 0%) translate(${sourceX}px,${sourceY}px)`}
+            label={data.startLabel}
+          />
+        )}
+        {data?.endLabel && (
+          <EdgeLabel
+            transform={`translate(-50%, -100%) translate(${targetX}px,${targetY}px)`}
+            label={data.endLabel}
+          />
+        )}
+      </EdgeLabelRenderer>
     </g>
+  );
+}
+
+
+function EdgeLabel({ transform, label }: { transform: string; label: string }) {
+  return (
+    <div
+      className="absolute bg-gray-100/80 px-1 py-0.5 left-6 -top-2.5 text-xs font-medium rounded-sm nodrag nopan"
+      style={{ transform }}
+    >
+      {label}
+    </div>
   );
 }

@@ -1,28 +1,27 @@
 import {
+  INITIAL_ACTION_NODE_DATA,
+  INITIAL_TRIGGER_NODE_DATA,
+  createEdgeData,
+} from "@/hooks/data-fetching/useAutomation";
+import { NODE_FAMILIES } from "@/utilities/constants";
+import {
   Background,
   Controls,
-  Node,
   Edge,
-  ReactFlowProvider,
-  useReactFlow,
-  OnNodesChange,
+  Node,
   OnEdgesChange,
-  applyNodeChanges,
-  applyEdgeChanges,
+  OnNodesChange,
   ReactFlow,
+  ReactFlowProvider,
+  applyEdgeChanges,
+  applyNodeChanges,
+  useReactFlow
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
 import { PlusEdge } from "./edges/plus-edge";
 import { useState, useCallback, useEffect, useMemo } from "react";
 import { TriggerNode } from "./nodes/trigger-node";
 import { ActionNode } from "./nodes/action-node";
-import { useAutomation } from "@/contexts/automation-context";
-import { NODE_FAMILIES } from "@/utilities/constants";
-import {
-  INITIAL_TRIGGER_NODE_DATA,
-  INITIAL_ACTION_NODE_DATA,
-  createEdgeData,
-} from "@/hooks/data-fetching/useAutomation";
 import { ConfigurationPanel } from "./configuration-panel/configuration-panel";
 import { PathNode } from "./nodes/path-node";
 import { Button } from "@/components/ui/button";
@@ -32,10 +31,15 @@ import { ExecutionProgressPanel } from "./execution-progress/execution-progress-
 import { cn } from "@/lib/utils";
 import { useWorkflowExecution } from "@/hooks/use-workflow-execution";
 
+import { IterateNode } from "./nodes/iterate-node";
+import { LoopEdge } from "./edges/loop-edge";
+import { useAutomation } from "@/contexts/automation-context";
+
 const EDGE_COLOR = "hsl(215 20.2% 65.1%)"; // Tailwind gray-400
 
 const edgeTypes = {
   plus: PlusEdge,
+  loop: LoopEdge
 };
 
 const initialNodes: Node[] = [
@@ -90,6 +94,7 @@ function AutomationCanvas() {
       trigger: TriggerNode,
       action: ActionNode,
       path: PathNode,
+      iterate: IterateNode
     }),
     []
   );
@@ -166,6 +171,10 @@ function AutomationCanvas() {
         }
       }
 
+      const isIterateType = nodeData.component_type
+          ?.toLowerCase()
+          .includes("iterate");
+
       // Existing addNode logic for other cases...
       if (!activeNode?.data?.isHandler) {
         console.log("Cannot add to non-handler node");
@@ -224,6 +233,8 @@ function AutomationCanvas() {
           ?.toLowerCase()
           .includes("router");
 
+        
+
         setNodes((nds) => [
           ...nds.filter((n) => n.id !== activeNode.id),
           {
@@ -236,8 +247,8 @@ function AutomationCanvas() {
               isReplaced: true,
             },
           },
-          // Only add handler node if not a router type
-          ...(isRouterType
+          // Only add handler node if not a router or iterate type
+          ...(isRouterType || isIterateType
             ? []
             : [
                 {
@@ -251,8 +262,8 @@ function AutomationCanvas() {
 
         setEdges((eds) => [
           ...eds,
-          // Only add edge if not a router type
-          ...(isRouterType
+          // Only add edge if not a router or iterate type
+          ...(isRouterType || isIterateType
             ? []
             : [
                 {
@@ -269,7 +280,9 @@ function AutomationCanvas() {
 
       // After node is added, open config panel
       setCurrentNode({ ...nodeData, isHandler: false, isReplaced: true });
-      setIsConfigPanelOpen(true);
+      if(!isIterateType) {
+        setIsConfigPanelOpen(true);
+      }
     },
     [
       activeNode,
@@ -362,6 +375,9 @@ function AutomationCanvas() {
       const isRouterType = nodeData.component_type
         ?.toLowerCase()
         .includes("router");
+      const isIterateType = nodeData.component_type
+         ?.toLowerCase()
+         .includes("iterate");
       // Get the drop position
       const position = reactFlowInstance.screenToFlowPosition({
         x: event.clientX,
@@ -435,7 +451,7 @@ function AutomationCanvas() {
                 isReplaced: true,
               },
             },
-            ...(isRouterType
+            ...(isRouterType || isIterateType
               ? []
               : [
                   {
@@ -453,7 +469,7 @@ function AutomationCanvas() {
           if (incomingEdge?.source) {
             setEdges((eds) => [
               ...eds,
-              ...(isRouterType
+              ...(isRouterType || isIterateType
                 ? []
                 : [
                     createEdgeData(incomingEdge.source, handlerNode.id),
@@ -500,7 +516,7 @@ function AutomationCanvas() {
               isReplaced: true,
             },
           },
-          ...(isRouterType
+          ...(isRouterType || isIterateType
             ? []
             : [
                 {
@@ -514,12 +530,14 @@ function AutomationCanvas() {
 
         setEdges((eds) => [
           ...eds,
-          ...(isRouterType ? [] : [createEdgeData(newNodeId, newHandlerId)]),
+          ...(isRouterType || isIterateType ? [] : [createEdgeData(newNodeId, newHandlerId)]),
         ]);
 
         // Open config panel for node dropped on canvas
         setCurrentNode(nodeData);
-        setIsConfigPanelOpen(true);
+        if(!isIterateType) {
+          setIsConfigPanelOpen(true);
+        }
       }
     },
     [nodes, edges, reactFlowInstance, setCurrentNode, setIsConfigPanelOpen]

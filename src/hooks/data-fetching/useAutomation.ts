@@ -3,7 +3,7 @@ import { ComponentType } from "react";
 import { useQuery, UseQueryResult } from "@tanstack/react-query";
 import { get, post } from "@/lib/http-client";
 import { useMutation } from "@tanstack/react-query";
-
+import { Edge } from "@xyflow/react";
 export interface Automation {
   id: string;
   name: string;
@@ -146,7 +146,11 @@ export const INITIAL_ACTION_NODE_DATA = {
 
 const EDGE_COLOR = "hsl(var(--gray-400))";
 
-export const createEdgeData = (sourceId: string, targetId: string) => ({
+export const createEdgeData = (
+  sourceId: string,
+  targetId: string,
+  otherOptions: Partial<Edge> = {}
+) => ({
   id: `e-${Math.random()}`,
   source: sourceId,
   target: targetId,
@@ -156,6 +160,7 @@ export const createEdgeData = (sourceId: string, targetId: string) => ({
     strokeWidth: 6,
     stroke: EDGE_COLOR,
   },
+  ...otherOptions,
 });
 
 interface WorkflowManifest {

@@ -1,11 +1,10 @@
-import { Handle, Position } from "@xyflow/react";
-import { ChevronRight } from "lucide-react";
-import { cn } from "@/lib/utils";
-import { useTheme } from "next-themes";
 import { useSidebar } from "@/components/ui/sidebar";
 import { useAutomation } from "@/contexts/automation-context";
 import Image from "next/image";
-
+import { cn } from "@/lib/utils";
+import { Handle, Position } from "@xyflow/react";
+import { ChevronRight } from "lucide-react";
+import { useTheme } from "next-themes";
 interface PathNodeProps {
   id: string;
   data: {

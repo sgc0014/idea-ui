@@ -1,28 +1,21 @@
-import { useTheme } from "next-themes";
-import { Plus, ChevronRight } from "lucide-react";
 import { useSidebar } from "@/components/ui/sidebar";
-import {
-  CompiledNodeConfig,
-  useAutomation,
-} from "@/contexts/automation-context";
+import { CompiledNodeConfig, useAutomation } from "@/contexts/automation-context";
 import { cn } from "@/lib/utils";
-import { Handle, Position } from "@xyflow/react";
+import { Handle, Position, useReactFlow } from "@xyflow/react";
+import { ChevronRight, Plus } from "lucide-react";
+import { useTheme } from "next-themes";
+import { useEffect, useState , useCallback} from "react";
 import { NodeToolbar } from "./node-toolbar/node-toolbar";
 import { NodeWrapper } from "./node-wrapper";
-import { useReactFlow } from "@xyflow/react";
-import { useEffect, useState, useCallback } from "react";
-import {
-  createEdgeData,
-  INITIAL_ACTION_NODE_DATA,
-} from "@/hooks/data-fetching/useAutomation";
+
+import { createEdgeData, INITIAL_ACTION_NODE_DATA } from "@/hooks/data-fetching/useAutomation";
 import { NodeDescription } from "./node-description";
 import Image from "next/image";
 
 export function ActionNode({ id, data }: { id: string; data: any }) {
   const { theme } = useTheme();
   const { setOpen } = useSidebar();
-  const { setActiveNodeFamily, activeNodeId, setCurrentNode, workflowConfig } =
-    useAutomation();
+  const { setActiveNodeFamily, activeNodeId, setCurrentNode, workflowConfig } = useAutomation();
   const { getNode, setEdges, setNodes, getEdges } = useReactFlow();
   const [compiledConfig, setCompiledConfig] = useState<CompiledNodeConfig>();
   const [isExpanded, setIsExpanded] = useState(false);
@@ -31,6 +24,7 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
   const isHandler = data.isHandler;
   const isRouterType = data.component_type?.toLowerCase().includes("router");
   const isPromptType = data.component_type?.toLowerCase()?.includes("prompt");
+  const isIterateType = data.component_type?.toLowerCase().includes("iterate");
 
   const getNodeConfig = useCallback(() => {
     return workflowConfig?.workflow.config[id];
@@ -46,18 +40,14 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
       if (!config) return;
 
       // Extract paths from config for router nodes
-      const pathsConfig = config.predefined_properties?.find(
-        (prop: any) => prop.id === "output_edges"
-      );
+      const pathsConfig = config.predefined_properties?.find((prop: any) => prop.id === "output_edges");
       const paths = pathsConfig?.extendable_component_properties || [];
       const existingEdges = getEdges();
 
       // Create path nodes and their handlers only for new paths
       const newNodes = paths.flatMap((path: any, index: number) => {
         // Check if path node already exists with connections
-        const pathNodeExists = existingEdges.some(
-          (e) => e.source === path.id || e.target === path.id
-        );
+        const pathNodeExists = existingEdges.some((e) => e.source === path.id || e.target === path.id);
 
         if (pathNodeExists) return [];
 
@@ -66,20 +56,18 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
           type: "path",
           position: {
             x: currentNode.position.x + 300,
-            y: currentNode.position.y + (index * 100 - (paths.length - 1) * 50),
+            y: currentNode.position.y + (index * 100 - (paths.length - 1) * 50)
           },
           data: {
             ...data,
             component_id: { value: path.id },
             component_type: "path",
-            component_name: { default_value: path.name },
-          },
+            component_name: { default_value: path.name }
+          }
         };
 
         // Only create handler if path doesn't have outgoing edges
-        const hasOutgoingEdges = existingEdges.some(
-          (e) => e.source === path.id
-        );
+        const hasOutgoingEdges = existingEdges.some((e) => e.source === path.id);
         if (!hasOutgoingEdges) {
           const newHandlerId = `action-handler-${Math.random()}`;
           const handlerNode = {
@@ -87,17 +75,15 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
             type: "action",
             position: {
               x: currentNode.position.x + 600,
-              y:
-                currentNode.position.y +
-                (index * 100 - (paths.length - 1) * 50),
+              y: currentNode.position.y + (index * 100 - (paths.length - 1) * 50)
             },
             data: {
               ...INITIAL_ACTION_NODE_DATA,
               component_id: {
                 ...INITIAL_ACTION_NODE_DATA.component_id,
-                value: newHandlerId,
-              },
-            },
+                value: newHandlerId
+              }
+            }
           };
           return [pathNode, handlerNode];
         }
@@ -127,28 +113,34 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
         setEdges((eds) => [...eds, ...newEdges]);
       }
     }
-  }, [
-    id,
-    isRouterType,
+    if (isIterateType) {
+      const currentNode = getNode(id);
+      if (!currentNode) return;
+
+      const loopNode = {
+        ...currentNode,
+        type: "iterate",
+        data: { ...currentNode.data, node_type: "iterate" }
+      };
+
+      setNodes((nodes) => [...nodes.map((node) => (node.id === id ? loopNode : node))]);
+    }
+  }, [   id, isRouterType, isIterateType, workflowConfig,  
     getNodeConfig,
     getNode,
     setEdges,
     setNodes,
     getEdges,
-    data,
-  ]);
+    data,]);
 
   const handleDelete = () => {};
 
   const renderPromptConnectors = () => {
     if (!isPromptType || !compiledConfig) return null;
 
-    const parameterizedBrackets = compiledConfig.predefined_properties?.find(
-      (prop: any) => prop.id === "parameterized_brackets"
-    );
+    const parameterizedBrackets = compiledConfig.predefined_properties?.find((prop: any) => prop.id === "parameterized_brackets");
 
-    const connectors =
-      parameterizedBrackets?.extendable_component_properties || [];
+    const connectors = parameterizedBrackets?.extendable_component_properties || [];
 
     const FIRST_CONNECTOR_Y = 50;
     const CONNECTOR_GAP = 35;
@@ -158,7 +150,7 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
         key={connector.id}
         className="absolute flex items-center"
         style={{
-          top: `${FIRST_CONNECTOR_Y + index * CONNECTOR_GAP}px`,
+          top: `${FIRST_CONNECTOR_Y + index * CONNECTOR_GAP}px`
         }}
       >
         <div
@@ -172,7 +164,7 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
           )}
           style={{
             transform: "translateX(-140%)",
-            marginRight: "10px",
+            marginRight: "10px"
           }}
         >
           {connector.name}
@@ -195,16 +187,11 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
 
   const getConnectorCount = () => {
     if (!isPromptType || !compiledConfig) return 0;
-    const parameterizedBrackets = compiledConfig.predefined_properties?.find(
-      (prop: any) => prop.id === "parameterized_brackets"
-    );
+    const parameterizedBrackets = compiledConfig.predefined_properties?.find((prop: any) => prop.id === "parameterized_brackets");
     return parameterizedBrackets?.extendable_component_properties?.length || 0;
   };
 
-  const calculateNodeHeight = (
-    connectorCount: number,
-    hasDescription: boolean
-  ) => {
+  const calculateNodeHeight = (connectorCount: number, hasDescription: boolean) => {
     if (!hasDescription) return 80;
     if (connectorCount === 1) return 40;
     const baseHeight = 70;
@@ -220,13 +207,8 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
       <NodeWrapper nodeId={id} isHandler={data.isHandler}>
         <div className="group relative">
           {!data.isHandler && (
-            <NodeToolbar
-              nodeType={data.component_family}
-              onDelete={handleDelete}
-              nodeId={id}
-              componentType={data.component_type}
-              activeNodeId={activeNodeId || undefined}
-            />
+            <NodeToolbar nodeType={data.component_family} onDelete={handleDelete} nodeId={id} componentType={data.component_type}               activeNodeId={activeNodeId || undefined}
+/>
           )}
           <Handle
             type="target"
@@ -237,11 +219,7 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
                 : "!w-3 !h-3 !rounded-sm !bg-background !border-gray-300 !flex !items-center !justify-center"
             }`}
           >
-            <ChevronRight
-              className={`${
-                data.isHandler ? "text-transparent" : "text-gray-500"
-              } w-3 h-3`}
-            />
+            <ChevronRight className={`${data.isHandler ? "text-transparent" : "text-gray-500"} w-3 h-3`} />
           </Handle>
 
           <div
@@ -258,12 +236,7 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
               setCurrentNode(data);
             }}
           >
-            <div
-              className={cn(
-                "w-full h-full rounded-[3px] bg-white flex items-center justify-center",
-                activeNodeId === id && "bg-gray-200"
-              )}
-            >
+            <div className={cn("w-full h-full rounded-[3px] bg-white flex items-center justify-center", activeNodeId === id && "bg-gray-200")}>
               <Plus className="w-4 h-4 text-gray-400" />
             </div>
           </div>
@@ -297,9 +270,7 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
         )}
         <div
           className={cn(
-            `w-[240px] rounded-lg cursor-pointer ${
-              hasDescription ? "" : "h-[80px]"
-            }`,
+            `w-[240px] rounded-lg cursor-pointer ${hasDescription ? "" : "h-[80px]"}`,
             "bg-automation-action-bg",
             "border-2 relative",
             activeNodeId === id
@@ -315,14 +286,10 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
           }}
         >
           <div
-            className={cn(
-              "flex items-center w-full h-full rounded-[6px] bg-automation-action-bg px-3",
-              "flex-col items-start justify-center py-2"
-            )}
+            className={cn("flex items-center w-full h-full rounded-[6px] bg-automation-action-bg px-3", "flex-col items-start justify-center py-2")}
           >
             <div className="flex items-center gap-2">
-              {data.icon && (
-                <Image
+              {data.icon &&            <Image
                   src={
                     theme === "dark"
                       ? data.icon.dark || "/placeholder.svg"
@@ -332,12 +299,8 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
                   alt="Node icon"
                   width={16}
                   height={16}
-                />
-              )}
-              <span className="text-sm font-medium text-text">
-                {compiledConfig?.component_name ||
-                  data?.component_name?.default_value}
-              </span>
+                />}
+              <span className="text-sm font-medium text-text">{compiledConfig?.component_name || data?.component_name?.default_value}</span>
             </div>
             <NodeDescription
               descriptionId={data?.description_id}
@@ -348,13 +311,7 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
             />
           </div>
         </div>
-        {!data.isHandler && (
-          <Handle
-            type="source"
-            position={Position.Right}
-            className="!w-3 !h-3 !rounded-sm !bg-background !border-gray-300"
-          />
-        )}
+        {!data.isHandler && <Handle type="source" position={Position.Right} className="!w-3 !h-3 !rounded-sm !bg-background !border-gray-300" />}
       </div>
     </NodeWrapper>
   );

@@ -1,3 +1,4 @@
+import SearchComponent from "@/components/ui/search-component";
 import {
   Sidebar,
   SidebarContent,
@@ -7,19 +8,17 @@ import {
   SidebarTrigger,
   useSidebar,
 } from "@/components/ui/sidebar";
-import { ExtraSmall } from "@/components/ui/typography";
-import { cn } from "@/lib/utils";
-import * as React from "react";
 import { Tooltip } from "@/components/ui/tooltip";
-import SearchComponent from "@/components/ui/search-component";
 import { Component, NodeGroup } from "@/hooks/data-fetching/useAutomation";
 import { ChevronDown } from "lucide-react";
-import { useState } from "react";
 import { useTheme } from "next-themes";
 import { useAutomation } from "@/contexts/automation-context";
 import { useWorkflowManifest } from "@/hooks/data-fetching/useAutomation";
 import Image from "next/image";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useEffect, useState } from "react";
+import { cn } from "@/lib/utils";
+import { ExtraSmall } from "@/components/ui/typography";
 
 function GroupMenuItem({ group }: { group: NodeGroup }) {
   const [isOpen, setIsOpen] = useState(false);
@@ -209,7 +208,7 @@ export function AutomationSidebar() {
   const [searchValue, setSearchValue] = useState("");
   const { activeNodeFamily, setActiveNodeFamily } = useAutomation();
 
-  React.useEffect(() => {
+  useEffect(() => {
     if (!isMobile && state === "collapsed") {
       setActiveNodeFamily(null);
     }

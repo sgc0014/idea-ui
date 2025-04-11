@@ -27,6 +27,7 @@ export default function AutomationLayout({ children }: AutomationLayoutProps) {
     closeExecutionProgress,
     isPending,
     isExecutionRunning,
+    isDisabled,
   } = useWorkflowExecution();
 
   const breadcrumbs = (
@@ -76,7 +77,7 @@ export default function AutomationLayout({ children }: AutomationLayoutProps) {
         variant="default"
         className="h-10 px-4 gap-2.5 bg-primary/90 hover:bg-primary/80 text-white rounded-md"
         onClick={() => handleTriggerExecution(automationId)}
-        disabled={isPending || isExecutionRunning}
+        disabled={isDisabled}
       >
         {isPending ? (
           <Loader2 className="h-4 w-4 animate-spin" />

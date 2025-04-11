@@ -6,13 +6,15 @@ export const useWorkflowExecution = () => {
   const [executionId, setExecutionId] = useState<string | null>(null);
   const [showTestProgress, setShowTestProgress] = useState(false);
   const triggerWorkflow = useTriggerWorkflow();
-  const { data: executionData } = useExecutionLogs(
+  const { data: executionData, isLoading: isPolling } = useExecutionLogs(
     executionId,
     !!executionId && showTestProgress,
     2000
   );
 
   const isExecutionRunning = executionData?.executionStatus === "running";
+  const isDisabled =
+    triggerWorkflow.isPending || isExecutionRunning || isPolling;
 
   const handleTriggerExecution = async (workflowId: string) => {
     try {
@@ -34,6 +36,7 @@ export const useWorkflowExecution = () => {
     showTestProgress,
     isExecutionRunning,
     isPending: triggerWorkflow.isPending,
+    isDisabled,
     handleTriggerExecution,
     closeExecutionProgress,
     executionData,

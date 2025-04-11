@@ -1,11 +1,15 @@
 import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
+import { Header } from "@/components/ui/header";
+import CollapseSvg from "../../../../public/images/collapseSvg";
+import { Button } from "@/components/ui/button";
 
 interface LogsRendererProps {
   logs: string[];
   header?: React.ReactNode;
   className?: string;
   autoScroll?: boolean;
+  onClose?: () => void;
 }
 
 export function LogsRenderer({
@@ -13,6 +17,7 @@ export function LogsRenderer({
   header,
   className,
   autoScroll = true,
+  onClose,
 }: LogsRendererProps) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const [isUserScrolling, setIsUserScrolling] = useState(false);
@@ -35,16 +40,12 @@ export function LogsRenderer({
 
   return (
     <div className={cn("flex flex-col h-full", className)}>
-      {header && (
-        <div className="flex-none px-4 py-2 border-b border-border">
-          {header}
-        </div>
-      )}
+      {header}
       <div
         ref={scrollRef}
         onScroll={handleScroll}
         className={cn(
-          "flex-1 overflow-auto p-4 bg-[#1b1b1b]",
+          "flex-1 overflow-auto p-4 bg-logsBackground",
           "font-mono text-sm text-gray-300",
           "[&::-webkit-scrollbar]:w-2",
           "[&::-webkit-scrollbar-thumb]:rounded-lg",

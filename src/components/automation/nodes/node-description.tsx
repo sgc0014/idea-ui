@@ -19,7 +19,6 @@ export function NodeDescription({
   setHasDescription,
   nodeHeight,
 }: NodeDescriptionProps) {
-  // If descriptionId exists, get description from compiled config
   const getDescription = () => {
     if (descriptionId && compiledConfig) {
       if (compiledConfig.component_type?.toLowerCase()?.includes("prompt")) {

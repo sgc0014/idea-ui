@@ -7,6 +7,7 @@ import { useState, useEffect, useRef } from "react";
 import PencilSvg from "../../../../public/images/pencilSvg";
 import { useAutomationConfiguration } from "@/hooks/use-automation-configuration";
 import { Check } from "lucide-react";
+import Image from "next/image";
 
 interface ConfigurationPanelProps {
   isOpen: boolean;
@@ -68,13 +69,15 @@ export function ConfigurationPanel({
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               {selectedNode?.icon && (
-                <img
+                <Image
                   src={
                     theme === "dark"
-                      ? selectedNode.icon.dark
-                      : selectedNode.icon.light
+                      ? selectedNode.icon.dark || "/placeholder.svg"
+                      : selectedNode.icon.light || "/placeholder.svg"
                   }
-                  alt=""
+                  alt="Node icon"
+                  width={20}
+                  height={20}
                   className="w-5 h-5"
                 />
               )}

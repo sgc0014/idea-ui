@@ -10,12 +10,13 @@ import { Handle, Position } from "@xyflow/react";
 import { NodeToolbar } from "./node-toolbar/node-toolbar";
 import { NodeWrapper } from "./node-wrapper";
 import { useReactFlow } from "@xyflow/react";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import {
   createEdgeData,
   INITIAL_ACTION_NODE_DATA,
 } from "@/hooks/data-fetching/useAutomation";
 import { NodeDescription } from "./node-description";
+import Image from "next/image";
 
 export function ActionNode({ id, data }: { id: string; data: any }) {
   const { theme } = useTheme();
@@ -31,9 +32,9 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
   const isRouterType = data.component_type?.toLowerCase().includes("router");
   const isPromptType = data.component_type?.toLowerCase()?.includes("prompt");
 
-  const getNodeConfig = () => {
+  const getNodeConfig = useCallback(() => {
     return workflowConfig?.workflow.config[id];
-  };
+  }, [id, workflowConfig]);
 
   useEffect(() => {
     const config = getNodeConfig();
@@ -126,7 +127,16 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
         setEdges((eds) => [...eds, ...newEdges]);
       }
     }
-  }, [id, isRouterType, workflowConfig, getNode, setEdges, setNodes, getEdges]);
+  }, [
+    id,
+    isRouterType,
+    getNodeConfig,
+    getNode,
+    setEdges,
+    setNodes,
+    getEdges,
+    data,
+  ]);
 
   const handleDelete = () => {};
 
@@ -311,10 +321,16 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
           >
             <div className="flex items-center gap-2">
               {data.icon && (
-                <img
-                  src={theme === "dark" ? data.icon.dark : data.icon.light}
+                <Image
+                  src={
+                    theme === "dark"
+                      ? data.icon.dark || "/placeholder.svg"
+                      : data.icon.light || "/placeholder.svg"
+                  }
                   className="w-4 h-4"
-                  alt=""
+                  alt="Node icon"
+                  width={16}
+                  height={16}
                 />
               )}
               <span className="text-sm font-medium text-text">

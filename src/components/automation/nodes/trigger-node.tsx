@@ -8,8 +8,9 @@ import TriggerSvg from "../../../../public/images/triggerSvg";
 import { Handle, Position } from "@xyflow/react";
 import { NodeToolbar } from "./node-toolbar/node-toolbar";
 import { NodeWrapper } from "./node-wrapper";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { NodeDescription } from "./node-description";
+import Image from "next/image";
 
 export function TriggerNode({ id, data }: { id: string; data: any }) {
   const { setOpen } = useSidebar();
@@ -20,14 +21,15 @@ export function TriggerNode({ id, data }: { id: string; data: any }) {
   const isHandler = data.isHandler;
   const handleDelete = () => {};
 
-  const getNodeConfig = () => {
+  // Wrap getNodeConfig in useCallback to prevent it from changing on every render
+  const getNodeConfig = useCallback(() => {
     return workflowConfig?.workflow.triggers[id];
-  };
+  }, [workflowConfig, id]);
 
   useEffect(() => {
     const config = getNodeConfig();
     setCompiledConfig(config);
-  }, [id, workflowConfig]);
+  }, [getNodeConfig]);
 
   return (
     <NodeWrapper nodeId={id} isHandler={data.isHandler}>
@@ -75,7 +77,13 @@ export function TriggerNode({ id, data }: { id: string; data: any }) {
               <>
                 <div className="flex items-center gap-2">
                   {data.icon && (
-                    <img src={data.icon.light} className="w-4 h-4" alt="" />
+                    <Image
+                      src={data.icon.light || "/placeholder.svg"}
+                      className="w-4 h-4"
+                      alt="Trigger icon"
+                      width={16}
+                      height={16}
+                    />
                   )}
                   <span className="text-sm font-medium text-text">
                     {compiledConfig?.component_name ||

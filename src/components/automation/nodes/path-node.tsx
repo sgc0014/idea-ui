@@ -5,6 +5,7 @@ import { useTheme } from "next-themes";
 import { useSidebar } from "@/components/ui/sidebar";
 import { useAutomation } from "@/contexts/automation-context";
 import { NodeWrapper } from "./node-wrapper";
+import Image from "next/image";
 
 interface PathNodeProps {
   id: string;
@@ -68,10 +69,16 @@ export function PathNode({ id, data }: PathNodeProps) {
             )}
           >
             {data.icon && (
-              <img
-                src={theme === "dark" ? data.icon.dark : data.icon.light}
+              <Image
+                src={
+                  theme === "dark"
+                    ? data.icon.dark || "/placeholder.svg"
+                    : data.icon.light || "/placeholder.svg"
+                }
                 className="w-4 h-4"
-                alt=""
+                alt="Path icon"
+                width={16}
+                height={16}
               />
             )}
             <span className="text-sm font-medium text-text">

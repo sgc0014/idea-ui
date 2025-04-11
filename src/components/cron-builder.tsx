@@ -49,57 +49,44 @@ export function CronBuilder({ onChange }: CronBuilderProps) {
     setCronDescription("");
   };
 
-  // Update effect to send all values
+  // General schedule type effect
   useEffect(() => {
     if (scheduleType && scheduleType !== "custom") {
-      const hasRequiredFields = () => {
-        switch (scheduleType) {
-          case "every_hour":
-            return minute !== "";
-          case "every_day":
-            return time !== "";
-          case "every_week":
-            return time !== "" && dayOfWeek !== "";
-          case "every_month":
-            return time !== "" && dayOfMonth !== "";
-          default:
-            return false;
-        }
-      };
-
-      if (hasRequiredFields()) {
-        const expression = generateCronExpression({
+      if (
+        (scheduleType === "every_hour" && minute) ||
+        (scheduleType === "every_day" && time) ||
+        (scheduleType === "every_week" && dayOfWeek && time) ||
+        (scheduleType === "every_month" && dayOfMonth && time)
+      ) {
+        const cronExpression = generateCronExpression({
           scheduleType,
           minute,
           time,
           dayOfWeek,
           dayOfMonth,
         });
-
+        const { isValid } = validateCronExpression(cronExpression);
         onChange(
           {
-            schedule: expression,
-            schedule_type: scheduleType,
-            minute: minute || undefined,
-            time: time || undefined,
-            day_of_week: dayOfWeek || undefined,
-            day_of_month: dayOfMonth || undefined,
-            timezone: timeZone,
-          },
-          true
-        );
-      } else {
-        onChange(
-          {
-            schedule: "",
+            schedule: cronExpression,
             schedule_type: scheduleType,
             timezone: timeZone,
           },
-          false
+          isValid
         );
       }
     }
-  }, [scheduleType, minute, time, dayOfWeek, dayOfMonth, timeZone]);
+  }, [
+    scheduleType,
+    minute,
+    time,
+    dayOfWeek,
+    dayOfMonth,
+    timeZone,
+    generateCronExpression,
+    validateCronExpression,
+    onChange,
+  ]);
 
   // Update custom cron effect
   useEffect(() => {
@@ -115,7 +102,13 @@ export function CronBuilder({ onChange }: CronBuilderProps) {
         cronExpression !== "" && isValid
       );
     }
-  }, [cronExpression, scheduleType, timeZone]);
+  }, [
+    cronExpression,
+    scheduleType,
+    timeZone,
+    validateCronExpression,
+    onChange,
+  ]);
 
   const handleTextChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setCronExpression(e.target.value);

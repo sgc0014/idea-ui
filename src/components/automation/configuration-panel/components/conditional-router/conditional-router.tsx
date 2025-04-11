@@ -1,11 +1,12 @@
+import React, { useState, useEffect, useCallback } from "react";
 import { Button } from "@/components/ui/button";
 import { PlusIcon, TriangleAlert, X } from "lucide-react";
-import { useState, useEffect } from "react";
 import { SidePanel } from "@/components/ui/side-panel";
 import { PathForm } from "./path-form";
 import { useAutomation } from "@/contexts/automation-context";
 import { useTheme } from "next-themes";
 import ConfigurationWheelSvg from "../../../../../../public/images/configurationWheelSvg";
+import Image from "next/image";
 
 interface ConditionalRouterProps {
   property: any;
@@ -70,34 +71,41 @@ export function ConditionalRouter({
     setIsFormOpen(false);
   }, [selectedNode?.component_id?.value]);
 
-  const validatePath = (path: Path) => {
-    const requiredFields = property.extendable_component_properties
-      .filter((prop: any) => prop.is_required && !prop.auto_generated)
-      .map((prop: any) => prop.id);
+  // Memoized path validation functions to prevent dependency changes on every render
+  const validatePath = useCallback(
+    (path: Path) => {
+      const requiredFields = property.extendable_component_properties
+        .filter((prop: any) => prop.is_required && !prop.auto_generated)
+        .map((prop: any) => prop.id);
 
-    // Check if all required fields have values
-    const hasAllRequiredFields = requiredFields.every((fieldId: string) => {
-      // input_edge_name is stored in path.name
-      if (fieldId === "input_edge_name") {
-        return !!path.name;
-      }
-      // input_edge_id is auto-generated
-      if (fieldId === "input_edge_id") {
-        return !!path.input_edge_id;
-      }
-      // All other fields are in conditions
-      return !!path.conditions[fieldId];
-    });
+      // Check if all required fields have values
+      const hasAllRequiredFields = requiredFields.every((fieldId: string) => {
+        // input_edge_name is stored in path.name
+        if (fieldId === "input_edge_name") {
+          return !!path.name;
+        }
+        // input_edge_id is auto-generated
+        if (fieldId === "input_edge_id") {
+          return !!path.input_edge_id;
+        }
+        // All other fields are in conditions
+        return !!path.conditions[fieldId];
+      });
 
-    return hasAllRequiredFields;
-  };
+      return hasAllRequiredFields;
+    },
+    [property.extendable_component_properties]
+  );
 
-  const validateAllPaths = (currentPaths: Path[]) => {
-    return currentPaths.map((path) => ({
-      ...path,
-      isValid: validatePath(path),
-    }));
-  };
+  const validateAllPaths = useCallback(
+    (currentPaths: Path[]) => {
+      return currentPaths.map((path) => ({
+        ...path,
+        isValid: validatePath(path),
+      }));
+    },
+    [validatePath]
+  );
 
   const handleAddPath = () => {
     const newPath = {
@@ -140,20 +148,19 @@ export function ConditionalRouter({
     setSelectedPath(null);
   };
 
-  // Initial validation of paths
+  const validatePaths = useCallback((currentPaths: Path[]) => {
+    return currentPaths.every((path) => path.isValid);
+  }, []);
+
   useEffect(() => {
     if (paths.length > 0) {
       const validatedPaths = validateAllPaths(paths);
       setPaths(validatedPaths);
       onChange(validatedPaths, validatePaths(validatedPaths));
     }
-  }, []);
+  }, [paths, validateAllPaths, onChange, validatePaths]);
 
   const isLastTwoPaths = paths.length <= 2;
-
-  const validatePaths = (currentPaths: Path[]) => {
-    return currentPaths.every((path) => path.isValid);
-  };
 
   return (
     <>
@@ -181,9 +188,11 @@ export function ConditionalRouter({
                   }`}
                 >
                   {selectedNode?.icon && (
-                    <img
+                    <Image
                       src="/images/automation/conditionalRouterActive.svg"
                       alt=""
+                      width={20}
+                      height={20}
                       className={`w-5 h-5 ${
                         theme === "dark" ? "text-white" : "text-black"
                       }`}

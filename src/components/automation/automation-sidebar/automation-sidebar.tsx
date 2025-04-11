@@ -18,6 +18,7 @@ import { useState } from "react";
 import { useTheme } from "next-themes";
 import { useAutomation } from "@/contexts/automation-context";
 import { useWorkflowManifest } from "@/hooks/data-fetching/useAutomation";
+import Image from "next/image";
 
 function GroupMenuItem({ group }: { group: NodeGroup }) {
   const [isOpen, setIsOpen] = useState(false);
@@ -52,14 +53,16 @@ function GroupMenuItem({ group }: { group: NodeGroup }) {
       >
         <div className="flex items-center gap-2">
           {group.group_icon_light && (
-            <img
+            <Image
               src={
                 theme === "dark"
-                  ? group.group_icon_dark
-                  : group.group_icon_light
+                  ? group.group_icon_dark || "/placeholder.svg"
+                  : group.group_icon_light || "/placeholder.svg"
               }
               className="w-4 h-4"
-              alt=""
+              alt="Group icon"
+              width={16}
+              height={16}
             />
           )}
           <span className="text-sm">{group.group_name}</span>
@@ -156,14 +159,16 @@ function NodeMenuItem({
         onClick={() => handleNodeClick(component)}
       >
         {component.component_icon_light && (
-          <img
+          <Image
             src={
               theme === "dark"
-                ? component.component_icon_dark
-                : component.component_icon_light
+                ? component.component_icon_dark || "/placeholder.svg"
+                : component.component_icon_light || "/placeholder.svg"
             }
             className="w-4 h-4"
-            alt=""
+            alt="Component icon"
+            width={16}
+            height={16}
           />
         )}
         <span className="text-sm">

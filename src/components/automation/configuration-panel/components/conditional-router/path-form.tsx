@@ -15,6 +15,7 @@ import React, { useState, useEffect, useRef } from "react";
 import { useTheme } from "next-themes";
 import { useAutomation } from "@/contexts/automation-context";
 import { X, Check } from "lucide-react";
+import Image from "next/image";
 
 interface PathFormProps {
   path: any;
@@ -203,14 +204,16 @@ export function PathForm({ path, properties, onSave, onClose }: PathFormProps) {
       <div className="flex items-center justify-between mb-6">
         <div className="flex items-center gap-3">
           {selectedNode?.icon && (
-            <img
+            <Image
               src={
                 theme === "dark"
-                  ? selectedNode.icon.dark
-                  : selectedNode.icon.light
+                  ? selectedNode.icon.dark || "/placeholder.svg"
+                  : selectedNode.icon.light || "/placeholder.svg"
               }
-              alt=""
+              alt="Node icon"
               className="w-5 h-5"
+              width={20}
+              height={20}
             />
           )}
           {isEditing ? (

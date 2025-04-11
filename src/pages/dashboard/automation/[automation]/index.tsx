@@ -13,12 +13,15 @@ function AutomationHomeContent() {
   const { selectedTab } = useAutomation();
 
   return (
-    <div className="h-screen overflow-auto">
-      <Tabs className="flex-1" value={selectedTab}>
-        <TabsContent value="canvas" className="h-full">
+    <div className="flex flex-col h-[calc(100vh-64px)]">
+      <Tabs className="flex-1 flex flex-col h-full" value={selectedTab}>
+        <TabsContent value="canvas" className="flex-1 h-full">
           <AutomationCanvas />
         </TabsContent>
-        <TabsContent value="runLogs" className="w-full h-full p-6">
+        <TabsContent
+          value="runLogs"
+          className="flex-1 h-full p-6 overflow-auto"
+        >
           <RunLogs />
         </TabsContent>
       </Tabs>

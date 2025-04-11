@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 interface LogsRendererProps {
   logs: Array<{ text: string; isError: boolean }>;
   header?: React.ReactNode;
+  floatingContent?: React.ReactNode;
   className?: string;
   logsClassName?: string;
   autoScroll?: boolean;
@@ -16,6 +17,7 @@ interface LogsRendererProps {
 export function LogsRenderer({
   logs,
   header,
+  floatingContent,
   className,
   logsClassName,
   autoScroll = true,
@@ -41,13 +43,18 @@ export function LogsRenderer({
   };
 
   return (
-    <div className={cn("flex flex-col h-full", className)}>
+    <div className={cn("flex flex-col h-full relative", className)}>
       {header}
+      {floatingContent && (
+        <div className="absolute fixed top-2 right-2 z-10">
+          {floatingContent}
+        </div>
+      )}
       <div
         ref={scrollRef}
         onScroll={handleScroll}
         className={cn(
-          "flex-1 overflow-auto p-4 bg-logsBackground",
+          "flex-1 overflow-auto p-4 bg-logsBackground relative",
           "font-mono text-sm text-gray-300",
           "[&::-webkit-scrollbar]:w-2",
           "[&::-webkit-scrollbar-thumb]:rounded-lg",

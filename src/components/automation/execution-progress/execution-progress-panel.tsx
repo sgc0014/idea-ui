@@ -73,8 +73,17 @@ export function ExecutionProgressPanel({
           logs={data?.logs || []}
           autoScroll={true}
           className="h-[145px]"
-          //   header={loggerHeaderContent}
           logsClassName="text-[8px]"
+          floatingContent={
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={onClose}
+              className="hover:bg-background-hover bg-background-first"
+            >
+              <ExpandSvg className="h-2 w-2 text-text" />
+            </Button>
+          }
         />
       </div>
     </SidePanel>

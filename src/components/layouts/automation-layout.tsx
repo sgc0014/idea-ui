@@ -1,7 +1,7 @@
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { Button } from "@/components/ui/button";
 import { useRouter } from "next/router";
-import { Play, Save, Loader2 } from "lucide-react";
+import { Play, Loader2 } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
 import { AutomationSidebar } from "../automation/automation-sidebar/automation-sidebar";
 import { Header } from "../ui/header";

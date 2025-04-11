@@ -1,8 +1,5 @@
 import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
-import { Header } from "@/components/ui/header";
-import CollapseSvg from "../../../../public/images/collapseSvg";
-import { Button } from "@/components/ui/button";
 
 interface LogsRendererProps {
   logs: Array<{ text: string; isError: boolean }>;

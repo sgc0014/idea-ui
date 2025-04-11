@@ -1,10 +1,9 @@
 import { Button } from "@/components/ui/button";
-import { Trash2, MoreHorizontal, ChevronUp } from "lucide-react";
+import { Trash2, MoreHorizontal } from "lucide-react";
 import { useState, useRef } from "react";
 import { NodeContextMenu } from "./node-context-menu";
 import { cn } from "@/lib/utils";
 import { useReactFlow } from "@xyflow/react";
-import { NODE_TYPES, NODE_STATES } from "@/utilities/constants";
 import { NODE_FAMILIES } from "@/utilities/constants";
 import {
   INITIAL_TRIGGER_NODE_DATA,
@@ -27,7 +26,6 @@ interface NodeToolbarProps {
 
 export function NodeToolbar({
   nodeType,
-  onDelete,
   nodeId,
   componentType,
   onExpand,
@@ -168,7 +166,7 @@ export function NodeToolbar({
 
             if (!sourceHasOtherEdges) {
               const newHandlerId = `action-handler-${Math.random()}`;
-              let newHandlerData = {
+              const newHandlerData = {
                 ...INITIAL_ACTION_NODE_DATA,
                 component_id: {
                   ...INITIAL_ACTION_NODE_DATA.component_id,

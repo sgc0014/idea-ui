@@ -3,7 +3,6 @@ import { Plus, Trash2 } from "lucide-react";
 
 interface EdgeToolbarProps {
   isVisible: boolean;
-  isDeletable: boolean;
   labelX: number;
   labelY: number;
   onDelete: () => void;
@@ -12,7 +11,6 @@ interface EdgeToolbarProps {
 
 export function EdgeToolbar({
   isVisible,
-  isDeletable,
   labelX,
   labelY,
   onDelete,

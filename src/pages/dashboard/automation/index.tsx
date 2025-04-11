@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { H3 } from "@/components/ui/typography";
 import { Plus } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { ReactElement, useEffect, useState } from "react";
+import { ReactElement } from "react";
 import { AutomationTable } from "@/components/automation/automation-table";
 import WorkflowAutomationSvg from "../../../../public/images/workflowAutomationSvg";
 

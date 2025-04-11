@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button";
-import { PlusIcon, Settings2, TriangleAlert, X } from "lucide-react";
+import { PlusIcon, TriangleAlert, X } from "lucide-react";
 import { useState, useEffect } from "react";
 import { SidePanel } from "@/components/ui/side-panel";
 import { PathForm } from "./path-form";
@@ -147,7 +147,7 @@ export function ConditionalRouter({
       setPaths(validatedPaths);
       onChange(validatedPaths, validatePaths(validatedPaths));
     }
-  }, []);
+  }, [paths, validateAllPaths, onChange]);
 
   const isLastTwoPaths = paths.length <= 2;
 

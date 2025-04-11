@@ -1,5 +1,4 @@
 import { NODE_FAMILIES } from "@/utilities/constants";
-import SmallAgentSvg from "../../../public/images/smallAgentSvg";
 import { ComponentType } from "react";
 import { useQuery, UseQueryResult } from "@tanstack/react-query";
 import { get, post } from "@/lib/http-client";

@@ -7,7 +7,6 @@ import { NODE_FAMILIES } from "@/utilities/constants";
 
 interface NodeContextMenuProps {
   isOpen: boolean;
-  onClose: () => void;
   onOpen: () => void;
   onRename: () => void;
   onDuplicate: () => void;
@@ -18,7 +17,6 @@ interface NodeContextMenuProps {
 export function NodeContextMenu({
   componentFamily,
   isOpen,
-  onClose,
   onOpen,
   onRename,
   onDuplicate,

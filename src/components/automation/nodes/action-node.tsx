@@ -1,4 +1,3 @@
-import CubeSvg from "../../../../public/images/cubeSvg";
 import { useTheme } from "next-themes";
 import { Plus, ChevronRight } from "lucide-react";
 import { useSidebar } from "@/components/ui/sidebar";
@@ -127,7 +126,7 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
         setEdges((eds) => [...eds, ...newEdges]);
       }
     }
-  }, [id, isRouterType, workflowConfig]);
+  }, [id, isRouterType, workflowConfig, getNode, setEdges, setNodes, getEdges]);
 
   const handleDelete = () => {};
 

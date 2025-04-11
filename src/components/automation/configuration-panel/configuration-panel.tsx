@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { useState, useEffect, useRef } from "react";
 import PencilSvg from "../../../../public/images/pencilSvg";
 import { useAutomationConfiguration } from "@/hooks/use-automation-configuration";
-import { X, Check } from "lucide-react";
+import { Check } from "lucide-react";
 
 interface ConfigurationPanelProps {
   isOpen: boolean;
@@ -17,7 +17,7 @@ export function ConfigurationPanel({
   isOpen,
   onClose,
 }: ConfigurationPanelProps) {
-  const { selectedNode, activeNodeId } = useAutomation();
+  const { selectedNode } = useAutomation();
   const { theme } = useTheme();
   const [formValues, setFormValues] = useState<Record<string, any>>({});
   const [isFormValid, setIsFormValid] = useState(false);

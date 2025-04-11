@@ -2,7 +2,6 @@ import { LogsRenderer } from "@/components/ui/logs-renderer/logs-renderer";
 import { useExecutionLogs } from "@/hooks/data-fetching/useAutomationLogs";
 import { SidePanel } from "@/components/ui/side-panel";
 import { Square, X } from "lucide-react";
-import { Header } from "@/components/ui/header";
 import { Button } from "@/components/ui/button";
 import ExpandSvg from "../../../../public/images/expandSvg";
 import { LogViewerDialog } from "../run-logs/log-viewer-dialog";

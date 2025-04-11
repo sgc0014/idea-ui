@@ -33,7 +33,7 @@ export default function AutomationHomePage() {
   return <AutomationHomeContent />;
 }
 
-AutomationHomePage.getLayout = function getLayout(page: ReactElement) {
+AutomationHomePage.getLayout = function getLayout() {
   return (
     <AutomationProvider>
       <AgentsLayout>

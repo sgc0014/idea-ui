@@ -31,7 +31,7 @@ export function RunLogs() {
     pageSize: 10,
   });
   const [selectedLog, setSelectedLog] = useState<AutomationLog | null>(null);
-  const { data: logs, isLoading: logsLoading } = useExecutionLogs(
+  const { data: logs } = useExecutionLogs(
     selectedLog?.id ?? null,
     !!selectedLog
   );

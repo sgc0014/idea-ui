@@ -101,7 +101,7 @@ function AutomationCanvas() {
   useEffect(() => {
     const node = nodes.find((n) => n.id === activeNodeId);
     setActiveNode(node);
-  }, [activeNodeId, selectedNode]);
+  }, [nodes, activeNodeId, selectedNode]);
 
   const onNodesChange: OnNodesChange = useCallback(
     (changes) => setNodes((nds) => applyNodeChanges(changes, nds)),
@@ -212,7 +212,7 @@ function AutomationCanvas() {
           value: activeNode.id,
         };
 
-        let newHandlerData = {
+        const newHandlerData = {
           ...INITIAL_ACTION_NODE_DATA,
           component_id: {
             ...INITIAL_ACTION_NODE_DATA.component_id,
@@ -415,7 +415,7 @@ function AutomationCanvas() {
             ...nodeData.component_id,
             value: handlerNode.id,
           };
-          let newHandlerData = {
+          const newHandlerData = {
             ...INITIAL_ACTION_NODE_DATA,
             component_id: {
               ...INITIAL_ACTION_NODE_DATA.component_id,
@@ -480,7 +480,7 @@ function AutomationCanvas() {
           ...nodeData.component_id,
           value: newNodeId,
         };
-        let newHandlerData = {
+        const newHandlerData = {
           ...INITIAL_ACTION_NODE_DATA,
           component_id: {
             ...INITIAL_ACTION_NODE_DATA.component_id,

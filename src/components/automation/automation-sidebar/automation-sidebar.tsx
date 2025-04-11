@@ -206,7 +206,7 @@ export function AutomationSidebar() {
     if (!isMobile && state === "collapsed") {
       setActiveNodeFamily(null);
     }
-  }, [state]);
+  }, [isMobile, setActiveNodeFamily, state]);
 
   // Filter nodes based on search and component family
   const filteredNodes = nodes.filter((group: NodeGroup) => {

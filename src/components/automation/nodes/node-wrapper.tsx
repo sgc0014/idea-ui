@@ -1,11 +1,7 @@
 import { memo } from "react";
 import { useAutomationConfiguration } from "@/hooks/use-automation-configuration";
 import { useReactFlow } from "@xyflow/react";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
+import { Tooltip, TooltipTrigger } from "@/components/ui/tooltip";
 import { TriangleAlert } from "lucide-react";
 
 interface NodeWrapperProps {

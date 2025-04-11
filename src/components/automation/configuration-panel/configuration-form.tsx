@@ -36,7 +36,6 @@ interface ApiDropdownOption {
 export function ConfigurationForm({
   nodeData,
   onChange,
-  onClose,
 }: ConfigurationFormProps) {
   // Generate validation schema based on predefined properties
   const generateValidationSchema = () => {
@@ -124,8 +123,6 @@ export function ConfigurationForm({
       max_value,
       step_value,
       api_endpoint,
-      api_json_path_for_label,
-      api_json_path_for_value,
     } = property;
 
     const error = form.touched[id] && form.errors[id];
@@ -292,7 +289,7 @@ export function ConfigurationForm({
           <PromptBuilder
             key={id}
             property={property}
-            onChange={(values, isValid) => {
+            onChange={(values) => {
               form.setFieldValue(id, values);
             }}
           />

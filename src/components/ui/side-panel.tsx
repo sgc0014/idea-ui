@@ -60,19 +60,6 @@ export function SidePanel({
     }
   };
 
-  const getPositionStyles = (pos: Position) => {
-    switch (pos) {
-      case "left":
-        return "left-0 top-0";
-      case "right":
-        return "right-0 top-0";
-      case "top":
-        return "top-0 left-0";
-      case "bottom":
-        return "bottom-0 left-0";
-    }
-  };
-
   return (
     <>
       {showBackdrop && (

@@ -33,7 +33,7 @@ import { WandSparkles, Loader2 } from "lucide-react";
 import { useParams } from "next/navigation";
 import { ExecutionProgressPanel } from "./execution-progress/execution-progress-panel";
 import { cn } from "@/lib/utils";
-import { useExecutionLogs } from "@/hooks/data-fetching/useAutomationLogs";
+import { useWorkflowExecution } from "@/hooks/use-workflow-execution";
 
 const EDGE_COLOR = "hsl(215 20.2% 65.1%)"; // Tailwind gray-400
 
@@ -79,16 +79,14 @@ function AutomationCanvas() {
   } = useAutomation();
   const [activeNode, setActiveNode] = useState<any | null>(null);
   const params = useParams();
-  const [executionId, setExecutionId] = useState<string | null>(null);
-  const [showTestProgress, setShowTestProgress] = useState(false);
-  const triggerWorkflow = useTriggerWorkflow();
-  const { data: executionData } = useExecutionLogs(
+  const {
+    handleTriggerExecution,
+    showTestProgress,
     executionId,
-    !!executionId && showTestProgress,
-    2000
-  );
-
-  const isExecutionRunning = executionData?.executionStatus === "running";
+    closeExecutionProgress,
+    isPending,
+    isExecutionRunning,
+  } = useWorkflowExecution();
 
   const nodeTypes = useMemo(
     () => ({
@@ -577,18 +575,6 @@ function AutomationCanvas() {
     [nodes, edges]
   );
 
-  const handleTestNow = async () => {
-    try {
-      const response = await triggerWorkflow.mutateAsync(
-        params.automation as string
-      );
-      setExecutionId(response.data.id);
-      setShowTestProgress(true);
-    } catch (error) {
-      console.error("Failed to trigger workflow:", error);
-    }
-  };
-
   return (
     <>
       <div
@@ -620,15 +606,14 @@ function AutomationCanvas() {
 
       <div className="absolute bottom-[40px] left-1/2 -translate-x-1/2">
         <Button
+          onClick={() => handleTriggerExecution(params.automation as string)}
+          disabled={isPending || isExecutionRunning}
           className={cn(
             "w-[121px] h-[40px] rounded-[6px] px-4 py-2 text-white gap-[10px] shadow-lg",
-            "bg-primary/90 hover:bg-primary/80",
-            "disabled:bg-primary/50 disabled:cursor-not-allowed"
+            "bg-primary/90 hover:bg-primary/80"
           )}
-          onClick={handleTestNow}
-          disabled={triggerWorkflow.isPending || isExecutionRunning}
         >
-          {triggerWorkflow.isPending ? (
+          {isPending ? (
             <Loader2 className="h-4 w-4 animate-spin" />
           ) : (
             <WandSparkles className="h-4 w-4" />
@@ -640,10 +625,7 @@ function AutomationCanvas() {
       <ExecutionProgressPanel
         isOpen={showTestProgress}
         executionId={executionId}
-        onClose={() => {
-          setShowTestProgress(false);
-          setExecutionId(null);
-        }}
+        onClose={closeExecutionProgress}
       />
 
       <ConfigurationPanel

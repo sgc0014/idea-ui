@@ -1,7 +1,7 @@
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { Button } from "@/components/ui/button";
 import { useRouter } from "next/router";
-import { Play, Save } from "lucide-react";
+import { Play, Save, Loader2 } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
 import { AutomationSidebar } from "../automation/automation-sidebar/automation-sidebar";
 import { Header } from "../ui/header";
@@ -9,6 +9,8 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import HistorySvg from "../icons/history-svg";
 import { useAutomation } from "@/contexts/automation-context";
 import { SidebarProvider } from "../ui/sidebar";
+import { useWorkflowExecution } from "@/hooks/use-workflow-execution";
+import { ExecutionProgressPanel } from "../automation/execution-progress/execution-progress-panel";
 
 interface AutomationLayoutProps {
   children: React.ReactNode;
@@ -18,6 +20,14 @@ export default function AutomationLayout({ children }: AutomationLayoutProps) {
   const router = useRouter();
   const automationId = router.query.automation as string;
   const { selectedTab, setSelectedTab } = useAutomation();
+  const {
+    handleTriggerExecution,
+    showTestProgress,
+    executionId,
+    closeExecutionProgress,
+    isPending,
+    isExecutionRunning,
+  } = useWorkflowExecution();
 
   const breadcrumbs = (
     <Breadcrumbs
@@ -65,8 +75,14 @@ export default function AutomationLayout({ children }: AutomationLayoutProps) {
       <Button
         variant="default"
         className="h-10 px-4 gap-2.5 bg-primary/90 hover:bg-primary/80 text-white rounded-md"
+        onClick={() => handleTriggerExecution(automationId)}
+        disabled={isPending || isExecutionRunning}
       >
-        <Play className="h-4 w-4" />
+        {isPending ? (
+          <Loader2 className="h-4 w-4 animate-spin" />
+        ) : (
+          <Play className="h-4 w-4" />
+        )}
         Run
       </Button>
 
@@ -91,6 +107,12 @@ export default function AutomationLayout({ children }: AutomationLayoutProps) {
               {children}
             </div>
           </main>
+
+          <ExecutionProgressPanel
+            isOpen={showTestProgress}
+            executionId={executionId}
+            onClose={closeExecutionProgress}
+          />
         </div>
       </SidebarProvider>
     </>

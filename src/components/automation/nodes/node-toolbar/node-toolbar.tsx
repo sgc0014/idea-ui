@@ -36,7 +36,7 @@ export function NodeToolbar({
   const toolbarRef = useRef<HTMLDivElement>(null);
   const { getNodes, setNodes, getEdges, setEdges } = useReactFlow();
   const { setIsConfigPanelOpen, setCurrentNode } = useAutomation();
-  const [isEditing, setIsEditing] = useState(false);
+  const [setIsEditing] = useState(false);
   const { data: manifestResponse } = useWorkflowManifest();
   const nodes = manifestResponse?.data.result.manifest || [];
 

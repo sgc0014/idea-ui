@@ -8,7 +8,6 @@ interface LogsRendererProps {
   className?: string;
   logsClassName?: string;
   autoScroll?: boolean;
-  onClose?: () => void;
 }
 
 export function LogsRenderer({
@@ -18,7 +17,6 @@ export function LogsRenderer({
   className,
   logsClassName,
   autoScroll = true,
-  onClose,
 }: LogsRendererProps) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const [isUserScrolling, setIsUserScrolling] = useState(false);

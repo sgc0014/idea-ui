@@ -144,7 +144,6 @@ export function ConfigurationPanel({
             <ConfigurationForm
               nodeData={selectedNode}
               onChange={handleFormChange}
-              onClose={handleClose}
             />
           </div>
         </div>

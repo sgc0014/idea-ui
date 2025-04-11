@@ -33,7 +33,7 @@ export function LogViewerDialog({
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="m-0 max-w-[calc(100vw-40px)] h-[calc(100vh-40px)] p-0 bg-logsBackground border-none">
-        <LogsRenderer logs={logs} onClose={onClose} header={headerContent} />
+        <LogsRenderer logs={logs} header={headerContent} />
       </DialogContent>
     </Dialog>
   );

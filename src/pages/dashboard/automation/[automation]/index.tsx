@@ -1,7 +1,6 @@
 import AgentsLayout from "@/components/layouts/agents-layout";
 import AutomationLayout from "@/components/layouts/automation-layout";
 import AutomationCanvas from "@/components/automation/automation-canvas";
-import { ReactElement } from "react";
 import { Tabs, TabsContent } from "@/components/ui/tabs";
 import {
   AutomationProvider,

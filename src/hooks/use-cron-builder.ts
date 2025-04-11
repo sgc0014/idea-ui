@@ -75,6 +75,7 @@ export function useCronBuilder(): UseCronBuilderReturn {
         description,
       };
     } catch (error) {
+      console.error(error);
       return {
         isValid: false,
         description: "Invalid cron expression",

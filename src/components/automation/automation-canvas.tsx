@@ -29,7 +29,7 @@ import {
 import { ConfigurationPanel } from "./configuration-panel/configuration-panel";
 import { PathNode } from "./nodes/path-node";
 import { Button } from "@/components/ui/button";
-import { WandSparkles } from "lucide-react";
+import { WandSparkles, Loader2 } from "lucide-react";
 import { useParams } from "next/navigation";
 import { ExecutionProgressPanel } from "./execution-progress/execution-progress-panel";
 
@@ -79,6 +79,7 @@ function AutomationCanvas() {
   const params = useParams();
   const [executionId, setExecutionId] = useState<string | null>(null);
   const [showTestProgress, setShowTestProgress] = useState(false);
+  const [isTestLoading, setIsTestLoading] = useState(false);
 
   const nodeTypes = useMemo(
     () => ({
@@ -569,12 +570,14 @@ function AutomationCanvas() {
 
   const handleTestNow = async () => {
     try {
+      setIsTestLoading(true);
       const newExecutionId = await triggerWorkflow(params.automation as string);
-      console.log("Triggered workflow:", newExecutionId);
       setExecutionId(newExecutionId);
       setShowTestProgress(true);
     } catch (error) {
       console.error("Failed to trigger workflow:", error);
+    } finally {
+      setIsTestLoading(false);
     }
   };
 
@@ -611,8 +614,13 @@ function AutomationCanvas() {
         <Button
           className="w-[121px] h-[40px] rounded-[6px] px-4 py-2 bg-primary/90 hover:bg-primary/80 text-white gap-[10px] shadow-lg"
           onClick={handleTestNow}
+          disabled={isTestLoading}
         >
-          <WandSparkles className="h-4 w-4" />
+          {isTestLoading ? (
+            <Loader2 className="h-4 w-4 animate-spin" />
+          ) : (
+            <WandSparkles className="h-4 w-4" />
+          )}
           Test Now
         </Button>
       </div>

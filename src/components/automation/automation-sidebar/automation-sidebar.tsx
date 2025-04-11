@@ -19,6 +19,7 @@ import { useTheme } from "next-themes";
 import { useAutomation } from "@/contexts/automation-context";
 import { useWorkflowManifest } from "@/hooks/data-fetching/useAutomation";
 import Image from "next/image";
+import { Skeleton } from "@/components/ui/skeleton";
 
 function GroupMenuItem({ group }: { group: NodeGroup }) {
   const [isOpen, setIsOpen] = useState(false);
@@ -199,7 +200,8 @@ function NodeFamilySection({
 }
 
 export function AutomationSidebar() {
-  const { data: manifestResponse } = useWorkflowManifest();
+  const { data: manifestResponse, isLoading: isManifestLoading } =
+    useWorkflowManifest();
   const nodes = manifestResponse?.data.result.manifest || [];
 
   const { state, isMobile } = useSidebar();
@@ -288,27 +290,45 @@ export function AutomationSidebar() {
               </div>
             </div>
 
-            {triggerNodes.length > 0 || actionNodes.length > 0 ? (
-              <>
-                {(!activeNodeFamily || activeNodeFamily === "trigger") &&
-                  triggerNodes.length > 0 && (
-                    <NodeFamilySection
-                      nodes={triggerNodes}
-                      family="Trigger Nodes"
-                    />
-                  )}
-                {(!activeNodeFamily || activeNodeFamily === "action") &&
-                  actionNodes.length > 0 && (
-                    <NodeFamilySection
-                      nodes={actionNodes}
-                      family="Action Nodes"
-                    />
-                  )}
-              </>
-            ) : (
-              <div className="text-sm text-gray-500 text-center py-4">
-                No nodes found
+            {isManifestLoading && state === "expanded" ? (
+              <div className="space-y-2">
+                <div className="space-y-1">
+                  <Skeleton className="h-5 w-28 bg-gray-300" />
+                  <Skeleton className="h-8 w-full bg-gray-300" />
+                  <Skeleton className="h-8 w-full bg-gray-300" />
+                </div>
+                <div className="space-y-1 mt-6">
+                  <Skeleton className="h-5 w-28 bg-gray-300" />
+                  <Skeleton className="h-8 w-full bg-gray-300" />
+                  <Skeleton className="h-8 w-full bg-gray-300" />
+                  <Skeleton className="h-8 w-full bg-gray-300" />
+                </div>
               </div>
+            ) : (
+              <>
+                {triggerNodes.length > 0 || actionNodes.length > 0 ? (
+                  <>
+                    {(!activeNodeFamily || activeNodeFamily === "trigger") &&
+                      triggerNodes.length > 0 && (
+                        <NodeFamilySection
+                          nodes={triggerNodes}
+                          family="Trigger Nodes"
+                        />
+                      )}
+                    {(!activeNodeFamily || activeNodeFamily === "action") &&
+                      actionNodes.length > 0 && (
+                        <NodeFamilySection
+                          nodes={actionNodes}
+                          family="Action Nodes"
+                        />
+                      )}
+                  </>
+                ) : (
+                  <div className="text-sm text-gray-500 text-center py-4">
+                    No nodes found
+                  </div>
+                )}
+              </>
             )}
           </SidebarContent>
         )}

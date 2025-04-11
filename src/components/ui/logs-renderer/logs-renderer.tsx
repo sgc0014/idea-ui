@@ -66,9 +66,12 @@ export function LogsRenderer({
           {logs.map((log, index) => (
             <div
               key={index}
-              className={cn("py-1", log.isError && "text-red-500")}
+              className={cn("py-1 flex", log.isError && "text-red-500")}
             >
-              {log.text}
+              <span className="text-gray-500 w-8 flex-shrink-0 text-right pr-2">
+                {index + 1}
+              </span>
+              <span>{log.text}</span>
             </div>
           ))}
         </pre>

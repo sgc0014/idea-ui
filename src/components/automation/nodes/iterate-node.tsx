@@ -8,6 +8,7 @@ import { ChevronRight } from "lucide-react";
 import { useTheme } from "next-themes";
 import { NodeToolbar } from "./node-toolbar/node-toolbar";
 import { NodeWrapper } from "./node-wrapper";
+import Image from "next/image";
 
 export function IterateNode({ id, data }: { id: string; data: any }) {
   const { theme } = useTheme();
@@ -19,7 +20,11 @@ export function IterateNode({ id, data }: { id: string; data: any }) {
   return (
     <NodeWrapper nodeId={id} isHandler={false}>
       <div className="group relative">
-        <NodeToolbar nodeType={data.component_family} onDelete={() => {}} nodeId={id} />
+        <NodeToolbar
+          nodeType={data.component_family}
+          onDelete={() => {}}
+          nodeId={id}
+        />
         <Handle
           type="target"
           position={Position.Left}
@@ -44,9 +49,22 @@ export function IterateNode({ id, data }: { id: string; data: any }) {
             setCurrentNode(data);
           }}
         >
-          <div className={cn("flex items-center gap-2 w-full h-full rounded-[6px] bg-automation-action-bg px-3", "flex items-center justify-start")}>
-            {data.icon && <img src={theme === "dark" ? data.icon.dark : data.icon.light} className="w-4 h-4" alt="" />}
-            <span className="text-sm font-medium text-text">{data?.component_name?.default_value}</span>
+          <div
+            className={cn(
+              "flex items-center gap-2 w-full h-full rounded-[6px] bg-automation-action-bg px-3",
+              "flex items-center justify-start"
+            )}
+          >
+            {data.icon && (
+              <Image
+                src={theme === "dark" ? data.icon.dark : data.icon.light}
+                className="w-4 h-4"
+                alt=""
+              />
+            )}
+            <span className="text-sm font-medium text-text">
+              {data?.component_name?.default_value}
+            </span>
           </div>
         </div>
 
@@ -77,7 +95,7 @@ export function IterateNode({ id, data }: { id: string; data: any }) {
           position={Position.Right}
           className="!w-3 !h-3 !rounded-sm !bg-background !border-gray-300 !flex !items-center !justify-center"
           style={{
-            transform: `translate(${386}px, 0px)`
+            transform: `translate(${386}px, 0px)`,
           }}
         />
       </div>

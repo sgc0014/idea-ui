@@ -7,13 +7,16 @@ export function LoopEdge({
   sourceY,
   targetX,
   targetY,
-  sourcePosition,
-  targetPosition,
-  data,
   style = {},
   ...props
 }: EdgeProps<Edge<{ startLabel: string; endLabel: string }>>) {
-  const { isHovered, setIsHovered, offsets, setActiveResizer, calculateEdgePath } = useLoopEdge({ id });
+  const {
+    isHovered,
+    setIsHovered,
+    offsets,
+    setActiveResizer,
+    calculateEdgePath,
+  } = useLoopEdge({ id });
 
   const arrowSize = 10;
 
@@ -25,18 +28,31 @@ export function LoopEdge({
   return (
     <>
       {/* Main edge group container */}
-      <g className="group" onMouseEnter={() => setIsHovered(true)} onMouseLeave={() => setIsHovered(false)}>
+      <g
+        className="group"
+        onMouseEnter={() => setIsHovered(true)}
+        onMouseLeave={() => setIsHovered(false)}
+      >
         {/* Base edge path */}
         <BaseEdge
-          path={calculateEdgePath(sourceX, sourceY, targetX, targetY, offsets, arrowSize)}
+          path={calculateEdgePath(
+            sourceX,
+            sourceY,
+            targetX,
+            targetY,
+            offsets,
+            arrowSize
+          )}
           {...props}
           className="group"
           style={{
             ...style,
             strokeWidth: 2,
-            stroke: `${isHovered ? "hsl(var(--primary))" : "hsl(var(--gray-400))"}`,
+            stroke: `${
+              isHovered ? "hsl(var(--primary))" : "hsl(var(--gray-400))"
+            }`,
             strokeDasharray: "4",
-            pointerEvents: "all"
+            pointerEvents: "all",
           }}
           focusable={false}
         />

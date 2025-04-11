@@ -15,7 +15,7 @@ import {
   ReactFlowProvider,
   applyEdgeChanges,
   applyNodeChanges,
-  useReactFlow
+  useReactFlow,
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
 import { PlusEdge } from "./edges/plus-edge";
@@ -39,7 +39,7 @@ const EDGE_COLOR = "hsl(215 20.2% 65.1%)"; // Tailwind gray-400
 
 const edgeTypes = {
   plus: PlusEdge,
-  loop: LoopEdge
+  loop: LoopEdge,
 };
 
 const initialNodes: Node[] = [
@@ -94,7 +94,7 @@ function AutomationCanvas() {
       trigger: TriggerNode,
       action: ActionNode,
       path: PathNode,
-      iterate: IterateNode
+      iterate: IterateNode,
     }),
     []
   );
@@ -172,8 +172,8 @@ function AutomationCanvas() {
       }
 
       const isIterateType = nodeData.component_type
-          ?.toLowerCase()
-          .includes("iterate");
+        ?.toLowerCase()
+        .includes("iterate");
 
       // Existing addNode logic for other cases...
       if (!activeNode?.data?.isHandler) {
@@ -233,8 +233,6 @@ function AutomationCanvas() {
           ?.toLowerCase()
           .includes("router");
 
-        
-
         setNodes((nds) => [
           ...nds.filter((n) => n.id !== activeNode.id),
           {
@@ -280,7 +278,7 @@ function AutomationCanvas() {
 
       // After node is added, open config panel
       setCurrentNode({ ...nodeData, isHandler: false, isReplaced: true });
-      if(!isIterateType) {
+      if (!isIterateType) {
         setIsConfigPanelOpen(true);
       }
     },
@@ -376,8 +374,8 @@ function AutomationCanvas() {
         ?.toLowerCase()
         .includes("router");
       const isIterateType = nodeData.component_type
-         ?.toLowerCase()
-         .includes("iterate");
+        ?.toLowerCase()
+        .includes("iterate");
       // Get the drop position
       const position = reactFlowInstance.screenToFlowPosition({
         x: event.clientX,
@@ -530,12 +528,14 @@ function AutomationCanvas() {
 
         setEdges((eds) => [
           ...eds,
-          ...(isRouterType || isIterateType ? [] : [createEdgeData(newNodeId, newHandlerId)]),
+          ...(isRouterType || isIterateType
+            ? []
+            : [createEdgeData(newNodeId, newHandlerId)]),
         ]);
 
         // Open config panel for node dropped on canvas
         setCurrentNode(nodeData);
-        if(!isIterateType) {
+        if (!isIterateType) {
           setIsConfigPanelOpen(true);
         }
       }

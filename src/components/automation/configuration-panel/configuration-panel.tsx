@@ -45,7 +45,7 @@ export function ConfigurationPanel({
   };
 
   const handleClose = () => {
-    // if (!isFormValid) return;
+    // Save the current form values to the node configuration
     updateNodeConfiguration(selectedNode?.component_id?.value, {
       nodeData: selectedNode,
       values: formValues,
@@ -62,6 +62,7 @@ export function ConfigurationPanel({
       width="537px"
       height="85vh"
       hideCloseButton={false}
+      showBackdrop={true}
       className="bg-background-first dark:bg-background-first sm:mt-14 h-80 md:h-96 lg:h-1/2"
       headerContent={
         <div className="space-y-2">

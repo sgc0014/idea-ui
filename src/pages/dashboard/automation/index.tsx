@@ -10,15 +10,6 @@ import WorkflowAutomationSvg from "../../../../public/images/workflowAutomationS
 export default function AutomationPage() {
   const router = useRouter();
 
-  // Mock data - remove this when APIs are binded
-  const [mockLoading, setMockLoading] = useState<boolean>(true); // Mock loading state
-
-  useEffect(() => {
-    setTimeout(() => {
-      setMockLoading(false);
-    }, 2000);
-  }, []);
-
   return (
     <div className="flex-1 h-screen p-6 py-10">
       <div className="flex justify-between mb-6 items-center">

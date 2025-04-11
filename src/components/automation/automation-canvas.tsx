@@ -19,7 +19,7 @@ import { useState, useCallback, useEffect, useMemo } from "react";
 import { TriggerNode } from "./nodes/trigger-node";
 import { ActionNode } from "./nodes/action-node";
 import { useAutomation } from "@/contexts/automation-context";
-import { NODE_FAMILIES, NODE_IDS, NODE_STATES } from "@/utilities/constants";
+import { NODE_FAMILIES } from "@/utilities/constants";
 import {
   INITIAL_TRIGGER_NODE_DATA,
   INITIAL_ACTION_NODE_DATA,
@@ -27,6 +27,8 @@ import {
 } from "@/hooks/data-fetching/useAutomation";
 import { ConfigurationPanel } from "./configuration-panel/configuration-panel";
 import { PathNode } from "./nodes/path-node";
+import { Button } from "@/components/ui/button";
+import { WandSparkles } from "lucide-react";
 
 const EDGE_COLOR = "hsl(215 20.2% 65.1%)"; // Tailwind gray-400
 
@@ -584,11 +586,16 @@ function AutomationCanvas() {
         </ReactFlow>
       </div>
 
+      <div className="absolute bottom-[40px] left-1/2 -translate-x-1/2">
+        <Button className="w-[121px] h-[40px] rounded-[6px] px-4 py-2 bg-primary/90 hover:bg-primary/80 text-white gap-[10px] shadow-lg">
+          <WandSparkles className="h-4 w-4" />
+          Test Now
+        </Button>
+      </div>
+
       <ConfigurationPanel
         isOpen={isConfigPanelOpen}
-        onClose={() => {
-          setIsConfigPanelOpen(false);
-        }}
+        onClose={() => setIsConfigPanelOpen(false)}
       />
     </>
   );

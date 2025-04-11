@@ -225,6 +225,7 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
               onDelete={handleDelete}
               nodeId={id}
               componentType={data.component_type}
+              activeNodeId={activeNodeId || undefined}
             />
           )}
           <Handle
@@ -281,6 +282,7 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
           componentType={data.component_type}
           onExpand={() => setIsExpanded(!isExpanded)}
           isExpanded={isExpanded}
+          activeNodeId={activeNodeId || undefined}
         />
         {!isPromptType ? (
           <Handle

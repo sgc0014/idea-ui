@@ -22,6 +22,7 @@ interface NodeToolbarProps {
   componentType?: string;
   onExpand?: () => void;
   isExpanded?: boolean;
+  activeNodeId?: string;
 }
 
 export function NodeToolbar({
@@ -30,6 +31,7 @@ export function NodeToolbar({
   componentType,
   onExpand,
   isExpanded,
+  activeNodeId,
 }: NodeToolbarProps) {
   const [isContextMenuOpen, setIsContextMenuOpen] = useState(false);
   const [selectedOption, setSelectedOption] = useState<string>();
@@ -254,7 +256,12 @@ export function NodeToolbar({
   return (
     <div
       ref={toolbarRef}
-      className="absolute -top-10 right-1 bg-transparent flex items-center gap-2 p-1 opacity-0 transition-opacity group-hover:opacity-100 z-50"
+      className={cn(
+        "absolute -top-10 right-1 bg-transparent flex items-center gap-2 p-1 transition-opacity z-50",
+        nodeId === activeNodeId
+          ? "opacity-100"
+          : "opacity-0 group-hover:opacity-100"
+      )}
       onMouseLeave={() => {
         setIsContextMenuOpen(false);
         setSelectedOption(undefined);

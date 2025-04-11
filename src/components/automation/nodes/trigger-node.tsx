@@ -38,6 +38,7 @@ export function TriggerNode({ id, data }: { id: string; data: any }) {
             nodeType={data.component_family}
             onDelete={handleDelete}
             nodeId={id}
+            activeNodeId={activeNodeId || undefined}
           />
         )}
         <div

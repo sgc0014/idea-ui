@@ -24,7 +24,7 @@ import {
   INITIAL_TRIGGER_NODE_DATA,
   INITIAL_ACTION_NODE_DATA,
   createEdgeData,
-  triggerWorkflow,
+  useTriggerWorkflow,
 } from "@/hooks/data-fetching/useAutomation";
 import { ConfigurationPanel } from "./configuration-panel/configuration-panel";
 import { PathNode } from "./nodes/path-node";
@@ -80,7 +80,7 @@ function AutomationCanvas() {
   const params = useParams();
   const [executionId, setExecutionId] = useState<string | null>(null);
   const [showTestProgress, setShowTestProgress] = useState(false);
-  const [isTestLoading, setIsTestLoading] = useState(false);
+  const triggerWorkflow = useTriggerWorkflow();
 
   const nodeTypes = useMemo(
     () => ({
@@ -571,14 +571,13 @@ function AutomationCanvas() {
 
   const handleTestNow = async () => {
     try {
-      setIsTestLoading(true);
-      const newExecutionId = await triggerWorkflow(params.automation as string);
-      setExecutionId(newExecutionId);
+      const response = await triggerWorkflow.mutateAsync(
+        params.automation as string
+      );
+      setExecutionId(response.data.id);
       setShowTestProgress(true);
     } catch (error) {
       console.error("Failed to trigger workflow:", error);
-    } finally {
-      setIsTestLoading(false);
     }
   };
 
@@ -619,9 +618,9 @@ function AutomationCanvas() {
             "disabled:bg-primary/50 disabled:cursor-not-allowed"
           )}
           onClick={handleTestNow}
-          disabled={isTestLoading}
+          disabled={triggerWorkflow.isPending}
         >
-          {isTestLoading ? (
+          {triggerWorkflow.isPending ? (
             <Loader2 className="h-4 w-4 animate-spin" />
           ) : (
             <WandSparkles className="h-4 w-4" />

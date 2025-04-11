@@ -3,6 +3,7 @@ import SmallAgentSvg from "../../../public/images/smallAgentSvg";
 import { ComponentType } from "react";
 import { useQuery, UseQueryResult } from "@tanstack/react-query";
 import { get, post } from "@/lib/http-client";
+import { useMutation } from "@tanstack/react-query";
 
 export interface Automation {
   id: string;
@@ -259,14 +260,13 @@ export const useWorkflowList = ({
 };
 
 interface TriggerResponse {
-  data: {
-    execution_id: string;
-  };
+  id: string;
+  status: string;
 }
 
-export const triggerWorkflow = async (workflowId: string): Promise<string> => {
-  const response = await post<TriggerResponse>(
-    `/workflow/invoke/${workflowId}`
-  );
-  return response.data.execution_id;
+export const useTriggerWorkflow = () => {
+  return useMutation<{ data: TriggerResponse }, Error, string>({
+    mutationFn: (workflowId: string) =>
+      post<{ data: TriggerResponse }>(`/workflow/invoke/${workflowId}`),
+  });
 };

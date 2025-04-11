@@ -2,7 +2,14 @@ import { Button } from "@/components/ui/button";
 import DeleteDialog from "@/components/ui/deleteDialog";
 import SearchComponent from "@/components/ui/search-component";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table/table";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table/table";
 
 import {
   ColumnDef,
@@ -12,7 +19,7 @@ import {
   getPaginationRowModel,
   getSortedRowModel,
   SortingState,
-  useReactTable
+  useReactTable,
 } from "@tanstack/react-table";
 import { Row } from "@tanstack/table-core";
 import { ChevronLeft, ChevronRight, Trash2 } from "lucide-react";
@@ -30,6 +37,12 @@ interface DataTableProps<TData> {
   getRowId?: (row: TData) => string;
   isDeleteDisabled?: (row: TData) => boolean;
   action?: React.ReactNode;
+  serverSidePaginationEnabled?: boolean;
+  pagination?: {
+    pageCount: number;
+    currentPage: number;
+    onPageChange: (page: number) => void;
+  };
 }
 
 export function DataTable<TData>({
@@ -43,7 +56,9 @@ export function DataTable<TData>({
   isDeleting,
   getRowId = () => "",
   isDeleteDisabled = () => false,
-  action
+  action,
+  serverSidePaginationEnabled = false,
+  pagination,
 }: DataTableProps<TData>) {
   const [sorting, setSorting] = React.useState<SortingState>([]);
   const [globalFilter, setGlobalFilter] = React.useState("");
@@ -68,9 +83,11 @@ export function DataTable<TData>({
     state: {
       sorting,
       globalFilter,
-      rowSelection
+      rowSelection,
     },
-    meta
+    meta,
+    manualPagination: serverSidePaginationEnabled,
+    pageCount: serverSidePaginationEnabled ? pagination?.pageCount : undefined,
   });
 
   const rowModels = table.getSelectedRowModel().rows;
@@ -89,22 +106,34 @@ export function DataTable<TData>({
     <div>
       <div className="flex justify-between">
         <div className="flex items-center flex-1 gap-4">
-          <SearchComponent className="max-w-xl w-full" placeholder={searchPlaceholder} value={globalFilter} onChange={setGlobalFilter} />
+          <SearchComponent
+            className="max-w-xl w-full"
+            placeholder={searchPlaceholder}
+            value={globalFilter}
+            onChange={setGlobalFilter}
+          />
           {action}
         </div>
         {selectedRows.length !== 0 && (
           <>
-            <Button variant="outline" disabled={isAnyRowDeleteDisabled} className="text-error" onClick={() => setDeleteDialogOpen(true)}>
+            <Button
+              variant="outline"
+              disabled={isAnyRowDeleteDisabled}
+              className="text-error"
+              onClick={() => setDeleteDialogOpen(true)}
+            >
               <Trash2 />
               Delete
             </Button>
             <DeleteDialog
               tableContentName={tableContentName}
               handleDelete={() => {
-                handleDelete(selectedRows.map((row) => getRowId(row))).then(() => {
-                  table.setRowSelection({});
-                  setDeleteDialogOpen(false);
-                });
+                handleDelete(selectedRows.map((row) => getRowId(row))).then(
+                  () => {
+                    table.setRowSelection({});
+                    setDeleteDialogOpen(false);
+                  }
+                );
               }}
               isDeleteDialogOpen={isDeleteDialogOpen}
               setIsDeleteDialogOpen={setDeleteDialogOpen}
@@ -117,10 +146,19 @@ export function DataTable<TData>({
         <Table className="border-b">
           <TableHeader>
             {table.getHeaderGroups().map((headerGroup) => (
-              <TableRow className="group" key={headerGroup.id} data-state={table.getIsAllPageRowsSelected() && "selectedAll"}>
+              <TableRow
+                className="group"
+                key={headerGroup.id}
+                data-state={table.getIsAllPageRowsSelected() && "selectedAll"}
+              >
                 {headerGroup.headers.map((header) => (
                   <TableHead key={header.id}>
-                    {header.isPlaceholder ? null : flexRender(header.column.columnDef.header, header.getContext())}
+                    {header.isPlaceholder
+                      ? null
+                      : flexRender(
+                          header.column.columnDef.header,
+                          header.getContext()
+                        )}
                   </TableHead>
                 ))}
               </TableRow>
@@ -139,15 +177,27 @@ export function DataTable<TData>({
               ))
             ) : table.getRowModel().rows?.length ? (
               table.getRowModel().rows.map((row) => (
-                <TableRow className="group" key={row.id} data-state={row.getIsSelected() && "selected"}>
+                <TableRow
+                  className="group"
+                  key={row.id}
+                  data-state={row.getIsSelected() && "selected"}
+                >
                   {row.getVisibleCells().map((cell) => (
-                    <TableCell key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</TableCell>
+                    <TableCell key={cell.id}>
+                      {flexRender(
+                        cell.column.columnDef.cell,
+                        cell.getContext()
+                      )}
+                    </TableCell>
                   ))}
                 </TableRow>
               ))
             ) : (
               <TableRow>
-                <TableCell colSpan={columns.length} className="h-24 text-center">
+                <TableCell
+                  colSpan={columns.length}
+                  className="h-24 text-center"
+                >
                   No results.
                 </TableCell>
               </TableRow>
@@ -155,23 +205,59 @@ export function DataTable<TData>({
           </TableBody>
         </Table>
       </div>
-      <div className="flex items-center justify-end space-x-2 py-4">
-        <Button
-          className="hover:bg-transparent"
-          variant="ghost"
-          size="sm"
-          onClick={() => table.previousPage()}
-          disabled={!table.getCanPreviousPage()}
-        >
-          <ChevronLeft />
-          Previous
-        </Button>
-        <div className="border border-input bg-background-first py-1 px-3.5 rounded text-text">{`${table.getState().pagination.pageIndex + 1}`}</div>
-        <Button className="hover:bg-transparent" variant="ghost" size="sm" onClick={() => table.nextPage()} disabled={!table.getCanNextPage()}>
-          Next
-          <ChevronRight />
-        </Button>
-      </div>
+      {serverSidePaginationEnabled ? (
+        <div className="flex items-center justify-end space-x-2 py-4">
+          <Button
+            className="hover:bg-transparent"
+            variant="ghost"
+            size="sm"
+            onClick={() => pagination?.onPageChange(pagination.currentPage - 1)}
+            disabled={pagination?.currentPage === 1}
+          >
+            <ChevronLeft />
+            Previous
+          </Button>
+          <div className="border border-input bg-background-first py-1 px-3.5 rounded text-text">
+            {pagination?.currentPage}
+          </div>
+          <Button
+            className="hover:bg-transparent"
+            variant="ghost"
+            size="sm"
+            onClick={() => pagination?.onPageChange(pagination.currentPage + 1)}
+            disabled={pagination?.currentPage === pagination?.pageCount}
+          >
+            Next
+            <ChevronRight />
+          </Button>
+        </div>
+      ) : (
+        <div className="flex items-center justify-end space-x-2 py-4">
+          <Button
+            className="hover:bg-transparent"
+            variant="ghost"
+            size="sm"
+            onClick={() => table.previousPage()}
+            disabled={!table.getCanPreviousPage()}
+          >
+            <ChevronLeft />
+            Previous
+          </Button>
+          <div className="border border-input bg-background-first py-1 px-3.5 rounded text-text">{`${
+            table.getState().pagination.pageIndex + 1
+          }`}</div>
+          <Button
+            className="hover:bg-transparent"
+            variant="ghost"
+            size="sm"
+            onClick={() => table.nextPage()}
+            disabled={!table.getCanNextPage()}
+          >
+            Next
+            <ChevronRight />
+          </Button>
+        </div>
+      )}
     </div>
   );
 }

@@ -32,7 +32,6 @@ export function RunLogs() {
   });
   const [selectedLog, setSelectedLog] = useState<AutomationLog | null>(null);
   const { data: logs, isLoading: logsLoading } = useExecutionLogs(
-    params.automation as string,
     selectedLog?.id ?? null,
     !!selectedLog
   );

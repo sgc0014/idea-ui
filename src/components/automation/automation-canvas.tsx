@@ -31,7 +31,7 @@ import { PathNode } from "./nodes/path-node";
 import { Button } from "@/components/ui/button";
 import { WandSparkles } from "lucide-react";
 import { useParams } from "next/navigation";
-import { useExecutionLogs } from "@/hooks/data-fetching/useAutomationLogs";
+import { ExecutionProgressPanel } from "./execution-progress/execution-progress-panel";
 
 const EDGE_COLOR = "hsl(215 20.2% 65.1%)"; // Tailwind gray-400
 
@@ -78,11 +78,7 @@ function AutomationCanvas() {
   const [activeNode, setActiveNode] = useState<any | null>(null);
   const params = useParams();
   const [executionId, setExecutionId] = useState<string | null>(null);
-  const { data: logs } = useExecutionLogs(
-    params.automation as string,
-    executionId,
-    !!executionId
-  );
+  const [showTestProgress, setShowTestProgress] = useState(false);
 
   const nodeTypes = useMemo(
     () => ({
@@ -574,7 +570,9 @@ function AutomationCanvas() {
   const handleTestNow = async () => {
     try {
       const newExecutionId = await triggerWorkflow(params.automation as string);
+      console.log("Triggered workflow:", newExecutionId);
       setExecutionId(newExecutionId);
+      setShowTestProgress(true);
     } catch (error) {
       console.error("Failed to trigger workflow:", error);
     }
@@ -582,7 +580,11 @@ function AutomationCanvas() {
 
   return (
     <>
-      <div className="w-full h-full" onDragOver={onDragOver} onDrop={onDrop}>
+      <div
+        className="w-full h-full relative"
+        onDragOver={onDragOver}
+        onDrop={onDrop}
+      >
         <ReactFlow
           nodes={nodes}
           edges={edges}
@@ -593,7 +595,7 @@ function AutomationCanvas() {
           onPaneClick={onPaneClick}
           onConnect={onConnect}
           connectOnClick={false}
-          defaultViewport={{ x: 280, y: 130, zoom: 0.8 }}
+          defaultViewport={{ x: 280, y: 130, zoom: 0.9 }}
           defaultEdgeOptions={{
             type: "plus",
             animated: false,
@@ -614,6 +616,15 @@ function AutomationCanvas() {
           Test Now
         </Button>
       </div>
+
+      <ExecutionProgressPanel
+        isOpen={showTestProgress}
+        executionId={executionId}
+        onClose={() => {
+          setShowTestProgress(false);
+          setExecutionId(null);
+        }}
+      />
 
       <ConfigurationPanel
         isOpen={isConfigPanelOpen}

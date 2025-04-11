@@ -88,7 +88,6 @@ interface LogsResponse {
 }
 
 export const useExecutionLogs = (
-  workflowId: string,
   executionId: string | null,
   enabled: boolean = false,
   pollingInterval: number = 2000

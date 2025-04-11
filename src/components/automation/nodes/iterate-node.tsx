@@ -60,6 +60,8 @@ export function IterateNode({ id, data }: { id: string; data: any }) {
                 src={theme === "dark" ? data.icon.dark : data.icon.light}
                 className="w-4 h-4"
                 alt=""
+                width={16}
+                height={16}
               />
             )}
             <span className="text-sm font-medium text-text">

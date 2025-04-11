@@ -308,7 +308,6 @@ export function NodeToolbar({
           <NodeContextMenu
             componentFamily={nodeType}
             isOpen={isContextMenuOpen}
-            onClose={() => setIsContextMenuOpen(false)}
             onOpen={handleOpen}
             onRename={handleRename}
             onDuplicate={handleDuplicate}

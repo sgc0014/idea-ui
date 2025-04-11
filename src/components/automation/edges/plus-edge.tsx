@@ -85,7 +85,6 @@ export function PlusEdge({
       />
       <EdgeToolbar
         isVisible={isHovered && isDeletableEdge}
-        isDeletable={isDeletableEdge}
         labelX={labelX}
         labelY={labelY}
         onDelete={handleDelete}

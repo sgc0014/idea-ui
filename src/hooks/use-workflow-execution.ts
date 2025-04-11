@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useExecutionLogs } from "./data-fetching/useAutomationLogs";
 import { useTriggerWorkflow } from "./data-fetching/useAutomation";
 import { useAutomation } from "@/contexts/automation-context";
@@ -17,14 +17,18 @@ export const useWorkflowExecution = () => {
   const isExecutionRunning = executionData?.executionStatus === "running";
   const isDisabled =
     triggerWorkflow.isPending || isExecutionRunning || isPolling;
-  setIsExecutionRunning(isDisabled);
+  useEffect(() => {
+    setIsExecutionRunning(isDisabled);
+  }, [isDisabled, setIsExecutionRunning]);
 
   const handleTriggerExecution = async (workflowId: string) => {
     try {
+      setIsExecutionRunning(true);
       const response = await triggerWorkflow.mutateAsync(workflowId);
       setExecutionId(response.data.id);
       setShowTestProgress(true);
     } catch (error) {
+      setIsExecutionRunning(false);
       console.error("Failed to trigger workflow:", error);
     }
   };
@@ -32,6 +36,10 @@ export const useWorkflowExecution = () => {
   const closeExecutionProgress = () => {
     setShowTestProgress(false);
     setExecutionId(null);
+
+    if (!isExecutionRunning) {
+      setIsExecutionRunning(false);
+    }
   };
 
   return {

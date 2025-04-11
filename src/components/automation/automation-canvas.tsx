@@ -32,6 +32,7 @@ import { Button } from "@/components/ui/button";
 import { WandSparkles, Loader2 } from "lucide-react";
 import { useParams } from "next/navigation";
 import { ExecutionProgressPanel } from "./execution-progress/execution-progress-panel";
+import { cn } from "@/lib/utils";
 
 const EDGE_COLOR = "hsl(215 20.2% 65.1%)"; // Tailwind gray-400
 
@@ -612,7 +613,11 @@ function AutomationCanvas() {
 
       <div className="absolute bottom-[40px] left-1/2 -translate-x-1/2">
         <Button
-          className="w-[121px] h-[40px] rounded-[6px] px-4 py-2 bg-primary/90 hover:bg-primary/80 text-white gap-[10px] shadow-lg"
+          className={cn(
+            "w-[121px] h-[40px] rounded-[6px] px-4 py-2 text-white gap-[10px] shadow-lg",
+            "bg-primary/90 hover:bg-primary/80",
+            "disabled:bg-primary/50 disabled:cursor-not-allowed"
+          )}
           onClick={handleTestNow}
           disabled={isTestLoading}
         >

@@ -17,7 +17,11 @@ export function ExecutionProgressPanel({
   executionId,
   onClose,
 }: ExecutionProgressPanelProps) {
-  const { data: data } = useExecutionLogs(executionId, !!executionId);
+  const { data: data } = useExecutionLogs(
+    executionId,
+    !!executionId && isOpen,
+    2000
+  );
 
   const headerContent = (
     <div className="flex w-full items-center justify-between border-b border-gray-200 pb-1">
@@ -26,10 +30,10 @@ export function ExecutionProgressPanel({
       </div>
       {data?.executionStatus === "running" ? (
         <div className="p-1 border border-gray-200 rounded-md cursor-pointer">
-          <Square className="w-4 h-4 text-text font-bold" />
+          <Square className="w-4 h-4 text-text font-bold" onClick={onClose} />
         </div>
       ) : (
-        <X className="w-4 h-4 text-text cursor-pointer" />
+        <X className="w-4 h-4 text-text cursor-pointer" onClick={onClose} />
       )}
     </div>
   );

@@ -179,7 +179,7 @@ export function RunLogs() {
       <LogViewerDialog
         isOpen={!!selectedLog}
         onClose={() => setSelectedLog(null)}
-        logs={logs || [{ text: "", isError: false }].slice(0, 0)}
+        logs={logs?.logs || [{ text: "", isError: false }].slice(0, 0)}
       />
     </>
   );

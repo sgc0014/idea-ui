@@ -9,7 +9,7 @@ interface LogEntry {
   [key: string]: any;
 }
 
-interface FormattedLog {
+export interface FormattedLog {
   text: string;
   isError: boolean;
 }

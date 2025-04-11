@@ -61,7 +61,7 @@ export function ExecutionProgressPanel({
       title=""
       headerContent={headerContent}
       height="285px"
-      width="324px"
+      width="360px"
       className="bg-background-first dark:bg-background-first sm:mt-24 h-80 md:h-96 lg:h-1/2"
       titleClassName="text-sm font-medium"
       contentClassName="h-[calc(335px-65px)] p-4"
@@ -73,7 +73,8 @@ export function ExecutionProgressPanel({
           logs={data?.logs || []}
           autoScroll={true}
           className="h-[145px]"
-          header={loggerHeaderContent}
+          //   header={loggerHeaderContent}
+          logsClassName="text-[8px]"
         />
       </div>
     </SidePanel>

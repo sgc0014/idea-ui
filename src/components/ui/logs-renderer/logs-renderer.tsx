@@ -8,6 +8,7 @@ interface LogsRendererProps {
   logs: Array<{ text: string; isError: boolean }>;
   header?: React.ReactNode;
   className?: string;
+  logsClassName?: string;
   autoScroll?: boolean;
   onClose?: () => void;
 }
@@ -16,6 +17,7 @@ export function LogsRenderer({
   logs,
   header,
   className,
+  logsClassName,
   autoScroll = true,
   onClose,
 }: LogsRendererProps) {
@@ -53,7 +55,7 @@ export function LogsRenderer({
           "[&::-webkit-scrollbar-track]:bg-transparent"
         )}
       >
-        <pre className="whitespace-pre-wrap">
+        <pre className={cn("whitespace-pre-wrap", logsClassName)}>
           {logs.map((log, index) => (
             <div
               key={index}

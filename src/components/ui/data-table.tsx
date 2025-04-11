@@ -43,6 +43,7 @@ interface DataTableProps<TData> {
     currentPage: number;
     onPageChange: (page: number) => void;
   };
+  searchEnabled?: boolean;
 }
 
 export function DataTable<TData>({
@@ -59,6 +60,7 @@ export function DataTable<TData>({
   action,
   serverSidePaginationEnabled = false,
   pagination,
+  searchEnabled = true,
 }: DataTableProps<TData>) {
   const [sorting, setSorting] = React.useState<SortingState>([]);
   const [globalFilter, setGlobalFilter] = React.useState("");
@@ -105,15 +107,17 @@ export function DataTable<TData>({
   return (
     <div>
       <div className="flex justify-between">
-        <div className="flex items-center flex-1 gap-4">
-          <SearchComponent
-            className="max-w-xl w-full"
-            placeholder={searchPlaceholder}
-            value={globalFilter}
-            onChange={setGlobalFilter}
-          />
-          {action}
-        </div>
+        {searchEnabled && (
+          <div className="flex items-center flex-1 gap-4">
+            <SearchComponent
+              className="max-w-xl w-full"
+              placeholder={searchPlaceholder}
+              value={globalFilter}
+              onChange={setGlobalFilter}
+            />
+            {action}
+          </div>
+        )}
         {selectedRows.length !== 0 && (
           <>
             <Button

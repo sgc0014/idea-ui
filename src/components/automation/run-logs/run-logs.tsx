@@ -151,20 +151,23 @@ export function RunLogs() {
 
   return (
     <>
-      <DataTable
-        columns={columns}
-        data={data?.data || []}
-        isLoading={isLoading}
-        searchPlaceholder="Search run logs"
-        tableContentName="Run Logs"
-        getRowId={(row: AutomationLog) => row.id}
-        serverSidePaginationEnabled={true}
-        pagination={{
-          pageCount: Math.ceil((data?.pagination.totalCount || 0) / 10),
-          currentPage: currentPage,
-          onPageChange: setCurrentPage,
-        }}
-      />
+      <div className="px-6">
+        <DataTable
+          columns={columns}
+          data={data?.data || []}
+          isLoading={isLoading}
+          searchPlaceholder="Search run logs"
+          tableContentName="Run Logs"
+          getRowId={(row: AutomationLog) => row.id}
+          serverSidePaginationEnabled={true}
+          pagination={{
+            pageCount: Math.ceil((data?.pagination.totalCount || 0) / 10),
+            currentPage: currentPage,
+            onPageChange: setCurrentPage,
+          }}
+          searchEnabled={false}
+        />
+      </div>
       <LogViewerDialog
         isOpen={!!selectedLog}
         onClose={() => setSelectedLog(null)}

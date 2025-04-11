@@ -33,6 +33,7 @@ import { WandSparkles, Loader2 } from "lucide-react";
 import { useParams } from "next/navigation";
 import { ExecutionProgressPanel } from "./execution-progress/execution-progress-panel";
 import { cn } from "@/lib/utils";
+import { useExecutionLogs } from "@/hooks/data-fetching/useAutomationLogs";
 
 const EDGE_COLOR = "hsl(215 20.2% 65.1%)"; // Tailwind gray-400
 
@@ -81,6 +82,13 @@ function AutomationCanvas() {
   const [executionId, setExecutionId] = useState<string | null>(null);
   const [showTestProgress, setShowTestProgress] = useState(false);
   const triggerWorkflow = useTriggerWorkflow();
+  const { data: executionData } = useExecutionLogs(
+    executionId,
+    !!executionId && showTestProgress,
+    2000
+  );
+
+  const isExecutionRunning = executionData?.executionStatus === "running";
 
   const nodeTypes = useMemo(
     () => ({
@@ -618,7 +626,7 @@ function AutomationCanvas() {
             "disabled:bg-primary/50 disabled:cursor-not-allowed"
           )}
           onClick={handleTestNow}
-          disabled={triggerWorkflow.isPending}
+          disabled={triggerWorkflow.isPending || isExecutionRunning}
         >
           {triggerWorkflow.isPending ? (
             <Loader2 className="h-4 w-4 animate-spin" />

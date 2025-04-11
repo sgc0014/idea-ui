@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useCallback } from "react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
@@ -21,11 +21,11 @@ import { Plus, Minus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useGetAgents } from "@/hooks/data-fetching/useAgent";
 import { useGetKnowledgeBases } from "@/hooks/data-fetching/useKnowledgebase";
+import React, { useEffect } from "react";
 
 interface ConfigurationFormProps {
   nodeData: any;
   onChange: (values: any, isValid: boolean) => void;
-  onClose: () => void;
 }
 
 interface ApiDropdownOption {
@@ -33,10 +33,59 @@ interface ApiDropdownOption {
   value: string;
 }
 
+// Create a separate component for form content to properly use hooks
+function FormContent({
+  formikProps,
+  handleFormChange,
+  renderContent,
+  isConditionalRouterNode,
+}: {
+  formikProps: any;
+  handleFormChange: (values: any, isValid: boolean) => void;
+  renderContent: () => React.ReactNode;
+  isConditionalRouterNode: boolean;
+}) {
+  // Use refs to track previous values to prevent unnecessary onChange calls
+  const prevValues = React.useRef(formikProps.values);
+  const prevIsValid = React.useRef(formikProps.isValid);
+
+  // Use useEffect with a more careful dependency array
+  useEffect(() => {
+    // Only call onChange when values or validity actually change
+    if (
+      JSON.stringify(prevValues.current) !==
+        JSON.stringify(formikProps.values) ||
+      prevIsValid.current !== formikProps.isValid
+    ) {
+      handleFormChange(formikProps.values, formikProps.isValid);
+      prevValues.current = formikProps.values;
+      prevIsValid.current = formikProps.isValid;
+    }
+  }, [formikProps.values, formikProps.isValid, handleFormChange]);
+
+  return (
+    <Form className={`${isConditionalRouterNode ? "space-y-0" : "space-y-4"}`}>
+      {renderContent()}
+    </Form>
+  );
+}
+
 export function ConfigurationForm({
   nodeData,
   onChange,
 }: ConfigurationFormProps) {
+  // Fetch data outside of render functions to comply with hooks rules
+  const agentQuery = useGetAgents();
+  const knowledgeBaseQuery = useGetKnowledgeBases();
+
+  // Memoize the onChange handler to prevent unnecessary rerenders
+  const handleFormChange = useCallback(
+    (values: any, isValid: boolean) => {
+      onChange(values, isValid);
+    },
+    [onChange]
+  );
+
   // Generate validation schema based on predefined properties
   const generateValidationSchema = () => {
     const schema: { [key: string]: any } = {};
@@ -296,29 +345,28 @@ export function ConfigurationForm({
         );
 
       case "api_dropdown":
-        const isAgentEndpoint = api_endpoint.includes("agents");
-        const isKnowledgeBaseEndpoint = api_endpoint.includes("knowledge-base");
+        const isAgentEndpoint = api_endpoint?.includes("agents") || false;
+        const isKnowledgeBaseEndpoint =
+          api_endpoint?.includes("knowledge-base") || false;
 
-        const agentQuery = useGetAgents(isKnowledgeBaseEndpoint);
-        const knowledgeBaseQuery = useGetKnowledgeBases(isAgentEndpoint);
-
-        const { data: apiData, isLoading } = isAgentEndpoint
-          ? {
-              data: agentQuery.data?.data.agents.map((agent) => ({
-                label: agent.name,
-                value: agent.id,
-              })),
-              isLoading: agentQuery.isLoading,
-            }
+        // Use the already fetched data from the hooks at component level
+        const apiData = isAgentEndpoint
+          ? agentQuery.data?.data.agents.map((agent) => ({
+              label: agent.name,
+              value: agent.id,
+            }))
           : isKnowledgeBaseEndpoint
-          ? {
-              data: knowledgeBaseQuery.data?.data.knowledge_bases.map((kb) => ({
-                label: kb.name,
-                value: kb.id,
-              })),
-              isLoading: knowledgeBaseQuery.isLoading,
-            }
-          : { data: [], isLoading: false };
+          ? knowledgeBaseQuery.data?.data.knowledge_bases.map((kb) => ({
+              label: kb.name,
+              value: kb.id,
+            }))
+          : [];
+
+        const isLoading = isAgentEndpoint
+          ? agentQuery.isLoading
+          : isKnowledgeBaseEndpoint
+          ? knowledgeBaseQuery.isLoading
+          : false;
 
         return (
           <div className="space-y-2" key={id}>
@@ -360,6 +408,13 @@ export function ConfigurationForm({
         return null;
     }
   };
+
+  const handleAIRouterChange = useCallback(
+    (values: any[], isValid: boolean) => {
+      onChange({ paths: values }, isValid);
+    },
+    [onChange]
+  );
 
   if (!nodeData?.predefined_properties) return null;
 
@@ -407,9 +462,7 @@ export function ConfigurationForm({
             <AIRouter
               key={property.id}
               property={property}
-              onChange={(values, isValid) =>
-                onChange({ paths: values }, isValid)
-              }
+              onChange={handleAIRouterChange}
             />
           );
         }
@@ -432,19 +485,14 @@ export function ConfigurationForm({
       validateOnChange
       validateOnBlur
     >
-      {(formikProps) => {
-        useEffect(() => {
-          onChange(formikProps.values, formikProps.isValid);
-        }, [formikProps.values, formikProps.isValid]);
-
-        return (
-          <Form
-            className={`${isConditionalRouterNode ? "space-y-0" : "space-y-4"}`}
-          >
-            {renderContent()}
-          </Form>
-        );
-      }}
+      {(formikProps) => (
+        <FormContent
+          formikProps={formikProps}
+          handleFormChange={handleFormChange}
+          renderContent={renderContent}
+          isConditionalRouterNode={isConditionalRouterNode}
+        />
+      )}
     </Formik>
   );
 }

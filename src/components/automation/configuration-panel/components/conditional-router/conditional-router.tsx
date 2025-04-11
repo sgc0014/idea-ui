@@ -147,7 +147,7 @@ export function ConditionalRouter({
       setPaths(validatedPaths);
       onChange(validatedPaths, validatePaths(validatedPaths));
     }
-  }, [paths, validateAllPaths, onChange]);
+  }, []);
 
   const isLastTwoPaths = paths.length <= 2;
 

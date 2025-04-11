@@ -36,7 +36,6 @@ export function NodeToolbar({
   const toolbarRef = useRef<HTMLDivElement>(null);
   const { getNodes, setNodes, getEdges, setEdges } = useReactFlow();
   const { setIsConfigPanelOpen, setCurrentNode } = useAutomation();
-  const [setIsEditing] = useState(false);
   const { data: manifestResponse } = useWorkflowManifest();
   const nodes = manifestResponse?.data.result.manifest || [];
 
@@ -219,7 +218,6 @@ export function NodeToolbar({
     setSelectedOption("rename");
     setCurrentNode(node?.data);
     setIsConfigPanelOpen(true);
-    setIsEditing(true);
   };
 
   const handleDuplicate = () => {

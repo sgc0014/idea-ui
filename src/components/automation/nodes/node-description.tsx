@@ -43,15 +43,13 @@ export function NodeDescription({
 
   const descriptionText = getDescription();
 
-  if (!descriptionText) return null;
-
   useEffect(() => {
-    if (descriptionText) {
-      setHasDescription?.(true);
-    } else {
-      setHasDescription?.(false);
+    if (setHasDescription) {
+      setHasDescription(!!descriptionText);
     }
   }, [descriptionText, setHasDescription]);
+
+  if (!descriptionText) return null;
 
   return (
     <div

@@ -11,7 +11,7 @@ import {
 import { Formik, Form, FormikProps } from "formik";
 import * as Yup from "yup";
 import PencilSvg from "../../../../../../public/images/pencilSvg";
-import { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { useTheme } from "next-themes";
 import { useAutomation } from "@/contexts/automation-context";
 import { X, Check } from "lucide-react";
@@ -21,6 +21,133 @@ interface PathFormProps {
   properties: any[];
   onSave: (values: any) => void;
   onClose: () => void;
+}
+
+// Create a separate component for form content to properly use hooks
+function FormContent({
+  formikProps,
+  path,
+  onSave,
+  onClose,
+  properties,
+  renderHeader,
+}: {
+  formikProps: FormikProps<any>;
+  path: any;
+  onSave: (values: any) => void;
+  onClose: () => void;
+  properties: any[];
+  renderHeader: (formikProps: FormikProps<any>) => React.ReactNode;
+}) {
+  // Use refs to track previous values and prevent infinite loops
+  const prevValuesRef = useRef<any>(null);
+  const isFirstRun = useRef(true);
+
+  // Only run effect when formik has been touched or values have actually changed
+  useEffect(() => {
+    // Skip the first render to prevent immediate update on mount
+    if (isFirstRun.current) {
+      isFirstRun.current = false;
+      prevValuesRef.current = JSON.stringify(formikProps.values);
+      return;
+    }
+
+    // Check if values changed
+    const currentValuesString = JSON.stringify(formikProps.values);
+    if (prevValuesRef.current === currentValuesString) {
+      return;
+    }
+
+    prevValuesRef.current = currentValuesString;
+
+    // Create updated path object
+    const updatedValues = {
+      ...path,
+      name: formikProps.values.input_edge_name,
+      conditions: Object.keys(formikProps.values).reduce((acc, key) => {
+        if (key !== "input_edge_name") {
+          acc[key] = formikProps.values[key];
+        }
+        return acc;
+      }, {} as Record<string, any>),
+    };
+
+    // Only call onSave if the form is valid to prevent unnecessary updates
+    if (formikProps.isValid) {
+      onSave(updatedValues);
+    }
+  }, [formikProps.values, formikProps.isValid, path, onSave]);
+
+  const handleClose = (e: React.MouseEvent) => {
+    e.preventDefault();
+    onClose();
+  };
+
+  return (
+    <Form className="space-y-4" onSubmit={(e) => e.preventDefault()}>
+      <div className="flex items-center justify-between">
+        {renderHeader(formikProps)}
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          onClick={handleClose}
+          className="hover:bg-background-hover"
+        >
+          <X className="h-4 w-4" />
+        </Button>
+      </div>
+
+      {properties.map((prop) => {
+        if (prop.id === "input_edge_name") return null;
+
+        return (
+          <div key={prop.id} className="space-y-2">
+            <Label>
+              {prop.label}
+              {prop.is_required && <span className="text-destructive">*</span>}
+            </Label>
+            {prop.type === "dropdown" ? (
+              <Select
+                value={formikProps.values[prop.id]}
+                onValueChange={(value) =>
+                  formikProps.setFieldValue(prop.id, value)
+                }
+              >
+                <SelectTrigger>
+                  <SelectValue
+                    placeholder={`Select ${prop.label}`}
+                    className={
+                      !formikProps.values[prop.id] ? "text-gray-400" : ""
+                    }
+                  />
+                </SelectTrigger>
+                <SelectContent className="bg-background">
+                  {prop.options?.map((option: any) => (
+                    <SelectItem key={option.value} value={option.value}>
+                      {option.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            ) : (
+              <Input
+                name={prop.id}
+                value={formikProps.values[prop.id]}
+                onChange={formikProps.handleChange}
+                placeholder={prop.placeholder}
+              />
+            )}
+            {formikProps.touched[prop.id] && formikProps.errors[prop.id] && (
+              <p className="text-sm text-destructive">
+                {String(formikProps.errors[prop.id])}
+              </p>
+            )}
+          </div>
+        );
+      })}
+    </Form>
+  );
 }
 
 export function PathForm({ path, properties, onSave, onClose }: PathFormProps) {
@@ -158,97 +285,16 @@ export function PathForm({ path, properties, onSave, onClose }: PathFormProps) {
         validateOnChange
         validateOnBlur
       >
-        {(formikProps) => {
-          useEffect(() => {
-            const updatedValues = {
-              ...path,
-              name: formikProps.values.input_edge_name,
-              conditions: Object.keys(formikProps.values).reduce((acc, key) => {
-                if (key !== "input_edge_name") {
-                  acc[key] = formikProps.values[key];
-                }
-                return acc;
-              }, {} as Record<string, any>),
-            };
-            onSave(updatedValues);
-          }, [formikProps.values]);
-
-          const handleClose = (e: React.MouseEvent) => {
-            e.preventDefault();
-            onClose();
-          };
-
-          return (
-            <Form className="space-y-4" onSubmit={(e) => e.preventDefault()}>
-              <div className="flex items-center justify-between">
-                {renderHeader(formikProps)}
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  onClick={handleClose}
-                  className="hover:bg-background-hover"
-                >
-                  <X className="h-4 w-4" />
-                </Button>
-              </div>
-
-              {properties.map((prop) => {
-                if (prop.id === "input_edge_name") return null;
-
-                return (
-                  <div key={prop.id} className="space-y-2">
-                    <Label>
-                      {prop.label}
-                      {prop.is_required && (
-                        <span className="text-destructive">*</span>
-                      )}
-                    </Label>
-                    {prop.type === "dropdown" ? (
-                      <Select
-                        value={formikProps.values[prop.id]}
-                        onValueChange={(value) =>
-                          formikProps.setFieldValue(prop.id, value)
-                        }
-                      >
-                        <SelectTrigger>
-                          <SelectValue
-                            placeholder={`Select ${prop.label}`}
-                            className={
-                              !formikProps.values[prop.id]
-                                ? "text-gray-400"
-                                : ""
-                            }
-                          />
-                        </SelectTrigger>
-                        <SelectContent className="bg-background">
-                          {prop.options?.map((option: any) => (
-                            <SelectItem key={option.value} value={option.value}>
-                              {option.label}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    ) : (
-                      <Input
-                        name={prop.id}
-                        value={formikProps.values[prop.id]}
-                        onChange={formikProps.handleChange}
-                        placeholder={prop.placeholder}
-                      />
-                    )}
-                    {formikProps.touched[prop.id] &&
-                      formikProps.errors[prop.id] && (
-                        <p className="text-sm text-destructive">
-                          {String(formikProps.errors[prop.id])}
-                        </p>
-                      )}
-                  </div>
-                );
-              })}
-            </Form>
-          );
-        }}
+        {(formikProps) => (
+          <FormContent
+            formikProps={formikProps}
+            path={path}
+            onSave={onSave}
+            onClose={onClose}
+            properties={properties}
+            renderHeader={renderHeader}
+          />
+        )}
       </Formik>
     </div>
   );

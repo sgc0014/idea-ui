@@ -49,3 +49,5 @@ export const NodeWrapper = memo(
     );
   }
 );
+
+NodeWrapper.displayName = "NodeWrapper";

@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { useAutomation } from "@/contexts/automation-context";
 import { CurlyBracketTextarea } from "../curly-bracket-textarea/curly-bracket-textarea";
 
@@ -19,33 +19,40 @@ export function AIRouter({ property, onChange }: AIRouterProps) {
   const { selectedNode } = useAutomation();
   const [conditionText, setConditionText] = useState("");
   const [paths, setPaths] = useState<Path[]>([]);
+  const pathsRef = useRef(paths);
 
-  const handleExtractedItemsChange = (items: any[]) => {
-    console.log("items", items);
-    const newPaths = items.map((item) => {
-      // Check if path with same name already exists
-      const existingPath = paths.find((p) => p.name === item.name);
-      return {
-        id: existingPath?.id || `edge-${Date.now()}-${item.id}`, // Keep existing ID if found
-        name: item.name,
-        input_edge_id:
-          existingPath?.input_edge_id || `edge-${Date.now()}-${item.id}`,
-        conditions: {
-          input_edge_condition: conditionText,
-          input_edge_value: item.value,
-        },
-        isValid: true,
-      };
-    });
-    setPaths(newPaths);
-    onChange(newPaths, validatePaths(newPaths));
-  };
+  // Update ref when paths change
+  useEffect(() => {
+    pathsRef.current = paths;
+  }, [paths]);
 
-  const validatePaths = (currentPaths: Path[]) => {
+  const validatePaths = useCallback((currentPaths: Path[]) => {
     return (
       currentPaths.length >= 1 && currentPaths.every((path) => path.isValid)
     );
-  };
+  }, []);
+
+  const handleExtractedItemsChange = useCallback(
+    (items: any[]) => {
+      const newPaths = items.map((item) => {
+        const existingPath = pathsRef.current.find((p) => p.name === item.name);
+        return {
+          id: existingPath?.id || `edge-${Date.now()}-${item.id}`,
+          name: item.name,
+          input_edge_id:
+            existingPath?.input_edge_id || `edge-${Date.now()}-${item.id}`,
+          conditions: {
+            input_edge_condition: conditionText,
+            input_edge_value: item.value,
+          },
+          isValid: true,
+        };
+      });
+      setPaths(newPaths);
+      onChange(newPaths, validatePaths(newPaths));
+    },
+    [conditionText, onChange, validatePaths]
+  );
 
   // Reset when node changes
   useEffect(() => {

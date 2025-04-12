@@ -272,7 +272,6 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
     // If there's only one port, position it in the center
     if (totalPorts === 1) {
       const port = inputPorts[0];
-      const tooltipContent = port.tooltip || `Input port for ${port.label}`;
       const isTriggerType = port.support_data_types?.includes("trigger");
 
       // Format the data types for display

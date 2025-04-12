@@ -352,7 +352,12 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
     connectorCount: number,
     hasDescription: boolean
   ) => {
+    const isPromptType =
+      data.component_type?.toLowerCase()?.includes("prompt") ||
+      data.component_type?.toLowerCase()?.includes("text");
+
     if (!hasDescription) return 80;
+    if (!isPromptType) return 40;
     if (connectorCount === 1) return 40;
     const baseHeight = 70;
     const additionalHeightPerConnector = isPromptType ? 35 : 25;

@@ -30,6 +30,7 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
   const [hasDescription, setHasDescription] = useState(false);
   const [inputPorts, setInputPorts] = useState<any[]>([]);
   const processedRef = useRef(false);
+  const lastConfigRef = useRef<string>("");
 
   const isHandler = data.isHandler;
   const isRouterType = data.component_type?.toLowerCase().includes("router");
@@ -152,6 +153,15 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
     // Set initial input ports from node data
     const nodeInputs = Array.isArray(data?.inputs) ? [...data.inputs] : [];
     setInputPorts(nodeInputs);
+
+    // Check if config has changed - if so, reset the processedRef
+    if (config) {
+      const configString = JSON.stringify(config.predefined_properties);
+      if (configString !== lastConfigRef.current) {
+        processedRef.current = false;
+        lastConfigRef.current = configString;
+      }
+    }
   }, [
     id,
     isRouterType,
@@ -167,7 +177,7 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
 
   // Separate effect to handle prompt connectors without causing re-render loops
   useEffect(() => {
-    // Skip if this node has already been processed
+    // Skip if this node has already been processed for the current config
     if (processedRef.current || !isPromptType) return;
 
     const config = getNodeConfig();
@@ -191,21 +201,29 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
         label: connector.name,
         support_data_types: supportedDataTypes,
         tooltip: `Input for ${connector.name} prompt variable`,
+        isPromptConnector: true,
       }));
 
-      // Add prompt ports to the node's data.inputs array and update the node
-      const existingInputs = Array.isArray(data.inputs) ? [...data.inputs] : [];
+      // Get current node to ensure we have the latest inputs
+      const currentNode = getNode(id);
+      if (!currentNode) return;
 
-      // Check if we need to add any new ports
-      const existingIds = new Set(existingInputs.map((input: any) => input.id));
-      const newPorts = promptPorts.filter(
-        (port: any) => !existingIds.has(port.id)
+      // Get all existing inputs from the node
+      const existingInputs = Array.isArray(currentNode.data.inputs)
+        ? [...currentNode.data.inputs]
+        : [];
+
+      // Filter out old prompt connectors to avoid duplicates
+      const nonPromptInputs = existingInputs.filter(
+        (input: any) => !input.isPromptConnector
       );
 
-      if (newPorts.length > 0) {
-        const updatedInputs = [...existingInputs, ...newPorts];
+      // Combine existing non-prompt inputs with new prompt connectors
+      const updatedInputs = [...nonPromptInputs, ...promptPorts];
 
-        // Update the node data with the combined inputs
+      // Only update if we have connectors to add
+      if (promptPorts.length > 0) {
+        // Update the node with the new combined inputs
         setNodes((nodes) =>
           nodes.map((node) => {
             if (node.id === id) {
@@ -225,10 +243,10 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
         setInputPorts(updatedInputs);
       }
 
-      // Mark this node as processed
+      // Mark this node as processed for the current config
       processedRef.current = true;
     }
-  }, [id, isPromptType, getNodeConfig, data, setNodes, setInputPorts]);
+  }, [id, isPromptType, getNodeConfig, data, getNode, setNodes]);
 
   const handleDelete = () => {};
 
@@ -239,9 +257,9 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
         <Handle
           type="target"
           position={Position.Left}
-          className="!w-3 !h-3 !rounded-sm !bg-background !border-gray-300 !flex !items-center !justify-center z-50"
+          className="!w-3 !h-3 !rounded-sm !bg-background !border-gray-300 !flex !items-center !justify-center !z-[5]"
         >
-          <ChevronRight className="text-gray-500 z-50 w-3 h-3" />
+          <ChevronRight className="text-gray-500 !z-[5] w-3 h-3" />
         </Handle>
       );
     }
@@ -283,7 +301,7 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
               className="!w-3 !h-3 !rounded-sm !bg-background !border-gray-300 !flex !items-center !justify-center !z-[5]"
               isConnectable={true}
             >
-              <ChevronRight className="text-gray-500 z-[5] w-3 h-3" />
+              <ChevronRight className="text-gray-500 !z-[5] w-3 h-3" />
             </Handle>
           </div>
         </Tooltip>
@@ -300,17 +318,14 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
           side="left"
         >
           <div
-            className="absolute flex items-center"
+            className="absolute flex items-center z-[50]"
             style={{
               top: `${FIRST_PORT_Y + index * PORT_GAP}px`,
             }}
           >
             <div
               className="absolute flex text-xs text-text whitespace-nowrap bg-gray-100 dark:bg-gray-800 h-[16px] rounded-[2px] py-[2px] px-[4px]"
-              style={{
-                transform: "translateX(-140%)",
-                marginRight: "10px",
-              }}
+              style={{ right: "16px", transform: "translateX(-100%)" }}
             >
               {port.label}
             </div>
@@ -321,7 +336,7 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
               className="!w-3 !h-3 !rounded-sm !bg-background !border-gray-300 !flex !items-center !justify-center !z-[5]"
               isConnectable={true}
             >
-              <ChevronRight className="text-gray-500 z-[5] w-3 h-3" />
+              <ChevronRight className="text-gray-500 !z-[5] w-3 h-3" />
             </Handle>
           </div>
         </Tooltip>

@@ -255,27 +255,35 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
     if (totalPorts === 1) {
       const port = inputPorts[0];
       const tooltipContent = port.tooltip || `Input port for ${port.label}`;
+      const isTriggerType = port.support_data_types?.includes("trigger");
 
       return (
-        <Tooltip message={<p>{tooltipContent}</p>} side="left">
+        <Tooltip
+          key={`${id}-input-${port.id}`}
+          message={<p>{tooltipContent}</p>}
+          side="left"
+        >
           <div
             className="absolute flex items-center"
             style={{ top: "50%", transform: "translateY(-50%)" }}
           >
-            <div
-              className="absolute flex text-xs text-text whitespace-nowrap bg-gray-100 dark:bg-gray-800 h-[16px] rounded-[2px] py-[2px] px-[4px]"
-              style={{ transform: "translateX(-140%)", marginRight: "10px" }}
-            >
-              {port.label}
-            </div>
+            {/* Hide labels for single trigger inputs */}
+            {!isTriggerType && (
+              <div
+                className="absolute flex text-xs text-text whitespace-nowrap bg-gray-100 dark:bg-gray-800 h-[16px] rounded-[2px] py-[2px] px-[4px]"
+                style={{ right: "16px", transform: "translateX(-100%)" }}
+              >
+                {port.label}
+              </div>
+            )}
             <Handle
               type="target"
               id={`${id}-input-${port.id}`}
               position={Position.Left}
-              className="!w-3 !h-3 !rounded-sm !bg-background !border-gray-300 !flex !items-center !justify-center z-50"
+              className="!w-3 !h-3 !rounded-sm !bg-background !border-gray-300 !flex !items-center !justify-center !z-[5]"
               isConnectable={true}
             >
-              <ChevronRight className="text-gray-500 z-50 w-3 h-3" />
+              <ChevronRight className="text-gray-500 z-[5] w-3 h-3" />
             </Handle>
           </div>
         </Tooltip>
@@ -310,10 +318,10 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
               type="target"
               id={`${id}-input-${port.id}`}
               position={Position.Left}
-              className="!w-3 !h-3 !rounded-sm !bg-background !border-gray-300 !flex !items-center !justify-center z-50"
+              className="!w-3 !h-3 !rounded-sm !bg-background !border-gray-300 !flex !items-center !justify-center !z-[5]"
               isConnectable={true}
             >
-              <ChevronRight className="text-gray-500 z-50 w-3 h-3" />
+              <ChevronRight className="text-gray-500 z-[5] w-3 h-3" />
             </Handle>
           </div>
         </Tooltip>

@@ -264,7 +264,7 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
           side="left"
         >
           <div
-            className="absolute flex items-center"
+            className="absolute flex items-center z-[50]"
             style={{ top: "50%", transform: "translateY(-50%)" }}
           >
             {/* Hide labels for single trigger inputs */}

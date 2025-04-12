@@ -16,7 +16,7 @@ import { useAutomation } from "@/contexts/automation-context";
 import { useWorkflowManifest } from "@/hooks/data-fetching/useAutomation";
 import Image from "next/image";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useState, useRef, useMemo } from "react";
 import { cn } from "@/lib/utils";
 import { ExtraSmall } from "@/components/ui/typography";
 
@@ -246,7 +246,12 @@ function NodeFamilySection({
 export function AutomationSidebar() {
   const { data: manifestResponse, isLoading: isManifestLoading } =
     useWorkflowManifest();
-  const nodes = manifestResponse?.data.result.manifest || [];
+
+  // Memoize nodes to prevent the dependency from changing on every render
+  const nodes = useMemo(
+    () => manifestResponse?.data.result.manifest || [],
+    [manifestResponse?.data.result.manifest]
+  );
 
   const { state, isMobile } = useSidebar();
   const isCollapsed = !isMobile && state === "collapsed";

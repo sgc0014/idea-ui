@@ -257,27 +257,19 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
     if (totalPorts === 1) {
       const port = inputPorts[0];
       const tooltipContent = port.tooltip || `Input port for ${port.label}`;
-      const isTriggerType = port.support_data_types?.includes("trigger");
 
       return (
-        <Tooltip
-          key={`${id}-input-${port.id}`}
-          message={<p>{tooltipContent}</p>}
-          side="left"
-        >
+        <Tooltip message={<p>{tooltipContent}</p>} side="left">
           <div
             className="absolute flex items-center"
             style={{ top: "50%", transform: "translateY(-50%)" }}
           >
-            {/* Hide labels for single trigger inputs */}
-            {!isTriggerType && (
-              <div
-                className="absolute flex text-xs text-text whitespace-nowrap bg-gray-100 dark:bg-gray-800 h-[16px] rounded-[2px] py-[2px] px-[4px]"
-                style={{ transform: "translateX(-140%)", marginRight: "10px" }}
-              >
-                {port.label}
-              </div>
-            )}
+            <div
+              className="absolute flex text-xs text-text whitespace-nowrap bg-gray-100 dark:bg-gray-800 h-[16px] rounded-[2px] py-[2px] px-[4px]"
+              style={{ transform: "translateX(-140%)", marginRight: "10px" }}
+            >
+              {port.label}
+            </div>
             <Handle
               type="target"
               id={`${id}-input-${port.id}`}
@@ -307,7 +299,6 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
               top: `${FIRST_PORT_Y + index * PORT_GAP}px`,
             }}
           >
-            {/* Always show labels when there are multiple ports */}
             <div
               className="absolute flex text-xs text-text whitespace-nowrap bg-gray-100 dark:bg-gray-800 h-[16px] rounded-[2px] py-[2px] px-[4px]"
               style={{

@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 import { Handle, Position, useReactFlow } from "@xyflow/react";
 import { ChevronRight, Plus } from "lucide-react";
 import { useTheme } from "next-themes";
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, useRef } from "react";
 import { NodeToolbar } from "./node-toolbar/node-toolbar";
 import { NodeWrapper } from "./node-wrapper";
 import { Tooltip } from "@/components/ui/tooltip";
@@ -29,6 +29,7 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
   const [isExpanded, setIsExpanded] = useState(false);
   const [hasDescription, setHasDescription] = useState(false);
   const [inputPorts, setInputPorts] = useState<any[]>([]);
+  const processedRef = useRef(false);
 
   const isHandler = data.isHandler;
   const isRouterType = data.component_type?.toLowerCase().includes("router");
@@ -39,14 +40,15 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
     return workflowConfig?.workflow.config[id];
   }, [id, workflowConfig]);
 
+  // Effect to initialize the node's config and handle special node types
   useEffect(() => {
     const config = getNodeConfig();
     setCompiledConfig(config);
+
+    // Handle router nodes
     if (isRouterType) {
       const currentNode = getNode(id);
-      if (!currentNode) return;
-
-      if (!config) return;
+      if (!currentNode || !config) return;
 
       // Extract paths from config for router nodes
       const pathsConfig = config.predefined_properties?.find(
@@ -130,6 +132,8 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
         setEdges((eds) => [...eds, ...newEdges]);
       }
     }
+
+    // Handle iterate nodes
     if (isIterateType) {
       const currentNode = getNode(id);
       if (!currentNode) return;
@@ -145,49 +149,86 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
       ]);
     }
 
-    // Add input ports based on node type
-    if (isPromptType && config) {
-      // For prompt type, get the parameterized brackets as input ports
-      const parameterizedBrackets = config.predefined_properties?.find(
-        (prop: any) => prop.id === "parameterized_brackets"
-      );
-
-      const connectors =
-        parameterizedBrackets?.extendable_component_properties || [];
-
-      if (connectors.length > 0) {
-        // Transform connectors into the standard input format
-        const promptPorts = connectors.map((connector: any) => ({
-          id: connector.id,
-          label: connector.name,
-          support_data_types: ["text"],
-          tooltip: `Input for ${connector.name} prompt variable`,
-          isPromptConnector: true,
-        }));
-        setInputPorts(promptPorts);
-      }
-    }
-    // If not a prompt type or no prompt connectors found, use regular inputs if available
-    else if (
-      data?.inputs &&
-      Array.isArray(data.inputs) &&
-      data.inputs.length > 0
-    ) {
-      setInputPorts(data.inputs);
-    }
+    // Set initial input ports from node data
+    const nodeInputs = Array.isArray(data?.inputs) ? [...data.inputs] : [];
+    setInputPorts(nodeInputs);
   }, [
     id,
     isRouterType,
     isIterateType,
-    isPromptType,
     workflowConfig,
     getNodeConfig,
     getNode,
     setEdges,
     setNodes,
     getEdges,
-    data,
+    data?.inputs,
   ]);
+
+  // Separate effect to handle prompt connectors without causing re-render loops
+  useEffect(() => {
+    // Skip if this node has already been processed
+    if (processedRef.current || !isPromptType) return;
+
+    const config = getNodeConfig();
+    if (!config) return;
+
+    const parameterizedBrackets = config.predefined_properties?.find(
+      (prop: any) => prop.id === "parameterized_brackets"
+    );
+
+    const connectors =
+      parameterizedBrackets?.extendable_component_properties || [];
+
+    if (connectors.length > 0) {
+      // Get the supported data types from config or node data
+      const supportedDataTypes = (config as any)?.comparable_edges_data_type ||
+        data?.comparable_edges_data_type || ["text"];
+
+      // Create prompt input ports in the standard format
+      const promptPorts = connectors.map((connector: any) => ({
+        id: connector.id,
+        label: connector.name,
+        support_data_types: supportedDataTypes,
+        tooltip: `Input for ${connector.name} prompt variable`,
+      }));
+
+      // Add prompt ports to the node's data.inputs array and update the node
+      const existingInputs = Array.isArray(data.inputs) ? [...data.inputs] : [];
+
+      // Check if we need to add any new ports
+      const existingIds = new Set(existingInputs.map((input: any) => input.id));
+      const newPorts = promptPorts.filter(
+        (port: any) => !existingIds.has(port.id)
+      );
+
+      if (newPorts.length > 0) {
+        const updatedInputs = [...existingInputs, ...newPorts];
+
+        // Update the node data with the combined inputs
+        setNodes((nodes) =>
+          nodes.map((node) => {
+            if (node.id === id) {
+              return {
+                ...node,
+                data: {
+                  ...node.data,
+                  inputs: updatedInputs,
+                },
+              };
+            }
+            return node;
+          })
+        );
+
+        // Also update our local state for rendering
+        setInputPorts(updatedInputs);
+      }
+
+      // Mark this node as processed
+      processedRef.current = true;
+    }
+  }, [id, isPromptType, getNodeConfig, data, setNodes, setInputPorts]);
 
   const handleDelete = () => {};
 
@@ -229,16 +270,10 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
             </div>
             <Handle
               type="target"
-              id={port.isPromptConnector ? port.id : `${id}-input-${port.id}`}
+              id={`${id}-input-${port.id}`}
               position={Position.Left}
               className="!w-3 !h-3 !rounded-sm !bg-background !border-gray-300 !flex !items-center !justify-center z-50"
               isConnectable={true}
-              isValidConnection={(connection) => {
-                const targetHandle = port.isPromptConnector
-                  ? port.id
-                  : `${id}-input-${port.id}`;
-                return connection.targetHandle === targetHandle;
-              }}
             >
               <ChevronRight className="text-gray-500 z-50 w-3 h-3" />
             </Handle>
@@ -252,7 +287,7 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
 
       return (
         <Tooltip
-          key={port.isPromptConnector ? port.id : `${id}-input-${port.id}`}
+          key={`${id}-input-${port.id}`}
           message={<p>{tooltipContent}</p>}
           side="left"
         >
@@ -273,16 +308,10 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
             </div>
             <Handle
               type="target"
-              id={port.isPromptConnector ? port.id : `${id}-input-${port.id}`}
+              id={`${id}-input-${port.id}`}
               position={Position.Left}
               className="!w-3 !h-3 !rounded-sm !bg-background !border-gray-300 !flex !items-center !justify-center z-50"
               isConnectable={true}
-              isValidConnection={(connection) => {
-                const targetHandle = port.isPromptConnector
-                  ? port.id
-                  : `${id}-input-${port.id}`;
-                return connection.targetHandle === targetHandle;
-              }}
             >
               <ChevronRight className="text-gray-500 z-50 w-3 h-3" />
             </Handle>

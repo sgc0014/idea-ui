@@ -558,11 +558,9 @@ function AutomationCanvas() {
         return;
       }
 
-      // Check connection type - could be a regular port connection or prompt connector
-      const isRegularPortConnection = params.targetHandle?.includes(
-        `${params.target}-input-`
-      );
-      const isPromptConnector = !isRegularPortConnection && params.targetHandle;
+      console.log("params", sourceNode, targetNode, params);
+      // Check if this is a connection to a specific input port
+      const isInputPortConnection = params.targetHandle?.includes("-input-");
 
       // Variables for type checking and edge data
       let inputPortId: string | null = null;
@@ -570,29 +568,15 @@ function AutomationCanvas() {
       let isValidType = true;
       let targetPort: any = null;
 
-      // Type validation for port connections (both regular and prompt connectors)
-      if (isRegularPortConnection || isPromptConnector) {
-        if (isRegularPortConnection) {
-          // For regular input ports, extract the port ID from the targetHandle
-          inputPortId = params.targetHandle.split(`${params.target}-input-`)[1];
-        } else {
-          // For prompt connectors, the targetHandle is already the connector ID
-          inputPortId = params.targetHandle;
-        }
+      // Type validation for port connections
+      if (isInputPortConnection) {
+        // Extract the port ID from the targetHandle
+        inputPortId = params.targetHandle.split("-input-")[1];
 
         // Find the target input port definition from the node data
         const targetInputs = targetNode?.data?.inputs || [];
         targetPort = Array.isArray(targetInputs)
-          ? targetInputs.find((input: any) => {
-              if (isRegularPortConnection) {
-                return input.id === inputPortId;
-              } else {
-                // For prompt connectors, compare directly with the connector ID
-                return (
-                  input.id === inputPortId && input.isPromptConnector === true
-                );
-              }
-            })
+          ? targetInputs.find((input: any) => input.id === inputPortId)
           : null;
 
         if (!targetPort) {
@@ -652,7 +636,7 @@ function AutomationCanvas() {
       // Remove the source node's handler node
       setNodes((nds) => nds.filter((n) => n.id !== sourceHandlerId));
 
-      if (isRegularPortConnection || isPromptConnector) {
+      if (isInputPortConnection) {
         // For port connections, create the edge with the specific handle information
         setEdges((eds) => [
           ...eds.filter((e) => e.target !== sourceHandlerId),
@@ -668,7 +652,6 @@ function AutomationCanvas() {
             data: {
               sourceDataType: sourceOutput?.data_type || "unknown",
               targetInputId: inputPortId || "unknown",
-              isPromptConnector: isPromptConnector,
             },
           },
         ]);

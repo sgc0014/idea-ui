@@ -20,6 +20,7 @@ const KnowledgeBaseForm = () => {
   const { data: knowledgebasesData, isFetching } = useGetKnowledgeBases();
 
   const knowledgebases = knowledgebasesData?.data.knowledge_bases || [];
+  const filteredKnowledgebases = knowledgebases.filter((kb) => kb.name.toLowerCase().includes(searchValue.toLowerCase()));
 
   return (
     <>
@@ -46,7 +47,7 @@ const KnowledgeBaseForm = () => {
           {isFetching ? (
             <KnowledgeBaseListSkeleton />
           ) : (
-            knowledgebases.map((kb) => (
+            filteredKnowledgebases.map((kb) => (
               <Button
                 variant="ghost"
                 key={kb.id}

@@ -11,9 +11,10 @@ interface ChatInputProps {
   cancelRequest: () => void;
   defaultMessage?: string;
   isSending?: boolean;
+  isDisabled?: boolean;
 }
 
-export function ChatInput({ onSubmit, cancelRequest, defaultMessage, isSending }: ChatInputProps) {
+export function ChatInput({ onSubmit, cancelRequest, defaultMessage, isSending, isDisabled }: ChatInputProps) {
   const [inputText, setInputText] = useState(defaultMessage || "");
 
   useEffect(() => {
@@ -83,7 +84,7 @@ export function ChatInput({ onSubmit, cancelRequest, defaultMessage, isSending }
       <form
         onSubmit={(e: FormEvent) => {
           e.preventDefault();
-          if (isSending) {
+          if (isSending || isDisabled) {
             return;
           }
 
@@ -126,7 +127,7 @@ export function ChatInput({ onSubmit, cancelRequest, defaultMessage, isSending }
             onKeyDown={(e) => {
               if (e.key === "Enter" && !e.shiftKey) {
                 e.preventDefault();
-                if (!isSending && (inputText.trim() || selectedImage)) {
+                if (!isSending && !isDisabled && (inputText.trim() || selectedImage)) {
                   onSubmit(inputText, selectedImage || undefined);
                   setInputText("");
                   setSelectedImage(null);
@@ -157,12 +158,7 @@ export function ChatInput({ onSubmit, cancelRequest, defaultMessage, isSending }
             }}
           />
           <Tooltip message={<p>Attach file</p>}>
-            <Button
-              type="button"
-              size="icon"
-              variant="icon_rounded"
-              onClick={() => fileInputRef.current?.click()}
-            >
+            <Button type="button" size="icon" variant="icon_rounded" onClick={() => fileInputRef.current?.click()}>
               <Paperclip />
             </Button>
           </Tooltip>
@@ -185,10 +181,7 @@ export function ChatInput({ onSubmit, cancelRequest, defaultMessage, isSending }
                 type="button"
                 size="icon"
                 variant="icon_rounded"
-                className={cn(
-                  isListening && "border-error text-error",
-                  !isSpeechSupported && "opacity-50 cursor-not-allowed"
-                )}
+                className={cn(isListening && "border-error text-error", !isSpeechSupported && "opacity-50 cursor-not-allowed")}
                 onClick={toggleListening}
                 disabled={!isSpeechSupported}
               >
@@ -197,13 +190,7 @@ export function ChatInput({ onSubmit, cancelRequest, defaultMessage, isSending }
             </Tooltip>
             {isSending ? (
               <Tooltip message={<p>Stop</p>}>
-                <Button
-                  type="button"
-                  size="icon"
-                  variant="icon_rounded"
-                  className="hover:text-error"
-                  onClick={cancelRequest}
-                >
+                <Button type="button" size="icon" variant="icon_rounded" className="hover:text-error" onClick={cancelRequest}>
                   <Square />
                 </Button>
               </Tooltip>
@@ -212,12 +199,12 @@ export function ChatInput({ onSubmit, cancelRequest, defaultMessage, isSending }
                 <Button
                   size="icon"
                   type="submit"
-                  disabled={!inputText.trim() || isSending}
+                  disabled={!inputText.trim() || isSending || isDisabled}
                   variant="icon_rounded"
                   className="bg-primary text-background-second hover:text-background-second hover:bg-primary hover:opacity-90
                   disabled:bg-gray-300 disabled:text-background-second"
                 >
-                  <ArrowUp/>
+                  <ArrowUp />
                 </Button>
               </Tooltip>
             )}

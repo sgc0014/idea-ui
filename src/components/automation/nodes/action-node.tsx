@@ -40,7 +40,7 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
     return workflowConfig?.workflow.config[id];
   }, [id, workflowConfig]);
 
-  // Initial setup effect
+  // Effect to initialize the node's config and handle special node types
   useEffect(() => {
     const config = getNodeConfig();
     setCompiledConfig(config);
@@ -149,9 +149,9 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
       ]);
     }
 
-    // Initialize input ports with the node's existing inputs
-    const existingInputs = Array.isArray(data?.inputs) ? [...data.inputs] : [];
-    setInputPorts(existingInputs);
+    // Set initial input ports from node data
+    const nodeInputs = Array.isArray(data?.inputs) ? [...data.inputs] : [];
+    setInputPorts(nodeInputs);
   }, [
     id,
     isRouterType,
@@ -165,9 +165,9 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
     data?.inputs,
   ]);
 
-  // Separate effect to handle prompt connectors
+  // Separate effect to handle prompt connectors without causing re-render loops
   useEffect(() => {
-    // Only process prompt nodes that haven't been processed
+    // Skip if this node has already been processed
     if (processedRef.current || !isPromptType) return;
 
     const config = getNodeConfig();
@@ -193,26 +193,19 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
         tooltip: `Input for ${connector.name} prompt variable`,
       }));
 
-      // Get the node's current data
-      const nodeToUpdate = getNode(id);
-      if (!nodeToUpdate) return;
+      // Add prompt ports to the node's data.inputs array and update the node
+      const existingInputs = Array.isArray(data.inputs) ? [...data.inputs] : [];
 
-      // Make sure we use the CURRENT version of the node's inputs (they may have changed since component mount)
-      const currentInputs = Array.isArray(nodeToUpdate.data.inputs)
-        ? [...nodeToUpdate.data.inputs]
-        : [];
-
-      // Check if we need to add any new ports by comparing IDs
-      const existingIds = new Set(currentInputs.map((input: any) => input.id));
+      // Check if we need to add any new ports
+      const existingIds = new Set(existingInputs.map((input: any) => input.id));
       const newPorts = promptPorts.filter(
         (port: any) => !existingIds.has(port.id)
       );
 
       if (newPorts.length > 0) {
-        // Create merged inputs containing both original inputs and new prompt ports
-        const updatedInputs = [...currentInputs, ...newPorts];
+        const updatedInputs = [...existingInputs, ...newPorts];
 
-        // Update the node data with combined inputs
+        // Update the node data with the combined inputs
         setNodes((nodes) =>
           nodes.map((node) => {
             if (node.id === id) {
@@ -228,14 +221,14 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
           })
         );
 
-        // Update our local state for rendering
+        // Also update our local state for rendering
         setInputPorts(updatedInputs);
       }
 
-      // Mark this node as processed to avoid re-processing
+      // Mark this node as processed
       processedRef.current = true;
     }
-  }, [id, isPromptType, getNodeConfig, getNode, setNodes, data]);
+  }, [id, isPromptType, getNodeConfig, data, setNodes, setInputPorts]);
 
   const handleDelete = () => {};
 

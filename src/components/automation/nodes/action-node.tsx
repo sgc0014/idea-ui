@@ -198,8 +198,8 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
 
     if (connectors.length > 0) {
       // Get the supported data types from config or node data
-      const supportedDataTypes = (config as any)?.comparable_edges_data_type ||
-        data?.comparable_edges_data_type || ["text"];
+      const supportedDataTypes = (config as any)?.supported_edges_data_type ||
+        data?.supported_edges_data_type || ["text"];
 
       // Create prompt input ports in the standard format
       const promptPorts = connectors.map((connector: any) => ({

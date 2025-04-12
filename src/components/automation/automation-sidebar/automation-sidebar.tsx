@@ -16,7 +16,7 @@ import { useAutomation } from "@/contexts/automation-context";
 import { useWorkflowManifest } from "@/hooks/data-fetching/useAutomation";
 import Image from "next/image";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { cn } from "@/lib/utils";
 import { ExtraSmall } from "@/components/ui/typography";
 
@@ -252,6 +252,7 @@ export function AutomationSidebar() {
   const isCollapsed = !isMobile && state === "collapsed";
   const [searchValue, setSearchValue] = useState("");
   const { activeNodeFamily, setActiveNodeFamily } = useAutomation();
+  const sidebarRef = useRef<HTMLDivElement>(null);
 
   // State to hold edge information from custom event
   const [edgeInfo, setEdgeInfo] = useState<{
@@ -279,11 +280,25 @@ export function AutomationSidebar() {
       setEdgeInfo(event.detail);
     };
 
-    // Add event listener
+    // Handle clicks on the canvas to reset filtering
+    const handleCanvasClick = (event: MouseEvent) => {
+      // Check if we clicked on the canvas itself (not on a node or edge)
+      const target = event.target as Element;
+      const isCanvasClick = target.classList.contains("react-flow__pane");
+
+      // If it's a canvas click and we have active filtering, reset it
+      if (isCanvasClick && edgeInfo) {
+        setEdgeInfo(null);
+        setCompatibleComponentIds(undefined);
+      }
+    };
+
+    // Add event listeners
     document.addEventListener(
       "intermediateEdgeEdit",
       handleIntermediateEdgeEdit as EventListener
     );
+    document.addEventListener("click", handleCanvasClick);
 
     // Clean up the event listener
     return () => {
@@ -291,8 +306,9 @@ export function AutomationSidebar() {
         "intermediateEdgeEdit",
         handleIntermediateEdgeEdit as EventListener
       );
+      document.removeEventListener("click", handleCanvasClick);
     };
-  }, []);
+  }, [edgeInfo]);
 
   // Process edge info to filter compatible components
   useEffect(() => {
@@ -381,7 +397,7 @@ export function AutomationSidebar() {
 
   return (
     <>
-      <Sidebar collapsible="icon" className="left-auto z-0">
+      <Sidebar collapsible="icon" className="left-auto z-0" ref={sidebarRef}>
         <SidebarHeader className={cn(isCollapsed && "pt-4")}>
           <SidebarMenu>
             <SidebarMenuItem
@@ -428,7 +444,8 @@ export function AutomationSidebar() {
             {edgeInfo && compatibleComponentIds && (
               <div className="mb-2 px-2">
                 <ExtraSmall className="text-primary">
-                  Showing compatible nodes for connection
+                  Showing compatible nodes for connection. Click on the canvas
+                  to reset the filter.
                 </ExtraSmall>
               </div>
             )}

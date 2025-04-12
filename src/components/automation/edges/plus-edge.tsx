@@ -57,6 +57,45 @@ export function PlusEdge({
     const currentEdge = edges.find((edge) => edge.id === id);
     if (!currentEdge) return;
 
+    // Find the source and target nodes to get their data
+    const sourceNode = nodes.find((node) => node.id === currentEdge.source);
+    const targetNode = nodes.find((node) => node.id === currentEdge.target);
+
+    if (!sourceNode || !targetNode) return;
+
+    // Extract the output data type from source node
+    const sourceOutputs = Array.isArray(sourceNode.data?.outputs)
+      ? sourceNode.data.outputs
+      : [];
+    const sourceOutputTypes =
+      sourceOutputs.length > 0
+        ? Array.isArray(sourceOutputs[0].data_type)
+          ? sourceOutputs[0].data_type
+          : [sourceOutputs[0].data_type]
+        : [];
+
+    // Extract the input data types from target node
+    const targetInputs = Array.isArray(targetNode.data?.inputs)
+      ? targetNode.data.inputs
+      : [];
+    const targetInputTypes = targetInputs.flatMap((input: any) =>
+      Array.isArray(input.support_data_types) ? input.support_data_types : []
+    );
+
+    // Dispatch a custom event for intermediate edge addition
+    // This will be used by the sidebar to filter compatible nodes
+    const event = new CustomEvent("intermediateEdgeEdit", {
+      detail: {
+        edgeId: id,
+        sourceId: currentEdge.source,
+        targetId: currentEdge.target,
+        sourceOutputTypes,
+        targetInputTypes,
+      },
+    });
+    document.dispatchEvent(event);
+
+    // Still use the context for other functionality
     setIntermediateEdgeInfo({
       edgeId: id,
       sourceId: currentEdge.source,
@@ -110,7 +149,6 @@ export function PlusEdge({
     </g>
   );
 }
-
 
 function EdgeLabel({ transform, label }: { transform: string; label: string }) {
   return (

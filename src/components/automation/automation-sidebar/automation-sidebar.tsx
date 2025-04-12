@@ -20,7 +20,29 @@ import { useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
 import { ExtraSmall } from "@/components/ui/typography";
 
-function GroupMenuItem({ group }: { group: NodeGroup }) {
+// Helper function to check if two data type arrays are compatible
+const areDataTypesCompatible = (
+  sourceTypes: string | string[] = [],
+  targetTypes: string | string[] = []
+): boolean => {
+  // If either is empty, return false
+  if (!sourceTypes || !targetTypes) return false;
+
+  // Convert to arrays if they're not already
+  const sourcesArray = Array.isArray(sourceTypes) ? sourceTypes : [sourceTypes];
+  const targetsArray = Array.isArray(targetTypes) ? targetTypes : [targetTypes];
+
+  // Check if any sourceType matches any targetType
+  return sourcesArray.some((sourceType) => targetsArray.includes(sourceType));
+};
+
+function GroupMenuItem({
+  group,
+  filteredComponentIds,
+}: {
+  group: NodeGroup;
+  filteredComponentIds?: Set<string>;
+}) {
   const [isOpen, setIsOpen] = useState(false);
   const { theme } = useTheme();
 
@@ -28,10 +50,23 @@ function GroupMenuItem({ group }: { group: NodeGroup }) {
     (component) => group.group_name !== component.component_type
   );
 
+  // Filter components if filteredComponentIds is provided
+  const visibleComponents = filteredComponentIds
+    ? group.components.filter(
+        (comp) =>
+          !filteredComponentIds || filteredComponentIds.has(comp.component_type)
+      )
+    : group.components;
+
+  // If there are no visible components after filtering, don't render anything
+  if (filteredComponentIds && visibleComponents.length === 0) {
+    return null;
+  }
+
   if (!isGroupNode) {
     return (
       <>
-        {group.components.map((component) => (
+        {visibleComponents.map((component) => (
           <NodeMenuItem
             key={component.component_type}
             component={component}
@@ -83,7 +118,7 @@ function GroupMenuItem({ group }: { group: NodeGroup }) {
           isOpen ? "max-h-[500px] opacity-100" : "max-h-0 opacity-0"
         )}
       >
-        {group.components.map((component) => (
+        {visibleComponents.map((component) => (
           <NodeMenuItem
             key={component.component_type}
             component={component}
@@ -186,16 +221,22 @@ function NodeMenuItem({
 function NodeFamilySection({
   nodes,
   family,
+  filteredComponentIds,
 }: {
   nodes: NodeGroup[];
   family: string;
+  filteredComponentIds?: Set<string>;
 }) {
   return (
     <div className="mb-4">
       <ExtraSmall className="py-2">{family}</ExtraSmall>
       <SidebarMenu>
         {nodes.map((group) => (
-          <GroupMenuItem key={group.group_name} group={group} />
+          <GroupMenuItem
+            key={group.group_name}
+            group={group}
+            filteredComponentIds={filteredComponentIds}
+          />
         ))}
       </SidebarMenu>
     </div>
@@ -212,13 +253,96 @@ export function AutomationSidebar() {
   const [searchValue, setSearchValue] = useState("");
   const { activeNodeFamily, setActiveNodeFamily } = useAutomation();
 
+  // State to hold edge information from custom event
+  const [edgeInfo, setEdgeInfo] = useState<{
+    edgeId: string;
+    sourceId: string;
+    targetId: string;
+    sourceOutputTypes: string[];
+    targetInputTypes: string[];
+  } | null>(null);
+
+  // State to hold compatible component IDs
+  const [compatibleComponentIds, setCompatibleComponentIds] = useState<
+    Set<string> | undefined
+  >(undefined);
+
   useEffect(() => {
     if (!isMobile && state === "collapsed") {
       setActiveNodeFamily(null);
     }
   }, [isMobile, setActiveNodeFamily, state]);
 
-  // Filter nodes based on search and component family
+  // Listen for the intermediateEdgeEdit custom event
+  useEffect(() => {
+    const handleIntermediateEdgeEdit = (event: CustomEvent) => {
+      setEdgeInfo(event.detail);
+    };
+
+    // Add event listener
+    document.addEventListener(
+      "intermediateEdgeEdit",
+      handleIntermediateEdgeEdit as EventListener
+    );
+
+    // Clean up the event listener
+    return () => {
+      document.removeEventListener(
+        "intermediateEdgeEdit",
+        handleIntermediateEdgeEdit as EventListener
+      );
+    };
+  }, []);
+
+  // Process edge info to filter compatible components
+  useEffect(() => {
+    if (!edgeInfo) {
+      setCompatibleComponentIds(undefined);
+      return;
+    }
+
+    const { sourceOutputTypes, targetInputTypes } = edgeInfo;
+
+    // Find components that have compatible input and output data types
+    const compatibleIds = new Set<string>();
+
+    nodes.forEach((group: NodeGroup) => {
+      group.components.forEach((component: Component) => {
+        // Check if component inputs are compatible with source outputs
+        const componentInputs = Array.isArray(component.inputs)
+          ? component.inputs
+          : [];
+        const hasCompatibleInput = componentInputs.some((input: any) =>
+          areDataTypesCompatible(sourceOutputTypes, input.support_data_types)
+        );
+
+        // Check if component outputs are compatible with target inputs
+        const componentOutputs = Array.isArray(component.outputs)
+          ? component.outputs
+          : [];
+        const componentOutputTypes =
+          componentOutputs.length > 0
+            ? Array.isArray(componentOutputs[0].data_type)
+              ? componentOutputs[0].data_type
+              : [componentOutputs[0].data_type]
+            : [];
+
+        const hasCompatibleOutput = areDataTypesCompatible(
+          componentOutputTypes,
+          targetInputTypes
+        );
+
+        // If both input and output are compatible, add to the set
+        if (hasCompatibleInput && hasCompatibleOutput) {
+          compatibleIds.add(component.component_type);
+        }
+      });
+    });
+
+    setCompatibleComponentIds(compatibleIds);
+  }, [edgeInfo, nodes]);
+
+  // Filter nodes based on search, component family, and compatibility
   const filteredNodes = nodes.filter((group: NodeGroup) => {
     const matchesSearch = group.components.some(
       (component) =>
@@ -230,12 +354,20 @@ export function AutomationSidebar() {
           .includes(searchValue.toLowerCase())
     );
 
-    if (!activeNodeFamily) return matchesSearch;
+    // If we have compatibleComponentIds, filter components by compatibility
+    const hasCompatibleComponents =
+      !compatibleComponentIds ||
+      group.components.some((component) =>
+        compatibleComponentIds.has(component.component_type)
+      );
+
+    if (!activeNodeFamily) return matchesSearch && hasCompatibleComponents;
     return (
       matchesSearch &&
       group.component_family
         .toLowerCase()
-        .includes(activeNodeFamily.toLowerCase())
+        .includes(activeNodeFamily.toLowerCase()) &&
+      hasCompatibleComponents
     );
   });
 
@@ -293,6 +425,14 @@ export function AutomationSidebar() {
               </div>
             </div>
 
+            {edgeInfo && compatibleComponentIds && (
+              <div className="mb-2 px-2">
+                <ExtraSmall className="text-primary">
+                  Showing compatible nodes for connection
+                </ExtraSmall>
+              </div>
+            )}
+
             {isManifestLoading && state === "expanded" ? (
               <div className="space-y-2">
                 <div className="space-y-1">
@@ -316,6 +456,7 @@ export function AutomationSidebar() {
                         <NodeFamilySection
                           nodes={triggerNodes}
                           family="Trigger Nodes"
+                          filteredComponentIds={compatibleComponentIds}
                         />
                       )}
                     {(!activeNodeFamily || activeNodeFamily === "action") &&
@@ -323,6 +464,7 @@ export function AutomationSidebar() {
                         <NodeFamilySection
                           nodes={actionNodes}
                           family="Action Nodes"
+                          filteredComponentIds={compatibleComponentIds}
                         />
                       )}
                   </>

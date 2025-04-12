@@ -40,12 +40,16 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
     return workflowConfig?.workflow.config[id];
   }, [id, workflowConfig]);
 
-  // Effect to initialize the node's config and handle special node types
+  // Main effect to handle node initialization and prompt connectors
   useEffect(() => {
+    // Skip handler nodes or any processing if there's no node data
+    if (isHandler || !data) return;
+
+    // Get the current configuration
     const config = getNodeConfig();
     setCompiledConfig(config);
 
-    // Handle router nodes
+    // Handle router and iterate nodes - existing code
     if (isRouterType) {
       const currentNode = getNode(id);
       if (!currentNode || !config) return;
@@ -133,7 +137,6 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
       }
     }
 
-    // Handle iterate nodes
     if (isIterateType) {
       const currentNode = getNode(id);
       if (!currentNode) return;
@@ -149,86 +152,85 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
       ]);
     }
 
-    // Set initial input ports from node data
+    // Initialize non-prompt inputs first
     const nodeInputs = Array.isArray(data?.inputs) ? [...data.inputs] : [];
+
+    // For prompt-type nodes, handle dynamic connector inputs
+    if (isPromptType && config) {
+      // Don't try to modify inputs during render if we already have prompt connectors
+      const hasPromptConnectors = nodeInputs.some(
+        (input: any) => input.isPromptConnector
+      );
+
+      if (!hasPromptConnectors) {
+        // Get all parameterized brackets from the config which will become our input ports
+        const parameterizedBrackets = config.predefined_properties?.find(
+          (prop: any) => prop.id === "parameterized_brackets"
+        );
+
+        const connectors =
+          parameterizedBrackets?.extendable_component_properties || [];
+
+        if (connectors.length > 0) {
+          // Get the supported data types from config or node data
+          const supportedDataTypes = (config as any)
+            ?.comparable_edges_data_type ||
+            data?.comparable_edges_data_type || ["text"];
+
+          // Create connectors as input ports with proper format
+          const promptPorts = connectors.map((connector: any) => ({
+            id: connector.id,
+            label: connector.name,
+            support_data_types: supportedDataTypes,
+            tooltip: `Input for ${connector.name} prompt variable`,
+            isPromptConnector: true,
+          }));
+
+          // Add prompt ports to existing inputs
+          const updatedInputs = [...nodeInputs, ...promptPorts];
+
+          // Update the current node's data.inputs with the combined list only if we have new ports
+          const currentNode = getNode(id);
+          if (currentNode && promptPorts.length > 0) {
+            setNodes((nodes) =>
+              nodes.map((node) => {
+                if (node.id === id) {
+                  return {
+                    ...node,
+                    data: {
+                      ...node.data,
+                      inputs: updatedInputs,
+                    },
+                  };
+                }
+                return node;
+              })
+            );
+
+            // Also update our local state for rendering
+            setInputPorts(updatedInputs);
+            return; // Exit early to prevent double-setting inputPorts
+          }
+        }
+      }
+    }
+
+    // If we didn't add prompt connectors, just use the existing inputs
     setInputPorts(nodeInputs);
   }, [
     id,
+    isHandler,
     isRouterType,
     isIterateType,
-    workflowConfig,
+    isPromptType,
+    data,
     getNodeConfig,
     getNode,
-    setEdges,
     setNodes,
+    setEdges,
     getEdges,
-    data?.inputs,
+    workflowConfig,
   ]);
-
-  // Separate effect to handle prompt connectors without causing re-render loops
-  useEffect(() => {
-    // Skip if this node has already been processed
-    if (processedRef.current || !isPromptType) return;
-
-    const config = getNodeConfig();
-    if (!config) return;
-
-    const parameterizedBrackets = config.predefined_properties?.find(
-      (prop: any) => prop.id === "parameterized_brackets"
-    );
-
-    const connectors =
-      parameterizedBrackets?.extendable_component_properties || [];
-
-    if (connectors.length > 0) {
-      // Get the supported data types from config or node data
-      const supportedDataTypes = (config as any)?.comparable_edges_data_type ||
-        data?.comparable_edges_data_type || ["text"];
-
-      // Create prompt input ports in the standard format
-      const promptPorts = connectors.map((connector: any) => ({
-        id: connector.id,
-        label: connector.name,
-        support_data_types: supportedDataTypes,
-        tooltip: `Input for ${connector.name} prompt variable`,
-      }));
-
-      // Add prompt ports to the node's data.inputs array and update the node
-      const existingInputs = Array.isArray(data.inputs) ? [...data.inputs] : [];
-
-      // Check if we need to add any new ports
-      const existingIds = new Set(existingInputs.map((input: any) => input.id));
-      const newPorts = promptPorts.filter(
-        (port: any) => !existingIds.has(port.id)
-      );
-
-      if (newPorts.length > 0) {
-        const updatedInputs = [...existingInputs, ...newPorts];
-
-        // Update the node data with the combined inputs
-        setNodes((nodes) =>
-          nodes.map((node) => {
-            if (node.id === id) {
-              return {
-                ...node,
-                data: {
-                  ...node.data,
-                  inputs: updatedInputs,
-                },
-              };
-            }
-            return node;
-          })
-        );
-
-        // Also update our local state for rendering
-        setInputPorts(updatedInputs);
-      }
-
-      // Mark this node as processed
-      processedRef.current = true;
-    }
-  }, [id, isPromptType, getNodeConfig, data, setNodes, setInputPorts]);
 
   const handleDelete = () => {};
 

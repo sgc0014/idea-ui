@@ -2,6 +2,7 @@ import { Tooltip } from "@/components/ui/tooltip";
 import { useCreateKnowledgeBaseResource, useGetKnowledgeBase } from "@/hooks/data-fetching/useKnowledgebase";
 import { useGetPresignedUrl, useUploadToS3 } from "@/hooks/data-fetching/useS3Upload";
 import { toast } from "@/hooks/use-toast";
+import { getFileExtension } from "@/lib/file-utils";
 import { cn } from "@/lib/utils";
 
 import { Upload } from "lucide-react";
@@ -152,7 +153,7 @@ export const FileUploadSection: React.FC<FileUploadSectionProps> = ({ onFileProc
               assets: [
                 {
                   file_name: file.name,
-                  extension: `.${file.type.split("/")[1].replace("+xml", "")}`
+                  extension: getFileExtension(file.type)
                 }
               ]
             });

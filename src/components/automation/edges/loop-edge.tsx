@@ -66,7 +66,7 @@ export function LoopEdge({
               cy={sourceY - offsets.vertical}
               r="4"
               fill="hsl(var(--primary))"
-              cursor="nwse-resize"
+              cursor="nesw-resize"
               onMouseDown={handleMouseDown("top-right")}
               stroke="transparent"
               strokeWidth="20"
@@ -77,7 +77,7 @@ export function LoopEdge({
               cy={targetY + offsets.vertical}
               r="4"
               fill="hsl(var(--primary))"
-              cursor="nesw-resize"
+              cursor="nwse-resize"
               onMouseDown={handleMouseDown("bottom-right")}
               stroke="transparent"
               strokeWidth="20"

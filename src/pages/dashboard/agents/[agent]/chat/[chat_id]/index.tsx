@@ -86,7 +86,11 @@ export default function AgentChatPage() {
     }
   }, [conversationData]);
 
-  const { mutateAsync: initiateConversation } = useInitiateConversation(agentId as string, sessionId as string);
+  const {
+    mutateAsync: initiateConversation,
+    isPending: isInitiating,
+    cancelRequest: cancelInitiateConversation
+  } = useInitiateConversation(agentId as string, sessionId as string);
   const [processId, setProcessId] = useState<string>("");
   const { data: stepsData } = useGetSteps(agentId as string, sessionId as string, processId, !processId);
 
@@ -265,7 +269,12 @@ export default function AgentChatPage() {
         </div>
         <div className="">
           <div className="max-w-3xl mx-auto">
-            <ChatInput onSubmit={handleSubmit} cancelRequest={cancelRequest} isSending={isSending} />
+            <ChatInput
+              onSubmit={handleSubmit}
+              cancelRequest={isPollingEnabled ? cancelInitiateConversation : cancelRequest}
+              isSending={isSending || isInitiating}
+              isDisabled={!!processId}
+            />
           </div>
         </div>
       </div>

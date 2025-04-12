@@ -11,6 +11,7 @@ import { NodeWrapper } from "./node-wrapper";
 import { useState, useEffect, useCallback } from "react";
 import { NodeDescription } from "./node-description";
 import Image from "next/image";
+import { Tooltip } from "@/components/ui/tooltip";
 
 export function TriggerNode({ id, data }: { id: string; data: any }) {
   const { setOpen } = useSidebar();
@@ -29,6 +30,30 @@ export function TriggerNode({ id, data }: { id: string; data: any }) {
     const config = getNodeConfig();
     setCompiledConfig(config);
   }, [getNodeConfig]);
+
+  // Find the output data type - assuming it's 'trigger' for all trigger nodes
+  const outputTypes = data?.outputs?.[0]?.data_type
+    ? Array.isArray(data.outputs[0].data_type)
+      ? data.outputs[0].data_type
+      : [data.outputs[0].data_type]
+    : ["trigger"];
+
+  const outputTooltip = (
+    <div className="p-2">
+      <p className="text-sm flex items-center flex-wrap gap-1">
+        Output type:
+        {outputTypes.map((type: string, index: number) => (
+          <span
+            key={index}
+            className="bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-300 py-0.5 px-2 rounded text-xs"
+          >
+            {type}
+          </span>
+        ))}
+      </p>
+      <p className="text-xs mt-2">Drag to connect compatible inputs</p>
+    </div>
+  );
 
   return (
     <NodeWrapper nodeId={id} isHandler={data.isHandler}>
@@ -98,11 +123,13 @@ export function TriggerNode({ id, data }: { id: string; data: any }) {
             )}
           </div>
         </div>
-        <Handle
-          type="source"
-          position={Position.Right}
-          className="!w-3 !h-3 !rounded-sm !bg-background !border-gray-300"
-        />
+        <Tooltip message={outputTooltip} side="right" className="z-[99999]">
+          <Handle
+            type="source"
+            position={Position.Right}
+            className="!w-3 !h-3 !rounded-sm !bg-background !border-gray-300 !z-[5]"
+          />
+        </Tooltip>
       </div>
     </NodeWrapper>
   );

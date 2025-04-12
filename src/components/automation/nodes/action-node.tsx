@@ -275,11 +275,32 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
       const tooltipContent = port.tooltip || `Input port for ${port.label}`;
       const isTriggerType = port.support_data_types?.includes("trigger");
 
+      // Format the data types for display
+      const dataTypes = port.support_data_types || ["any"];
+
+      const typeTooltip = (
+        <div className="p-2">
+          <p className="text-sm flex items-center flex-wrap gap-1">
+            Input type:
+            {dataTypes.map((type: string, index: number) => (
+              <span
+                key={index}
+                className="bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-300 py-0.5 px-2 rounded text-xs"
+              >
+                {type}
+              </span>
+            ))}
+          </p>
+          <p className="text-xs mt-2">Drag and connect compatible outputs</p>
+        </div>
+      );
+
       return (
         <Tooltip
           key={`${id}-input-${port.id}`}
-          message={<p>{tooltipContent}</p>}
+          message={typeTooltip}
           side="left"
+          className="z-[99999]"
         >
           <div
             className="absolute flex items-center z-[50]"
@@ -309,13 +330,32 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
     }
 
     return inputPorts.map((port, index) => {
-      const tooltipContent = port.tooltip || `Input port for ${port.label}`;
+      // Format the data types for display
+      const dataTypes = port.support_data_types || ["any"];
+
+      const typeTooltip = (
+        <div className="p-2">
+          <p className="text-sm flex items-center flex-wrap gap-1">
+            Input type:
+            {dataTypes.map((type: string, index: number) => (
+              <span
+                key={index}
+                className="bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-300 py-0.5 px-2 rounded text-xs"
+              >
+                {type}
+              </span>
+            ))}
+          </p>
+          <p className="text-xs mt-2">Drag and connect compatible outputs</p>
+        </div>
+      );
 
       return (
         <Tooltip
           key={`${id}-input-${port.id}`}
-          message={<p>{tooltipContent}</p>}
+          message={typeTooltip}
           side="left"
+          className="z-[99999]"
         >
           <div
             className="absolute flex items-center z-[50]"
@@ -424,6 +464,32 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
     );
   }
 
+  // Find the output data type
+  const outputs = data?.outputs || [];
+  const outputTypes =
+    outputs.length > 0 && outputs[0]?.data_type
+      ? Array.isArray(outputs[0].data_type)
+        ? outputs[0].data_type
+        : [outputs[0].data_type]
+      : ["any"];
+
+  const outputTooltip = (
+    <div className="p-2">
+      <p className="text-sm flex items-center flex-wrap gap-1">
+        Output type:
+        {outputTypes.map((type: string, index: number) => (
+          <span
+            key={index}
+            className="bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-300 py-0.5 px-2 rounded text-xs"
+          >
+            {type}
+          </span>
+        ))}
+      </p>
+      <p className="text-xs mt-2">Drag to connect compatible inputs</p>
+    </div>
+  );
+
   return (
     <NodeWrapper nodeId={id} isHandler={data.isHandler}>
       <div className="group relative">
@@ -500,11 +566,13 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
           </div>
         </div>
         {!data.isHandler && (
-          <Handle
-            type="source"
-            position={Position.Right}
-            className="!w-3 !h-3 !rounded-sm !bg-background !border-gray-300"
-          />
+          <Tooltip message={outputTooltip} side="right" className="z-[99999]">
+            <Handle
+              type="source"
+              position={Position.Right}
+              className="!w-3 !h-3 !rounded-sm !bg-background !border-gray-300 !z-[5]"
+            />
+          </Tooltip>
         )}
       </div>
     </NodeWrapper>

@@ -1,25 +1,34 @@
 import { useSidebar } from "@/components/ui/sidebar";
-import { CompiledNodeConfig, useAutomation } from "@/contexts/automation-context";
+import {
+  CompiledNodeConfig,
+  useAutomation,
+} from "@/contexts/automation-context";
 import { cn } from "@/lib/utils";
 import { Handle, Position, useReactFlow } from "@xyflow/react";
 import { ChevronRight, Plus } from "lucide-react";
 import { useTheme } from "next-themes";
-import { useEffect, useState , useCallback} from "react";
+import { useEffect, useState, useCallback } from "react";
 import { NodeToolbar } from "./node-toolbar/node-toolbar";
 import { NodeWrapper } from "./node-wrapper";
+import { Tooltip } from "@/components/ui/tooltip";
 
-import { createEdgeData, INITIAL_ACTION_NODE_DATA } from "@/hooks/data-fetching/useAutomation";
+import {
+  createEdgeData,
+  INITIAL_ACTION_NODE_DATA,
+} from "@/hooks/data-fetching/useAutomation";
 import { NodeDescription } from "./node-description";
 import Image from "next/image";
 
 export function ActionNode({ id, data }: { id: string; data: any }) {
   const { theme } = useTheme();
   const { setOpen } = useSidebar();
-  const { setActiveNodeFamily, activeNodeId, setCurrentNode, workflowConfig } = useAutomation();
+  const { setActiveNodeFamily, activeNodeId, setCurrentNode, workflowConfig } =
+    useAutomation();
   const { getNode, setEdges, setNodes, getEdges } = useReactFlow();
   const [compiledConfig, setCompiledConfig] = useState<CompiledNodeConfig>();
   const [isExpanded, setIsExpanded] = useState(false);
   const [hasDescription, setHasDescription] = useState(false);
+  const [inputPorts, setInputPorts] = useState<any[]>([]);
 
   const isHandler = data.isHandler;
   const isRouterType = data.component_type?.toLowerCase().includes("router");
@@ -40,14 +49,18 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
       if (!config) return;
 
       // Extract paths from config for router nodes
-      const pathsConfig = config.predefined_properties?.find((prop: any) => prop.id === "output_edges");
+      const pathsConfig = config.predefined_properties?.find(
+        (prop: any) => prop.id === "output_edges"
+      );
       const paths = pathsConfig?.extendable_component_properties || [];
       const existingEdges = getEdges();
 
       // Create path nodes and their handlers only for new paths
       const newNodes = paths.flatMap((path: any, index: number) => {
         // Check if path node already exists with connections
-        const pathNodeExists = existingEdges.some((e) => e.source === path.id || e.target === path.id);
+        const pathNodeExists = existingEdges.some(
+          (e) => e.source === path.id || e.target === path.id
+        );
 
         if (pathNodeExists) return [];
 
@@ -56,18 +69,20 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
           type: "path",
           position: {
             x: currentNode.position.x + 300,
-            y: currentNode.position.y + (index * 100 - (paths.length - 1) * 50)
+            y: currentNode.position.y + (index * 100 - (paths.length - 1) * 50),
           },
           data: {
             ...data,
             component_id: { value: path.id },
             component_type: "path",
-            component_name: { default_value: path.name }
-          }
+            component_name: { default_value: path.name },
+          },
         };
 
         // Only create handler if path doesn't have outgoing edges
-        const hasOutgoingEdges = existingEdges.some((e) => e.source === path.id);
+        const hasOutgoingEdges = existingEdges.some(
+          (e) => e.source === path.id
+        );
         if (!hasOutgoingEdges) {
           const newHandlerId = `action-handler-${Math.random()}`;
           const handlerNode = {
@@ -75,15 +90,17 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
             type: "action",
             position: {
               x: currentNode.position.x + 600,
-              y: currentNode.position.y + (index * 100 - (paths.length - 1) * 50)
+              y:
+                currentNode.position.y +
+                (index * 100 - (paths.length - 1) * 50),
             },
             data: {
               ...INITIAL_ACTION_NODE_DATA,
               component_id: {
                 ...INITIAL_ACTION_NODE_DATA.component_id,
-                value: newHandlerId
-              }
-            }
+                value: newHandlerId,
+              },
+            },
           };
           return [pathNode, handlerNode];
         }
@@ -120,82 +137,173 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
       const loopNode = {
         ...currentNode,
         type: "iterate",
-        data: { ...currentNode.data, node_type: "iterate" }
+        data: { ...currentNode.data, node_type: "iterate" },
       };
 
-      setNodes((nodes) => [...nodes.map((node) => (node.id === id ? loopNode : node))]);
+      setNodes((nodes) => [
+        ...nodes.map((node) => (node.id === id ? loopNode : node)),
+      ]);
     }
-  }, [   id, isRouterType, isIterateType, workflowConfig,  
+
+    // Add input ports based on node type
+    if (isPromptType && config) {
+      // For prompt type, get the parameterized brackets as input ports
+      const parameterizedBrackets = config.predefined_properties?.find(
+        (prop: any) => prop.id === "parameterized_brackets"
+      );
+
+      const connectors =
+        parameterizedBrackets?.extendable_component_properties || [];
+
+      if (connectors.length > 0) {
+        // Transform connectors into the standard input format
+        const promptPorts = connectors.map((connector: any) => ({
+          id: connector.id,
+          label: connector.name,
+          support_data_types: ["text"],
+          tooltip: `Input for ${connector.name} prompt variable`,
+          isPromptConnector: true,
+        }));
+        setInputPorts(promptPorts);
+      }
+    }
+    // If not a prompt type or no prompt connectors found, use regular inputs if available
+    else if (
+      data?.inputs &&
+      Array.isArray(data.inputs) &&
+      data.inputs.length > 0
+    ) {
+      setInputPorts(data.inputs);
+    }
+  }, [
+    id,
+    isRouterType,
+    isIterateType,
+    isPromptType,
+    workflowConfig,
     getNodeConfig,
     getNode,
     setEdges,
     setNodes,
     getEdges,
-    data,]);
+    data,
+  ]);
 
   const handleDelete = () => {};
 
-  const renderPromptConnectors = () => {
-    if (!isPromptType || !compiledConfig) return null;
-
-    const parameterizedBrackets = compiledConfig.predefined_properties?.find((prop: any) => prop.id === "parameterized_brackets");
-
-    const connectors = parameterizedBrackets?.extendable_component_properties || [];
-
-    const FIRST_CONNECTOR_Y = 50;
-    const CONNECTOR_GAP = 35;
-
-    return connectors.map((connector: any, index: number) => (
-      <div
-        key={connector.id}
-        className="absolute flex items-center"
-        style={{
-          top: `${FIRST_CONNECTOR_Y + index * CONNECTOR_GAP}px`
-        }}
-      >
-        <div
-          className={cn(
-            "absolute flex text-xs text-text whitespace-nowrap",
-            "bg-gray-100 dark:bg-gray-800",
-            "h-[16px]",
-            "rounded-[2px]",
-            "py-[2px] px-[4px]",
-            "flex items-center justify-end"
-          )}
-          style={{
-            transform: "translateX(-140%)",
-            marginRight: "10px"
-          }}
-        >
-          {connector.name}
-        </div>
+  const renderInputPorts = () => {
+    if (!inputPorts || inputPorts.length === 0) {
+      // If no input ports defined, render the default handle
+      return (
         <Handle
           type="target"
-          id={connector.id}
           position={Position.Left}
           className="!w-3 !h-3 !rounded-sm !bg-background !border-gray-300 !flex !items-center !justify-center z-50"
-          isConnectable={true}
-          isValidConnection={(connection) => {
-            return connection.targetHandle === connector.id;
-          }}
         >
           <ChevronRight className="text-gray-500 z-50 w-3 h-3" />
         </Handle>
-      </div>
-    ));
+      );
+    }
+
+    // Calculate position for each input port
+    const FIRST_PORT_Y = isPromptType ? 50 : 30;
+    const PORT_GAP = isPromptType ? 35 : 25;
+    const totalPorts = inputPorts.length;
+
+    // If there's only one port, position it in the center
+    if (totalPorts === 1) {
+      const port = inputPorts[0];
+      const tooltipContent = port.tooltip || `Input port for ${port.label}`;
+
+      return (
+        <Tooltip message={<p>{tooltipContent}</p>} side="left">
+          <div
+            className="absolute flex items-center"
+            style={{ top: "50%", transform: "translateY(-50%)" }}
+          >
+            <div
+              className="absolute flex text-xs text-text whitespace-nowrap bg-gray-100 dark:bg-gray-800 h-[16px] rounded-[2px] py-[2px] px-[4px]"
+              style={{ transform: "translateX(-140%)", marginRight: "10px" }}
+            >
+              {port.label}
+            </div>
+            <Handle
+              type="target"
+              id={port.isPromptConnector ? port.id : `${id}-input-${port.id}`}
+              position={Position.Left}
+              className="!w-3 !h-3 !rounded-sm !bg-background !border-gray-300 !flex !items-center !justify-center z-50"
+              isConnectable={true}
+              isValidConnection={(connection) => {
+                const targetHandle = port.isPromptConnector
+                  ? port.id
+                  : `${id}-input-${port.id}`;
+                return connection.targetHandle === targetHandle;
+              }}
+            >
+              <ChevronRight className="text-gray-500 z-50 w-3 h-3" />
+            </Handle>
+          </div>
+        </Tooltip>
+      );
+    }
+
+    return inputPorts.map((port, index) => {
+      const tooltipContent = port.tooltip || `Input port for ${port.label}`;
+
+      return (
+        <Tooltip
+          key={port.isPromptConnector ? port.id : `${id}-input-${port.id}`}
+          message={<p>{tooltipContent}</p>}
+          side="left"
+        >
+          <div
+            className="absolute flex items-center"
+            style={{
+              top: `${FIRST_PORT_Y + index * PORT_GAP}px`,
+            }}
+          >
+            <div
+              className="absolute flex text-xs text-text whitespace-nowrap bg-gray-100 dark:bg-gray-800 h-[16px] rounded-[2px] py-[2px] px-[4px]"
+              style={{
+                transform: "translateX(-140%)",
+                marginRight: "10px",
+              }}
+            >
+              {port.label}
+            </div>
+            <Handle
+              type="target"
+              id={port.isPromptConnector ? port.id : `${id}-input-${port.id}`}
+              position={Position.Left}
+              className="!w-3 !h-3 !rounded-sm !bg-background !border-gray-300 !flex !items-center !justify-center z-50"
+              isConnectable={true}
+              isValidConnection={(connection) => {
+                const targetHandle = port.isPromptConnector
+                  ? port.id
+                  : `${id}-input-${port.id}`;
+                return connection.targetHandle === targetHandle;
+              }}
+            >
+              <ChevronRight className="text-gray-500 z-50 w-3 h-3" />
+            </Handle>
+          </div>
+        </Tooltip>
+      );
+    });
   };
 
   const getConnectorCount = () => {
-    if (!isPromptType || !compiledConfig) return 0;
-    const parameterizedBrackets = compiledConfig.predefined_properties?.find((prop: any) => prop.id === "parameterized_brackets");
-    return parameterizedBrackets?.extendable_component_properties?.length || 0;
+    return inputPorts.length || 0;
   };
 
-  const calculateNodeHeight = (connectorCount: number, hasDescription: boolean) => {
+  const calculateNodeHeight = (
+    connectorCount: number,
+    hasDescription: boolean
+  ) => {
     if (!hasDescription) return 80;
     if (connectorCount === 1) return 40;
     const baseHeight = 70;
-    const additionalHeightPerConnector = 25;
+    const additionalHeightPerConnector = isPromptType ? 35 : 25;
     const minConnectorSpace = connectorCount * additionalHeightPerConnector;
     return Math.max(baseHeight, minConnectorSpace + 45);
   };
@@ -207,8 +315,13 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
       <NodeWrapper nodeId={id} isHandler={data.isHandler}>
         <div className="group relative">
           {!data.isHandler && (
-            <NodeToolbar nodeType={data.component_family} onDelete={handleDelete} nodeId={id} componentType={data.component_type}               activeNodeId={activeNodeId || undefined}
-/>
+            <NodeToolbar
+              nodeType={data.component_family}
+              onDelete={handleDelete}
+              nodeId={id}
+              componentType={data.component_type}
+              activeNodeId={activeNodeId || undefined}
+            />
           )}
           <Handle
             type="target"
@@ -219,7 +332,11 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
                 : "!w-3 !h-3 !rounded-sm !bg-background !border-gray-300 !flex !items-center !justify-center"
             }`}
           >
-            <ChevronRight className={`${data.isHandler ? "text-transparent" : "text-gray-500"} w-3 h-3`} />
+            <ChevronRight
+              className={`${
+                data.isHandler ? "text-transparent" : "text-gray-500"
+              } w-3 h-3`}
+            />
           </Handle>
 
           <div
@@ -236,7 +353,12 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
               setCurrentNode(data);
             }}
           >
-            <div className={cn("w-full h-full rounded-[3px] bg-white flex items-center justify-center", activeNodeId === id && "bg-gray-200")}>
+            <div
+              className={cn(
+                "w-full h-full rounded-[3px] bg-white flex items-center justify-center",
+                activeNodeId === id && "bg-gray-200"
+              )}
+            >
               <Plus className="w-4 h-4 text-gray-400" />
             </div>
           </div>
@@ -257,27 +379,28 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
           isExpanded={isExpanded}
           activeNodeId={activeNodeId || undefined}
         />
-        {!isPromptType ? (
-          <Handle
-            type="target"
-            position={Position.Left}
-            className="!w-3 !h-3 !rounded-sm !bg-background !border-gray-300 !flex !items-center !justify-center z-50"
-          >
-            <ChevronRight className="text-gray-500 z-50 w-3 h-3" />
-          </Handle>
-        ) : (
-          renderPromptConnectors()
-        )}
+        {renderInputPorts()}
         <div
           className={cn(
-            `w-[240px] rounded-lg cursor-pointer ${hasDescription ? "" : "h-[80px]"}`,
+            `w-[240px] rounded-lg cursor-pointer ${
+              hasDescription ? "" : "h-[80px]"
+            }`,
             "bg-automation-action-bg",
             "border-2 relative",
             activeNodeId === id
               ? "border-transparent border-[2px] bg-gradient-to-r from-automation-node-border-from to-automation-node-border-to p-[1px]"
               : "border-border hover:border-transparent hover:border-[1px] hover:bg-gradient-to-r hover:from-automation-node-border-from hover:to-automation-node-border-to hover:p-[1px]"
           )}
-          style={{ minHeight: `${nodeHeight}px` }}
+          style={{
+            minHeight: `${
+              inputPorts.length > 1
+                ? Math.max(
+                    80,
+                    30 + inputPorts.length * (isPromptType ? 35 : 25)
+                  )
+                : nodeHeight
+            }px`,
+          }}
           onClick={(e) => {
             e.stopPropagation();
             setOpen(true);
@@ -286,10 +409,14 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
           }}
         >
           <div
-            className={cn("flex items-center w-full h-full rounded-[6px] bg-automation-action-bg px-3", "flex-col items-start justify-center py-2")}
+            className={cn(
+              "flex items-center w-full h-full rounded-[6px] bg-automation-action-bg px-3",
+              "flex-col items-start justify-center py-2"
+            )}
           >
             <div className="flex items-center gap-2">
-              {data.icon &&            <Image
+              {data.icon && (
+                <Image
                   src={
                     theme === "dark"
                       ? data.icon.dark || "/placeholder.svg"
@@ -299,8 +426,12 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
                   alt="Node icon"
                   width={16}
                   height={16}
-                />}
-              <span className="text-sm font-medium text-text">{compiledConfig?.component_name || data?.component_name?.default_value}</span>
+                />
+              )}
+              <span className="text-sm font-medium text-text">
+                {compiledConfig?.component_name ||
+                  data?.component_name?.default_value}
+              </span>
             </div>
             <NodeDescription
               descriptionId={data?.description_id}
@@ -311,7 +442,13 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
             />
           </div>
         </div>
-        {!data.isHandler && <Handle type="source" position={Position.Right} className="!w-3 !h-3 !rounded-sm !bg-background !border-gray-300" />}
+        {!data.isHandler && (
+          <Handle
+            type="source"
+            position={Position.Right}
+            className="!w-3 !h-3 !rounded-sm !bg-background !border-gray-300"
+          />
+        )}
       </div>
     </NodeWrapper>
   );

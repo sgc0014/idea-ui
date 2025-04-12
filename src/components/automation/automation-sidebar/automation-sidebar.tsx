@@ -122,6 +122,8 @@ function NodeMenuItem({
             light: nodeData.component_icon_light,
             dark: nodeData.component_icon_dark,
           },
+          inputs: nodeData.inputs || [],
+          outputs: nodeData.outputs || [],
         },
       });
       window.dispatchEvent(event);
@@ -148,6 +150,8 @@ function NodeMenuItem({
                 light: component.component_icon_light,
                 dark: component.component_icon_dark,
               },
+              inputs: component.inputs || [],
+              outputs: component.outputs || [],
             })
           );
           e.dataTransfer.effectAllowed = "move";

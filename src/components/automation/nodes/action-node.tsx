@@ -42,138 +42,144 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
   }, [id, workflowConfig]);
 
   // Effect to initialize the node's config and handle special node types
-  useEffect(() => {
-    const config = getNodeConfig();
-    setCompiledConfig(config);
+  useEffect(
+    () => {
+      const config = getNodeConfig();
+      setCompiledConfig(config);
 
-    // Handle router nodes
-    if (isRouterType) {
-      const currentNode = getNode(id);
-      if (!currentNode || !config) return;
+      // Handle router nodes
+      if (isRouterType) {
+        const currentNode = getNode(id);
+        if (!currentNode || !config) return;
 
-      // Extract paths from config for router nodes
-      const pathsConfig = config.predefined_properties?.find(
-        (prop: any) => prop.id === "output_edges"
-      );
-      const paths = pathsConfig?.extendable_component_properties || [];
-      const existingEdges = getEdges();
-
-      // Create path nodes and their handlers only for new paths
-      const newNodes = paths.flatMap((path: any, index: number) => {
-        // Check if path node already exists with connections
-        const pathNodeExists = existingEdges.some(
-          (e) => e.source === path.id || e.target === path.id
+        // Extract paths from config for router nodes
+        const pathsConfig = config.predefined_properties?.find(
+          (prop: any) => prop.id === "output_edges"
         );
+        const paths = pathsConfig?.extendable_component_properties || [];
+        const existingEdges = getEdges();
 
-        if (pathNodeExists) return [];
+        // Create path nodes and their handlers only for new paths
+        const newNodes = paths.flatMap((path: any, index: number) => {
+          // Check if path node already exists with connections
+          const pathNodeExists = existingEdges.some(
+            (e) => e.source === path.id || e.target === path.id
+          );
 
-        const pathNode = {
-          id: path.id,
-          type: "path",
-          position: {
-            x: currentNode.position.x + 300,
-            y: currentNode.position.y + (index * 100 - (paths.length - 1) * 50),
-          },
-          data: {
-            ...data,
-            component_id: { value: path.id },
-            component_type: "path",
-            component_name: { default_value: path.name },
-          },
-        };
+          if (pathNodeExists) return [];
 
-        // Only create handler if path doesn't have outgoing edges
-        const hasOutgoingEdges = existingEdges.some(
-          (e) => e.source === path.id
-        );
-        if (!hasOutgoingEdges) {
-          const newHandlerId = `action-handler-${Math.random()}`;
-          const handlerNode = {
-            id: newHandlerId,
-            type: "action",
+          const pathNode = {
+            id: path.id,
+            type: "path",
             position: {
-              x: currentNode.position.x + 600,
+              x: currentNode.position.x + 300,
               y:
                 currentNode.position.y +
                 (index * 100 - (paths.length - 1) * 50),
             },
             data: {
-              ...INITIAL_ACTION_NODE_DATA,
-              component_id: {
-                ...INITIAL_ACTION_NODE_DATA.component_id,
-                value: newHandlerId,
-              },
+              ...data,
+              component_id: { value: path.id },
+              component_type: "path",
+              component_name: { default_value: path.name },
             },
           };
-          return [pathNode, handlerNode];
+
+          // Only create handler if path doesn't have outgoing edges
+          const hasOutgoingEdges = existingEdges.some(
+            (e) => e.source === path.id
+          );
+          if (!hasOutgoingEdges) {
+            const newHandlerId = `action-handler-${Math.random()}`;
+            const handlerNode = {
+              id: newHandlerId,
+              type: "action",
+              position: {
+                x: currentNode.position.x + 600,
+                y:
+                  currentNode.position.y +
+                  (index * 100 - (paths.length - 1) * 50),
+              },
+              data: {
+                ...INITIAL_ACTION_NODE_DATA,
+                component_id: {
+                  ...INITIAL_ACTION_NODE_DATA.component_id,
+                  value: newHandlerId,
+                },
+              },
+            };
+            return [pathNode, handlerNode];
+          }
+
+          return [pathNode];
+        });
+
+        if (newNodes.length > 0) {
+          setNodes((nodes) => [...nodes, ...newNodes]);
+
+          // Create edges only for new nodes
+          const newEdges = paths
+            .flatMap((path: any, index: number) => {
+              const pathNode = newNodes[index * 2]; // First node of each pair is path node
+              const handlerNode = newNodes[index * 2 + 1]; // Second node is handler node
+
+              if (!pathNode) return []; // Skip if pathNode doesn't exist
+
+              const edges = [createEdgeData(id, pathNode.id)];
+              if (handlerNode) {
+                edges.push(createEdgeData(pathNode.id, handlerNode.id));
+              }
+              return edges;
+            })
+            .filter(Boolean); // Remove any empty arrays
+
+          setEdges((eds) => [...eds, ...newEdges]);
         }
-
-        return [pathNode];
-      });
-
-      if (newNodes.length > 0) {
-        setNodes((nodes) => [...nodes, ...newNodes]);
-
-        // Create edges only for new nodes
-        const newEdges = paths
-          .flatMap((path: any, index: number) => {
-            const pathNode = newNodes[index * 2]; // First node of each pair is path node
-            const handlerNode = newNodes[index * 2 + 1]; // Second node is handler node
-
-            if (!pathNode) return []; // Skip if pathNode doesn't exist
-
-            const edges = [createEdgeData(id, pathNode.id)];
-            if (handlerNode) {
-              edges.push(createEdgeData(pathNode.id, handlerNode.id));
-            }
-            return edges;
-          })
-          .filter(Boolean); // Remove any empty arrays
-
-        setEdges((eds) => [...eds, ...newEdges]);
       }
-    }
 
-    // Handle iterate nodes
-    if (isIterateType) {
-      const currentNode = getNode(id);
-      if (!currentNode) return;
+      // Handle iterate nodes
+      if (isIterateType) {
+        const currentNode = getNode(id);
+        if (!currentNode) return;
 
-      const loopNode = {
-        ...currentNode,
-        type: "iterate",
-        data: { ...currentNode.data, node_type: "iterate" },
-      };
+        const loopNode = {
+          ...currentNode,
+          type: "iterate",
+          data: { ...currentNode.data, node_type: "iterate" },
+        };
 
-      setNodes((nodes) => [
-        ...nodes.map((node) => (node.id === id ? loopNode : node)),
-      ]);
-    }
-
-    // Set initial input ports from node data
-    const nodeInputs = Array.isArray(data?.inputs) ? [...data.inputs] : [];
-    setInputPorts(nodeInputs);
-
-    // Check if config has changed - if so, reset the processedRef
-    if (config) {
-      const configString = JSON.stringify(config.predefined_properties);
-      if (configString !== lastConfigRef.current) {
-        processedRef.current = false;
-        lastConfigRef.current = configString;
+        setNodes((nodes) => [
+          ...nodes.map((node) => (node.id === id ? loopNode : node)),
+        ]);
       }
-    }
-  }, [
-    id,
-    isRouterType,
-    isIterateType,
-    workflowConfig,
-    getNodeConfig,
-    getNode,
-    setEdges,
-    setNodes,
-    getEdges,
-    data?.inputs,
-  ]);
+
+      // Set initial input ports from node data
+      const nodeInputs = Array.isArray(data?.inputs) ? [...data.inputs] : [];
+      setInputPorts(nodeInputs);
+
+      // Check if config has changed - if so, reset the processedRef
+      if (config) {
+        const configString = JSON.stringify(config.predefined_properties);
+        if (configString !== lastConfigRef.current) {
+          processedRef.current = false;
+          lastConfigRef.current = configString;
+        }
+      }
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [
+      id,
+      isRouterType,
+      isIterateType,
+      workflowConfig,
+      getNodeConfig,
+      getNode,
+      setEdges,
+      setNodes,
+      getEdges,
+      data?.inputs,
+    ]
+  );
 
   // Separate effect to handle prompt connectors without causing re-render loops
   useEffect(() => {

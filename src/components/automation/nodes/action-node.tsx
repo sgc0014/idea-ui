@@ -288,8 +288,8 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
             {/* Hide labels for single trigger inputs */}
             {!isTriggerType && (
               <div
-                className="absolute flex text-xs text-text whitespace-nowrap bg-gray-100 dark:bg-gray-800 h-[16px] rounded-[2px] py-[2px] px-[4px]"
-                style={{ right: "16px", transform: "translateX(-100%)" }}
+                className="absolute flex items-center text-xs text-text whitespace-nowrap bg-gray-100 dark:bg-gray-800 h-[16px] rounded-[2px] py-[2px] px-[4px]"
+                style={{ right: "12px" }}
               >
                 {port.label}
               </div>
@@ -324,8 +324,8 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
             }}
           >
             <div
-              className="absolute flex text-xs text-text whitespace-nowrap bg-gray-100 dark:bg-gray-800 h-[16px] rounded-[2px] py-[2px] px-[4px]"
-              style={{ right: "16px", transform: "translateX(-100%)" }}
+              className="absolute flex items-center text-xs text-text whitespace-nowrap bg-gray-100 dark:bg-gray-800 h-[16px] rounded-[2px] py-[2px] px-[4px]"
+              style={{ right: "12px" }}
             >
               {port.label}
             </div>

@@ -70,6 +70,7 @@ export function useLoopEdge({
         }),
       ]);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id, getNode, setEdges, setNodes]);
 
   const calculateEdgePath = (
@@ -216,6 +217,7 @@ export function useLoopEdge({
         document.removeEventListener("mouseup", () => setActiveResizer(null));
       };
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeResizer]);
 
   return {

@@ -27,7 +27,9 @@ export function Breadcrumbs({
                   {route.isLoading ? (
                     <Skeleton className="h-4 w-56 bg-gray-200" />
                   ) : (
-                    <Small>{route.name}</Small>
+                    <span className="text-sm font-normal leading-tight text-text">
+                      {route.name}
+                    </span>
                   )}
                 </BreadcrumbPage>
               </BreadcrumbItem>

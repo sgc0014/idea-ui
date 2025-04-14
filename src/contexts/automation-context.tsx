@@ -27,7 +27,7 @@ export interface WorkflowCompiledConfig {
   workflow_id: string;
   workflow_name: string;
   description: string;
-  status?: "active" | "inactive";
+  workflow_status?: "active" | "inactive";
   config: {
     [key: string]: CompiledNodeConfig;
   };

@@ -281,9 +281,7 @@ export const useTriggerWorkflow = () => {
 export interface WorkflowCreateResponse {
   data: {
     id: string;
-    title: string;
-    created_at: string;
-    status: "active" | "inactive";
+    ui_config: any;
   };
 }
 
@@ -292,8 +290,8 @@ export const useCreateWorkflow = () => {
     mutationFn: (data) => {
       // Prepare the data with additional properties
       const apiData = {
-        ui_config: { ...data },
-        status: "active",
+        ...data,
+        workflow_status: "active",
       };
 
       return post("/workflow/create", apiData);
@@ -310,7 +308,7 @@ export const useUpdateWorkflow = (workflowId: string) => {
     mutationFn: (data) => {
       // Prepare the data with additional properties
       const apiData = {
-        ui_config: { ...data },
+        ...data,
       };
 
       return put(`/workflow/update/${workflowId}`, apiData);
@@ -332,7 +330,8 @@ export const useUpdateWorkflowStatus = (workflowId: string) => {
     mutationFn: (data) => {
       // Prepare the data with additional properties
       const apiData = {
-        status: data.status,
+        ...data,
+        workflow_status: data.status,
       };
 
       return put(`/workflow/update/${workflowId}`, apiData);

@@ -44,7 +44,9 @@ export default function AutomationLayout({ children }: AutomationLayoutProps) {
   const { toast } = useToast();
   const [isEditingName, setIsEditingName] = useState(false);
   const [automationName, setAutomationName] = useState("New Automation");
-  const [isActive, setIsActive] = useState(false);
+  const [isActive, setIsActive] = useState(
+    workflowConfig?.workflow_status === "active" || false
+  );
   const [isStatusUpdating, setIsStatusUpdating] = useState(false);
   const nameInputRef = useRef<HTMLInputElement>(null);
 
@@ -65,8 +67,8 @@ export default function AutomationLayout({ children }: AutomationLayoutProps) {
       }
 
       // Set active status based on workflow status
-      if (workflowConfig.status !== undefined) {
-        setIsActive(workflowConfig.status === "active");
+      if (workflowConfig.workflow_status !== undefined) {
+        setIsActive(workflowConfig.workflow_status === "active");
       }
     }
   }, [workflowConfig]);
@@ -124,7 +126,7 @@ export default function AutomationLayout({ children }: AutomationLayoutProps) {
       if (workflowConfig) {
         updateWorkflowMetadata({
           ...workflowConfig,
-          status: newStatus,
+          workflow_status: newStatus,
         });
       }
     } catch (error) {
@@ -157,7 +159,6 @@ export default function AutomationLayout({ children }: AutomationLayoutProps) {
       const config = {
         ...workflowConfig,
         workflow_name: automationName || "New Automation",
-        status: isActive ? "active" : ("inactive" as "active" | "inactive"), // Include status when creating workflow
       };
 
       let response;
@@ -166,6 +167,7 @@ export default function AutomationLayout({ children }: AutomationLayoutProps) {
         response = await createWorkflow.mutateAsync(config);
         // Redirect to the new workflow page
         router.push(`/dashboard/automation/${response.data?.id}`);
+        setIsActive(true);
       } else {
         // Update existing workflow
         response = await updateWorkflow.mutateAsync(config);

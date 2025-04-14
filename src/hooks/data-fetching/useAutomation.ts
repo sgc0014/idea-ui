@@ -23,7 +23,7 @@ export interface Automation {
     name: string;
     avatar?: string;
   };
-  is_active: boolean;
+  status: "active" | "inactive";
   next_execution: string | null;
 }
 
@@ -250,7 +250,7 @@ export const useWorkflowList = ({
           name: workflow.created_by,
           avatar: undefined,
         },
-        is_active: workflow.is_active,
+        status: workflow.is_active ? "active" : "inactive",
         next_execution: workflow.next_execution,
       }));
 
@@ -282,7 +282,7 @@ export interface WorkflowCreateResponse {
   id: string;
   title: string;
   created_at: string;
-  is_active: boolean;
+  status: "active" | "inactive";
 }
 
 export const useCreateWorkflow = () => {
@@ -313,6 +313,21 @@ export const useUpdateWorkflowMetadata = (workflowId: string) => {
     { workflow_name: string; description?: string }
   >({
     mutationFn: (data) => put(`/workflow/${workflowId}/metadata`, data),
+    onSuccess: (response) => {
+      queryClient.invalidateQueries({ queryKey: ["workflows"] });
+      queryClient.invalidateQueries({ queryKey: ["workflow", workflowId] });
+      return response;
+    },
+  });
+};
+
+export const useUpdateWorkflowStatus = (workflowId: string) => {
+  return useMutation<
+    WorkflowCreateResponse,
+    Error,
+    { status: "active" | "inactive" }
+  >({
+    mutationFn: (data) => put(`/workflow/update/${workflowId}`, data),
     onSuccess: (response) => {
       queryClient.invalidateQueries({ queryKey: ["workflows"] });
       queryClient.invalidateQueries({ queryKey: ["workflow", workflowId] });

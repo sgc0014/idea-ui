@@ -15,6 +15,7 @@ import { useState, useRef, useEffect } from "react";
 import {
   useCreateWorkflow,
   useUpdateWorkflowMetadata,
+  useUpdateWorkflowStatus,
 } from "@/hooks/data-fetching/useAutomation";
 import { useToast } from "@/hooks/use-toast";
 
@@ -43,20 +44,32 @@ export default function AutomationLayout({ children }: AutomationLayoutProps) {
   const { toast } = useToast();
   const [isEditingName, setIsEditingName] = useState(false);
   const [automationName, setAutomationName] = useState("New Automation");
+  const [isActive, setIsActive] = useState(true);
+  const [isStatusUpdating, setIsStatusUpdating] = useState(false);
   const nameInputRef = useRef<HTMLInputElement>(null);
 
   const createWorkflow = useCreateWorkflow();
   const updateMetadata = useUpdateWorkflowMetadata(
     automationId !== "new" ? automationId : ""
   );
+  const updateStatus = useUpdateWorkflowStatus(
+    automationId !== "new" ? automationId : ""
+  );
   const [isSaving, setIsSaving] = useState(false);
 
-  // Initialize name from workflow config when available
+  // Initialize name and status from workflow config when available
   useEffect(() => {
-    if (workflowConfig?.workflow.workflow_name) {
-      setAutomationName(workflowConfig.workflow.workflow_name);
+    if (workflowConfig?.workflow) {
+      if (workflowConfig.workflow.workflow_name) {
+        setAutomationName(workflowConfig.workflow.workflow_name);
+      }
+
+      // Set active status based on workflow status
+      if (workflowConfig.workflow.status !== undefined) {
+        setIsActive(workflowConfig.workflow.status === "active");
+      }
     }
-  }, [workflowConfig?.workflow.workflow_name]);
+  }, [workflowConfig?.workflow]);
 
   useEffect(() => {
     // Focus name input when editing mode is enabled
@@ -97,6 +110,49 @@ export default function AutomationLayout({ children }: AutomationLayoutProps) {
     }
   };
 
+  const handleStatusToggle = async (checked: boolean) => {
+    if (automationId === "new") return;
+
+    setIsStatusUpdating(true);
+    try {
+      const newStatus = checked
+        ? "active"
+        : ("inactive" as "active" | "inactive");
+      await updateStatus.mutateAsync({ status: newStatus });
+
+      // Update local state
+      setIsActive(checked);
+
+      toast({
+        title: "Success",
+        description: `Workflow ${
+          checked ? "enabled" : "disabled"
+        } successfully`,
+      });
+
+      // Update local workflow config
+      if (workflowConfig) {
+        updateWorkflowMetadata({
+          workflow: {
+            ...workflowConfig.workflow,
+            status: newStatus,
+          },
+        });
+      }
+    } catch (error) {
+      console.error("Error updating workflow status:", error);
+      // Revert the UI change
+      setIsActive(!checked);
+      toast({
+        variant: "destructive",
+        title: "Error",
+        description: `Failed to ${checked ? "enable" : "disable"} workflow`,
+      });
+    } finally {
+      setIsStatusUpdating(false);
+    }
+  };
+
   const handleSaveWorkflow = async () => {
     if (!workflowConfig) {
       toast({
@@ -115,6 +171,7 @@ export default function AutomationLayout({ children }: AutomationLayoutProps) {
         workflow: {
           ...workflowConfig.workflow,
           workflow_name: automationName || "New Automation",
+          status: isActive ? "active" : ("inactive" as "active" | "inactive"), // Include status when creating workflow
         },
       };
 
@@ -216,7 +273,16 @@ export default function AutomationLayout({ children }: AutomationLayoutProps) {
           </TabsTrigger>
         </TabsList>
       </Tabs>
-      <Switch />
+      <div className="flex items-center gap-2">
+        <Switch
+          checked={isActive}
+          onCheckedChange={handleStatusToggle}
+          disabled={automationId === "new" || isStatusUpdating}
+        />
+        <span className="text-sm text-text">
+          {isActive ? "Enabled" : "Disabled"}
+        </span>
+      </div>
     </div>
   );
 
@@ -226,14 +292,17 @@ export default function AutomationLayout({ children }: AutomationLayoutProps) {
         variant="default"
         className="h-10 px-4 gap-2.5 bg-primary/90 hover:bg-primary/80 text-white rounded-md"
         onClick={() => handleTriggerExecution(automationId)}
-        disabled={isPending || isExecutionRunning || automationId === "new"}
+        disabled={
+          isPending || isExecutionRunning || automationId === "new" || !isActive
+        }
+        title={!isActive ? "Enable workflow to test it" : undefined}
       >
         {isPending ? (
           <Loader2 className="h-4 w-4 animate-spin" />
         ) : (
           <Play className="h-4 w-4" />
         )}
-        Run
+        Test Now
       </Button>
 
       <Button

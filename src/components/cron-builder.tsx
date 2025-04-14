@@ -99,6 +99,10 @@ export function CronBuilder({ onChange }: CronBuilderProps) {
           {
             schedule: cronExpr,
             schedule_type: scheduleType,
+            minute,
+            time,
+            day_of_week: dayOfWeek,
+            day_of_month: dayOfMonth,
             timezone: timeZone,
           },
           isValid
@@ -140,6 +144,10 @@ export function CronBuilder({ onChange }: CronBuilderProps) {
         {
           schedule: cronExpression,
           schedule_type: "custom",
+          minute,
+          time,
+          day_of_week: dayOfWeek,
+          day_of_month: dayOfMonth,
           timezone: timeZone,
         },
         cronExpression !== "" && isValid
@@ -149,6 +157,10 @@ export function CronBuilder({ onChange }: CronBuilderProps) {
     cronExpression,
     scheduleType,
     timeZone,
+    minute,
+    time,
+    dayOfWeek,
+    dayOfMonth,
     validateCronExpression,
     onChange,
   ]);
@@ -159,6 +171,10 @@ export function CronBuilder({ onChange }: CronBuilderProps) {
       {
         schedule: e.target.value,
         schedule_type: "custom",
+        minute,
+        time,
+        day_of_week: dayOfWeek,
+        day_of_month: dayOfMonth,
         timezone: timeZone,
       },
       e.target.value !== ""

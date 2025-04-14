@@ -36,7 +36,8 @@ export function CronBuilder({ onChange }: CronBuilderProps) {
   const [cronExpression, setCronExpression] = useState("");
   const [cronDescription, setCronDescription] = useState("");
 
-  const { generateCronExpression, validateCronExpression } = useCronBuilder();
+  const { generateCronExpression, validateCronExpression, convertTimeToUTC } =
+    useCronBuilder();
 
   // Use refs to track previous values and prevent infinite loops
   const prevScheduleTypeRef = useRef(scheduleType);
@@ -87,13 +88,26 @@ export function CronBuilder({ onChange }: CronBuilderProps) {
         (scheduleType === "every_week" && dayOfWeek && time) ||
         (scheduleType === "every_month" && dayOfMonth && time)
       ) {
+        // Convert time to UTC based on selected timezone
+        let convertedTime = time;
+
+        if (
+          (scheduleType === "every_day" ||
+            scheduleType === "every_week" ||
+            scheduleType === "every_month") &&
+          time
+        ) {
+          convertedTime = convertTimeToUTC(time, timeZone);
+        }
+
         const cronExpr = generateCronExpression({
           scheduleType,
           minute,
-          time,
+          time: convertedTime,
           dayOfWeek,
           dayOfMonth,
         });
+
         const { isValid } = validateCronExpression(cronExpr);
         onChange(
           {

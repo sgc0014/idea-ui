@@ -311,8 +311,11 @@ export default function AutomationLayout({ children }: AutomationLayoutProps) {
         onClick={handleSaveWorkflow}
         disabled={isSaving}
       >
-        {isSaving && <Loader2 className="h-4 w-4 animate-spin" />}
-        Save
+        {isSaving ? (
+          <Loader2 className="h-4 w-4 animate-spin mx-2" />
+        ) : (
+          <span className="text-md text-white">Save</span>
+        )}
       </Button>
     </div>
   );

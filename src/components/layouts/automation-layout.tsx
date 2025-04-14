@@ -1,7 +1,7 @@
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { Button } from "@/components/ui/button";
 import { useRouter } from "next/router";
-import { Play, Loader2 } from "lucide-react";
+import { Play, Loader2, Check } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
 import { AutomationSidebar } from "../automation/automation-sidebar/automation-sidebar";
 import { Header } from "../ui/header";
@@ -10,6 +10,8 @@ import { useAutomation } from "@/contexts/automation-context";
 import { SidebarProvider } from "../ui/sidebar";
 import { useWorkflowExecution } from "@/hooks/use-workflow-execution";
 import { ExecutionProgressPanel } from "../automation/execution-progress/execution-progress-panel";
+import PencilSvg from "../../../public/images/pencilSvg";
+import { useState, useRef, useEffect, ReactNode } from "react";
 
 interface AutomationLayoutProps {
   children: React.ReactNode;
@@ -27,6 +29,25 @@ export default function AutomationLayout({ children }: AutomationLayoutProps) {
     isPending,
   } = useWorkflowExecution();
 
+  const [isEditingName, setIsEditingName] = useState(false);
+  const [automationName, setAutomationName] = useState("New Automation");
+  const nameInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    // Focus name input when editing mode is enabled
+    if (isEditingName && nameInputRef.current) {
+      nameInputRef.current.focus();
+    }
+  }, [isEditingName]);
+
+  const handleSaveName = () => {
+    if (automationName.trim()) {
+      setIsEditingName(false);
+      // Here you would typically update the workflow name in the database
+      // For now, we just update the local state
+    }
+  };
+
   const breadcrumbs = (
     <Breadcrumbs
       routes={[
@@ -35,7 +56,42 @@ export default function AutomationLayout({ children }: AutomationLayoutProps) {
           href: "/dashboard/automation",
         },
         {
-          name: "New Automation",
+          name: (
+            <div className="flex items-center gap-2">
+              {isEditingName ? (
+                <div className="flex items-center gap-2">
+                  <input
+                    ref={nameInputRef}
+                    type="text"
+                    value={automationName}
+                    onChange={(e) => setAutomationName(e.target.value)}
+                    className="text-sm px-2 py-1 bg-transparent rounded-md border border-border focus:outline-none focus:ring-1 focus:ring-primary max-w-[200px]"
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") {
+                        handleSaveName();
+                      }
+                    }}
+                  />
+                  <button
+                    onClick={handleSaveName}
+                    className="hover:bg-background-hover p-1.5 rounded-md"
+                  >
+                    <Check className="w-4 h-4 text-primary" />
+                  </button>
+                </div>
+              ) : (
+                <>
+                  <span>{automationName}</span>
+                  <button
+                    className="hover:bg-background-hover p-1.5 rounded-md"
+                    onClick={() => setIsEditingName(true)}
+                  >
+                    <PencilSvg className="w-4 h-4" />
+                  </button>
+                </>
+              )}
+            </div>
+          ),
           href: `/dashboard/automation/${automationId}`,
         },
       ]}

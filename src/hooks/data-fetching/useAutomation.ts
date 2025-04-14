@@ -330,7 +330,6 @@ export const useUpdateWorkflowStatus = (workflowId: string) => {
     mutationFn: (data) => {
       // Prepare the data with additional properties
       const apiData = {
-        ...data,
         workflow_status: data.status,
       };
 

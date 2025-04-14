@@ -285,7 +285,7 @@ export default function AutomationLayout({ children }: AutomationLayoutProps) {
         ) : (
           <Play className="h-4 w-4" />
         )}
-        Test Now
+        Run
       </Button>
 
       <Button

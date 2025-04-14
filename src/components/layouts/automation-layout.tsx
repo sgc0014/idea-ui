@@ -272,9 +272,6 @@ export default function AutomationLayout({ children }: AutomationLayoutProps) {
           onCheckedChange={handleStatusToggle}
           disabled={automationId === "new" || isStatusUpdating}
         />
-        <span className="text-sm text-text">
-          {isActive ? "Enabled" : "Disabled"}
-        </span>
       </div>
     </div>
   );

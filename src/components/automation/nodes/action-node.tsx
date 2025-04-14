@@ -49,6 +49,10 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
       const config = getNodeConfig();
       setCompiledConfig(config);
 
+      // Initialize input ports from node data first, so they're available throughout the effect
+      const nodeInputs = Array.isArray(data?.inputs) ? [...data.inputs] : [];
+      setInputPorts(nodeInputs);
+
       // Handle router nodes
       if (isRouterType) {
         const currentNode = getNode(id);
@@ -66,22 +70,22 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
 
         // Check if edge_data_type exists in the predefined_properties of the router config
         const edgeDataTypeProperty = data?.predefined_properties?.find(
-          (prop: any) => prop.type === "extendable_component_by_button"
+          (prop: any) =>
+            prop.type === "extendable_component_by_button" &&
+            prop.edge_data_type
         );
 
-        if (edgeDataTypeProperty && "edge_data_type" in edgeDataTypeProperty) {
+        if (edgeDataTypeProperty && edgeDataTypeProperty.edge_data_type) {
           const edgeDataType = edgeDataTypeProperty.edge_data_type as string;
 
           if (edgeDataType.includes(".")) {
             // Case 2: Dot notation means the output depends on a specific input
             const [, inputId] = edgeDataType.split(".");
-            console.log("Input Port", edgeDataTypeProperty);
 
-            // Find the input port with this ID
-            const inputs = Array.isArray(currentNode.data.inputs)
-              ? currentNode.data.inputs
-              : [];
-            const inputPort = inputs.find((input: any) => input.id === inputId);
+            // Find the input port with this ID - use nodeInputs which we already set
+            const inputPort = nodeInputs.find(
+              (input: any) => input.id === inputId
+            );
 
             // Get all edges connected to this router node
             const incomingEdges = existingEdges.filter((e) => e.target === id);
@@ -91,7 +95,7 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
               (edge: any) => edge.targetHandle === `${id}-input-${inputId}`
             );
 
-            console.log("Input Port relevantEdge", relevantEdge);
+            console.log("Edge data type", relevantEdge, incomingEdges);
 
             if (relevantEdge) {
               // Find the source node of this edge to get its output type
@@ -234,10 +238,6 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
           ...nodes.map((node) => (node.id === id ? loopNode : node)),
         ]);
       }
-
-      // Set initial input ports from node data
-      const nodeInputs = Array.isArray(data?.inputs) ? [...data.inputs] : [];
-      setInputPorts(nodeInputs);
 
       // Check if config has changed - if so, reset the processedRef
       if (config) {

@@ -279,10 +279,12 @@ export const useTriggerWorkflow = () => {
 };
 
 export interface WorkflowCreateResponse {
-  id: string;
-  title: string;
-  created_at: string;
-  status: "active" | "inactive";
+  data: {
+    id: string;
+    title: string;
+    created_at: string;
+    status: "active" | "inactive";
+  };
 }
 
 export const useCreateWorkflow = () => {
@@ -290,10 +292,8 @@ export const useCreateWorkflow = () => {
     mutationFn: (data) => {
       // Prepare the data with additional properties
       const apiData = {
-        title: data.workflow_name || "Workflow 1",
-        ui_config: { step_id: "1", ...data },
-        status: data.status || "active",
-        schedule_interval: "* * */5 * *",
+        ui_config: { ...data },
+        status: "active",
       };
 
       return post("/workflow/create", apiData);
@@ -310,38 +310,10 @@ export const useUpdateWorkflow = (workflowId: string) => {
     mutationFn: (data) => {
       // Prepare the data with additional properties
       const apiData = {
-        title: data.workflow_name || "Workflow 1",
-        ui_config: { step_id: "1", ...data },
-        status: data.status || "active",
-        schedule_interval: "* * */5 * *",
+        ui_config: { ...data },
       };
 
       return put(`/workflow/update/${workflowId}`, apiData);
-    },
-    onSuccess: (response) => {
-      queryClient.invalidateQueries({ queryKey: ["workflows"] });
-      queryClient.invalidateQueries({ queryKey: ["workflow", workflowId] });
-      return response;
-    },
-  });
-};
-
-export const useUpdateWorkflowMetadata = (workflowId: string) => {
-  return useMutation<
-    WorkflowCreateResponse,
-    Error,
-    { workflow_name: string; description?: string }
-  >({
-    mutationFn: (data) => {
-      // Prepare the data with additional properties
-      const apiData = {
-        title: data.workflow_name || "Workflow 1",
-        ui_config: { step_id: "1" },
-        status: "active",
-        schedule_interval: "* * */5 * *",
-      };
-
-      return put(`/workflow/${workflowId}/metadata`, apiData);
     },
     onSuccess: (response) => {
       queryClient.invalidateQueries({ queryKey: ["workflows"] });
@@ -360,9 +332,7 @@ export const useUpdateWorkflowStatus = (workflowId: string) => {
     mutationFn: (data) => {
       // Prepare the data with additional properties
       const apiData = {
-        title: "Workflow 1",
-        ui_config: { step_id: "1" },
-        schedule_interval: "* * */5 * *",
+        status: data.status,
       };
 
       return put(`/workflow/update/${workflowId}`, apiData);

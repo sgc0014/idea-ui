@@ -14,7 +14,7 @@ import PencilSvg from "../../../public/images/pencilSvg";
 import { useState, useRef, useEffect } from "react";
 import {
   useCreateWorkflow,
-  useUpdateWorkflowMetadata,
+  useUpdateWorkflow,
   useUpdateWorkflowStatus,
 } from "@/hooks/data-fetching/useAutomation";
 import { useToast } from "@/hooks/use-toast";
@@ -49,7 +49,7 @@ export default function AutomationLayout({ children }: AutomationLayoutProps) {
   const nameInputRef = useRef<HTMLInputElement>(null);
 
   const createWorkflow = useCreateWorkflow();
-  const updateMetadata = useUpdateWorkflowMetadata(
+  const updateWorkflow = useUpdateWorkflow(
     automationId !== "new" ? automationId : ""
   );
   const updateStatus = useUpdateWorkflowStatus(
@@ -88,14 +88,6 @@ export default function AutomationLayout({ children }: AutomationLayoutProps) {
             workflow_name: automationName,
           });
         }
-
-        // If we have an existing workflow ID, also update it in the backend
-        if (automationId && automationId !== "new") {
-          await updateMetadata.mutateAsync({
-            workflow_name: automationName,
-          });
-        }
-
         setIsEditingName(false);
       } catch (error) {
         console.error("Error updating workflow name:", error);
@@ -173,10 +165,11 @@ export default function AutomationLayout({ children }: AutomationLayoutProps) {
         // Create new workflow
         response = await createWorkflow.mutateAsync(config);
         // Redirect to the new workflow page
-        router.push(`/dashboard/automation/${response.id}`);
+        router.push(`/dashboard/automation/${response.data?.id}`);
       } else {
         // Update existing workflow
-        // TODO: Add logic to update existing workflow when the API is available
+        response = await updateWorkflow.mutateAsync(config);
+
         toast({
           title: "Success",
           description: "Workflow updated successfully",

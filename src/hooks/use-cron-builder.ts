@@ -100,23 +100,29 @@ export function useCronBuilder(): UseCronBuilderReturn {
       const hour = parseInt(hourStr, 10);
       const min = parseInt(minuteStr, 10);
 
-      // Create date in the selected timezone
-      const date = new Date();
-      date.setHours(hour, min, 0, 0);
+      // Get the timezone offset (positive for east of UTC, negative for west of UTC)
+      const timezoneOffsetMinutes = getTimezoneOffsetMinutes(timezone);
 
-      // Get the timezone offset for the selected timezone
-      const selectedTimezoneOffset = getTimezoneOffsetMinutes(timezone);
-      const localTimezoneOffset = new Date().getTimezoneOffset();
+      // Calculate total minutes in local time
+      let totalMinutes = hour * 60 + min;
 
-      // Convert to UTC by adjusting for timezone difference
-      const utcDate = new Date(
-        date.getTime() - (selectedTimezoneOffset + localTimezoneOffset) * 60000
-      );
+      // Subtract the offset to get UTC time
+      // For timezones east of UTC (positive offset), we subtract the offset
+      // For timezones west of UTC (negative offset), we add the offset (subtract negative)
+      totalMinutes -= timezoneOffsetMinutes;
+
+      // Handle wraparound for next/previous day
+      while (totalMinutes < 0) totalMinutes += 24 * 60;
+      totalMinutes %= 24 * 60;
+
+      // Convert back to hours and minutes
+      const utcHour = Math.floor(totalMinutes / 60);
+      const utcMinute = totalMinutes % 60;
 
       // Format back to "HH:mm"
-      const utcHour = utcDate.getHours().toString().padStart(2, "0");
-      const utcMinute = utcDate.getMinutes().toString().padStart(2, "0");
-      return `${utcHour}:${utcMinute}`;
+      return `${utcHour.toString().padStart(2, "0")}:${utcMinute
+        .toString()
+        .padStart(2, "0")}`;
     } catch (error) {
       console.error("Error converting time to UTC:", error);
       // Fall back to original time if conversion fails

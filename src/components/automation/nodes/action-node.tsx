@@ -61,6 +61,35 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
         const paths = pathsConfig?.extendable_component_properties || [];
         const existingEdges = getEdges();
 
+        // Determine the output data type for path nodes based on edge_data_type
+        let pathNodeOutputType = ["any"]; // Default output type
+
+        // Check if edge_data_type exists in the router config
+        if (config && "edge_data_type" in config) {
+          const edgeDataType = config.edge_data_type as string;
+
+          if (edgeDataType.includes(".")) {
+            // Case 2: Dot notation means the output depends on a specific input
+            const [, inputId] = edgeDataType.split(".");
+
+            // Find the input port with this ID
+            const inputs = Array.isArray(currentNode.data.inputs)
+              ? currentNode.data.inputs
+              : [];
+            const inputPort = inputs.find((input: any) => input.id === inputId);
+
+            // Use the data type of this input port for the path node outputs
+            if (inputPort && inputPort.support_data_types) {
+              pathNodeOutputType = Array.isArray(inputPort.support_data_types)
+                ? inputPort.support_data_types
+                : [inputPort.support_data_types];
+            }
+          } else {
+            // Case 1: Direct type specification
+            pathNodeOutputType = [edgeDataType];
+          }
+        }
+
         // Create path nodes and their handlers only for new paths
         const newNodes = paths.flatMap((path: any, index: number) => {
           // Check if path node already exists with connections
@@ -70,6 +99,7 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
 
           if (pathNodeExists) return [];
 
+          // Create the path node with the determined output type
           const pathNode = {
             id: path.id,
             type: "path",
@@ -84,6 +114,11 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
               component_id: { value: path.id },
               component_type: "path",
               component_name: { default_value: path.name },
+              outputs: [
+                {
+                  data_type: pathNodeOutputType,
+                },
+              ],
             },
           };
 

@@ -297,7 +297,7 @@ export const useCreateWorkflow = () => {
 
 export const useUpdateWorkflow = (workflowId: string) => {
   return useMutation<WorkflowCreateResponse, Error, WorkflowCompiledConfig>({
-    mutationFn: (data) => put(`/workflow/${workflowId}`, data),
+    mutationFn: (data) => put(`/workflow/update/${workflowId}`, data),
     onSuccess: (response) => {
       queryClient.invalidateQueries({ queryKey: ["workflows"] });
       queryClient.invalidateQueries({ queryKey: ["workflow", workflowId] });

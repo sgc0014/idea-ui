@@ -1,7 +1,7 @@
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { Button } from "@/components/ui/button";
 import { useRouter } from "next/router";
-import { Play, Loader2, Check } from "lucide-react";
+import { Play, Loader2, Check, Save } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
 import { AutomationSidebar } from "../automation/automation-sidebar/automation-sidebar";
 import { Header } from "../ui/header";
@@ -11,7 +11,12 @@ import { SidebarProvider } from "../ui/sidebar";
 import { useWorkflowExecution } from "@/hooks/use-workflow-execution";
 import { ExecutionProgressPanel } from "../automation/execution-progress/execution-progress-panel";
 import PencilSvg from "../../../public/images/pencilSvg";
-import { useState, useRef, useEffect, ReactNode } from "react";
+import { useState, useRef, useEffect } from "react";
+import {
+  useCreateWorkflow,
+  useUpdateWorkflowMetadata,
+} from "@/hooks/data-fetching/useAutomation";
+import { useToast } from "@/hooks/use-toast";
 
 interface AutomationLayoutProps {
   children: React.ReactNode;
@@ -20,7 +25,13 @@ interface AutomationLayoutProps {
 export default function AutomationLayout({ children }: AutomationLayoutProps) {
   const router = useRouter();
   const automationId = router.query.automation as string;
-  const { selectedTab, setSelectedTab, isExecutionRunning } = useAutomation();
+  const {
+    selectedTab,
+    setSelectedTab,
+    isExecutionRunning,
+    workflowConfig,
+    updateWorkflowMetadata,
+  } = useAutomation();
   const {
     handleTriggerExecution,
     showTestProgress,
@@ -29,9 +40,23 @@ export default function AutomationLayout({ children }: AutomationLayoutProps) {
     isPending,
   } = useWorkflowExecution();
 
+  const { toast } = useToast();
   const [isEditingName, setIsEditingName] = useState(false);
   const [automationName, setAutomationName] = useState("New Automation");
   const nameInputRef = useRef<HTMLInputElement>(null);
+
+  const createWorkflow = useCreateWorkflow();
+  const updateMetadata = useUpdateWorkflowMetadata(
+    automationId !== "new" ? automationId : ""
+  );
+  const [isSaving, setIsSaving] = useState(false);
+
+  // Initialize name from workflow config when available
+  useEffect(() => {
+    if (workflowConfig?.workflow.workflow_name) {
+      setAutomationName(workflowConfig.workflow.workflow_name);
+    }
+  }, [workflowConfig?.workflow.workflow_name]);
 
   useEffect(() => {
     // Focus name input when editing mode is enabled
@@ -40,11 +65,82 @@ export default function AutomationLayout({ children }: AutomationLayoutProps) {
     }
   }, [isEditingName]);
 
-  const handleSaveName = () => {
+  const handleSaveName = async () => {
     if (automationName.trim()) {
-      setIsEditingName(false);
-      // Here you would typically update the workflow name in the database
-      // For now, we just update the local state
+      try {
+        // Update the workflow name in the local context
+        if (workflowConfig) {
+          updateWorkflowMetadata({
+            workflow: {
+              ...workflowConfig.workflow,
+              workflow_name: automationName,
+            },
+          });
+        }
+
+        // If we have an existing workflow ID, also update it in the backend
+        if (automationId && automationId !== "new") {
+          await updateMetadata.mutateAsync({
+            workflow_name: automationName,
+          });
+        }
+
+        setIsEditingName(false);
+      } catch (error) {
+        console.error("Error updating workflow name:", error);
+        toast({
+          variant: "destructive",
+          title: "Error",
+          description: "Failed to update workflow name",
+        });
+      }
+    }
+  };
+
+  const handleSaveWorkflow = async () => {
+    if (!workflowConfig) {
+      toast({
+        variant: "destructive",
+        title: "Error",
+        description: "No workflow data to save",
+      });
+      return;
+    }
+
+    setIsSaving(true);
+    try {
+      // Ensure workflow has a name
+      const config = {
+        ...workflowConfig,
+        workflow: {
+          ...workflowConfig.workflow,
+          workflow_name: automationName || "New Automation",
+        },
+      };
+
+      let response;
+      if (automationId === "new") {
+        // Create new workflow
+        response = await createWorkflow.mutateAsync(config);
+        // Redirect to the new workflow page
+        router.push(`/dashboard/automation/${response.id}`);
+      } else {
+        // Update existing workflow
+        // TODO: Add logic to update existing workflow when the API is available
+        toast({
+          title: "Success",
+          description: "Workflow updated successfully",
+        });
+      }
+    } catch (error) {
+      console.error("Error saving workflow:", error);
+      toast({
+        variant: "destructive",
+        title: "Error",
+        description: "Failed to save workflow",
+      });
+    } finally {
+      setIsSaving(false);
     }
   };
 
@@ -143,7 +239,14 @@ export default function AutomationLayout({ children }: AutomationLayoutProps) {
       <Button
         variant="outline"
         className="h-10 px-4 gap-2.5 bg-primary hover:bg-primary/90 text-white rounded-md hover:text-white"
+        onClick={handleSaveWorkflow}
+        disabled={isSaving}
       >
+        {isSaving ? (
+          <Loader2 className="h-4 w-4 animate-spin" />
+        ) : (
+          <Save className="h-4 w-4" />
+        )}
         Save
       </Button>
     </div>

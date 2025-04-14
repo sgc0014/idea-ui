@@ -1,9 +1,12 @@
 import { NODE_FAMILIES } from "@/utilities/constants";
 import { ComponentType } from "react";
 import { useQuery, UseQueryResult } from "@tanstack/react-query";
-import { get, post } from "@/lib/http-client";
+import { get, post, put } from "@/lib/http-client";
 import { useMutation } from "@tanstack/react-query";
 import { Edge } from "@xyflow/react";
+import queryClient from "@/lib/query-client";
+import { WorkflowCompiledConfig } from "@/contexts/automation-context";
+
 export interface Automation {
   id: string;
   name: string;
@@ -272,5 +275,48 @@ export const useTriggerWorkflow = () => {
   return useMutation<{ data: TriggerResponse }, Error, string>({
     mutationFn: (workflowId: string) =>
       post<{ data: TriggerResponse }>(`/workflow/invoke/${workflowId}`),
+  });
+};
+
+export interface WorkflowCreateResponse {
+  id: string;
+  title: string;
+  created_at: string;
+  is_active: boolean;
+}
+
+export const useCreateWorkflow = () => {
+  return useMutation<WorkflowCreateResponse, Error, WorkflowCompiledConfig>({
+    mutationFn: (data) => post("/workflow/create", data),
+    onSuccess: (response) => {
+      queryClient.invalidateQueries({ queryKey: ["workflows"] });
+      return response;
+    },
+  });
+};
+
+export const useUpdateWorkflow = (workflowId: string) => {
+  return useMutation<WorkflowCreateResponse, Error, WorkflowCompiledConfig>({
+    mutationFn: (data) => put(`/workflow/${workflowId}`, data),
+    onSuccess: (response) => {
+      queryClient.invalidateQueries({ queryKey: ["workflows"] });
+      queryClient.invalidateQueries({ queryKey: ["workflow", workflowId] });
+      return response;
+    },
+  });
+};
+
+export const useUpdateWorkflowMetadata = (workflowId: string) => {
+  return useMutation<
+    WorkflowCreateResponse,
+    Error,
+    { workflow_name: string; description?: string }
+  >({
+    mutationFn: (data) => put(`/workflow/${workflowId}/metadata`, data),
+    onSuccess: (response) => {
+      queryClient.invalidateQueries({ queryKey: ["workflows"] });
+      queryClient.invalidateQueries({ queryKey: ["workflow", workflowId] });
+      return response;
+    },
   });
 };

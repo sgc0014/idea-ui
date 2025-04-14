@@ -62,15 +62,20 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
         const existingEdges = getEdges();
 
         // Determine the output data type for path nodes based on edge_data_type
-        let pathNodeOutputType = ["any"]; // Default output type
+        let pathNodeOutputType = "any"; // Default output type as string
 
-        // Check if edge_data_type exists in the router config
-        if (config && "edge_data_type" in config) {
-          const edgeDataType = config.edge_data_type as string;
+        // Check if edge_data_type exists in the predefined_properties of the router config
+        const edgeDataTypeProperty = data?.predefined_properties?.find(
+          (prop: any) => prop.type === "extendable_component_by_button"
+        );
+
+        if (edgeDataTypeProperty && "edge_data_type" in edgeDataTypeProperty) {
+          const edgeDataType = edgeDataTypeProperty.edge_data_type as string;
 
           if (edgeDataType.includes(".")) {
             // Case 2: Dot notation means the output depends on a specific input
             const [, inputId] = edgeDataType.split(".");
+            console.log("Input Port", edgeDataTypeProperty);
 
             // Find the input port with this ID
             const inputs = Array.isArray(currentNode.data.inputs)
@@ -78,15 +83,45 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
               : [];
             const inputPort = inputs.find((input: any) => input.id === inputId);
 
-            // Use the data type of this input port for the path node outputs
-            if (inputPort && inputPort.support_data_types) {
+            // Get all edges connected to this router node
+            const incomingEdges = existingEdges.filter((e) => e.target === id);
+
+            // Find the specific incoming edge connected to this input port
+            const relevantEdge = incomingEdges.find(
+              (edge: any) => edge.targetHandle === `${id}-input-${inputId}`
+            );
+
+            console.log("Input Port relevantEdge", relevantEdge);
+
+            if (relevantEdge) {
+              // Find the source node of this edge to get its output type
+              const sourceNode = getNode(relevantEdge.source);
+              if (
+                sourceNode &&
+                sourceNode.data &&
+                sourceNode.data.outputs &&
+                Array.isArray(sourceNode.data.outputs) &&
+                sourceNode.data.outputs.length > 0 &&
+                sourceNode.data.outputs[0]
+              ) {
+                // Use the output data type from the connected source node
+                pathNodeOutputType =
+                  sourceNode.data.outputs[0].data_type || "any";
+              } else if (inputPort && inputPort.support_data_types) {
+                // Fallback to the input port's supported data types
+                pathNodeOutputType = Array.isArray(inputPort.support_data_types)
+                  ? inputPort.support_data_types[0]
+                  : inputPort.support_data_types;
+              }
+            } else if (inputPort && inputPort.support_data_types) {
+              // If no connected edge found, use the input port's supported data types
               pathNodeOutputType = Array.isArray(inputPort.support_data_types)
-                ? inputPort.support_data_types
-                : [inputPort.support_data_types];
+                ? inputPort.support_data_types[0]
+                : inputPort.support_data_types;
             }
           } else {
             // Case 1: Direct type specification
-            pathNodeOutputType = [edgeDataType];
+            pathNodeOutputType = edgeDataType;
           }
         }
 
@@ -116,7 +151,17 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
               component_name: { default_value: path.name },
               outputs: [
                 {
+                  id: "path_output",
+                  label: "Path Output",
                   data_type: pathNodeOutputType,
+                  tooltip: `Output from the '${
+                    currentNode.data?.component_name &&
+                    typeof currentNode.data.component_name === "object" &&
+                    currentNode.data.component_name !== null &&
+                    "default_value" in currentNode.data.component_name
+                      ? currentNode.data.component_name.default_value
+                      : "Conditional Router"
+                  }' path`,
                 },
               ],
             },

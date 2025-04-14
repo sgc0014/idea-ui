@@ -5,6 +5,8 @@ import { cn } from "@/lib/utils";
 import { Handle, Position } from "@xyflow/react";
 import { ChevronRight } from "lucide-react";
 import { useTheme } from "next-themes";
+import { Tooltip } from "@/components/ui/tooltip";
+
 interface PathNodeProps {
   id: string;
   data: {
@@ -18,6 +20,12 @@ interface PathNodeProps {
       dark: string;
       light: string;
     };
+    outputs?: Array<{
+      id: string;
+      label: string;
+      data_type: string | string[];
+      tooltip?: string;
+    }>;
   };
 }
 
@@ -25,6 +33,32 @@ export function PathNode({ id, data }: PathNodeProps) {
   const { theme } = useTheme();
   const { setOpen } = useSidebar();
   const { setActiveNodeFamily, activeNodeId, setCurrentNode } = useAutomation();
+
+  // Find the output data type
+  const outputs = data?.outputs || [];
+  const outputTypes =
+    outputs.length > 0 && outputs[0]?.data_type
+      ? Array.isArray(outputs[0].data_type)
+        ? outputs[0].data_type
+        : [outputs[0].data_type]
+      : ["any"];
+
+  const outputTooltip = (
+    <div className="p-2">
+      <p className="text-sm flex items-center flex-wrap gap-1">
+        Output type:
+        {outputTypes.map((type: string, index: number) => (
+          <span
+            key={index}
+            className="bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-300 py-0.5 px-2 rounded text-xs"
+          >
+            {type}
+          </span>
+        ))}
+      </p>
+      <p className="text-xs mt-2">Drag to connect compatible inputs</p>
+    </div>
+  );
 
   return (
     <div className="group relative">
@@ -84,15 +118,17 @@ export function PathNode({ id, data }: PathNodeProps) {
         </div>
       </div>
       {!data.isHandler && (
-        <Handle
-          type="source"
-          position={Position.Right}
-          className={`${
-            data.isHandler
-              ? "!w-3 !h-3 !rounded-sm !bg-transparent !border-transparent"
-              : "!w-3 !h-3 !rounded-sm !bg-background !border-gray-300 !flex !items-center !justify-center"
-          }`}
-        />
+        <Tooltip message={outputTooltip} side="right" className="z-[99999]">
+          <Handle
+            type="source"
+            position={Position.Right}
+            className={`${
+              data.isHandler
+                ? "!w-3 !h-3 !rounded-sm !bg-transparent !border-transparent"
+                : "!w-3 !h-3 !rounded-sm !bg-background !border-gray-300 !flex !items-center !justify-center"
+            }`}
+          />
+        </Tooltip>
       )}
     </div>
   );

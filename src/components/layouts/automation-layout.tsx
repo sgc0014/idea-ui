@@ -44,7 +44,7 @@ export default function AutomationLayout({ children }: AutomationLayoutProps) {
   const { toast } = useToast();
   const [isEditingName, setIsEditingName] = useState(false);
   const [automationName, setAutomationName] = useState("New Automation");
-  const [isActive, setIsActive] = useState(true);
+  const [isActive, setIsActive] = useState(false);
   const [isStatusUpdating, setIsStatusUpdating] = useState(false);
   const nameInputRef = useRef<HTMLInputElement>(null);
 

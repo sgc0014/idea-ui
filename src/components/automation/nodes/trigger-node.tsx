@@ -23,7 +23,7 @@ export function TriggerNode({ id, data }: { id: string; data: any }) {
   const handleDelete = () => {};
 
   const getNodeConfig = useCallback(() => {
-    return workflowConfig?.workflow.triggers[id];
+    return workflowConfig?.triggers[id];
   }, [workflowConfig, id]);
 
   useEffect(() => {

@@ -38,8 +38,10 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
   const isIterateType = data.component_type?.toLowerCase().includes("iterate");
 
   const getNodeConfig = useCallback(() => {
-    return workflowConfig?.workflow.config[id];
+    return workflowConfig?.config[id];
   }, [id, workflowConfig]);
+
+  console.log("Workflow Config", workflowConfig);
 
   // Effect to initialize the node's config and handle special node types
   useEffect(

@@ -59,17 +59,17 @@ export default function AutomationLayout({ children }: AutomationLayoutProps) {
 
   // Initialize name and status from workflow config when available
   useEffect(() => {
-    if (workflowConfig?.workflow) {
-      if (workflowConfig.workflow.workflow_name) {
-        setAutomationName(workflowConfig.workflow.workflow_name);
+    if (workflowConfig) {
+      if (workflowConfig.workflow_name) {
+        setAutomationName(workflowConfig.workflow_name);
       }
 
       // Set active status based on workflow status
-      if (workflowConfig.workflow.status !== undefined) {
-        setIsActive(workflowConfig.workflow.status === "active");
+      if (workflowConfig.status !== undefined) {
+        setIsActive(workflowConfig.status === "active");
       }
     }
-  }, [workflowConfig?.workflow]);
+  }, [workflowConfig]);
 
   useEffect(() => {
     // Focus name input when editing mode is enabled
@@ -84,10 +84,8 @@ export default function AutomationLayout({ children }: AutomationLayoutProps) {
         // Update the workflow name in the local context
         if (workflowConfig) {
           updateWorkflowMetadata({
-            workflow: {
-              ...workflowConfig.workflow,
-              workflow_name: automationName,
-            },
+            ...workflowConfig,
+            workflow_name: automationName,
           });
         }
 
@@ -133,10 +131,8 @@ export default function AutomationLayout({ children }: AutomationLayoutProps) {
       // Update local workflow config
       if (workflowConfig) {
         updateWorkflowMetadata({
-          workflow: {
-            ...workflowConfig.workflow,
-            status: newStatus,
-          },
+          ...workflowConfig,
+          status: newStatus,
         });
       }
     } catch (error) {
@@ -168,11 +164,8 @@ export default function AutomationLayout({ children }: AutomationLayoutProps) {
       // Ensure workflow has a name
       const config = {
         ...workflowConfig,
-        workflow: {
-          ...workflowConfig.workflow,
-          workflow_name: automationName || "New Automation",
-          status: isActive ? "active" : ("inactive" as "active" | "inactive"), // Include status when creating workflow
-        },
+        workflow_name: automationName || "New Automation",
+        status: isActive ? "active" : ("inactive" as "active" | "inactive"), // Include status when creating workflow
       };
 
       let response;

@@ -165,6 +165,10 @@ function AutomationCanvas() {
               type: "plus",
               animated: false,
               style: { strokeWidth: 2, stroke: EDGE_COLOR },
+              targetHandle: `${newNodeId}-input-${findCompatibleInputPort(
+                sourceNode?.data,
+                nodeData
+              )}`,
               data: {
                 sourceDataType: findNodeOutputDataType(sourceNode?.data),
                 targetInputId: findCompatibleInputPort(
@@ -180,6 +184,10 @@ function AutomationCanvas() {
               type: "plus",
               animated: false,
               style: { strokeWidth: 2, stroke: EDGE_COLOR },
+              targetHandle: `${targetId}-input-${findCompatibleInputPort(
+                nodeData,
+                targetNode?.data
+              )}`,
               data: {
                 sourceDataType: findNodeOutputDataType(nodeData),
                 targetInputId: findCompatibleInputPort(

@@ -564,10 +564,13 @@ function AutomationCanvas() {
         } else {
           const newHandlerId = `action-handler-${Math.random()}`;
           const incomingEdge = edges.find((e) => e.target === handlerNode.id);
+          const sourceNode = nodes.find((n) => n.id === incomingEdge?.source);
+
+          const newNodeId = `${nodeData.component_type}-${Math.random()}`;
 
           nodeData.component_id = {
             ...nodeData.component_id,
-            value: handlerNode.id,
+            value: newNodeId,
           };
           const newHandlerData = {
             ...INITIAL_ACTION_NODE_DATA,
@@ -580,7 +583,7 @@ function AutomationCanvas() {
           setNodes((nds) => [
             ...nds.filter((n) => n.id !== handlerNode.id),
             {
-              id: handlerNode.id,
+              id: newNodeId,
               type: "action",
               position: handlerNode.position,
               data: {
@@ -605,13 +608,83 @@ function AutomationCanvas() {
           ]);
 
           if (incomingEdge?.source) {
+            // Check for compatibility between source node outputs and the new node's inputs
+            const areTypesCompatible = () => {
+              if (!sourceNode?.data || !nodeData) return false;
+
+              // Get source node's output data types
+              const sourceOutputs = Array.isArray(sourceNode.data.outputs)
+                ? sourceNode.data.outputs
+                : [];
+              let sourceOutputTypes: string[] = [];
+
+              // Safely extract output data types
+              if (
+                sourceOutputs.length > 0 &&
+                sourceOutputs[0] &&
+                sourceOutputs[0].data_type
+              ) {
+                if (Array.isArray(sourceOutputs[0].data_type)) {
+                  sourceOutputTypes = sourceOutputs[0].data_type;
+                } else {
+                  sourceOutputTypes = [sourceOutputs[0].data_type];
+                }
+              }
+
+              // Get target node's supported input data types
+              const targetInputs = Array.isArray(nodeData.inputs)
+                ? nodeData.inputs
+                : [];
+              if (targetInputs.length === 0) return false;
+
+              // Check if any source output type is compatible with any target input type
+              return targetInputs.some((input: any) => {
+                if (!input || !input.support_data_types) return false;
+
+                const supportedTypes: string[] = Array.isArray(
+                  input.support_data_types
+                )
+                  ? input.support_data_types
+                  : [input.support_data_types];
+
+                return sourceOutputTypes.some((sourceType: string) =>
+                  supportedTypes.includes(sourceType)
+                );
+              });
+            };
+
             setEdges((eds) => [
-              ...eds,
+              ...eds.filter((e) => e.target !== handlerNode.id),
               ...(isRouterType || isIterateType
                 ? []
                 : [
-                    createEdgeData(incomingEdge.source, handlerNode.id),
-                    createEdgeData(handlerNode.id, newHandlerId),
+                    // Only add the connection edge if types are compatible
+                    ...(areTypesCompatible()
+                      ? [
+                          {
+                            id: `e-${Math.random()}`,
+                            source: sourceNode?.id || "",
+                            target: newNodeId,
+                            type: "plus",
+                            animated: false,
+                            style: { strokeWidth: 2, stroke: EDGE_COLOR },
+                            targetHandle: `${newNodeId}-input-${findCompatibleInputPort(
+                              sourceNode?.data,
+                              nodeData
+                            )}`,
+                            data: {
+                              sourceDataType: findNodeOutputDataType(
+                                sourceNode?.data
+                              ),
+                              targetInputId: findCompatibleInputPort(
+                                sourceNode?.data,
+                                nodeData
+                              ),
+                            },
+                          },
+                        ]
+                      : []),
+                    createEdgeData(newNodeId, newHandlerId),
                   ]),
             ]);
           }

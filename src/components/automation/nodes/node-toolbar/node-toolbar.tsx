@@ -60,6 +60,7 @@ export function NodeToolbar({
         .toLowerCase()
         .includes("router");
 
+      //checking for non-handler action nodes
       const actionNodes = nodes.filter(
         (n) =>
           n.data.component_family === NODE_FAMILIES.ACTION && !n.data.isHandler
@@ -70,10 +71,22 @@ export function NodeToolbar({
           (n) => n.data.component_family === NODE_FAMILIES.TRIGGER
         );
 
-        const updatedNodes = nodes.filter(
+        //remove the last action node
+        let updatedNodes = nodes.filter(
           (n) => n.data.component_family !== NODE_FAMILIES.ACTION
         );
 
+        //remove any action handler node and its edges if there are any connected to the trigger node
+        const triggerHandlerEdges = edges.filter(
+          (e) => e.source === triggerNode!.id
+        );
+        updatedNodes = updatedNodes.filter(
+          (n) =>
+            n.data.component_family !== NODE_FAMILIES.ACTION ||
+            !triggerHandlerEdges.some((edge) => edge.target === n.id)
+        );
+
+        //add a new action handler node
         updatedNodes.push({
           id: "action-handler-node-1",
           type: "action",
@@ -134,6 +147,7 @@ export function NodeToolbar({
 
           setCurrentNode(null);
         } else {
+          //deleting handler nodes and its edges
           const handlerEdge = edges.find(
             (e) =>
               e.source === nodeId &&
@@ -154,13 +168,16 @@ export function NodeToolbar({
           );
         }
 
+        //adding a new action handler node if there are no other nodes connected to the incoming edge
+
+        console.log("INCOMING EDGES", incomingEdges);
         incomingEdges.forEach((incomingEdge) => {
           if (incomingEdge.source && currentNodePosition) {
             const sourceHasOtherEdges = edges.some(
               (e) =>
                 e.source === incomingEdge.source &&
                 e.target !== nodeId &&
-                !nodes.find((n) => n.id === e.target)?.data.isHandler
+                nodes.find((n) => n.id === e.target)
             );
 
             if (!sourceHasOtherEdges) {

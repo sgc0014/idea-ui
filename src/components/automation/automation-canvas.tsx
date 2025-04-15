@@ -259,6 +259,8 @@ function AutomationCanvas() {
           },
         };
 
+        console.log("NEW HANDLER DATA", newHandlerData);
+
         const sourceEdge = edges.find((e) => e.target === activeNode.id);
         const sourceNode = nodes.find((n) => n.id === sourceEdge?.source);
 
@@ -292,7 +294,6 @@ function AutomationCanvas() {
         ]);
 
         setEdges((eds) => [
-          ...eds,
           //filter out previous handler edge
           ...eds.filter((e) => e.target !== activeNode.id),
           //create a new edge between the source node and current node
@@ -337,6 +338,9 @@ function AutomationCanvas() {
       if (!isIterateType) {
         setIsConfigPanelOpen(true);
       }
+
+      console.log("NODES", nodes);
+      console.log("NODES EDGES", edges);
     },
     [
       activeNode,

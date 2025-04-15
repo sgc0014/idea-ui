@@ -888,17 +888,20 @@ function AutomationCanvas() {
       );
       const sourceHandlerId = sourceHandlerEdge?.target;
 
-      console.log("SOURCE HANDLE", params.sourceHandle);
+      console.log("SOURCE HANDLE", params.targetHandle);
 
       // Remove the source node's handler node
       setNodes((nds) => nds.filter((n) => n.id !== sourceHandlerId));
+
+      // Variable to store the edge ID that will be created
+      let newEdgeId = `e-${Math.random()}`;
 
       if (isInputPortConnection) {
         // For port connections, create the edge with the specific handle information
         setEdges((eds) => [
           ...eds.filter((e) => e.target !== sourceHandlerId),
           {
-            id: `e-${Math.random()}`,
+            id: newEdgeId,
             source: params.source,
             target: params.target,
             targetHandle: params.targetHandle,
@@ -914,11 +917,25 @@ function AutomationCanvas() {
         ]);
       } else {
         // For standard connections, create a standard edge
+        const newEdge = createEdgeData(params.source, params.target);
+        newEdgeId = newEdge.id;
         setEdges((eds) => [
           ...eds.filter((e) => e.target !== sourceHandlerId),
-          createEdgeData(params.source, params.target),
+          newEdge,
         ]);
       }
+
+      // Dispatch a custom event after edge creation to notify other components
+      const edgeConnectedEvent = new CustomEvent("edgeConnected", {
+        detail: {
+          sourceId: params.source,
+          targetId: params.target,
+          edgeId: newEdgeId,
+          inputPortId: inputPortId,
+          sourceDataType: sourceOutput?.data_type || "unknown",
+        },
+      });
+      document.dispatchEvent(edgeConnectedEvent);
     },
     [nodes, edges]
   );

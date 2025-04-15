@@ -31,11 +31,17 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
   const [inputPorts, setInputPorts] = useState<any[]>([]);
   const processedRef = useRef(false);
   const lastConfigRef = useRef<string>("");
+  const timerRef = useRef<number | null>(null);
 
   const isHandler = data.isHandler;
   const isRouterType = data.component_type?.toLowerCase().includes("router");
   const isPromptType = data.component_type?.toLowerCase()?.includes("prompt");
   const isIterateType = data.component_type?.toLowerCase().includes("iterate");
+
+  // Add state to track edge connection events
+  const [connectionsUpdated, setConnectionsUpdated] = useState<number>(
+    Date.now()
+  );
 
   const getNodeConfig = useCallback(() => {
     return workflowConfig?.config[id];
@@ -43,11 +49,80 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
 
   console.log("Workflow Config", workflowConfig);
 
+  // Listen for edge connected events
+  useEffect(() => {
+    // Handler for the edgeConnected custom event
+    const handleEdgeConnected = (event: CustomEvent) => {
+      const { targetId, sourceId } = event.detail;
+
+      // Check if this node is involved in the connection
+      if (targetId === id || sourceId === id) {
+        // Clear any existing timer
+        if (timerRef.current !== null) {
+          window.clearTimeout(timerRef.current);
+        }
+
+        // Add a small delay to ensure edge changes are processed
+        timerRef.current = window.setTimeout(() => {
+          // Force the main effect to re-run by updating the timestamp
+          setConnectionsUpdated(Date.now());
+
+          // If this is a router node and it's the source, we might need to update path types
+          if (isRouterType && sourceId === id) {
+            console.log(
+              "Router node connected to another node, may need to update paths"
+            );
+          }
+
+          // If this node is the target, we might need to update based on incoming data type
+          if (targetId === id) {
+            console.log(
+              "Node received new connection, may need to update based on input type"
+            );
+          }
+
+          // Clear the timer reference after execution
+          timerRef.current = null;
+        }, 100); // Small delay to ensure edge state is updated
+      }
+    };
+
+    // Add event listener
+    document.addEventListener(
+      "edgeConnected",
+      handleEdgeConnected as EventListener
+    );
+
+    // Clean up event listener on unmount
+    return () => {
+      document.removeEventListener(
+        "edgeConnected",
+        handleEdgeConnected as EventListener
+      );
+
+      // Clear any pending timers
+      if (timerRef.current !== null) {
+        window.clearTimeout(timerRef.current);
+        timerRef.current = null;
+      }
+    };
+  }, [id, isRouterType]);
+
   // Effect to initialize the node's config and handle special node types
   useEffect(
     () => {
+      console.log(`[${id}] Effect running, getting latest edges`);
+
       const config = getNodeConfig();
       setCompiledConfig(config);
+
+      // Get current edges - IMPORTANT: Call getEdges() directly to ensure we have the latest data
+      const currentEdges = getEdges();
+      // Find edges specifically connected to this node
+      const currentNodeEdges = currentEdges.filter(
+        (e) => e.target === id || e.source === id
+      );
+      console.log(`[${id}] Current node edges:`, currentNodeEdges);
 
       // Initialize input ports from node data first, so they're available throughout the effect
       const nodeInputs = Array.isArray(data?.inputs) ? [...data.inputs] : [];
@@ -64,7 +139,6 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
         );
         const paths =
           pathsConfigForRouterNodes?.extendable_component_properties || [];
-        const existingEdges = getEdges();
 
         // Determine the output data type for path nodes based on edge_data_type
         let pathNodeOutputType = "any"; // Default output type as string
@@ -96,16 +170,19 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
             // Find the input port with this ID
             const inputPort = inputs.find((input: any) => input.id === inputId);
 
-            // Get all edges connected to this router node
-            const incomingEdges = existingEdges.filter((e) => e.target === id);
-
             // Check for a specific incoming edge connected to this input port
             // The targetHandle format is typically "${nodeId}-input-${inputId}"
-            const relevantEdge = incomingEdges.find(
-              (edge) => edge.data?.targetInputId === inputId
+            const relevantEdge = currentEdges.find(
+              (edge) =>
+                edge.target === id && edge.data?.targetInputId === inputId
             );
 
-            console.log("Edge data type", incomingEdges, relevantEdge);
+            console.log(
+              "Edge data type",
+              currentEdges.filter((e) => e.target === id),
+              relevantEdge,
+              inputId
+            );
 
             // If we find an edge with data, get source data type directly from it
             if (relevantEdge) {
@@ -115,6 +192,11 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
                 typeof relevantEdge.data.sourceDataType === "string"
               ) {
                 pathNodeOutputType = relevantEdge.data.sourceDataType;
+
+                console.log(
+                  "Edge data type pathNodeOutputType",
+                  pathNodeOutputType
+                );
               } else {
                 // Fallback to finding the source node's output type
                 const sourceNode = getNode(relevantEdge.source);
@@ -146,12 +228,15 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
         // Create path nodes and their handlers only for new paths
         const newNodes = paths.flatMap((path: any, index: number) => {
           // Check if path node already exists with connections
-          const pathNodeExists = existingEdges.some(
+          const pathNodeExists = currentNodeEdges.some(
             (e) => e.source === path.id || e.target === path.id
           );
 
           if (pathNodeExists) return [];
-
+          console.log(
+            "Edge data type pathNodeOutputType pathNodeExists",
+            pathNodeOutputType
+          );
           // Create the path node with the determined output type
           const pathNode = {
             id: path.id,
@@ -173,12 +258,8 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
                   label: "Path Output",
                   data_type: pathNodeOutputType,
                   tooltip: `Output from the '${
-                    currentNode.data?.component_name &&
-                    typeof currentNode.data.component_name === "object" &&
-                    currentNode.data.component_name !== null &&
-                    "default_value" in currentNode.data.component_name
-                      ? currentNode.data.component_name.default_value
-                      : "Conditional Router"
+                    (currentNode.data?.component_name as any)?.default_value ||
+                    "Conditional Router"
                   }' path`,
                 },
               ],
@@ -186,7 +267,7 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
           };
 
           // Only create handler if path doesn't have outgoing edges
-          const hasOutgoingEdges = existingEdges.some(
+          const hasOutgoingEdges = currentNodeEdges.some(
             (e) => e.source === path.id
           );
           if (!hasOutgoingEdges) {
@@ -274,6 +355,7 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
       setNodes,
       getEdges,
       data?.inputs,
+      connectionsUpdated, // Add connectionUpdateTime to dependency array
     ]
   );
 

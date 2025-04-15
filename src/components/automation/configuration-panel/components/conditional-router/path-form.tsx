@@ -55,23 +55,12 @@ function FormContent({
     }
 
     prevValuesRef.current = currentValuesString;
-
-    // Create updated path object
-    const updatedValues = {
-      ...path,
-      name: formikProps.values.input_edge_name,
-      conditions: Object.keys(formikProps.values).reduce((acc, key) => {
-        if (key !== "input_edge_name") {
-          acc[key] = formikProps.values[key];
-        }
-        return acc;
-      }, {} as Record<string, any>),
-    };
-
-    if (formikProps.isValid) {
-      onSave(updatedValues);
-    }
-  }, [formikProps.values, formikProps.isValid, path, onSave]);
+  }, [
+    formikProps.values,
+    formikProps.isValid,
+    formikProps.errors,
+    formikProps.touched.input_edge_name,
+  ]);
 
   const handleClose = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -105,9 +94,28 @@ function FormContent({
             {prop.type === "dropdown" ? (
               <Select
                 value={formikProps.values[prop.id]}
-                onValueChange={(value) =>
-                  formikProps.setFieldValue(prop.id, value)
-                }
+                onValueChange={(value) => {
+                  // Update formik state
+                  formikProps.setFieldValue(prop.id, value);
+
+                  // Create updated path object with the new value
+                  const updatedValues = {
+                    ...path,
+                    name: formikProps.values.input_edge_name,
+                    conditions: {
+                      ...Object.keys(formikProps.values).reduce((acc, key) => {
+                        if (key !== "input_edge_name") {
+                          acc[key] = formikProps.values[key];
+                        }
+                        return acc;
+                      }, {} as Record<string, any>),
+                      [prop.id]: value, // Use the new value directly
+                    },
+                  };
+
+                  // Save the updated values immediately
+                  onSave(updatedValues);
+                }}
               >
                 <SelectTrigger>
                   <SelectValue
@@ -129,7 +137,29 @@ function FormContent({
               <Input
                 name={prop.id}
                 value={formikProps.values[prop.id]}
-                onChange={formikProps.handleChange}
+                onChange={(e) => {
+                  const newValue = e.target.value;
+                  // Update formik state
+                  formikProps.handleChange(e);
+
+                  // Create updated path object with the new value
+                  const updatedValues = {
+                    ...path,
+                    name: formikProps.values.input_edge_name,
+                    conditions: {
+                      ...Object.keys(formikProps.values).reduce((acc, key) => {
+                        if (key !== "input_edge_name" && key !== prop.id) {
+                          acc[key] = formikProps.values[key];
+                        }
+                        return acc;
+                      }, {} as Record<string, any>),
+                      [prop.id]: newValue, // Use the new value directly
+                    },
+                  };
+
+                  // Save the updated values immediately
+                  onSave(updatedValues);
+                }}
                 placeholder={prop.placeholder}
               />
             )}
@@ -216,7 +246,31 @@ export function PathForm({ path, properties, onSave, onClose }: PathFormProps) {
                 <Input
                   name="input_edge_name"
                   value={formikProps.values.input_edge_name}
-                  onChange={formikProps.handleChange}
+                  onChange={(e) => {
+                    const newValue = e.target.value;
+                    // Update formik state
+                    formikProps.handleChange(e);
+
+                    // Immediately update the path with the new value
+                    const updatedValues = {
+                      ...path,
+                      name: newValue,
+                      conditions: Object.keys(formikProps.values).reduce(
+                        (acc, key) => {
+                          if (key !== "input_edge_name") {
+                            acc[key] = formikProps.values[key];
+                          }
+                          return acc;
+                        },
+                        {} as Record<string, any>
+                      ),
+                    };
+
+                    // Only save if the name is valid
+                    if (newValue) {
+                      onSave(updatedValues);
+                    }
+                  }}
                   onBlur={formikProps.handleBlur}
                   className={`h-7 w-[200px] ${
                     !isNameValid ? "border-destructive" : ""

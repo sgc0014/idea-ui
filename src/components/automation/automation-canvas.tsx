@@ -304,6 +304,10 @@ function AutomationCanvas() {
             type: "plus",
             animated: false,
             style: { strokeWidth: 2, stroke: EDGE_COLOR },
+            targetHandle: `${newNodeId}-input-${findCompatibleInputPort(
+              sourceNode?.data,
+              nodeData
+            )}`,
             data: {
               sourceDataType: findNodeOutputDataType(sourceNode?.data),
               targetInputId: findCompatibleInputPort(
@@ -760,6 +764,8 @@ function AutomationCanvas() {
           nodes.find((n) => n.id === e.target)?.data.isHandler
       );
       const sourceHandlerId = sourceHandlerEdge?.target;
+
+      console.log("SOURCE HANDLE", params.sourceHandle);
 
       // Remove the source node's handler node
       setNodes((nds) => nds.filter((n) => n.id !== sourceHandlerId));

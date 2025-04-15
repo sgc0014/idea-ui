@@ -232,11 +232,58 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
             (e) => e.source === path.id || e.target === path.id
           );
 
-          if (pathNodeExists) return [];
-          console.log(
-            "Edge data type pathNodeOutputType pathNodeExists",
-            pathNodeOutputType
-          );
+          if (pathNodeExists) {
+            // Update existing path node's output type
+            const existingNode = getNode(path.id);
+            if (existingNode) {
+              // Get the current output type
+              const existingOutputs = Array.isArray(existingNode.data?.outputs)
+                ? existingNode.data.outputs
+                : [];
+              const existingOutputType =
+                existingOutputs.length > 0 && existingOutputs[0]?.data_type
+                  ? existingOutputs[0].data_type
+                  : "any";
+
+              // Only update if the output type has changed
+              if (existingOutputType !== pathNodeOutputType) {
+                console.log(
+                  `Updating path node ${path.id} output type from ${existingOutputType} to ${pathNodeOutputType}`
+                );
+
+                // Update the node with the new output type
+                setNodes((nodes) =>
+                  nodes.map((node) => {
+                    if (node.id === path.id) {
+                      return {
+                        ...node,
+                        data: {
+                          ...node.data,
+                          outputs: [
+                            {
+                              ...(existingOutputs.length > 0
+                                ? existingOutputs[0]
+                                : {}),
+                              id: "path_output",
+                              label: "Path Output",
+                              data_type: pathNodeOutputType,
+                              tooltip: `Output from the '${
+                                (currentNode.data?.component_name as any)
+                                  ?.default_value || "Conditional Router"
+                              }' path`,
+                            },
+                          ],
+                        },
+                      };
+                    }
+                    return node;
+                  })
+                );
+              }
+            }
+            return [];
+          }
+
           // Create the path node with the determined output type
           const pathNode = {
             id: path.id,

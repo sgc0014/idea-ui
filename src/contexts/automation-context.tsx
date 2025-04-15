@@ -24,10 +24,10 @@ export interface CompiledNodeConfig {
 }
 
 export interface WorkflowCompiledConfig {
-  workflow_id: string;
-  workflow_name: string;
-  description: string;
-  workflow_status?: "active" | "inactive";
+  id?: string;
+  title: string;
+  description?: string;
+  status?: "active" | "inactive";
   config: {
     [key: string]: CompiledNodeConfig;
   };
@@ -109,9 +109,7 @@ export function AutomationProvider({ children }: { children: ReactNode }) {
 
       if (!prev) {
         return {
-          workflow_id: "",
-          workflow_name: "",
-          description: "",
+          title: "",
           config: isTrigger ? {} : { [nodeId]: config },
           triggers: isTrigger ? { [nodeId]: config } : {},
         };

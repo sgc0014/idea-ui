@@ -85,6 +85,7 @@ export interface Component {
   predefined_properties: ComponentProperty[];
   inputs?: any[];
   outputs?: any[];
+  edge_data_type?: string;
 }
 
 interface NodeOption {
@@ -291,7 +292,7 @@ export const useCreateWorkflow = () => {
       // Prepare the data with additional properties
       const apiData = {
         ...data,
-        workflow_status: "active",
+        status: "active",
       };
 
       return post("/workflow/create", apiData);
@@ -330,7 +331,7 @@ export const useUpdateWorkflowStatus = (workflowId: string) => {
     mutationFn: (data) => {
       // Prepare the data with additional properties
       const apiData = {
-        workflow_status: data.status,
+        status: data.status,
       };
 
       return put(`/workflow/update/${workflowId}`, apiData);

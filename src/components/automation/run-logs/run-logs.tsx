@@ -38,11 +38,11 @@ export function RunLogs() {
 
   const columns: ColumnDef<AutomationLog>[] = [
     {
-      accessorKey: "workflow_id",
+      accessorKey: "id",
       header: "Run ID",
       cell: ({ row }) => (
         <div className="flex items-center gap-2">
-          <span className="text-sm">{row.original.workflow_id}</span>
+          <span className="text-sm">{row.original.id}</span>
         </div>
       ),
     },

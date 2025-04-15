@@ -45,7 +45,7 @@ export default function AutomationLayout({ children }: AutomationLayoutProps) {
   const [isEditingName, setIsEditingName] = useState(false);
   const [automationName, setAutomationName] = useState("New Automation");
   const [isActive, setIsActive] = useState(
-    workflowConfig?.workflow_status === "active" || false
+    workflowConfig?.status === "active" || false
   );
   const [isStatusUpdating, setIsStatusUpdating] = useState(false);
   const nameInputRef = useRef<HTMLInputElement>(null);
@@ -62,13 +62,13 @@ export default function AutomationLayout({ children }: AutomationLayoutProps) {
   // Initialize name and status from workflow config when available
   useEffect(() => {
     if (workflowConfig) {
-      if (workflowConfig.workflow_name) {
-        setAutomationName(workflowConfig.workflow_name);
+      if (workflowConfig.title) {
+        setAutomationName(workflowConfig.title);
       }
 
       // Set active status based on workflow status
-      if (workflowConfig.workflow_status !== undefined) {
-        setIsActive(workflowConfig.workflow_status === "active");
+      if (workflowConfig.status !== undefined) {
+        setIsActive(workflowConfig.status === "active");
       }
     }
   }, [workflowConfig]);
@@ -87,7 +87,7 @@ export default function AutomationLayout({ children }: AutomationLayoutProps) {
         if (workflowConfig) {
           updateWorkflowMetadata({
             ...workflowConfig,
-            workflow_name: automationName,
+            title: automationName,
           });
         }
         setIsEditingName(false);
@@ -126,7 +126,7 @@ export default function AutomationLayout({ children }: AutomationLayoutProps) {
       if (workflowConfig) {
         updateWorkflowMetadata({
           ...workflowConfig,
-          workflow_status: newStatus,
+          status: newStatus,
         });
       }
     } catch (error) {
@@ -158,7 +158,7 @@ export default function AutomationLayout({ children }: AutomationLayoutProps) {
       // Ensure workflow has a name
       const config = {
         ...workflowConfig,
-        workflow_name: automationName || "New Automation",
+        title: automationName || "New Automation",
       };
 
       let response;

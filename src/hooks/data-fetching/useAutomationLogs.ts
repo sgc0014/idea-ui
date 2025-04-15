@@ -10,7 +10,6 @@ interface ExecutionResponse {
     results: Array<{
       id: string;
       mage_trigger_id: string;
-      workflow_id: string;
       last_execution_status:
         | "running"
         | "not_started"

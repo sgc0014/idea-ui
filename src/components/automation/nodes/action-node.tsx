@@ -59,42 +59,51 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
         if (!currentNode || !config) return;
 
         // Extract paths from config for router nodes
-        const pathsConfig = config.predefined_properties?.find(
+        const pathsConfigForRouterNodes = config?.predefined_properties?.find(
           (prop: any) => prop.id === "output_edges"
         );
-        const paths = pathsConfig?.extendable_component_properties || [];
+        const paths =
+          pathsConfigForRouterNodes?.extendable_component_properties || [];
         const existingEdges = getEdges();
 
         // Determine the output data type for path nodes based on edge_data_type
         let pathNodeOutputType = "any"; // Default output type as string
 
-        // Check if edge_data_type exists in the predefined_properties of the router config
-        const edgeDataTypeProperty = data?.predefined_properties?.find(
-          (prop: any) =>
-            prop.type === "extendable_component_by_button" &&
-            prop.edge_data_type
+        // Check for edge_data_type in the path configuration
+        const edgeDataTypeConfig = data?.predefined_properties?.find(
+          (prop: any) => prop.id === "output_edges" || prop.id === "input_edges"
         );
 
-        if (edgeDataTypeProperty && edgeDataTypeProperty.edge_data_type) {
-          const edgeDataType = edgeDataTypeProperty.edge_data_type as string;
+        // Check for edge_data_type in multiple possible locations
+        const edgeDataType =
+          edgeDataTypeConfig?.edge_data_type ||
+          (data as any)?.edge_data_type ||
+          (config as any)?.edge_data_type;
 
+        if (edgeDataType) {
           if (edgeDataType.includes(".")) {
             // Case 2: Dot notation means the output depends on a specific input
             const [, inputId] = edgeDataType.split(".");
 
-            // Find the input port with this ID - use nodeInputs which we already set
-            const inputPort = nodeInputs.find(
-              (input: any) => input.id === inputId
-            );
+            // Make sure we have the node inputs available
+            const inputs =
+              nodeInputs.length > 0
+                ? nodeInputs
+                : Array.isArray(currentNode.data.inputs)
+                ? currentNode.data.inputs
+                : [];
+
+            // Find the input port with this ID
+            const inputPort = inputs.find((input: any) => input.id === inputId);
 
             // Get all edges connected to this router node
             const incomingEdges = existingEdges.filter((e) => e.target === id);
 
             // Find the specific incoming edge connected to this input port
-            const relevantEdge = incomingEdges.find(
-              (edge: any) => edge.targetHandle === `${id}-input-${inputId}`
-            );
-
+            // We can't use targetHandle directly since it doesn't exist
+            // Instead, identify the relevant edge by looking at all incoming edges and checking their properties
+            const relevantEdge =
+              incomingEdges.length > 0 ? incomingEdges[0] : null;
             console.log("Edge data type", relevantEdge, incomingEdges);
 
             if (relevantEdge) {

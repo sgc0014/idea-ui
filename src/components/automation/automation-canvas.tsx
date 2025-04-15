@@ -659,32 +659,28 @@ function AutomationCanvas() {
             if (incomingEdge?.source) {
               setEdges((eds) => [
                 ...eds.filter((e) => e.target !== handlerNode.id),
+                {
+                  id: `e-${Math.random()}`,
+                  source: sourceNode?.id || "",
+                  target: newNodeId,
+                  type: "plus",
+                  animated: false,
+                  style: { strokeWidth: 2, stroke: EDGE_COLOR },
+                  targetHandle: `${newNodeId}-input-${findCompatibleInputPort(
+                    sourceNode?.data,
+                    nodeData
+                  )}`,
+                  data: {
+                    sourceDataType: findNodeOutputDataType(sourceNode?.data),
+                    targetInputId: findCompatibleInputPort(
+                      sourceNode?.data,
+                      nodeData
+                    ),
+                  },
+                },
                 ...(isRouterType || isIterateType
                   ? []
-                  : [
-                      {
-                        id: `e-${Math.random()}`,
-                        source: sourceNode?.id || "",
-                        target: newNodeId,
-                        type: "plus",
-                        animated: false,
-                        style: { strokeWidth: 2, stroke: EDGE_COLOR },
-                        targetHandle: `${newNodeId}-input-${findCompatibleInputPort(
-                          sourceNode?.data,
-                          nodeData
-                        )}`,
-                        data: {
-                          sourceDataType: findNodeOutputDataType(
-                            sourceNode?.data
-                          ),
-                          targetInputId: findCompatibleInputPort(
-                            sourceNode?.data,
-                            nodeData
-                          ),
-                        },
-                      },
-                      createEdgeData(newNodeId, newHandlerId),
-                    ]),
+                  : [createEdgeData(newNodeId, newHandlerId)]),
               ]);
             }
           } else {

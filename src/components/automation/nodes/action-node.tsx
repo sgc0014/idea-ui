@@ -99,32 +99,37 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
             // Get all edges connected to this router node
             const incomingEdges = existingEdges.filter((e) => e.target === id);
 
-            // Find the specific incoming edge connected to this input port
-            // We can't use targetHandle directly since it doesn't exist
-            // Instead, identify the relevant edge by looking at all incoming edges and checking their properties
-            const relevantEdge =
-              incomingEdges.length > 0 ? incomingEdges[0] : null;
-            console.log("Edge data type", relevantEdge, incomingEdges);
+            // Check for a specific incoming edge connected to this input port
+            // The targetHandle format is typically "${nodeId}-input-${inputId}"
+            const relevantEdge = incomingEdges.find(
+              (edge) => edge.data?.targetInputId === inputId
+            );
 
+            console.log("Edge data type", incomingEdges, relevantEdge);
+
+            // If we find an edge with data, get source data type directly from it
             if (relevantEdge) {
-              // Find the source node of this edge to get its output type
-              const sourceNode = getNode(relevantEdge.source);
+              // First check if the edge has sourceDataType in its data
               if (
-                sourceNode &&
-                sourceNode.data &&
-                sourceNode.data.outputs &&
-                Array.isArray(sourceNode.data.outputs) &&
-                sourceNode.data.outputs.length > 0 &&
-                sourceNode.data.outputs[0]
+                relevantEdge.data &&
+                typeof relevantEdge.data.sourceDataType === "string"
               ) {
-                // Use the output data type from the connected source node
-                pathNodeOutputType =
-                  sourceNode.data.outputs[0].data_type || "any";
-              } else if (inputPort && inputPort.support_data_types) {
-                // Fallback to the input port's supported data types
-                pathNodeOutputType = Array.isArray(inputPort.support_data_types)
-                  ? inputPort.support_data_types[0]
-                  : inputPort.support_data_types;
+                pathNodeOutputType = relevantEdge.data.sourceDataType;
+              } else {
+                // Fallback to finding the source node's output type
+                const sourceNode = getNode(relevantEdge.source);
+                if (
+                  sourceNode &&
+                  sourceNode.data &&
+                  sourceNode.data.outputs &&
+                  Array.isArray(sourceNode.data.outputs) &&
+                  sourceNode.data.outputs.length > 0 &&
+                  sourceNode.data.outputs[0]
+                ) {
+                  // Use the output data type from the connected source node
+                  pathNodeOutputType =
+                    sourceNode.data.outputs[0].data_type || "any";
+                }
               }
             } else if (inputPort && inputPort.support_data_types) {
               // If no connected edge found, use the input port's supported data types

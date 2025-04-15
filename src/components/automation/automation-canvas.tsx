@@ -158,8 +158,36 @@ function AutomationCanvas() {
 
           setEdges((edges) => [
             ...edges.filter((e) => e.id !== edgeId),
-            createEdgeData(sourceId, newNodeId),
-            createEdgeData(newNodeId, targetId),
+            {
+              id: `e-${Math.random()}`,
+              source: sourceId,
+              target: newNodeId,
+              type: "plus",
+              animated: false,
+              style: { strokeWidth: 2, stroke: EDGE_COLOR },
+              data: {
+                sourceDataType: findNodeOutputDataType(sourceNode?.data),
+                targetInputId: findCompatibleInputPort(
+                  sourceNode?.data,
+                  nodeData
+                ),
+              },
+            },
+            {
+              id: `e-${Math.random()}`,
+              source: newNodeId,
+              target: targetId,
+              type: "plus",
+              animated: false,
+              style: { strokeWidth: 2, stroke: EDGE_COLOR },
+              data: {
+                sourceDataType: findNodeOutputDataType(nodeData),
+                targetInputId: findCompatibleInputPort(
+                  nodeData,
+                  targetNode?.data
+                ),
+              },
+            },
           ]);
 
           // Clear stored edge info
@@ -174,6 +202,7 @@ function AutomationCanvas() {
       const isIterateType = nodeData.component_type
         ?.toLowerCase()
         .includes("iterate");
+      const newNodeId = `${nodeData.component_type}-${Math.random()}`;
 
       // Existing addNode logic for other cases...
       if (!activeNode?.data?.isHandler) {
@@ -190,6 +219,7 @@ function AutomationCanvas() {
       if (nodeData.component_family === NODE_FAMILIES.TRIGGER) {
         // Replace trigger handler node content
 
+        console.log("Edge data type node data", nodeData);
         nodeData.component_id = {
           ...nodeData.component_id,
           value: activeNode.id,
@@ -218,7 +248,7 @@ function AutomationCanvas() {
         // Replace current handler with new action node and create new handler
         nodeData.component_id = {
           ...nodeData.component_id,
-          value: activeNode.id,
+          value: newNodeId,
         };
 
         const newHandlerData = {
@@ -229,6 +259,9 @@ function AutomationCanvas() {
           },
         };
 
+        const sourceEdge = edges.find((e) => e.target === activeNode.id);
+        const sourceNode = nodes.find((n) => n.id === sourceEdge?.source);
+
         const isRouterType = nodeData.component_type
           ?.toLowerCase()
           .includes("router");
@@ -236,7 +269,7 @@ function AutomationCanvas() {
         setNodes((nds) => [
           ...nds.filter((n) => n.id !== activeNode.id),
           {
-            id: activeNode.id,
+            id: newNodeId,
             type: "action",
             position: { x: lastNodeX, y: lastNodeY },
             data: {
@@ -260,24 +293,47 @@ function AutomationCanvas() {
 
         setEdges((eds) => [
           ...eds,
+          //filter out previous handler edge
+          ...eds.filter((e) => e.target !== activeNode.id),
+          //create a new edge between the source node and current node
+          {
+            id: `e-${Math.random()}`,
+            source: sourceNode?.id?.toString() || "",
+            target: newNodeId,
+            type: "plus",
+            animated: false,
+            style: { strokeWidth: 2, stroke: EDGE_COLOR },
+            data: {
+              sourceDataType: findNodeOutputDataType(sourceNode?.data),
+              targetInputId: findCompatibleInputPort(
+                sourceNode?.data,
+                nodeData
+              ),
+            },
+          },
           // Only add edge if not a router or iterate type
           ...(isRouterType || isIterateType
             ? []
             : [
                 {
                   id: `e-${Math.random()}`,
-                  source: activeNode.id,
+                  source: newNodeId,
                   target: newHandlerId,
                   type: "plus",
                   animated: false,
-                  style: { strokeWidth: 6 },
+                  style: { strokeWidth: 2, stroke: EDGE_COLOR },
                 },
               ]),
         ]);
       }
 
       // After node is added, open config panel
-      setCurrentNode({ ...nodeData, isHandler: false, isReplaced: true });
+      setCurrentNode({
+        ...nodeData,
+        id: newNodeId,
+        isHandler: false,
+        isReplaced: true,
+      });
       if (!isIterateType) {
         setIsConfigPanelOpen(true);
       }
@@ -292,6 +348,64 @@ function AutomationCanvas() {
       setCurrentNode,
       setIsConfigPanelOpen,
     ]
+  );
+
+  // Helper function to find a node's output data type
+  const findNodeOutputDataType = useCallback((nodeData: any) => {
+    if (!nodeData) return "unknown";
+
+    const outputs = nodeData?.outputs || [];
+    if (Array.isArray(outputs) && outputs.length > 0 && outputs[0].data_type) {
+      return outputs[0].data_type;
+    }
+
+    return "unknown";
+  }, []);
+
+  // Helper function to find a compatible input port on the target node
+  const findCompatibleInputPort = useCallback(
+    (sourceNodeData: any, targetNodeData: any) => {
+      console.log(
+        "Edge data type SOURCE OUTPUT",
+        nodes,
+        sourceNodeData,
+        targetNodeData
+      );
+
+      if (!sourceNodeData || !targetNodeData) return "unknown";
+
+      // Get source output type
+      const sourceOutputs = sourceNodeData?.outputs || [];
+      const sourceOutput =
+        Array.isArray(sourceOutputs) && sourceOutputs.length > 0
+          ? sourceOutputs[0]
+          : null;
+
+      console.log("Edge data type SOURCE OUTPUT", sourceOutputs, sourceOutput);
+
+      if (!sourceOutput || !sourceOutput.data_type) return "unknown";
+
+      const sourceOutputType = sourceOutput.data_type;
+
+      // Check target input ports for compatibility
+      const targetInputs = targetNodeData?.inputs || [];
+      if (!Array.isArray(targetInputs) || targetInputs.length === 0)
+        return "unknown";
+
+      // First try to find exact match
+      const exactMatch = targetInputs.find((input: any) => {
+        const supportedTypes = Array.isArray(input.support_data_types)
+          ? input.support_data_types
+          : [input.support_data_types];
+        return supportedTypes.includes(sourceOutputType);
+      });
+
+      if (exactMatch) return exactMatch.id;
+
+      // If no exact match, return the first input port id or 'unknown'
+      return targetInputs[0]?.id || "unknown";
+    },
+    []
   );
 
   useEffect(() => {
@@ -348,7 +462,17 @@ function AutomationCanvas() {
 
       // Add nodes and connect them
       setNodes((nodes) => [...nodes, newNode, handlerNode]);
-      setEdges((edges) => [...edges, createEdgeData(newNodeId, newHandlerId)]);
+      setEdges((edges) => [
+        ...edges,
+        {
+          id: `e-${Math.random()}`,
+          source: newNodeId,
+          target: newHandlerId,
+          type: "plus",
+          animated: false,
+          style: { strokeWidth: 2, stroke: EDGE_COLOR },
+        },
+      ]);
     };
 
     document.addEventListener(

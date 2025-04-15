@@ -580,159 +580,113 @@ function AutomationCanvas() {
             },
           };
 
-          // Check for compatibility between source node outputs and the new node's inputs
-          const areTypesCompatible = () => {
-            if (!sourceNode?.data || !nodeData) return false;
-
-            // Get source node's output data types
-            const sourceOutputs = Array.isArray(sourceNode.data.outputs)
-              ? sourceNode.data.outputs
-              : [];
-            let sourceOutputTypes: string[] = [];
-
-            // Safely extract output data types
-            if (
-              sourceOutputs.length > 0 &&
-              sourceOutputs[0] &&
-              sourceOutputs[0].data_type
-            ) {
-              if (Array.isArray(sourceOutputs[0].data_type)) {
-                sourceOutputTypes = sourceOutputs[0].data_type;
-              } else {
-                sourceOutputTypes = [sourceOutputs[0].data_type];
-              }
-            }
-
-            // Get target node's supported input data types
-            const targetInputs = Array.isArray(nodeData.inputs)
-              ? nodeData.inputs
-              : [];
-            if (targetInputs.length === 0) return false;
-
-            // Check if any source output type is compatible with any target input type
-            return targetInputs.some((input: any) => {
-              if (!input || !input.support_data_types) return false;
-
-              const supportedTypes: string[] = Array.isArray(
-                input.support_data_types
-              )
-                ? input.support_data_types
-                : [input.support_data_types];
-
-              return sourceOutputTypes.some((sourceType: string) =>
-                supportedTypes.includes(sourceType)
-              );
-            });
-          };
-
-          const typesAreCompatible = areTypesCompatible();
-
-          if (typesAreCompatible) {
-            // If types are compatible, replace the handler node
-            setNodes((nds) => [
-              ...nds.filter((n) => n.id !== handlerNode.id),
-              {
-                id: newNodeId,
-                type: "action",
-                position: handlerNode.position,
-                data: {
-                  ...nodeData,
-                  isHandler: false,
-                  isReplaced: true,
-                },
+          setNodes((nds) => [
+            ...nds.filter((n) => n.id !== handlerNode.id),
+            {
+              id: newNodeId,
+              type: "action",
+              position: handlerNode.position,
+              data: {
+                ...nodeData,
+                isHandler: false,
+                isReplaced: true,
               },
-              ...(isRouterType || isIterateType
-                ? []
-                : [
-                    {
-                      id: newHandlerId,
-                      type: "action",
-                      position: {
-                        x: handlerNode.position.x + 300,
-                        y: handlerNode.position.y,
-                      },
-                      data: newHandlerData,
+            },
+            ...(isRouterType || isIterateType
+              ? []
+              : [
+                  {
+                    id: newHandlerId,
+                    type: "action",
+                    position: {
+                      x: handlerNode.position.x + 300,
+                      y: handlerNode.position.y,
                     },
-                  ]),
-            ]);
+                    data: newHandlerData,
+                  },
+                ]),
+          ]);
 
-            if (incomingEdge?.source) {
-              setEdges((eds) => [
-                ...eds.filter((e) => e.target !== handlerNode.id),
-                ...(isRouterType || isIterateType
-                  ? []
-                  : [
-                      {
-                        id: `e-${Math.random()}`,
-                        source: sourceNode?.id || "",
-                        target: newNodeId,
-                        type: "plus",
-                        animated: false,
-                        style: { strokeWidth: 2, stroke: EDGE_COLOR },
-                        targetHandle: `${newNodeId}-input-${findCompatibleInputPort(
-                          sourceNode?.data,
-                          nodeData
-                        )}`,
-                        data: {
-                          sourceDataType: findNodeOutputDataType(
-                            sourceNode?.data
-                          ),
-                          targetInputId: findCompatibleInputPort(
-                            sourceNode?.data,
-                            nodeData
-                          ),
-                        },
-                      },
-                      createEdgeData(newNodeId, newHandlerId),
-                    ]),
-              ]);
-            }
-          } else {
-            // If types are incompatible, add the new node without replacing the handler node
-            // Calculate a position near but not on top of the handler node
-            const nodePosition = {
-              x: handlerNode.position.x + 150,
-              y: handlerNode.position.y + 100,
+          if (incomingEdge?.source) {
+            // Check for compatibility between source node outputs and the new node's inputs
+            const areTypesCompatible = () => {
+              if (!sourceNode?.data || !nodeData) return false;
+
+              // Get source node's output data types
+              const sourceOutputs = Array.isArray(sourceNode.data.outputs)
+                ? sourceNode.data.outputs
+                : [];
+              let sourceOutputTypes: string[] = [];
+
+              // Safely extract output data types
+              if (
+                sourceOutputs.length > 0 &&
+                sourceOutputs[0] &&
+                sourceOutputs[0].data_type
+              ) {
+                if (Array.isArray(sourceOutputs[0].data_type)) {
+                  sourceOutputTypes = sourceOutputs[0].data_type;
+                } else {
+                  sourceOutputTypes = [sourceOutputs[0].data_type];
+                }
+              }
+
+              // Get target node's supported input data types
+              const targetInputs = Array.isArray(nodeData.inputs)
+                ? nodeData.inputs
+                : [];
+              if (targetInputs.length === 0) return false;
+
+              // Check if any source output type is compatible with any target input type
+              return targetInputs.some((input: any) => {
+                if (!input || !input.support_data_types) return false;
+
+                const supportedTypes: string[] = Array.isArray(
+                  input.support_data_types
+                )
+                  ? input.support_data_types
+                  : [input.support_data_types];
+
+                return sourceOutputTypes.some((sourceType: string) =>
+                  supportedTypes.includes(sourceType)
+                );
+              });
             };
 
-            setNodes((nds) => [
-              ...nds,
-              {
-                id: newNodeId,
-                type: "action",
-                position: nodePosition,
-                data: {
-                  ...nodeData,
-                  isHandler: false,
-                  isReplaced: true,
-                },
-              },
+            setEdges((eds) => [
+              ...eds.filter((e) => e.target !== handlerNode.id),
               ...(isRouterType || isIterateType
                 ? []
                 : [
-                    {
-                      id: newHandlerId,
-                      type: "action",
-                      position: {
-                        x: nodePosition.x + 300,
-                        y: nodePosition.y,
-                      },
-                      data: newHandlerData,
-                    },
+                    // Only add the connection edge if types are compatible
+                    ...(areTypesCompatible()
+                      ? [
+                          {
+                            id: `e-${Math.random()}`,
+                            source: sourceNode?.id || "",
+                            target: newNodeId,
+                            type: "plus",
+                            animated: false,
+                            style: { strokeWidth: 2, stroke: EDGE_COLOR },
+                            targetHandle: `${newNodeId}-input-${findCompatibleInputPort(
+                              sourceNode?.data,
+                              nodeData
+                            )}`,
+                            data: {
+                              sourceDataType: findNodeOutputDataType(
+                                sourceNode?.data
+                              ),
+                              targetInputId: findCompatibleInputPort(
+                                sourceNode?.data,
+                                nodeData
+                              ),
+                            },
+                          },
+                        ]
+                      : []),
+                    createEdgeData(newNodeId, newHandlerId),
                   ]),
             ]);
-
-            // Only add an edge between the new node and its handler, not from source
-            if (!isRouterType && !isIterateType) {
-              setEdges((eds) => [
-                ...eds,
-                createEdgeData(newNodeId, newHandlerId),
-              ]);
-            }
-
-            console.log(
-              "Types are incompatible, added node without connecting to source"
-            );
           }
         }
         // Open config panel for node dropped on handler

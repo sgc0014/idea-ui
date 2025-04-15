@@ -546,6 +546,44 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
             )}
             onClick={(e) => {
               e.stopPropagation();
+
+              // For handlers, find the incoming edge to determine compatible components
+              if (data.isHandler) {
+                const edges = getEdges();
+                const incomingEdge = edges.find((e) => e.target === id);
+                let sourceId = null;
+                let sourceOutputTypes = null;
+
+                if (incomingEdge?.source) {
+                  sourceId = incomingEdge.source;
+                  // Get source node from the flow
+                  const sourceNode = getNode(sourceId);
+
+                  // Extract output types from source node
+                  if (
+                    sourceNode?.data?.outputs &&
+                    Array.isArray(sourceNode.data.outputs) &&
+                    sourceNode.data.outputs.length > 0
+                  ) {
+                    const sourceOutputType =
+                      sourceNode.data.outputs[0].data_type;
+                    sourceOutputTypes = Array.isArray(sourceOutputType)
+                      ? sourceOutputType
+                      : [sourceOutputType];
+                  }
+
+                  // Dispatch custom event for handler node click
+                  const event = new CustomEvent("handlerNodeClick", {
+                    detail: {
+                      handlerId: id,
+                      sourceId,
+                      sourceOutputTypes,
+                    },
+                  });
+                  document.dispatchEvent(event);
+                }
+              }
+
               setOpen(true);
               setActiveNodeFamily("action");
               setCurrentNode(data);

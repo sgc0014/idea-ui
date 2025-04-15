@@ -268,6 +268,13 @@ export function AutomationSidebar() {
     targetInputTypes: string[];
   } | null>(null);
 
+  // State to hold handler node information
+  const [handlerNodeInfo, setHandlerNodeInfo] = useState<{
+    handlerId: string;
+    sourceId: string | null;
+    sourceOutputTypes: string[] | null;
+  } | null>(null);
+
   // State to hold compatible component IDs
   const [compatibleComponentIds, setCompatibleComponentIds] = useState<
     Set<string> | undefined
@@ -283,6 +290,15 @@ export function AutomationSidebar() {
   useEffect(() => {
     const handleIntermediateEdgeEdit = (event: CustomEvent) => {
       setEdgeInfo(event.detail);
+      // Clear any handler node info when editing an edge
+      setHandlerNodeInfo(null);
+    };
+
+    // Handle handler node clicked event
+    const handleHandlerNodeClick = (event: CustomEvent) => {
+      setHandlerNodeInfo(event.detail);
+      // Clear any edge info when clicking a handler
+      setEdgeInfo(null);
     };
 
     // Handle clicks on the canvas to reset filtering
@@ -292,8 +308,13 @@ export function AutomationSidebar() {
       const isCanvasClick = target.classList.contains("react-flow__pane");
 
       // If it's a canvas click and we have active filtering, reset it
-      if (isCanvasClick && edgeInfo) {
-        setEdgeInfo(null);
+      if (isCanvasClick) {
+        if (edgeInfo) {
+          setEdgeInfo(null);
+        }
+        if (handlerNodeInfo) {
+          setHandlerNodeInfo(null);
+        }
         setCompatibleComponentIds(undefined);
       }
     };
@@ -303,6 +324,10 @@ export function AutomationSidebar() {
       "intermediateEdgeEdit",
       handleIntermediateEdgeEdit as EventListener
     );
+    document.addEventListener(
+      "handlerNodeClick",
+      handleHandlerNodeClick as EventListener
+    );
     document.addEventListener("click", handleCanvasClick);
 
     // Clean up the event listener
@@ -311,57 +336,90 @@ export function AutomationSidebar() {
         "intermediateEdgeEdit",
         handleIntermediateEdgeEdit as EventListener
       );
+      document.removeEventListener(
+        "handlerNodeClick",
+        handleHandlerNodeClick as EventListener
+      );
       document.removeEventListener("click", handleCanvasClick);
     };
-  }, [edgeInfo]);
+  }, [edgeInfo, handlerNodeInfo]);
 
-  // Process edge info to filter compatible components
+  // Process edge or handler node info to filter compatible components
   useEffect(() => {
-    if (!edgeInfo) {
+    // Clear compatible IDs if no active filtering
+    if (!edgeInfo && !handlerNodeInfo) {
       setCompatibleComponentIds(undefined);
       return;
     }
 
-    const { sourceOutputTypes, targetInputTypes } = edgeInfo;
-
-    // Find components that have compatible input and output data types
     const compatibleIds = new Set<string>();
 
-    nodes.forEach((group: NodeGroup) => {
-      group.components.forEach((component: Component) => {
-        // Check if component inputs are compatible with source outputs
-        const componentInputs = Array.isArray(component.inputs)
-          ? component.inputs
-          : [];
-        const hasCompatibleInput = componentInputs.some((input: any) =>
-          areDataTypesCompatible(sourceOutputTypes, input.support_data_types)
-        );
+    if (edgeInfo) {
+      // Filter for intermediate edge connections (existing logic)
+      const { sourceOutputTypes, targetInputTypes } = edgeInfo;
 
-        // Check if component outputs are compatible with target inputs
-        const componentOutputs = Array.isArray(component.outputs)
-          ? component.outputs
-          : [];
-        const componentOutputTypes =
-          componentOutputs.length > 0
-            ? Array.isArray(componentOutputs[0].data_type)
-              ? componentOutputs[0].data_type
-              : [componentOutputs[0].data_type]
+      nodes.forEach((group: NodeGroup) => {
+        group.components.forEach((component: Component) => {
+          // Check if component inputs are compatible with source outputs
+          const componentInputs = Array.isArray(component.inputs)
+            ? component.inputs
             : [];
+          const hasCompatibleInput = componentInputs.some((input: any) =>
+            areDataTypesCompatible(sourceOutputTypes, input.support_data_types)
+          );
 
-        const hasCompatibleOutput = areDataTypesCompatible(
-          componentOutputTypes,
-          targetInputTypes
-        );
+          // Check if component outputs are compatible with target inputs
+          const componentOutputs = Array.isArray(component.outputs)
+            ? component.outputs
+            : [];
+          const componentOutputTypes =
+            componentOutputs.length > 0
+              ? Array.isArray(componentOutputs[0].data_type)
+                ? componentOutputs[0].data_type
+                : [componentOutputs[0].data_type]
+              : [];
 
-        // If both input and output are compatible, add to the set
-        if (hasCompatibleInput && hasCompatibleOutput) {
-          compatibleIds.add(component.component_type);
-        }
+          const hasCompatibleOutput = areDataTypesCompatible(
+            componentOutputTypes,
+            targetInputTypes
+          );
+
+          // If both input and output are compatible, add to the set
+          if (hasCompatibleInput && hasCompatibleOutput) {
+            compatibleIds.add(component.component_type);
+          }
+        });
       });
-    });
+    } else if (handlerNodeInfo) {
+      // Filter for handler node connections (new logic)
+      const { sourceOutputTypes } = handlerNodeInfo;
+
+      if (sourceOutputTypes) {
+        nodes.forEach((group: NodeGroup) => {
+          // For handler clicks, we only need to check component input compatibility
+          group.components.forEach((component: Component) => {
+            const componentInputs = Array.isArray(component.inputs)
+              ? component.inputs
+              : [];
+
+            // Check if any input of the component is compatible with the source output types
+            const hasCompatibleInput = componentInputs.some((input: any) =>
+              areDataTypesCompatible(
+                sourceOutputTypes,
+                input.support_data_types
+              )
+            );
+
+            if (hasCompatibleInput) {
+              compatibleIds.add(component.component_type);
+            }
+          });
+        });
+      }
+    }
 
     setCompatibleComponentIds(compatibleIds);
-  }, [edgeInfo, nodes]);
+  }, [edgeInfo, handlerNodeInfo, nodes]);
 
   // Filter nodes based on search, component family, and compatibility
   const filteredNodes = nodes.filter((group: NodeGroup) => {
@@ -399,6 +457,13 @@ export function AutomationSidebar() {
   const actionNodes = filteredNodes.filter(
     (group) => group.component_family === "Action Nodes"
   );
+
+  // Update the message shown to users
+  const filterMessage = edgeInfo
+    ? "Showing compatible nodes for connection. Click on the canvas to reset the filter."
+    : handlerNodeInfo
+    ? "Showing compatible nodes for this handler. Click on the canvas to reset the filter."
+    : "";
 
   return (
     <>
@@ -446,11 +511,10 @@ export function AutomationSidebar() {
               </div>
             </div>
 
-            {edgeInfo && compatibleComponentIds && (
+            {(edgeInfo || handlerNodeInfo) && compatibleComponentIds && (
               <div className="mb-2 px-2">
                 <ExtraSmall className="text-primary">
-                  Showing compatible nodes for connection. Click on the canvas
-                  to reset the filter.
+                  {filterMessage}
                 </ExtraSmall>
               </div>
             )}

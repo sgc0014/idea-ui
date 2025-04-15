@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useAutomation } from "@/contexts/automation-context";
 import { CurlyBracketTextarea } from "../curly-bracket-textarea/curly-bracket-textarea";
 
@@ -19,8 +19,23 @@ export function PromptBuilder({ property, onChange }: PromptBuilderProps) {
   const { selectedNode } = useAutomation();
   const [promptText, setPromptText] = useState("");
   const [connectors, setConnectors] = useState<Connector[]>([]);
+  // Keep a ref to the latest prompt text
+  const promptTextRef = useRef(promptText);
+
+  useEffect(() => {
+    promptTextRef.current = promptText;
+  }, [promptText]);
+
+  const handlePromptChange = (newText: string) => {
+    // Update the prompt text state
+    setPromptText(newText);
+    // Update ref for immediate access
+    promptTextRef.current = newText;
+  };
 
   const handleExtractedItemsChange = (items: any[]) => {
+    const currentPromptText = promptTextRef.current;
+
     const newConnectors = items.map((item) => {
       // Check if connector with same name already exists
       const existingConnector = connectors.find((c) => c.name === item.name);
@@ -28,11 +43,13 @@ export function PromptBuilder({ property, onChange }: PromptBuilderProps) {
         id: existingConnector?.id || item.id,
         name: item.name,
         value: existingConnector?.value || item.value,
-        prompt: promptText,
+        prompt: currentPromptText, // Use the current promptText from ref
         isValid: true,
       };
     });
+
     setConnectors(newConnectors);
+
     onChange(newConnectors, validateConnectors(newConnectors));
   };
 
@@ -47,13 +64,14 @@ export function PromptBuilder({ property, onChange }: PromptBuilderProps) {
   useEffect(() => {
     setPromptText("");
     setConnectors([]);
+    promptTextRef.current = "";
   }, [selectedNode?.component_id?.value]);
 
   return (
     <div className="space-y-4">
       <CurlyBracketTextarea
         value={promptText}
-        onChange={setPromptText}
+        onChange={handlePromptChange}
         onExtractedItemsChange={handleExtractedItemsChange}
         label={property?.label || "Prompt"}
         tooltip={property?.tooltip}

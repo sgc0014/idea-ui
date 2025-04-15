@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useRef, useState, useEffect } from "react";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { LabelWithTooltip } from "@/components/ui/label-with-tooltip";
@@ -33,6 +33,11 @@ export function CurlyBracketTextarea({
   itemType = "path",
 }: CurlyBracketTextareaProps) {
   const textAreaRef = useRef<HTMLTextAreaElement>(null);
+  const [internalValue, setInternalValue] = useState(value);
+
+  useEffect(() => {
+    setInternalValue(value);
+  }, [value]);
 
   const extractItems = (text: string): ExtractedItem[] => {
     const regex = /{([^}]+)}/g;
@@ -49,6 +54,7 @@ export function CurlyBracketTextarea({
   };
 
   const handleTextChange = (newValue: string) => {
+    setInternalValue(newValue);
     onChange(newValue);
     const items = extractItems(newValue);
     onExtractedItemsChange(items);
@@ -60,13 +66,23 @@ export function CurlyBracketTextarea({
 
     const start = textarea.selectionStart;
     const end = textarea.selectionEnd;
-    const selectedText = value.substring(start, end);
+
+    const selectedText = internalValue.substring(start, end);
 
     if (selectedText) {
       const newText =
-        value.substring(0, start) + `{${selectedText}}` + value.substring(end);
+        internalValue.substring(0, start) +
+        `{${selectedText}}` +
+        internalValue.substring(end);
 
       handleTextChange(newText);
+
+      setTimeout(() => {
+        if (textarea) {
+          textarea.focus();
+          textarea.setSelectionRange(start, end + 2);
+        }
+      }, 0);
     }
   };
 
@@ -80,8 +96,11 @@ export function CurlyBracketTextarea({
       <div className="relative">
         <Textarea
           ref={textAreaRef}
-          value={value}
-          onChange={(e) => handleTextChange(e.target.value)}
+          value={internalValue}
+          onChange={(e) => {
+            const currentValue = e.target.value;
+            handleTextChange(currentValue);
+          }}
           placeholder={placeholder}
           className="min-h-[80px] max-h-[80px] bg-transparent pr-10"
         />

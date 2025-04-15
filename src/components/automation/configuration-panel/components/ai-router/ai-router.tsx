@@ -19,12 +19,18 @@ export function AIRouter({ property, onChange }: AIRouterProps) {
   const { selectedNode } = useAutomation();
   const [conditionText, setConditionText] = useState("");
   const [paths, setPaths] = useState<Path[]>([]);
+  // Refs for tracking latest state values
   const pathsRef = useRef(paths);
+  const conditionTextRef = useRef(conditionText);
 
-  // Update ref when paths change
+  // Update refs when state changes
   useEffect(() => {
     pathsRef.current = paths;
   }, [paths]);
+
+  useEffect(() => {
+    conditionTextRef.current = conditionText;
+  }, [conditionText]);
 
   const validatePaths = useCallback((currentPaths: Path[]) => {
     return (
@@ -32,39 +38,53 @@ export function AIRouter({ property, onChange }: AIRouterProps) {
     );
   }, []);
 
+  const handleConditionChange = (newText: string) => {
+    // Update condition text state
+    setConditionText(newText);
+    // Update ref for immediate access
+    conditionTextRef.current = newText;
+  };
+
   const handleExtractedItemsChange = useCallback(
     (items: any[]) => {
+      const currentConditionText = conditionTextRef.current;
+      const currentPaths = pathsRef.current;
+
       const newPaths = items.map((item) => {
-        const existingPath = pathsRef.current.find((p) => p.name === item.name);
+        const existingPath = currentPaths.find((p) => p.name === item.name);
         return {
           id: existingPath?.id || `edge-${Date.now()}-${item.id}`,
           name: item.name,
           input_edge_id:
             existingPath?.input_edge_id || `edge-${Date.now()}-${item.id}`,
           conditions: {
-            input_edge_condition: conditionText,
+            input_edge_condition: currentConditionText,
             input_edge_value: item.value,
           },
           isValid: true,
         };
       });
+
       setPaths(newPaths);
+
       onChange(newPaths, validatePaths(newPaths));
     },
-    [conditionText, onChange, validatePaths]
+    [onChange, validatePaths]
   );
 
   // Reset when node changes
   useEffect(() => {
     setConditionText("");
     setPaths([]);
+    conditionTextRef.current = "";
+    pathsRef.current = [];
   }, [selectedNode?.component_id?.value]);
 
   return (
     <div className="space-y-4">
       <CurlyBracketTextarea
         value={conditionText}
-        onChange={setConditionText}
+        onChange={handleConditionChange}
         onExtractedItemsChange={handleExtractedItemsChange}
         label={property?.label || "Condition"}
         tooltip={property?.tooltip}

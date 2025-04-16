@@ -669,7 +669,7 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
   if (isHandler) {
     return (
       <NodeWrapper nodeId={id} isHandler={data.isHandler}>
-        <div className="group relative">
+        <div className="group relative bg-a">
           {!data.isHandler && (
             <NodeToolbar
               nodeType={data.component_family}
@@ -749,11 +749,17 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
           >
             <div
               className={cn(
-                "w-full h-full rounded-[3px] bg-white flex items-center justify-center",
+                "w-full h-full rounded-[3px] bg-background flex items-center justify-center",
                 activeNodeId === id && "bg-gray-200"
               )}
             >
-              <Plus className="w-4 h-4 text-gray-400" />
+              <Plus
+                className={cn(
+                  "w-4 h-4",
+                  theme === "dark" ? "text-gray-400" : "text-gray-600",
+                  activeNodeId === id && "text-text"
+                )}
+              />
             </div>
           </div>
         </div>

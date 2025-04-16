@@ -18,6 +18,7 @@ import {
 } from "@/hooks/data-fetching/useAutomation";
 import { NodeDescription } from "./node-description";
 import Image from "next/image";
+import { NodeNameEditor } from "./node-name-editor";
 
 export function ActionNode({ id, data }: { id: string; data: any }) {
   const { theme } = useTheme();
@@ -32,6 +33,7 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
   const processedRef = useRef(false);
   const lastConfigRef = useRef<string>("");
   const timerRef = useRef<number | null>(null);
+  const [isRenaming, setIsRenaming] = useState(false);
 
   const isHandler = data.isHandler;
   const isRouterType = data.component_type?.toLowerCase().includes("router");
@@ -481,6 +483,33 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
 
   const handleDelete = () => {};
 
+  const handleRename = () => {
+    setIsRenaming(true);
+  };
+
+  const handleNameSave = (newName: string) => {
+    // Update the node data directly
+    data.component_name = {
+      ...data.component_name,
+      default_value: newName,
+    };
+
+    // Set the current node with updated data to refresh UI
+    setCurrentNode({
+      ...data,
+      component_name: {
+        ...data.component_name,
+        default_value: newName,
+      },
+    });
+
+    setIsRenaming(false);
+  };
+
+  const handleNameCancel = () => {
+    setIsRenaming(false);
+  };
+
   const renderInputPorts = () => {
     if (!inputPorts || inputPorts.length === 0) {
       // If no input ports defined, render the default handle
@@ -767,6 +796,7 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
           nodeId={id}
           componentType={data.component_type}
           onExpand={() => setIsExpanded(!isExpanded)}
+          onRename={handleRename}
           isExpanded={isExpanded}
           activeNodeId={activeNodeId || undefined}
         />
@@ -802,10 +832,11 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
           <div
             className={cn(
               "flex items-center w-full h-full rounded-[6px] bg-automation-action-bg px-3",
-              "flex-col items-start justify-center py-2"
+              "flex-col items-start justify-center",
+              isRenaming ? "py-3" : "py-2"
             )}
           >
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 w-full overflow-hidden">
               {data.icon && (
                 <Image
                   src={
@@ -813,16 +844,30 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
                       ? data.icon.dark || "/placeholder.svg"
                       : data.icon.light || "/placeholder.svg"
                   }
-                  className="w-4 h-4"
+                  className="w-4 h-4 flex-shrink-0"
                   alt="Node icon"
                   width={16}
                   height={16}
                 />
               )}
-              <span className="text-sm font-medium text-text">
-                {compiledConfig?.component_name ||
-                  data?.component_name?.default_value}
-              </span>
+              {isRenaming ? (
+                <NodeNameEditor
+                  nodeId={id}
+                  initialName={
+                    compiledConfig?.component_name ||
+                    data?.component_name?.default_value ||
+                    ""
+                  }
+                  nodeData={data}
+                  onSave={handleNameSave}
+                  onCancel={handleNameCancel}
+                />
+              ) : (
+                <span className="text-sm font-medium text-text truncate">
+                  {compiledConfig?.component_name ||
+                    data?.component_name?.default_value}
+                </span>
+              )}
             </div>
             <NodeDescription
               descriptionId={data?.description_id}

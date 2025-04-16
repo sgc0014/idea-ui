@@ -22,6 +22,7 @@ interface NodeToolbarProps {
   nodeId: string;
   componentType?: string;
   onExpand?: () => void;
+  onRename?: () => void;
   isExpanded?: boolean;
   activeNodeId?: string;
 }
@@ -31,6 +32,7 @@ export function NodeToolbar({
   nodeId,
   componentType,
   onExpand,
+  onRename,
   isExpanded,
   activeNodeId,
 }: NodeToolbarProps) {
@@ -238,10 +240,17 @@ export function NodeToolbar({
   };
 
   const handleRename = () => {
-    const node = getNodes().find((n) => n.id === nodeId);
+    setIsContextMenuOpen(false);
     setSelectedOption("rename");
-    setCurrentNode(node?.data);
-    setIsConfigPanelOpen(true);
+    if (onRename) {
+      onRename();
+    } else {
+      // For backwards compatibility, if onRename isn't provided
+      const node = getNodes().find((n) => n.id === nodeId);
+      setSelectedOption("rename");
+      setCurrentNode(node?.data);
+      setIsConfigPanelOpen(true);
+    }
   };
 
   const handleDuplicate = () => {

@@ -19,12 +19,12 @@ export function useAutomationConfiguration() {
     const type = nodeData?.component_type?.toLowerCase();
 
     if (type === "trigger") {
-      const scheduleProperties = Object.entries(currentValues.schedule).map(
-        ([key, value]) => ({
-          id: key,
-          value: value as string,
-        })
-      );
+      const scheduleProperties = currentValues.schedule
+        ? Object.entries(currentValues.schedule).map(([key, value]) => ({
+            id: key,
+            value: value as string,
+          }))
+        : [];
 
       return {
         predefined_properties: [...scheduleProperties],
@@ -231,15 +231,25 @@ export function useAutomationConfiguration() {
     const isValid = validateConfiguration(nodeData, compiledProperties);
     const node = getNodes().find((node) => node.id === nodeId);
 
+    // Store the current configuration
     setNodeConfigurations((prev) => ({
       ...prev,
       [nodeId]: config,
     }));
+
+    // Get name with fallbacks
+    // Use the value provided explicitly in config.values.name if it exists
+    // Otherwise, fall back to the component_name in the WorkflowConfig or use "Unnamed Component"
+    const componentName =
+      config.values?.name ||
+      (node?.data as any)?.component_name?.default_value ||
+      (nodeData as any)?.component_name?.default_value ||
+      "Unnamed Component";
+
     // Create compiled config
     const compiledConfig = {
       component_type: nodeData.component_type,
-      component_name:
-        config.values?.name || nodeData.component_name?.default_value,
+      component_name: componentName,
       component_id: nodeId,
       position: {
         x: node?.position.x ?? 100,

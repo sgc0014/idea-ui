@@ -25,8 +25,24 @@ export function ConfigurationPanel({
   const nameInputRef = useRef<HTMLInputElement>(null);
   const { updateNodeConfiguration } = useAutomationConfiguration();
 
+  const currentNodeNameRef = useRef<string>("");
+
   useEffect(() => {
-    // Focus name input when editing mode is enabled
+    if (selectedNode) {
+      const nodeName = selectedNode?.component_name?.default_value;
+
+      if (nodeName && nodeName !== currentNodeNameRef.current) {
+        currentNodeNameRef.current = nodeName;
+
+        setFormValues((prevValues) => ({
+          ...prevValues,
+          name: nodeName,
+        }));
+      }
+    }
+  }, [selectedNode, selectedNode?.component_name?.default_value]);
+
+  useEffect(() => {
     if (isEditing && nameInputRef.current) {
       nameInputRef.current.focus();
     }
@@ -36,11 +52,24 @@ export function ConfigurationPanel({
     setFormValues({});
     setIsFormValid(false);
     setIsEditing(false);
+
+    if (selectedNode?.component_name?.default_value) {
+      currentNodeNameRef.current = selectedNode.component_name.default_value;
+    } else {
+      currentNodeNameRef.current = "";
+    }
   }, [selectedNode?.component_id?.value]);
 
   const handleFormChange = (values: any, isValid: boolean) => {
     setFormValues({ ...formValues, ...values });
     setIsFormValid(isValid);
+
+    if (
+      values.name !== undefined &&
+      values.name !== currentNodeNameRef.current
+    ) {
+      currentNodeNameRef.current = values.name;
+    }
   };
 
   const handleClose = () => {

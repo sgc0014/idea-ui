@@ -11,11 +11,13 @@ import Image from "next/image";
 interface ConfigurationPanelProps {
   isOpen: boolean;
   onClose: () => void;
+  showBackdrop?: boolean;
 }
 
 export function ConfigurationPanel({
   isOpen,
   onClose,
+  showBackdrop = true,
 }: ConfigurationPanelProps) {
   const { selectedNode } = useAutomation();
   const { theme } = useTheme();
@@ -90,7 +92,7 @@ export function ConfigurationPanel({
       width="537px"
       height="85vh"
       hideCloseButton={false}
-      showBackdrop={true}
+      showBackdrop={showBackdrop}
       className="bg-background-first dark:bg-background-first sm:mt-14 h-80 md:h-96 lg:h-1/2"
       headerContent={
         <div className="space-y-2">

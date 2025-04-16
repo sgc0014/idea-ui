@@ -62,19 +62,23 @@ export function SidePanel({
 
   return (
     <>
-      {showBackdrop && (
+      {/* Backdrop Layer */}
+      {showBackdrop && isOpen && (
         <div
-          className={cn(
-            "fixed inset-0 bg-black/20 z-40 transition-opacity duration-300",
-            isOpen ? "opacity-100" : "opacity-0 pointer-events-none"
-          )}
+          className="fixed inset-0 bg-black/20 z-40"
           onClick={onClose}
+          data-testid="side-panel-backdrop"
         />
       )}
 
+      {/* Panel Layer */}
       <div
         className={cn(
-          "fixed inset-0 z-50 flex items-start justify-end mt-1",
+          "fixed z-50 mt-1",
+          position === "left" && "left-0 top-0 bottom-0",
+          position === "right" && "right-0 top-0 bottom-0",
+          position === "top" && "top-0 left-0 right-0",
+          position === "bottom" && "bottom-0 left-0 right-0",
           !isOpen && "pointer-events-none"
         )}
       >
@@ -86,12 +90,12 @@ export function SidePanel({
           }}
           className={cn(
             "bg-background-first",
-            "transform transition-transform duration-300 ease-in-out",
-            "border shadow-lg rounded-l-lg",
-            position === "right" && "border-l",
-            position === "left" && "border-r",
-            position === "top" && "border-b",
-            position === "bottom" && "border-t",
+            "transition-transform duration-300",
+            "border shadow-lg",
+            position === "right" && "border-l rounded-l-lg",
+            position === "left" && "border-r rounded-r-lg",
+            position === "top" && "border-b rounded-b-lg",
+            position === "bottom" && "border-t rounded-t-lg",
             getTransformStyle(position),
             className
           )}

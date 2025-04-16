@@ -39,8 +39,8 @@ export function IterateNode({ id, data }: { id: string; data: any }) {
             "bg-automation-action-bg",
             "border-2 relative",
             activeNodeId === id
-              ? "border-transparent border-[2px] bg-gradient-to-r from-automation-node-border-from to-automation-node-border-to p-[1px]"
-              : "border-border hover:border-transparent hover:border-[1px] hover:bg-gradient-to-r hover:from-automation-node-border-from hover:to-automation-node-border-to hover:p-[1px]"
+              ? "border-transparent border-[0px] bg-gradient-to-r from-automation-node-border-from to-automation-node-border-to p-[2px]"
+              : "border-border hover:border-[0px] hover:border-transparent hover:bg-gradient-to-r hover:from-automation-node-border-from hover:to-automation-node-border-to hover:p-[1px]"
           )}
           onClick={(e) => {
             e.stopPropagation();

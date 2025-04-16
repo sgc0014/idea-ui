@@ -14,6 +14,7 @@ import {
 import { useAutomation } from "@/contexts/automation-context";
 import ExpandSvg from "../../../../../public/images/expandSvg";
 import CollapseSvg from "../../../../../public/images/collapseSvg";
+import { useAutomationConfiguration } from "@/hooks/use-automation-configuration";
 
 interface NodeToolbarProps {
   onDelete: () => void;
@@ -40,12 +41,18 @@ export function NodeToolbar({
   const { setIsConfigPanelOpen, setCurrentNode } = useAutomation();
   const { data: manifestResponse } = useWorkflowManifest();
   const nodes = manifestResponse?.data.result.manifest || [];
+  const { getNodeValidationState, validateNodeConnections } =
+    useAutomationConfiguration();
 
-  const showExpandButton = [
-    "Text Input",
-    "Static Prompt",
-    "AI Prompt",
-  ].includes(componentType || "");
+  const node = getNodes().find((n) => n.id === nodeId);
+  const isConfigValid = getNodeValidationState(nodeId);
+  const connectionValidation = validateNodeConnections(nodeId, node?.data);
+  const isValid = isConfigValid && connectionValidation.isValid;
+
+  const showExpandButton =
+    ["Text Input", "Static Prompt", "AI Prompt"].includes(
+      componentType || ""
+    ) && isValid;
 
   const handleDelete = () => {
     const nodes = getNodes();

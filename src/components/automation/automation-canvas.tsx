@@ -940,6 +940,105 @@ function AutomationCanvas() {
     [nodes, edges]
   );
 
+  const onNodeDragStop = useCallback(
+    (event: React.MouseEvent, node: Node) => {
+      // Only process if the dragged node is a handler
+      if (!node.data.isHandler) return;
+
+      // Get the position of the dragged node
+      const nodeElement = document.querySelector(`[data-id="${node.id}"]`);
+      if (!nodeElement) return;
+
+      const nodeBounds = nodeElement.getBoundingClientRect();
+      const nodeCenterX = nodeBounds.left + nodeBounds.width / 2;
+      const nodeCenterY = nodeBounds.top + nodeBounds.height / 2;
+
+      // Find nodes that this node is overlapping with
+      const targetElements = document.elementsFromPoint(
+        nodeCenterX,
+        nodeCenterY
+      );
+
+      let targetNodeId = null;
+      for (const el of targetElements) {
+        const dataId = el.getAttribute("data-id");
+        if (dataId && dataId !== node.id) {
+          const targetNode = nodes.find((n) => n.id === dataId);
+          // Don't connect to other handler nodes or the same node
+          if (
+            targetNode &&
+            !targetNode.data.isHandler &&
+            targetNode.id !== node.id
+          ) {
+            targetNodeId = dataId;
+            break;
+          }
+        }
+      }
+
+      if (targetNodeId) {
+        // Find the node that owns this handler
+        const sourceNodeEdge = edges.find((e) => e.target === node.id);
+        if (!sourceNodeEdge) return;
+
+        const sourceNodeId = sourceNodeEdge.source;
+        const sourceNode = nodes.find((n) => n.id === sourceNodeId);
+        const targetNode = nodes.find((n) => n.id === targetNodeId);
+
+        // Don't allow connections to/from handler nodes
+        if (targetNode?.data.isHandler) return;
+
+        // Validate connections - only allow specific component family combinations
+        const isValidConnection =
+          (sourceNode?.data.component_family === NODE_FAMILIES.ACTION &&
+            targetNode?.data.component_family === NODE_FAMILIES.ACTION) ||
+          targetNode?.data.component_family === NODE_FAMILIES.ACTION;
+
+        if (!isValidConnection) return;
+
+        // Remove the handler node
+        setNodes((nds) => nds.filter((n) => n.id !== node.id));
+
+        // Create a new edge directly connecting the source node to the target node
+        const newEdge = {
+          id: `e-${Math.random()}`,
+          source: sourceNodeId,
+          target: targetNodeId,
+          type: "plus",
+          animated: false,
+          style: { strokeWidth: 2, stroke: EDGE_COLOR },
+          targetHandle: `${targetNodeId}-input-${findCompatibleInputPort(
+            sourceNode?.data,
+            targetNode?.data
+          )}`,
+          data: {
+            sourceDataType: findNodeOutputDataType(sourceNode?.data),
+            targetInputId: findCompatibleInputPort(
+              sourceNode?.data,
+              targetNode?.data
+            ),
+          },
+        };
+
+        setEdges((eds) => [
+          ...eds.filter((e) => e.target !== node.id && e.source !== node.id),
+          newEdge,
+        ]);
+
+        // Dispatch edgeConnected event to notify other components
+        const edgeConnectedEvent = new CustomEvent("edgeConnected", {
+          detail: {
+            sourceId: sourceNodeId,
+            targetId: targetNodeId,
+            edgeId: newEdge.id,
+          },
+        });
+        document.dispatchEvent(edgeConnectedEvent);
+      }
+    },
+    [nodes, edges, setNodes, setEdges]
+  );
+
   return (
     <>
       <div
@@ -956,6 +1055,7 @@ function AutomationCanvas() {
           onEdgesChange={onEdgesChange}
           onPaneClick={onPaneClick}
           onConnect={onConnect}
+          onNodeDragStop={onNodeDragStop}
           connectOnClick={false}
           defaultViewport={{ x: 380, y: 130, zoom: 0.9 }}
           defaultEdgeOptions={{

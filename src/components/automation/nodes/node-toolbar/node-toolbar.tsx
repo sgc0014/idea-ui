@@ -284,14 +284,6 @@ export function NodeToolbar({
         setSelectedOption(undefined);
       }}
     >
-      <Button
-        variant="ghost"
-        size="icon"
-        className="h-8 w-8 hover:bg-background-hover border border-border bg-automation-action-bg"
-        onClick={handleDelete}
-      >
-        <Trash2 className="h-4 w-4" />
-      </Button>
       {showExpandButton && (
         <Button
           variant="ghost"
@@ -312,6 +304,14 @@ export function NodeToolbar({
           )}
         </Button>
       )}
+      <Button
+        variant="ghost"
+        size="icon"
+        className="h-8 w-8 hover:bg-background-hover border border-border bg-automation-action-bg"
+        onClick={handleDelete}
+      >
+        <Trash2 className="h-4 w-4" />
+      </Button>
       <Button
         variant="ghost"
         size="icon"

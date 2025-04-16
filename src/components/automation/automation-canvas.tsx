@@ -1126,6 +1126,22 @@ function AutomationCanvas() {
     [nodes, edges, setNodes, setEdges]
   );
 
+  const onNodeClick = useCallback(
+    (event: React.MouseEvent, node: Node) => {
+      event.stopPropagation();
+
+      if (node.data.isHandler) return;
+
+      const nodeFamily = node.type === "trigger" ? "trigger" : "action";
+      setActiveNodeFamily(nodeFamily);
+
+      setCurrentNode(node.data);
+
+      setIsConfigPanelOpen(true);
+    },
+    [setCurrentNode, setIsConfigPanelOpen, setActiveNodeFamily]
+  );
+
   return (
     <>
       <div
@@ -1145,6 +1161,7 @@ function AutomationCanvas() {
           onNodeDragStop={onNodeDragStop}
           onNodeDrag={onNodeDrag}
           onNodeDragStart={onNodeDragStart}
+          onNodeDoubleClick={onNodeClick}
           connectOnClick={false}
           defaultViewport={{ x: 380, y: 130, zoom: 0.9 }}
           defaultEdgeOptions={{

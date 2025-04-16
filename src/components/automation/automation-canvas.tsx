@@ -6,7 +6,6 @@ import {
 import { NODE_FAMILIES } from "@/utilities/constants";
 import {
   Background,
-  Controls,
   Edge,
   MiniMap,
   Node,
@@ -31,11 +30,9 @@ import {
   Loader2,
   ZoomIn,
   ZoomOut,
-  Maximize,
-  BookOpen,
   LayoutGrid,
-  ScanSearch,
   Focus,
+  Map,
 } from "lucide-react";
 import { useParams } from "next/navigation";
 import { ExecutionProgressPanel } from "./execution-progress/execution-progress-panel";
@@ -104,7 +101,7 @@ const CanvasToolbar = ({
         className="h-8 w-8 text-text hover:bg-gray-100"
         onClick={() => zoomIn()}
       >
-        <ZoomIn className="h-5 w-5" />
+        <ZoomIn className="h-4 w-4" />
       </Button>
       <Button
         variant="ghost"
@@ -112,7 +109,7 @@ const CanvasToolbar = ({
         className="h-8 w-8 text-text hover:bg-gray-100"
         onClick={() => zoomOut()}
       >
-        <ZoomOut className="h-5 w-5" />
+        <ZoomOut className="h-4 w-4" />
       </Button>
       <Button
         variant="ghost"
@@ -120,7 +117,7 @@ const CanvasToolbar = ({
         className="h-8 w-8 text-text hover:bg-gray-100"
         onClick={() => fitView({ padding: 0.2 })}
       >
-        <Focus className="h-5 w-5" />
+        <Focus className="h-4 w-4" />
       </Button>
       <Button
         variant="ghost"
@@ -128,7 +125,7 @@ const CanvasToolbar = ({
         className="h-8 w-8 text-text hover:bg-gray-100"
         onClick={handleAutoLayout}
       >
-        <LayoutGrid className="h-5 w-5" />
+        <LayoutGrid className="h-4 w-4" />
       </Button>
       <Button
         variant="ghost"
@@ -139,7 +136,7 @@ const CanvasToolbar = ({
         )}
         onClick={() => setShowMinimap(!showMinimap)}
       >
-        <BookOpen className="h-5 w-5" />
+        <Map className="h-4 w-4" />
       </Button>
     </div>
   );

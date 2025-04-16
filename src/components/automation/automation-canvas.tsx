@@ -116,31 +116,43 @@ const CanvasToolbar = ({
 
     // Queue for breadth-first traversal
     const queue = [startNodeId];
-    const levelWidths: Record<number, number> = { 0: 1 };
+    const nodeLevelPositions: Record<number, number> = { 0: startY };
     const nodeLevel: Record<string, number> = { [startNodeId]: 0 };
+
+    // Track current X position
+    let currentX = startX;
+    const horizontalSpacing = 300; // Space between nodes horizontally
+    const verticalSpacing = 150; // Space between levels vertically
 
     // Process nodes breadth-first
     while (queue.length > 0) {
       const currentId = queue.shift()!;
       const level = nodeLevel[currentId];
 
+      // Move to next horizontal position
+      currentX += horizontalSpacing;
+
       // Find all children of this node
       const outgoingEdges = edges.filter((e) => e.source === currentId);
 
       if (outgoingEdges.length > 0) {
-        // Calculate horizontal spacing for children
-        const childLevel = level + 1;
-        levelWidths[childLevel] = levelWidths[childLevel] || 0;
-
         // Process each child
         outgoingEdges.forEach((edge, index) => {
           const childId = edge.target;
 
           if (!processedNodes.has(childId)) {
-            // Position child node
-            const offsetX = index * 300; // Horizontal spacing between siblings
-            const childX = startX + offsetX + levelWidths[childLevel] * 300;
-            const childY = startY + childLevel * 200; // Vertical level spacing
+            // Calculate child level
+            const childLevel = level + 1;
+
+            // Initialize level position if needed
+            if (!nodeLevelPositions[childLevel]) {
+              nodeLevelPositions[childLevel] =
+                startY + childLevel * verticalSpacing;
+            }
+
+            // Position child node - align horizontally with increasing X
+            const childX = currentX;
+            const childY = nodeLevelPositions[childLevel];
 
             nodePositions[childId] = { x: childX, y: childY };
             processedNodes.add(childId);
@@ -149,8 +161,8 @@ const CanvasToolbar = ({
             queue.push(childId);
             nodeLevel[childId] = childLevel;
 
-            // Update level width
-            levelWidths[childLevel] += 1;
+            // Update Y position for this level for next node
+            nodeLevelPositions[childLevel] += verticalSpacing;
           }
         });
       }
@@ -163,7 +175,7 @@ const CanvasToolbar = ({
     nodes.forEach((node) => {
       if (!processedNodes.has(node.id)) {
         nodePositions[node.id] = { x: disconnectedX, y: disconnectedY };
-        disconnectedX += 300; // Space between disconnected nodes
+        disconnectedX += horizontalSpacing; // Space between disconnected nodes
       }
     });
 

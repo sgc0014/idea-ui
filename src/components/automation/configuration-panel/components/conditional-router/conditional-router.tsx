@@ -1,11 +1,10 @@
 import React, { useState, useEffect, useCallback, useRef } from "react";
 import { Button } from "@/components/ui/button";
-import { PlusIcon, TriangleAlert, X } from "lucide-react";
+import { PlusIcon, Settings, TriangleAlert, X } from "lucide-react";
 import { SidePanel } from "@/components/ui/side-panel";
 import { PathForm } from "./path-form";
 import { useAutomation } from "@/contexts/automation-context";
 import { useTheme } from "next-themes";
-import ConfigurationWheelSvg from "../../../../../../public/images/configurationWheelSvg";
 import Image from "next/image";
 
 interface ConditionalRouterProps {
@@ -193,12 +192,12 @@ export function ConditionalRouter({
           {paths.map((path) => (
             <div
               key={path.id}
-              className="flex items-center justify-between p-1.5 text-sm bg-gray-100/20 rounded-md border"
+              className="flex items-center justify-between p-1.5 text-sm bg-gray-100/20  rounded-md border"
             >
               <div className="flex items-center gap-2">
                 <div
                   className={`p-1 rounded-full ${
-                    theme === "dark" ? "bg-gray-700" : "bg-gray-100"
+                    theme === "dark" ? "bg-gray-800" : "bg-gray-100"
                   }`}
                 >
                   {selectedNode?.icon && (
@@ -213,7 +212,7 @@ export function ConditionalRouter({
                     />
                   )}
                 </div>
-                <span>{path.name}</span>
+                <span className="text-text">{path.name}</span>
               </div>
               <div className="flex items-center gap-2">
                 {!path.isValid && (
@@ -227,7 +226,9 @@ export function ConditionalRouter({
                     setIsFormOpen(true);
                   }}
                 >
-                  <ConfigurationWheelSvg />
+                  <div className="text-text">
+                    <Settings className="w-4 h-4 text-text" />
+                  </div>
                 </Button>
                 <Button
                   variant="ghost"

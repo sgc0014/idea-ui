@@ -78,7 +78,7 @@ export const NodeWrapper = memo(
           >
             <TooltipTrigger>
               <div
-                className="absolute right-2 cursor-help flex items-center justify-center"
+                className="absolute right-3 cursor-help flex items-center justify-center"
                 style={{ top: `${alertTopPosition}px` }}
               >
                 <TriangleAlert className="w-4 h-4 text-error" />

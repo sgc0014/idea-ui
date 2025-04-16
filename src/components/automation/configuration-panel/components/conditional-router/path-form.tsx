@@ -87,7 +87,7 @@ function FormContent({
 
         return (
           <div key={prop.id} className="space-y-2">
-            <Label>
+            <Label className="text-text">
               {prop.label}
               {prop.is_required && <span className="text-destructive">*</span>}
             </Label>
@@ -272,7 +272,7 @@ export function PathForm({ path, properties, onSave, onClose }: PathFormProps) {
                     }
                   }}
                   onBlur={formikProps.handleBlur}
-                  className={`h-7 w-[200px] ${
+                  className={`h-7 w-[200px] text-text ${
                     !isNameValid ? "border-destructive" : ""
                   }`}
                   autoFocus
@@ -296,7 +296,7 @@ export function PathForm({ path, properties, onSave, onClose }: PathFormProps) {
             </div>
           ) : (
             <div className="flex items-center gap-2">
-              <span className="text-lg font-semibold">
+              <span className="text-lg text-text font-semibold">
                 {formikProps.values.input_edge_name}
               </span>
               <button

@@ -756,8 +756,12 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
               <Plus
                 className={cn(
                   "w-4 h-4",
-                  theme === "dark" ? "text-gray-400" : "text-gray-600",
-                  activeNodeId === id && "text-text"
+                  theme === "dark" ? "text-gray-400" : "text-gray-400",
+                  activeNodeId === id
+                    ? theme === "dark"
+                      ? "text-text"
+                      : "text-gray-400"
+                    : ""
                 )}
               />
             </div>

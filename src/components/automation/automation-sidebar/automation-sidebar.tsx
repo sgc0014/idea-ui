@@ -474,7 +474,7 @@ export function AutomationSidebar() {
   return (
     <>
       <Sidebar collapsible="icon" className="left-auto z-0" ref={sidebarRef}>
-        <SidebarHeader className={cn("mt-16", isCollapsed && "pt-4")}>
+        <SidebarHeader className={cn("mt-12", isCollapsed && "pt-4")}>
           <SidebarMenu>
             <SidebarMenuItem
               className={cn(isCollapsed && "flex items-center justify-center")}

@@ -224,7 +224,7 @@ export default function AutomationLayout({ children }: AutomationLayoutProps) {
                 <>
                   <span>{automationName}</span>
                   <button
-                    className="hover:bg-background-hover p-1.5 rounded-md"
+                    className="hover:bg-background-hover rounded-md"
                     onClick={() => setIsEditingName(true)}
                   >
                     <PencilSvg className="w-4 h-4" />

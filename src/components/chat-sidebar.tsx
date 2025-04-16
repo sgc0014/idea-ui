@@ -238,7 +238,7 @@ function SidebarComponent({ ...props }: React.ComponentProps<typeof Sidebar>) {
   return (
     <>
       <Sidebar collapsible="icon" {...props} className="left-auto z-0">
-        <SidebarHeader className={cn("mt-14", isCollapsed && "pt-4")}>
+        <SidebarHeader className={cn("mt-12", isCollapsed && "pt-4")}>
           <SidebarMenu>
             <SidebarMenuItem
               className={cn(isCollapsed && "flex items-center justify-center")}

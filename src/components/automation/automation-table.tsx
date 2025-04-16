@@ -39,6 +39,10 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { useWorkflowExecution } from "@/hooks/use-workflow-execution";
+import { ExecutionProgressPanel } from "./execution-progress/execution-progress-panel";
+import { useTriggerWorkflow } from "@/hooks/data-fetching/useAutomation";
+import { useQueryClient } from "@tanstack/react-query";
 
 // Action Cell Component for individual row actions
 const ActionsCell = ({ row }: { row: Row<Automation> }) => {
@@ -120,6 +124,82 @@ const ActionsCell = ({ row }: { row: Row<Automation> }) => {
     </>
   );
 };
+
+// Add a component for the action cell with execution functionality
+function ActionCell({ row }: { row: Row<Automation> }) {
+  const triggerWorkflow = useTriggerWorkflow();
+  const queryClient = useQueryClient();
+  const { toast } = useToast();
+  const status = row.getValue("last_execution_status") as string;
+  const automationId = row.original.id;
+  const automationName = row.original.name;
+  const isActive = row.original.status === "active";
+  const isRunning = status?.toLowerCase() === "running";
+  const isPending = triggerWorkflow.isPending;
+
+  // Custom execution handler without using context
+  const handleRunWorkflow = async () => {
+    if (!isActive || isRunning || isPending) {
+      return;
+    }
+
+    try {
+      await triggerWorkflow.mutateAsync(automationId);
+
+      // Refresh the workflow list to update status
+      queryClient.invalidateQueries({ queryKey: ["workflows"] });
+
+      // Show success toast
+      toast({
+        title: "Workflow execution started",
+        description: `${automationName} is now running`,
+      });
+    } catch (error) {
+      console.error("Failed to trigger workflow:", error);
+
+      // Show error toast
+      toast({
+        title: "Failed to trigger workflow",
+        description:
+          error instanceof Error
+            ? error.message
+            : "An unexpected error occurred",
+        variant: "destructive",
+      });
+    }
+  };
+
+  // Handle stop workflow
+  const handleStopWorkflow = () => {
+    // Implement stop workflow functionality when API is available
+    console.log("Stop workflow:", automationId);
+  };
+
+  return (
+    <Button
+      variant="ghost"
+      className="pl-0 text-gray-700 p-4 border border-gray-200 rounded-md"
+      size="icon"
+      onClick={isRunning ? handleStopWorkflow : handleRunWorkflow}
+      disabled={(!isActive && !isRunning) || isPending}
+      title={
+        !isActive
+          ? "Enable workflow to run it"
+          : isRunning
+          ? "Stop workflow"
+          : "Run workflow"
+      }
+    >
+      {isPending ? (
+        <Loader2 className="h-5 w-5 animate-spin text-primary" />
+      ) : isRunning ? (
+        <Square className="h-5 w-5 text-error" />
+      ) : (
+        <Play className="h-5 w-5" />
+      )}
+    </Button>
+  );
+}
 
 export const columns: ColumnDef<Automation>[] = [
   {
@@ -300,23 +380,7 @@ export const columns: ColumnDef<Automation>[] = [
   {
     id: "action",
     header: () => <div className="pl-0 text-gray-700">Action</div>,
-    cell: ({ row }) => {
-      const status = row.getValue("last_execution_status") as string;
-      return (
-        <Button
-          variant="ghost"
-          className="pl-0 text-gray-700 p-4 border border-gray-200 rounded-md"
-          size="icon"
-          onClick={() => console.log("Run automation:", row.original.id)}
-        >
-          {status?.toLowerCase() === "running" ? (
-            <Square className="h-5 w-5 text-error" />
-          ) : (
-            <Play className="h-5 w-5" />
-          )}
-        </Button>
-      );
-    },
+    cell: ({ row }) => <ActionCell row={row} />,
   },
   {
     id: "actions",

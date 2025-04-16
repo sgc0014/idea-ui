@@ -252,9 +252,10 @@ export function ConditionalRouter({
         onClose={handleCloseForm}
         position="right"
         width="500px"
-        height="85vh"
+        // height="85vh"
         className="bg-background-first"
         hideCloseButton={true}
+        showBackdrop={false}
       >
         {selectedPath && (
           <PathForm

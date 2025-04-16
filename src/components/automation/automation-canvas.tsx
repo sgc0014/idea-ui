@@ -73,15 +73,21 @@ const initialEdges: Edge[] = [
 ];
 
 // Custom toolbar component
-const CanvasToolbar = () => {
+const CanvasToolbar = ({
+  showMinimap,
+  setShowMinimap,
+}: {
+  showMinimap: boolean;
+  setShowMinimap: (show: boolean) => void;
+}) => {
   const { zoomIn, zoomOut, fitView } = useReactFlow();
 
   return (
-    <div className="absolute left-4 -translate-y-1/2 flex flex-col gap-2 z-[100] bg-white rounded-md p-1 shadow-md">
+    <div className="absolute left-4 bottom-[20px] flex flex-col gap-2 z-[100] bg-background rounded-md p-1 shadow-lg">
       <Button
         variant="ghost"
         size="icon"
-        className="h-8 w-8 text-primary hover:bg-gray-100"
+        className="h-8 w-8 text-text hover:bg-gray-100"
         onClick={() => zoomIn()}
       >
         <ZoomIn size={20} />
@@ -89,7 +95,7 @@ const CanvasToolbar = () => {
       <Button
         variant="ghost"
         size="icon"
-        className="h-8 w-8 text-primary hover:bg-gray-100"
+        className="h-8 w-8 text-text hover:bg-gray-100"
         onClick={() => zoomOut()}
       >
         <ZoomOut size={20} />
@@ -97,7 +103,7 @@ const CanvasToolbar = () => {
       <Button
         variant="ghost"
         size="icon"
-        className="h-8 w-8 text-primary hover:bg-gray-100"
+        className="h-8 w-8 text-text hover:bg-gray-100"
         onClick={() => fitView({ padding: 0.2 })}
       >
         <Maximize size={20} />
@@ -106,7 +112,11 @@ const CanvasToolbar = () => {
       <Button
         variant="ghost"
         size="icon"
-        className="h-8 w-8 text-primary hover:bg-gray-100"
+        className={cn(
+          "h-8 w-8 hover:bg-gray-100",
+          showMinimap ? "text-primary" : "text-text"
+        )}
+        onClick={() => setShowMinimap(!showMinimap)}
       >
         <BookOpen size={20} />
       </Button>
@@ -118,6 +128,7 @@ function AutomationCanvas() {
   const reactFlowInstance = useReactFlow();
   const [nodes, setNodes] = useState(initialNodes);
   const [edges, setEdges] = useState(initialEdges);
+  const [showMinimap, setShowMinimap] = useState(false);
   const {
     setActiveNodeFamily,
     activeNodeId,
@@ -1227,28 +1238,33 @@ function AutomationCanvas() {
           }}
         >
           <Background />
-          <MiniMap
-            nodeStrokeWidth={3}
-            nodeColor={"hsl(var(--gray-400))"}
-            nodeBorderRadius={2}
-            position="bottom-left"
-            pannable={true}
-            maskColor={"hsl(var(--background-first)"}
-            style={{
-              width: 180,
-              height: 120,
-              marginLeft: "20px",
-              marginBottom: "20px",
-              borderRadius: "6px",
-              backgroundColor: "hsl(var(--minimap-mask-color))",
-              boxShadow:
-                "0px 1px 10px 0px rgba(16, 24, 40, 0.1), 0px 1px 5px -1px rgba(0, 0, 0, 0.1)",
-            }}
-            maskStrokeColor="hsl(var(--primary))"
-            maskStrokeWidth={0.5}
-            className="custom-minimap"
+          {showMinimap && (
+            <MiniMap
+              nodeStrokeWidth={3}
+              nodeColor={"hsl(var(--gray-400))"}
+              nodeBorderRadius={2}
+              position="bottom-left"
+              pannable={true}
+              maskColor={"hsl(var(--background))"}
+              style={{
+                width: 180,
+                height: 120,
+                marginLeft: "calc(4rem)",
+                marginBottom: "20px",
+                borderRadius: "6px",
+                backgroundColor: "hsl(var(--minimap-mask-color))",
+                boxShadow:
+                  "0px 1px 10px 0px rgba(16, 24, 40, 0.1), 0px 1px 5px -1px rgba(0, 0, 0, 0.1)",
+              }}
+              maskStrokeColor="hsl(var(--primary))"
+              maskStrokeWidth={0.5}
+              className="custom-minimap"
+            />
+          )}
+          <CanvasToolbar
+            showMinimap={showMinimap}
+            setShowMinimap={setShowMinimap}
           />
-          <CanvasToolbar />
         </ReactFlow>
       </div>
 

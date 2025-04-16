@@ -333,16 +333,23 @@ export function AutomationTable() {
   const { toast } = useToast();
   const { mutateAsync: deleteWorkflows, isPending: isDeleting } =
     useDeleteWorkflows();
+  const { mutateAsync: deleteWorkflow } = useDeleteWorkflowById();
 
   const handleDelete = async (ids: string[]) => {
     try {
-      await deleteWorkflows({ workflow_ids: ids });
+      // If only one item is selected, use the single delete API
+      if (ids.length === 1) {
+        await deleteWorkflow(ids[0]);
+      } else {
+        await deleteWorkflows({ workflow_ids: ids });
+      }
+
       toast({
-        title: "Automations deleted successfully",
+        title: `Automation${ids.length > 1 ? "s" : ""} deleted successfully`,
       });
     } catch (error) {
       toast({
-        title: "Failed to delete automations",
+        title: "Failed to delete automation",
         description:
           error instanceof Error
             ? error.message

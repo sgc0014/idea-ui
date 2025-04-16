@@ -256,6 +256,7 @@ export function ConditionalRouter({
         className="bg-background-first"
         hideCloseButton={true}
         showBackdrop={false}
+        roundedBorders={false}
       >
         {selectedPath && (
           <PathForm

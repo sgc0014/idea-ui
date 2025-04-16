@@ -26,14 +26,6 @@ export function NodeNameEditor({
   const { updateNodeConfiguration } = useAutomationConfiguration();
   const { setNodes } = useReactFlow();
 
-  useEffect(() => {
-    // Focus the input when the component mounts
-    if (inputRef.current) {
-      inputRef.current.focus();
-      inputRef.current.select();
-    }
-  }, []);
-
   const handleSave = () => {
     if (name.trim()) {
       // Update the node name in the flow
@@ -81,7 +73,7 @@ export function NodeNameEditor({
 
   return (
     <div
-      className="flex items-center gap-1 max-w-[180px] w-full"
+      className="flex items-center gap-1 max-w-[150px] w-full"
       onClick={(e) => e.stopPropagation()}
     >
       <input
@@ -90,7 +82,7 @@ export function NodeNameEditor({
         value={name}
         onChange={(e) => setName(e.target.value)}
         onKeyDown={handleKeyDown}
-        className="text-sm font-medium text-text bg-gray-100 dark:bg-gray-800 px-1 py-0.5 rounded border border-gray-300 dark:border-gray-700 outline-none focus:ring-1 focus:ring-primary w-full min-w-0"
+        className="text-sm font-medium text-text bg-transparent  px-1 py-0.5 rounded border border-gray-300 outline-none focus:ring-1 focus:ring-primary w-full min-w-0"
         placeholder="Node name"
       />
       <Button

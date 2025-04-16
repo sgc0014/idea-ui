@@ -124,7 +124,7 @@ export function ConfigurationPanel({
                         isFormValid
                       )
                     }
-                    className="text-sm font-semibold px-2 py-1 bg-transparent rounded-md border border-border focus:outline-none focus:ring-1 focus:ring-primary"
+                    className="text-sm text-text font-semibold px-2 py-1 bg-transparent rounded-md border border-border focus:outline-none focus:ring-1 focus:ring-primary"
                     onKeyDown={(e) => {
                       if (e.key === "Enter") {
                         setIsEditing(false);
@@ -146,7 +146,7 @@ export function ConfigurationPanel({
                 </div>
               ) : (
                 <div className="flex items-center gap-2">
-                  <h2 className="text-md font-semibold">
+                  <h2 className="text-md text-text font-semibold">
                     {formValues.name ||
                       selectedNode?.component_name?.default_value ||
                       "Configuration"}

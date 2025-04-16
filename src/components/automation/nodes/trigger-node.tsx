@@ -13,6 +13,7 @@ import { NodeDescription } from "./node-description";
 import Image from "next/image";
 import { Tooltip } from "@/components/ui/tooltip";
 import { NodeNameEditor } from "./node-name-editor";
+import { useTheme } from "next-themes";
 
 export function TriggerNode({ id, data }: { id: string; data: any }) {
   const { setOpen } = useSidebar();
@@ -20,6 +21,7 @@ export function TriggerNode({ id, data }: { id: string; data: any }) {
     useAutomation();
   const [compiledConfig, setCompiledConfig] = useState<CompiledNodeConfig>();
   const [isRenaming, setIsRenaming] = useState(false);
+  const { theme } = useTheme();
 
   const isHandler = data.isHandler;
   const handleDelete = () => {};
@@ -134,7 +136,11 @@ export function TriggerNode({ id, data }: { id: string; data: any }) {
                 <div className="flex items-center gap-2 w-full overflow-hidden">
                   {data.icon && (
                     <Image
-                      src={data.icon.light || "/placeholder.svg"}
+                      src={
+                        theme === "dark"
+                          ? data.icon.dark || "/placeholder.svg"
+                          : data.icon.light || "/placeholder.svg"
+                      }
                       className="w-4 h-4 flex-shrink-0"
                       alt="Trigger icon"
                       width={16}

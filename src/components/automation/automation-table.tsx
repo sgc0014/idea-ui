@@ -97,7 +97,7 @@ export const columns: ColumnDef<Automation>[] = [
         : null;
 
       return (
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 text-text">
           {status === "paused" ? (
             <PausedScheduleSvg className="w-3.5 h-3.5 text-text" />
           ) : value ? (
@@ -125,7 +125,7 @@ export const columns: ColumnDef<Automation>[] = [
     cell: ({ row }) => {
       const status = row.getValue("last_execution_status") as string;
       return (
-        <div className="flex items-center gap-2">
+        <div className="flex  text-text items-center gap-2">
           {status?.toLowerCase() === "completed" ? (
             <>
               <CircleCheck size={14} className="text-success" />

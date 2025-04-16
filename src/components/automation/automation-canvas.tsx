@@ -19,7 +19,7 @@ import {
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
 import { PlusEdge } from "./edges/plus-edge";
-import { useState, useCallback, useEffect, useMemo } from "react";
+import { useState, useCallback, useEffect, useMemo, useRef } from "react";
 import { TriggerNode } from "./nodes/trigger-node";
 import { ActionNode } from "./nodes/action-node";
 import { ConfigurationPanel } from "./configuration-panel/configuration-panel";
@@ -98,6 +98,16 @@ function AutomationCanvas() {
     }),
     []
   );
+
+  // Object to track the drag offsets between parent nodes and their handlers
+  const [nodeOffsets, setNodeOffsets] = useState<
+    Record<string, { handlerId: string; dx: number; dy: number }>
+  >({});
+
+  // Track handlers and their offsets during drag operations
+  const dragOffsets = useRef<
+    Record<string, Record<string, { dx: number; dy: number }>>
+  >({});
 
   useEffect(() => {
     setEdges(initialEdges);
@@ -940,9 +950,86 @@ function AutomationCanvas() {
     [nodes, edges]
   );
 
+  const onNodeDrag = useCallback(
+    (event: React.MouseEvent, node: Node) => {
+      // Skip if the node being dragged is a handler
+      if (node.data.isHandler) return;
+
+      // Get the latest nodes and edges
+      const currentNodes = reactFlowInstance.getNodes();
+      const currentEdges = reactFlowInstance.getEdges();
+
+      // Find all edges where the dragged node is the source
+      const handlerEdges = currentEdges.filter(
+        (edge) => edge.source === node.id
+      );
+
+      if (handlerEdges.length === 0) return;
+
+      // Find all handler nodes connected to this node
+      const connectedHandlers = [];
+      for (const edge of handlerEdges) {
+        const targetNode = currentNodes.find((n) => n.id === edge.target);
+        if (targetNode && targetNode.data.isHandler) {
+          connectedHandlers.push(targetNode);
+        }
+      }
+
+      if (connectedHandlers.length === 0) return;
+
+      // Initialize offsets for this drag if not already done
+      if (!dragOffsets.current[node.id]) {
+        const offsets: Record<string, { dx: number; dy: number }> = {};
+
+        // Calculate initial offsets for each handler
+        connectedHandlers.forEach((handlerNode) => {
+          offsets[handlerNode.id] = {
+            dx: handlerNode.position.x - node.position.x,
+            dy: handlerNode.position.y - node.position.y,
+          };
+        });
+
+        dragOffsets.current[node.id] = offsets;
+      }
+
+      // Update the position of each handler node using the stored offsets
+      connectedHandlers.forEach((handlerNode) => {
+        const offset = dragOffsets.current[node.id][handlerNode.id];
+
+        reactFlowInstance.setNodes((nodes) =>
+          nodes.map((n) => {
+            if (n.id === handlerNode.id) {
+              return {
+                ...n,
+                position: {
+                  x: node.position.x + offset.dx,
+                  y: node.position.y + offset.dy,
+                },
+              };
+            }
+            return n;
+          })
+        );
+      });
+    },
+    [reactFlowInstance]
+  );
+
+  const onNodeDragStart = useCallback((event: React.MouseEvent, node: Node) => {
+    // Clear any existing offsets for this node
+    if (dragOffsets.current[node.id]) {
+      delete dragOffsets.current[node.id];
+    }
+  }, []);
+
   const onNodeDragStop = useCallback(
     (event: React.MouseEvent, node: Node) => {
-      // Only process if the dragged node is a handler
+      // Clear offsets when drag is complete
+      if (dragOffsets.current[node.id]) {
+        delete dragOffsets.current[node.id];
+      }
+
+      // Only process connection logic if the dragged node is a handler
       if (!node.data.isHandler) return;
 
       // Get the position of the dragged node
@@ -1056,6 +1143,8 @@ function AutomationCanvas() {
           onPaneClick={onPaneClick}
           onConnect={onConnect}
           onNodeDragStop={onNodeDragStop}
+          onNodeDrag={onNodeDrag}
+          onNodeDragStart={onNodeDragStart}
           connectOnClick={false}
           defaultViewport={{ x: 380, y: 130, zoom: 0.9 }}
           defaultEdgeOptions={{

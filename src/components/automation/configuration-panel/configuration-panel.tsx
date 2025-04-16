@@ -93,6 +93,7 @@ export function ConfigurationPanel({
       // height="85vh"
       hideCloseButton={false}
       showBackdrop={showBackdrop}
+      roundedBorders={false}
       className="bg-background-first dark:bg-background-first sm:mt-16 h-80 md:h-96 lg:h-1/2"
       headerContent={
         <div className="space-y-2">

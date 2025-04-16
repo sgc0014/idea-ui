@@ -19,6 +19,7 @@ interface SidePanelProps {
   hideCloseButton?: boolean;
   contentClassName?: string;
   titleClassName?: string;
+  roundedBorders?: boolean;
 }
 
 export function SidePanel({
@@ -35,6 +36,7 @@ export function SidePanel({
   hideCloseButton = true,
   contentClassName,
   titleClassName,
+  roundedBorders = true,
 }: SidePanelProps) {
   useEffect(() => {
     if (isOpen) {
@@ -96,11 +98,18 @@ export function SidePanel({
           className={cn(
             "bg-background-first",
             "transition-transform duration-300",
-            "border shadow-lg",
-            position === "right" && "border-l rounded-l-lg",
-            position === "left" && "border-r rounded-r-lg",
-            position === "top" && "border-b rounded-b-lg",
-            position === "bottom" && "border-t rounded-t-lg",
+            "border",
+            position === "right" && "border-l",
+            position === "left" && "border-r",
+            position === "top" && "border-b",
+            position === "bottom" && "border-t",
+            roundedBorders && [
+              "shadow-lg",
+              position === "right" && "rounded-l-lg",
+              position === "left" && "rounded-r-lg",
+              position === "top" && "rounded-b-lg",
+              position === "bottom" && "rounded-t-lg",
+            ],
             getTransformStyle(position),
             className
           )}

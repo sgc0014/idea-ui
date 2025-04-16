@@ -247,29 +247,8 @@ export function PathForm({ path, properties, onSave, onClose }: PathFormProps) {
                   name="input_edge_name"
                   value={formikProps.values.input_edge_name}
                   onChange={(e) => {
-                    const newValue = e.target.value;
-                    // Update formik state
+                    // Only update formik state without immediately saving
                     formikProps.handleChange(e);
-
-                    // Immediately update the path with the new value
-                    const updatedValues = {
-                      ...path,
-                      name: newValue,
-                      conditions: Object.keys(formikProps.values).reduce(
-                        (acc, key) => {
-                          if (key !== "input_edge_name") {
-                            acc[key] = formikProps.values[key];
-                          }
-                          return acc;
-                        },
-                        {} as Record<string, any>
-                      ),
-                    };
-
-                    // Only save if the name is valid
-                    if (newValue) {
-                      onSave(updatedValues);
-                    }
                   }}
                   onBlur={formikProps.handleBlur}
                   className={`h-7 w-[200px] text-text ${
@@ -282,7 +261,27 @@ export function PathForm({ path, properties, onSave, onClose }: PathFormProps) {
                   variant="ghost"
                   size="icon"
                   className="hover:bg-background-hover p-2 rounded-md"
-                  onClick={() => setIsEditing(false)}
+                  onClick={() => {
+                    // Only save when the check button is clicked
+                    const newName = formikProps.values.input_edge_name;
+                    if (newName && isNameValid) {
+                      const updatedValues = {
+                        ...path,
+                        name: newName,
+                        conditions: Object.keys(formikProps.values).reduce(
+                          (acc, key) => {
+                            if (key !== "input_edge_name") {
+                              acc[key] = formikProps.values[key];
+                            }
+                            return acc;
+                          },
+                          {} as Record<string, any>
+                        ),
+                      };
+                      onSave(updatedValues);
+                      setIsEditing(false);
+                    }
+                  }}
                   disabled={!isNameValid}
                 >
                   <Check

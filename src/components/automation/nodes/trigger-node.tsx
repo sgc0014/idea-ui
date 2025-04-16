@@ -174,7 +174,7 @@ export function TriggerNode({ id, data }: { id: string; data: any }) {
             )}
           </div>
         </div>
-        <Tooltip message={outputTooltip} side="right" className="z-[99999]">
+        <Tooltip message={outputTooltip} side="right" className="z-[9999999]">
           <Handle
             type="source"
             position={Position.Right}

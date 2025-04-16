@@ -559,7 +559,7 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
           key={`${id}-input-${port.id}`}
           message={typeTooltip}
           side="left"
-          className="z-[99999]"
+          className="z-[9999999]"
         >
           <div
             className="absolute flex items-center z-[50]"
@@ -614,7 +614,7 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
           key={`${id}-input-${port.id}`}
           message={typeTooltip}
           side="left"
-          className="z-[99999]"
+          className="z-[9999999]"
         >
           <div
             className="absolute flex items-center z-[50]"
@@ -889,7 +889,7 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
           </div>
         </div>
         {!data.isHandler && (
-          <Tooltip message={outputTooltip} side="right" className="z-[99999]">
+          <Tooltip message={outputTooltip} side="right" className="z-[9999999]">
             <Handle
               type="source"
               position={Position.Right}

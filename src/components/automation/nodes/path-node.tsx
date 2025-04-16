@@ -118,7 +118,7 @@ export function PathNode({ id, data }: PathNodeProps) {
         </div>
       </div>
       {!data.isHandler && (
-        <Tooltip message={outputTooltip} side="right" className="z-[99999]">
+        <Tooltip message={outputTooltip} side="right" className="z-[9999999]">
           <Handle
             type="source"
             position={Position.Right}

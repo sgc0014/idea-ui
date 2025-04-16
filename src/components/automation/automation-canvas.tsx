@@ -8,6 +8,7 @@ import {
   Background,
   Controls,
   Edge,
+  MiniMap,
   Node,
   OnEdgesChange,
   OnNodesChange,
@@ -25,7 +26,14 @@ import { ActionNode } from "./nodes/action-node";
 import { ConfigurationPanel } from "./configuration-panel/configuration-panel";
 import { PathNode } from "./nodes/path-node";
 import { Button } from "@/components/ui/button";
-import { WandSparkles, Loader2 } from "lucide-react";
+import {
+  WandSparkles,
+  Loader2,
+  ZoomIn,
+  ZoomOut,
+  Maximize,
+  BookOpen,
+} from "lucide-react";
 import { useParams } from "next/navigation";
 import { ExecutionProgressPanel } from "./execution-progress/execution-progress-panel";
 import { cn } from "@/lib/utils";
@@ -63,6 +71,48 @@ const initialEdges: Edge[] = [
     style: { strokeWidth: 2, stroke: EDGE_COLOR },
   },
 ];
+
+// Custom toolbar component
+const CanvasToolbar = () => {
+  const { zoomIn, zoomOut, fitView } = useReactFlow();
+
+  return (
+    <div className="absolute left-4 -translate-y-1/2 flex flex-col gap-2 z-[100] bg-white rounded-md p-1 shadow-md">
+      <Button
+        variant="ghost"
+        size="icon"
+        className="h-8 w-8 text-primary hover:bg-gray-100"
+        onClick={() => zoomIn()}
+      >
+        <ZoomIn size={20} />
+      </Button>
+      <Button
+        variant="ghost"
+        size="icon"
+        className="h-8 w-8 text-primary hover:bg-gray-100"
+        onClick={() => zoomOut()}
+      >
+        <ZoomOut size={20} />
+      </Button>
+      <Button
+        variant="ghost"
+        size="icon"
+        className="h-8 w-8 text-primary hover:bg-gray-100"
+        onClick={() => fitView({ padding: 0.2 })}
+      >
+        <Maximize size={20} />
+      </Button>
+      <div className="border-t border-gray-200 my-1"></div>
+      <Button
+        variant="ghost"
+        size="icon"
+        className="h-8 w-8 text-primary hover:bg-gray-100"
+      >
+        <BookOpen size={20} />
+      </Button>
+    </div>
+  );
+};
 
 function AutomationCanvas() {
   const reactFlowInstance = useReactFlow();
@@ -1177,7 +1227,28 @@ function AutomationCanvas() {
           }}
         >
           <Background />
-          <Controls />
+          <MiniMap
+            nodeStrokeWidth={3}
+            nodeColor={"hsl(var(--gray-400))"}
+            nodeBorderRadius={2}
+            position="bottom-left"
+            pannable={true}
+            maskColor={"hsl(var(--background-first)"}
+            style={{
+              width: 180,
+              height: 120,
+              marginLeft: "20px",
+              marginBottom: "20px",
+              borderRadius: "6px",
+              backgroundColor: "hsl(var(--minimap-mask-color))",
+              boxShadow:
+                "0px 1px 10px 0px rgba(16, 24, 40, 0.1), 0px 1px 5px -1px rgba(0, 0, 0, 0.1)",
+            }}
+            maskStrokeColor="hsl(var(--primary))"
+            maskStrokeWidth={0.5}
+            className="custom-minimap"
+          />
+          <CanvasToolbar />
         </ReactFlow>
       </div>
 

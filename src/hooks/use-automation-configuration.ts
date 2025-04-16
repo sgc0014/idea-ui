@@ -1,0 +1,276 @@
+import { useState } from "react";
+import { useAutomation } from "@/contexts/automation-context";
+import { useReactFlow } from "@xyflow/react";
+
+interface NodeValidationState {
+  isValid: boolean;
+  errors: string[];
+}
+
+export function useAutomationConfiguration() {
+  const { nodeValidationStates, updateNodeValidation, updateWorkflowConfig } =
+    useAutomation();
+  const { getNodes, getEdges } = useReactFlow();
+  const [nodeConfigurations, setNodeConfigurations] = useState<
+    Record<string, any>
+  >({});
+
+  const compileConfiguration = (nodeData: any, currentValues: any) => {
+    const type = nodeData?.component_type?.toLowerCase();
+
+    if (type === "trigger") {
+      const scheduleProperties = Object.entries(currentValues.schedule).map(
+        ([key, value]) => ({
+          id: key,
+          value: value as string,
+        })
+      );
+
+      return {
+        predefined_properties: [...scheduleProperties],
+      };
+    }
+
+    if (type === "conditional router" || type === "ai-router") {
+      return {
+        predefined_properties: [
+          {
+            id: "output_edges",
+            extendable_component_properties: currentValues.paths?.map(
+              (path: any) => ({
+                id: path.input_edge_id,
+                name: path.name,
+                input_edge_condition: path.conditions.input_edge_condition,
+                input_edge_value: path.conditions.input_edge_value,
+              })
+            ),
+          },
+        ],
+      };
+    }
+
+    if (type === "ai prompt" || type === "static prompt") {
+      return {
+        predefined_properties: nodeData.predefined_properties.map(
+          (prop: any) => {
+            if (prop.id === "parameterized_brackets") {
+              return {
+                id: prop.id,
+                prompt: currentValues[prop.id]?.[0]?.prompt,
+                extendable_component_properties: (
+                  currentValues[prop.id] || []
+                ).map((val: any) => {
+                  return {
+                    id: val.id,
+                    name: val.name,
+                    value: val.value,
+                    prompt: val.prompt,
+                  };
+                }),
+              };
+            }
+            return {
+              id: prop.id,
+              value: currentValues[prop.id],
+            };
+          }
+        ),
+      };
+    }
+
+    return {
+      predefined_properties: nodeData.predefined_properties.map(
+        (prop: any) => ({
+          id: prop.id,
+          value: currentValues[prop.id],
+        })
+      ),
+    };
+  };
+
+  const validateNodeConnections = (
+    nodeId: string,
+    nodeData: any
+  ): NodeValidationState => {
+    const nodes = getNodes();
+    const edges = getEdges();
+    const errors: string[] = [];
+
+    // Get all incoming edges to this node
+    const incomingEdges = edges.filter((edge) => edge.target === nodeId);
+
+    // Check each incoming connection
+    incomingEdges.forEach((edge) => {
+      const sourceNode = nodes.find((node) => node.id === edge.source);
+      if (!sourceNode?.data) return;
+
+      // Get the output types from source node
+      const sourceOutputs = Array.isArray(sourceNode.data.outputs)
+        ? sourceNode.data.outputs.map((output: any) => output.data_type).flat()
+        : [];
+      if (!sourceOutputs) return;
+
+      // Get the supported input types for this node
+      const supportedInputs = Array.isArray(nodeData.inputs)
+        ? nodeData.inputs.map((input: any) => input.support_data_types).flat()
+        : [];
+      if (!supportedInputs) return;
+
+      // Check if any output type is supported as input
+      const hasCompatibleTypes = sourceOutputs.some((outputType: string) =>
+        supportedInputs.includes(outputType)
+      );
+
+      if (!hasCompatibleTypes) {
+        errors.push(
+          `Invalid connection from ${
+            sourceNode.data?.component_type || "node"
+          }: ` +
+            `Output types [${sourceOutputs.join(
+              ", "
+            )}] are not compatible with ` +
+            `input types [${supportedInputs.join(", ")}]`
+        );
+      }
+    });
+
+    return {
+      isValid: errors.length === 0,
+      errors,
+    };
+  };
+
+  const validateConfiguration = (nodeData: any, compiledConfig: any) => {
+    const type = nodeData?.component_type?.toLowerCase();
+    // First check if all required fields have values
+    const requiredProps = nodeData.predefined_properties
+      .filter((prop: any) => prop.is_required)
+      .map((prop: any) => prop.id);
+
+    // Then check specific node type validations
+    if (type === "trigger") {
+      return compiledConfig.predefined_properties?.some(
+        (prop: any) => prop.id === "schedule" && prop.value
+      );
+    }
+
+    if (type === "conditional router") {
+      // Get the paths from the compiled config
+      console.log("compiledConfig compiledConfigfff", compiledConfig);
+      const paths = compiledConfig.predefined_properties?.find(
+        (prop: any) => prop.id === "output_edges"
+      )?.extendable_component_properties;
+
+      return (
+        paths?.length >= 2 &&
+        paths?.every(
+          (path: any) =>
+            path.name &&
+            path.input_edge_condition &&
+            path.input_edge_value &&
+            path.id
+        )
+      );
+    }
+
+    if (type === "ai-router") {
+      const edges = compiledConfig.predefined_properties?.find(
+        (prop: any) => prop.id === "output_edges"
+      )?.extendable_component_properties;
+
+      return (
+        edges?.length >= 1 &&
+        edges?.every(
+          (edge: any) =>
+            edge.id &&
+            edge.name &&
+            edge.input_edge_condition &&
+            edge.input_edge_value
+        )
+      );
+    }
+
+    if (type === "ai prompt" || type === "static prompt") {
+      return compiledConfig.predefined_properties?.every((prop: any) => {
+        if (prop.id === "parameterized_brackets") {
+          const connectors = prop.extendable_component_properties || [];
+          return (
+            connectors.length > 0 &&
+            connectors.every(
+              (connector: any) =>
+                connector.id &&
+                connector.name &&
+                connector.value &&
+                connector.prompt
+            )
+          );
+        }
+        return prop.is_required
+          ? prop.value !== undefined && prop.value !== null && prop.value !== ""
+          : true;
+      });
+    }
+
+    const hasAllRequiredFields = requiredProps.every((propId: string) =>
+      compiledConfig.predefined_properties?.some(
+        (prop: any) =>
+          prop.id === propId &&
+          prop.value !== undefined &&
+          prop.value !== null &&
+          prop.value !== ""
+      )
+    );
+    return hasAllRequiredFields;
+  };
+
+  const updateNodeConfiguration = (nodeId: string, config: any) => {
+    // Existing validation logic
+    const nodeData = config.nodeData;
+    const compiledProperties = compileConfiguration(nodeData, config.values);
+    console.log("currentValues compiledConfig", compiledProperties, config);
+    const isValid = validateConfiguration(nodeData, compiledProperties);
+    const node = getNodes().find((node) => node.id === nodeId);
+
+    setNodeConfigurations((prev) => ({
+      ...prev,
+      [nodeId]: config,
+    }));
+    // Create compiled config
+    const compiledConfig = {
+      component_type: nodeData.component_type,
+      component_name:
+        config.values?.name || nodeData.component_name?.default_value,
+      component_id: nodeId,
+      position: {
+        x: node?.position.x ?? 100,
+        y: node?.position.y ?? 100,
+      },
+      inputs: nodeData.inputs || [],
+      outputs: nodeData.outputs || [],
+      ...compiledProperties,
+    };
+
+    // Update compiled config in context
+    updateNodeValidation(nodeId, isValid);
+    updateWorkflowConfig(nodeId, compiledConfig);
+
+    return compileConfiguration(nodeData, config.values);
+  };
+
+  const getNodeValidationState = (nodeId: string) => {
+    return nodeValidationStates[nodeId] ?? false;
+  };
+
+  const getCompiledNodeConfiguration = (nodeId: string) => {
+    const config = nodeConfigurations[nodeId];
+    if (!config) return null;
+    return compileConfiguration(config.nodeData, config.values);
+  };
+
+  return {
+    updateNodeConfiguration,
+    getNodeValidationState,
+    getCompiledNodeConfiguration,
+    validateNodeConnections,
+  };
+}

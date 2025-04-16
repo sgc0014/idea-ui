@@ -1,0 +1,491 @@
+import { useCallback } from "react";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
+import { Textarea } from "@/components/ui/textarea";
+import {
+  Select,
+  SelectTrigger,
+  SelectValue,
+  SelectContent,
+  SelectItem,
+} from "@/components/ui/select/select";
+import { Formik, Form, Field } from "formik";
+import * as Yup from "yup";
+import { CronBuilder } from "../../cron-builder";
+import cronstrue from "cronstrue";
+import { ConditionalRouter } from "./components/conditional-router/conditional-router";
+import { AIRouter } from "./components/ai-router/ai-router";
+import { PromptBuilder } from "./components/prompt-builder/prompt-builder";
+import { Plus, Minus } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { useGetAgents } from "@/hooks/data-fetching/useAgent";
+import { useGetKnowledgeBases } from "@/hooks/data-fetching/useKnowledgebase";
+import React, { useEffect } from "react";
+
+interface ConfigurationFormProps {
+  nodeData: any;
+  onChange: (values: any, isValid: boolean) => void;
+}
+
+interface ApiDropdownOption {
+  label: string;
+  value: string;
+}
+
+function FormContent({
+  formikProps,
+  handleFormChange,
+  renderContent,
+  isConditionalRouterNode,
+}: {
+  formikProps: any;
+  handleFormChange: (values: any, isValid: boolean) => void;
+  renderContent: () => React.ReactNode;
+  isConditionalRouterNode: boolean;
+}) {
+  const prevValues = React.useRef(formikProps.values);
+  const prevIsValid = React.useRef(formikProps.isValid);
+
+  useEffect(() => {
+    if (
+      JSON.stringify(prevValues.current) !==
+        JSON.stringify(formikProps.values) ||
+      prevIsValid.current !== formikProps.isValid
+    ) {
+      handleFormChange(formikProps.values, formikProps.isValid);
+      prevValues.current = formikProps.values;
+      prevIsValid.current = formikProps.isValid;
+    }
+  }, [formikProps.values, formikProps.isValid, handleFormChange]);
+
+  return (
+    <Form className={`${isConditionalRouterNode ? "space-y-0" : "space-y-4"}`}>
+      {renderContent()}
+    </Form>
+  );
+}
+
+export function ConfigurationForm({
+  nodeData,
+  onChange,
+}: ConfigurationFormProps) {
+  const agentQuery = useGetAgents();
+  const knowledgeBaseQuery = useGetKnowledgeBases();
+
+  const handleFormChange = useCallback(
+    (values: any, isValid: boolean) => {
+      onChange(values, isValid);
+    },
+    [onChange]
+  );
+
+  const generateValidationSchema = () => {
+    const schema: { [key: string]: any } = {};
+
+    nodeData?.predefined_properties?.forEach((prop: any) => {
+      // Initialize schema based on type
+      switch (prop.type.toLowerCase()) {
+        case "counter":
+        case "number":
+          schema[prop.id] = Yup.number().typeError("Must be a number");
+          break;
+        case "boolean":
+        case "switch":
+          schema[prop.id] = Yup.boolean();
+          break;
+        default:
+          schema[prop.id] = Yup.string();
+      }
+
+      // Add required validation if needed
+      if (prop.is_required) {
+        schema[prop.id] = schema[prop.id].required(`${prop.label} is required`);
+      }
+
+      // Add regex validation for string fields
+      if (prop.regex_validation && prop.type.toLowerCase() === "text") {
+        schema[prop.id] = schema[prop.id].matches(
+          new RegExp(prop.regex_validation),
+          `Invalid ${prop.label.toLowerCase()} format`
+        );
+      }
+
+      if (prop.type === "extendable_component_by_bracket") {
+        schema[prop.id] = Yup.array()
+          .min(1, "At least one path is required")
+          .test("valid-paths", "All paths must be valid", (paths) =>
+            paths?.every((path: any) => path.isValid)
+          );
+      }
+    });
+
+    if (nodeData?.component_type?.toLowerCase() === "trigger") {
+      schema.schedule = Yup.string()
+        .required("Schedule is required")
+        .test("valid-cron", "Invalid cron expression", (value) => {
+          try {
+            cronstrue.toString(value || "");
+            return true;
+          } catch {
+            return false;
+          }
+        });
+      schema.timezone = Yup.string().required("Timezone is required");
+    }
+
+    return Yup.object().shape(schema);
+  };
+
+  // Generate initial values from predefined properties
+  const generateInitialValues = () => {
+    const initialValues: { [key: string]: any } = {};
+    nodeData?.predefined_properties?.forEach((prop: any) => {
+      initialValues[prop.id] = prop.default_value ?? "";
+    });
+
+    // Add schedule and timezone fields for trigger nodes
+    if (nodeData?.component_type?.toLowerCase() === "trigger") {
+      initialValues.schedule = "";
+      initialValues.timezone = "UTC";
+    }
+    return initialValues;
+  };
+
+  const renderField = (property: any, field: any, form: any) => {
+    const {
+      id,
+      label,
+      type,
+      options,
+      default_value,
+      is_required,
+      tooltip,
+      min_value,
+      max_value,
+      step_value,
+      api_endpoint,
+    } = property;
+
+    const error = form.touched[id] && form.errors[id];
+    const commonInputClasses =
+      "bg-transparent border-input hover:bg-background-hover focus:ring-1 focus:ring-ring";
+
+    switch (type.toLowerCase()) {
+      case "text":
+      case "number":
+        return (
+          <div className="space-y-2" key={id}>
+            <Label>
+              {label}
+              {is_required && <span className="text-destructive">*</span>}
+            </Label>
+            <Input
+              {...field}
+              placeholder={default_value}
+              title={tooltip}
+              className={commonInputClasses}
+            />
+            {error && <p className="text-sm text-destructive">{error}</p>}
+          </div>
+        );
+
+      case "text_area":
+        return (
+          <div className="space-y-2" key={id}>
+            <Label>
+              {label}
+              {is_required && <span className="text-destructive">*</span>}
+            </Label>
+            <Textarea
+              {...field}
+              placeholder={default_value}
+              className="min-h-[80px] max-h-[80px] bg-transparent pr-10"
+            />
+            {error && <p className="text-sm text-destructive">{error}</p>}
+          </div>
+        );
+
+      case "counter":
+        return (
+          <div className="space-y-2" key={id}>
+            <Label>
+              {label}
+              {is_required && <span className="text-destructive">*</span>}
+            </Label>
+            <div className="relative">
+              <Input
+                {...field}
+                type="text"
+                readOnly
+                value={
+                  Number.isInteger(step_value || 1)
+                    ? Math.round(field.value ?? default_value).toString()
+                    : Number(field.value ?? default_value).toFixed(1)
+                }
+                className={`${commonInputClasses} text-center pr-8 pl-8`}
+              />
+              <div className="absolute inset-y-0 left-2 flex items-center">
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  className="h-full px-2 hover:bg-transparent"
+                  onClick={() => {
+                    const currentValue = Number(field.value ?? default_value);
+                    const newValue = Math.max(
+                      min_value ?? -Infinity,
+                      Number.isInteger(step_value || 1)
+                        ? Math.round(currentValue - (step_value || 1))
+                        : Number(
+                            (currentValue - (step_value || 0.1)).toFixed(1)
+                          )
+                    );
+                    form.setFieldValue(id, newValue);
+                  }}
+                >
+                  <Minus className="h-4 w-4" />
+                </Button>
+              </div>
+              <div className="absolute inset-y-0 right-2 flex items-center">
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  className="h-full px-2 hover:bg-transparent"
+                  onClick={() => {
+                    const currentValue = Number(field.value ?? default_value);
+                    const newValue = Math.min(
+                      max_value ?? Infinity,
+                      Number.isInteger(step_value || 1)
+                        ? Math.round(currentValue + (step_value || 1))
+                        : Number(
+                            (currentValue + (step_value || 0.1)).toFixed(1)
+                          )
+                    );
+                    form.setFieldValue(id, newValue);
+                  }}
+                >
+                  <Plus className="h-4 w-4" />
+                </Button>
+              </div>
+            </div>
+            {error && <p className="text-sm text-destructive">{error}</p>}
+          </div>
+        );
+
+      case "dropdown":
+        return (
+          <div className="space-y-2" key={id}>
+            <Label>
+              {label}
+              {is_required && <span className="text-destructive">*</span>}
+            </Label>
+            <Select
+              value={field.value}
+              onValueChange={(value) => form.setFieldValue(id, value)}
+              onOpenChange={() => form.setFieldTouched(id, true)}
+            >
+              <SelectTrigger
+                className={
+                  field?.value
+                    ? "bg-transparent h-9"
+                    : "bg-transparent h-9 text-gray-400"
+                }
+              >
+                <SelectValue placeholder={`Select ${label}`} />
+              </SelectTrigger>
+              <SelectContent>
+                {options?.map((option: any) => (
+                  <SelectItem
+                    key={typeof option === "string" ? option : option.value}
+                    value={typeof option === "string" ? option : option.value}
+                  >
+                    {typeof option === "string" ? option : option.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            {error && <p className="text-sm text-destructive">{error}</p>}
+          </div>
+        );
+
+      case "boolean":
+      case "switch":
+        return (
+          <div className="flex items-center justify-between" key={id}>
+            <Label>
+              {label}
+              {is_required && <span className="text-destructive">*</span>}
+            </Label>
+            <Switch
+              checked={field.value}
+              onCheckedChange={(checked) => form.setFieldValue(id, checked)}
+            />
+            {error && <p className="text-sm text-destructive">{error}</p>}
+          </div>
+        );
+
+      case "extendable_component_by_bracket":
+        return (
+          <PromptBuilder
+            key={id}
+            property={property}
+            onChange={(values) => {
+              form.setFieldValue(id, values);
+            }}
+          />
+        );
+
+      case "api_dropdown":
+        const isAgentEndpoint = api_endpoint?.includes("agents") || false;
+        const isKnowledgeBaseEndpoint =
+          api_endpoint?.includes("knowledge-base") || false;
+
+        // Use the already fetched data from the hooks at component level
+        const apiData = isAgentEndpoint
+          ? agentQuery.data?.data.agents.map((agent) => ({
+              label: agent.name,
+              value: agent.id,
+            }))
+          : isKnowledgeBaseEndpoint
+          ? knowledgeBaseQuery.data?.data.knowledge_bases.map((kb) => ({
+              label: kb.name,
+              value: kb.id,
+            }))
+          : [];
+
+        const isLoading = isAgentEndpoint
+          ? agentQuery.isLoading
+          : isKnowledgeBaseEndpoint
+          ? knowledgeBaseQuery.isLoading
+          : false;
+
+        return (
+          <div className="space-y-2" key={id}>
+            <Label>
+              {label}
+              {is_required && <span className="text-destructive">*</span>}
+            </Label>
+            <Select
+              value={field.value}
+              onValueChange={(value) => form.setFieldValue(id, value)}
+              onOpenChange={() => form.setFieldTouched(id, true)}
+              disabled={isLoading}
+            >
+              <SelectTrigger
+                className={
+                  field?.value
+                    ? "bg-transparent h-9"
+                    : "bg-transparent h-9 text-gray-400"
+                }
+              >
+                <SelectValue
+                  placeholder={isLoading ? "Loading..." : `Select ${label}`}
+                  className={!field.value ? "text-muted-foreground" : ""}
+                />
+              </SelectTrigger>
+              <SelectContent>
+                {apiData?.map((option: ApiDropdownOption) => (
+                  <SelectItem key={option.value} value={option.value}>
+                    {option.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            {error && <p className="text-sm text-destructive">{error}</p>}
+          </div>
+        );
+
+      default:
+        return null;
+    }
+  };
+
+  const handleAIRouterChange = useCallback(
+    (values: any[], isValid: boolean) => {
+      onChange({ paths: values }, isValid);
+    },
+    [onChange]
+  );
+
+  if (!nodeData?.predefined_properties) return null;
+
+  const isTriggerNode = nodeData.component_type?.toLowerCase() === "trigger";
+  const isConditionalRouterNode =
+    nodeData.component_type?.toLowerCase() === "conditional router";
+  const isAIRouterNode = nodeData.component_type?.toLowerCase() === "ai-router";
+
+  const renderContent = () => {
+    if (isTriggerNode) {
+      return (
+        <div className="space-y-2">
+          <CronBuilder
+            onChange={(cronExpression, isValid) => {
+              onChange({ schedule: cronExpression }, isValid);
+            }}
+          />
+        </div>
+      );
+    }
+
+    if (isConditionalRouterNode) {
+      return nodeData.predefined_properties.map((property: any) => {
+        if (property.type === "extendable_component_by_button") {
+          return (
+            <ConditionalRouter
+              key={property.id}
+              property={property}
+              onChange={(values, isValid) => {
+                onChange({ paths: values }, isValid);
+              }}
+            />
+          );
+        }
+        return (
+          <Field key={property.id} name={property.id}>
+            {({ field, form }: any) => renderField(property, field, form)}
+          </Field>
+        );
+      });
+    } else if (isAIRouterNode) {
+      return nodeData.predefined_properties.map((property: any) => {
+        if (property.type === "extendable_component_by_bracket") {
+          return (
+            <AIRouter
+              key={property.id}
+              property={property}
+              onChange={handleAIRouterChange}
+            />
+          );
+        }
+      });
+    }
+    return nodeData.predefined_properties.map((property: any) => (
+      <Field key={property.id} name={property.id}>
+        {({ field, form }: any) => renderField(property, field, form)}
+      </Field>
+    ));
+  };
+
+  return (
+    <Formik
+      key={nodeData?.component_id?.value}
+      initialValues={generateInitialValues()}
+      validationSchema={generateValidationSchema()}
+      onSubmit={() => {}}
+      validateOnMount
+      validateOnChange
+      validateOnBlur
+    >
+      {(formikProps) => (
+        <FormContent
+          formikProps={formikProps}
+          handleFormChange={handleFormChange}
+          renderContent={renderContent}
+          isConditionalRouterNode={isConditionalRouterNode}
+        />
+      )}
+    </Formik>
+  );
+}

@@ -1,0 +1,848 @@
+import { useSidebar } from "@/components/ui/sidebar";
+import {
+  CompiledNodeConfig,
+  useAutomation,
+} from "@/contexts/automation-context";
+import { cn } from "@/lib/utils";
+import { Handle, Position, useReactFlow } from "@xyflow/react";
+import { ChevronRight, Plus } from "lucide-react";
+import { useTheme } from "next-themes";
+import { useEffect, useState, useCallback, useRef } from "react";
+import { NodeToolbar } from "./node-toolbar/node-toolbar";
+import { NodeWrapper } from "./node-wrapper";
+import { Tooltip } from "@/components/ui/tooltip";
+
+import {
+  createEdgeData,
+  INITIAL_ACTION_NODE_DATA,
+} from "@/hooks/data-fetching/useAutomation";
+import { NodeDescription } from "./node-description";
+import Image from "next/image";
+
+export function ActionNode({ id, data }: { id: string; data: any }) {
+  const { theme } = useTheme();
+  const { setOpen } = useSidebar();
+  const { setActiveNodeFamily, activeNodeId, setCurrentNode, workflowConfig } =
+    useAutomation();
+  const { getNode, setEdges, setNodes, getEdges } = useReactFlow();
+  const [compiledConfig, setCompiledConfig] = useState<CompiledNodeConfig>();
+  const [isExpanded, setIsExpanded] = useState(false);
+  const [hasDescription, setHasDescription] = useState(false);
+  const [inputPorts, setInputPorts] = useState<any[]>([]);
+  const processedRef = useRef(false);
+  const lastConfigRef = useRef<string>("");
+  const timerRef = useRef<number | null>(null);
+
+  const isHandler = data.isHandler;
+  const isRouterType = data.component_type?.toLowerCase().includes("router");
+  const isPromptType = data.component_type?.toLowerCase()?.includes("prompt");
+  const isIterateType = data.component_type?.toLowerCase().includes("iterate");
+
+  // Add state to track edge connection events
+  const [connectionsUpdated, setConnectionsUpdated] = useState<number>(
+    Date.now()
+  );
+
+  const getNodeConfig = useCallback(() => {
+    return workflowConfig?.config[id];
+  }, [id, workflowConfig]);
+
+  console.log("Workflow Config", workflowConfig);
+
+  // Listen for edge connected events
+  useEffect(() => {
+    // Handler for the edgeConnected custom event
+    const handleEdgeConnected = (event: CustomEvent) => {
+      const { targetId, sourceId } = event.detail;
+
+      // Check if this node is involved in the connection
+      if (targetId === id || sourceId === id) {
+        // Clear any existing timer
+        if (timerRef.current !== null) {
+          window.clearTimeout(timerRef.current);
+        }
+
+        // Add a small delay to ensure edge changes are processed
+        timerRef.current = window.setTimeout(() => {
+          // Force the main effect to re-run by updating the timestamp
+          setConnectionsUpdated(Date.now());
+
+          // If this is a router node and it's the source, we might need to update path types
+          if (isRouterType && sourceId === id) {
+            console.log(
+              "Router node connected to another node, may need to update paths"
+            );
+          }
+
+          // If this node is the target, we might need to update based on incoming data type
+          if (targetId === id) {
+            console.log(
+              "Node received new connection, may need to update based on input type"
+            );
+          }
+
+          // Clear the timer reference after execution
+          timerRef.current = null;
+        }, 100); // Small delay to ensure edge state is updated
+      }
+    };
+
+    // Add event listener
+    document.addEventListener(
+      "edgeConnected",
+      handleEdgeConnected as EventListener
+    );
+
+    // Clean up event listener on unmount
+    return () => {
+      document.removeEventListener(
+        "edgeConnected",
+        handleEdgeConnected as EventListener
+      );
+
+      // Clear any pending timers
+      if (timerRef.current !== null) {
+        window.clearTimeout(timerRef.current);
+        timerRef.current = null;
+      }
+    };
+  }, [id, isRouterType]);
+
+  // Effect to initialize the node's config and handle special node types
+  useEffect(
+    () => {
+      console.log(`[${id}] Effect running, getting latest edges`);
+
+      const config = getNodeConfig();
+      setCompiledConfig(config);
+
+      // Get current edges - IMPORTANT: Call getEdges() directly to ensure we have the latest data
+      const currentEdges = getEdges();
+      // Find edges specifically connected to this node
+      const currentNodeEdges = currentEdges.filter(
+        (e) => e.target === id || e.source === id
+      );
+      console.log(`[${id}] Current node edges:`, currentNodeEdges);
+
+      // Initialize input ports from node data first, so they're available throughout the effect
+      const nodeInputs = Array.isArray(data?.inputs) ? [...data.inputs] : [];
+      setInputPorts(nodeInputs);
+
+      // Handle router nodes
+      if (isRouterType) {
+        const currentNode = getNode(id);
+        if (!currentNode || !config) return;
+
+        // Extract paths from config for router nodes
+        const pathsConfigForRouterNodes = config?.predefined_properties?.find(
+          (prop: any) => prop.id === "output_edges"
+        );
+        const paths =
+          pathsConfigForRouterNodes?.extendable_component_properties || [];
+
+        // Determine the output data type for path nodes based on edge_data_type
+        let pathNodeOutputType = "any"; // Default output type as string
+
+        // Check for edge_data_type in the path configuration
+        const edgeDataTypeConfig = data?.predefined_properties?.find(
+          (prop: any) => prop.id === "output_edges" || prop.id === "input_edges"
+        );
+
+        // Check for edge_data_type in multiple possible locations
+        const edgeDataType =
+          edgeDataTypeConfig?.edge_data_type ||
+          (data as any)?.edge_data_type ||
+          (config as any)?.edge_data_type;
+
+        if (edgeDataType) {
+          if (edgeDataType.includes(".")) {
+            // Case 2: Dot notation means the output depends on a specific input
+            const [, inputId] = edgeDataType.split(".");
+
+            // Make sure we have the node inputs available
+            const inputs =
+              nodeInputs.length > 0
+                ? nodeInputs
+                : Array.isArray(currentNode.data.inputs)
+                ? currentNode.data.inputs
+                : [];
+
+            // Find the input port with this ID
+            const inputPort = inputs.find((input: any) => input.id === inputId);
+
+            // Check for a specific incoming edge connected to this input port
+            // The targetHandle format is typically "${nodeId}-input-${inputId}"
+            const relevantEdge = currentEdges.find(
+              (edge) =>
+                edge.target === id && edge.data?.targetInputId === inputId
+            );
+
+            console.log(
+              "Edge data type",
+              currentEdges.filter((e) => e.target === id),
+              relevantEdge,
+              inputId
+            );
+
+            // If we find an edge with data, get source data type directly from it
+            if (relevantEdge) {
+              // First check if the edge has sourceDataType in its data
+              if (
+                relevantEdge.data &&
+                typeof relevantEdge.data.sourceDataType === "string"
+              ) {
+                pathNodeOutputType = relevantEdge.data.sourceDataType;
+
+                console.log(
+                  "Edge data type pathNodeOutputType",
+                  pathNodeOutputType
+                );
+              } else {
+                // Fallback to finding the source node's output type
+                const sourceNode = getNode(relevantEdge.source);
+                if (
+                  sourceNode &&
+                  sourceNode.data &&
+                  sourceNode.data.outputs &&
+                  Array.isArray(sourceNode.data.outputs) &&
+                  sourceNode.data.outputs.length > 0 &&
+                  sourceNode.data.outputs[0]
+                ) {
+                  // Use the output data type from the connected source node
+                  pathNodeOutputType =
+                    sourceNode.data.outputs[0].data_type || "any";
+                }
+              }
+            } else if (inputPort && inputPort.support_data_types) {
+              // If no connected edge found, use the input port's supported data types
+              pathNodeOutputType = Array.isArray(inputPort.support_data_types)
+                ? inputPort.support_data_types[0]
+                : inputPort.support_data_types;
+            }
+          } else {
+            // Case 1: Direct type specification
+            pathNodeOutputType = edgeDataType;
+          }
+        }
+
+        // Create path nodes and their handlers only for new paths
+        const newNodes = paths.flatMap((path: any, index: number) => {
+          // Check if path node already exists with connections
+          const pathNodeExists = currentNodeEdges.some(
+            (e) => e.source === path.id || e.target === path.id
+          );
+
+          if (pathNodeExists) {
+            // Update existing path node's output type
+            const existingNode = getNode(path.id);
+            if (existingNode) {
+              // Get the current output type
+              const existingOutputs = Array.isArray(existingNode.data?.outputs)
+                ? existingNode.data.outputs
+                : [];
+              const existingOutputType =
+                existingOutputs.length > 0 && existingOutputs[0]?.data_type
+                  ? existingOutputs[0].data_type
+                  : "any";
+
+              // Only update if the output type has changed
+              if (existingOutputType !== pathNodeOutputType) {
+                console.log(
+                  `Updating path node ${path.id} output type from ${existingOutputType} to ${pathNodeOutputType}`
+                );
+
+                // Update the node with the new output type
+                setNodes((nodes) =>
+                  nodes.map((node) => {
+                    if (node.id === path.id) {
+                      return {
+                        ...node,
+                        data: {
+                          ...node.data,
+                          outputs: [
+                            {
+                              ...(existingOutputs.length > 0
+                                ? existingOutputs[0]
+                                : {}),
+                              id: "path_output",
+                              label: "Path Output",
+                              data_type: pathNodeOutputType,
+                              tooltip: `Output from the '${
+                                (currentNode.data?.component_name as any)
+                                  ?.default_value || "Conditional Router"
+                              }' path`,
+                            },
+                          ],
+                        },
+                      };
+                    }
+                    return node;
+                  })
+                );
+              }
+            }
+            return [];
+          }
+
+          // Create the path node with the determined output type
+          const pathNode = {
+            id: path.id,
+            type: "path",
+            position: {
+              x: currentNode.position.x + 300,
+              y:
+                currentNode.position.y +
+                (index * 100 - (paths.length - 1) * 50),
+            },
+            data: {
+              ...data,
+              component_id: { value: path.id },
+              component_type: "path",
+              component_name: { default_value: path.name },
+              outputs: [
+                {
+                  id: "path_output",
+                  label: "Path Output",
+                  data_type: pathNodeOutputType,
+                  tooltip: `Output from the '${
+                    (currentNode.data?.component_name as any)?.default_value ||
+                    "Conditional Router"
+                  }' path`,
+                },
+              ],
+            },
+          };
+
+          // Only create handler if path doesn't have outgoing edges
+          const hasOutgoingEdges = currentNodeEdges.some(
+            (e) => e.source === path.id
+          );
+          if (!hasOutgoingEdges) {
+            const newHandlerId = `action-handler-${Math.random()}`;
+            const handlerNode = {
+              id: newHandlerId,
+              type: "action",
+              position: {
+                x: currentNode.position.x + 600,
+                y:
+                  currentNode.position.y +
+                  (index * 100 - (paths.length - 1) * 50),
+              },
+              data: {
+                ...INITIAL_ACTION_NODE_DATA,
+                component_id: {
+                  ...INITIAL_ACTION_NODE_DATA.component_id,
+                  value: newHandlerId,
+                },
+              },
+            };
+            return [pathNode, handlerNode];
+          }
+
+          return [pathNode];
+        });
+
+        if (newNodes.length > 0) {
+          setNodes((nodes) => [...nodes, ...newNodes]);
+
+          // Create edges only for new nodes
+          const newEdges = paths
+            .flatMap((path: any, index: number) => {
+              const pathNode = newNodes[index * 2]; // First node of each pair is path node
+              const handlerNode = newNodes[index * 2 + 1]; // Second node is handler node
+
+              if (!pathNode) return []; // Skip if pathNode doesn't exist
+
+              const edges = [createEdgeData(id, pathNode.id)];
+              if (handlerNode) {
+                edges.push(createEdgeData(pathNode.id, handlerNode.id));
+              }
+              return edges;
+            })
+            .filter(Boolean); // Remove any empty arrays
+
+          setEdges((eds) => [...eds, ...newEdges]);
+        }
+      }
+
+      // Handle iterate nodes
+      if (isIterateType) {
+        const currentNode = getNode(id);
+        if (!currentNode) return;
+
+        const loopNode = {
+          ...currentNode,
+          type: "iterate",
+          data: { ...currentNode.data, node_type: "iterate" },
+        };
+
+        setNodes((nodes) => [
+          ...nodes.map((node) => (node.id === id ? loopNode : node)),
+        ]);
+      }
+
+      // Check if config has changed - if so, reset the processedRef
+      if (config) {
+        const configString = JSON.stringify(config.predefined_properties);
+        if (configString !== lastConfigRef.current) {
+          processedRef.current = false;
+          lastConfigRef.current = configString;
+        }
+      }
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [
+      id,
+      isRouterType,
+      isIterateType,
+      workflowConfig,
+      getNodeConfig,
+      getNode,
+      setEdges,
+      setNodes,
+      getEdges,
+      data?.inputs,
+      connectionsUpdated, // Add connectionUpdateTime to dependency array
+    ]
+  );
+
+  // Separate effect to handle prompt connectors without causing re-render loops
+  useEffect(() => {
+    // Skip if this node has already been processed for the current config
+    if (processedRef.current || !isPromptType) return;
+
+    const config = getNodeConfig();
+    if (!config) return;
+
+    const parameterizedBrackets = config.predefined_properties?.find(
+      (prop: any) => prop.id === "parameterized_brackets"
+    );
+
+    const connectors =
+      parameterizedBrackets?.extendable_component_properties || [];
+
+    if (connectors.length > 0) {
+      // Get the supported data types from config or node data
+      const supportedDataTypes = (config as any)?.supported_edges_data_type ||
+        data?.supported_edges_data_type || ["text"];
+
+      // Create prompt input ports in the standard format
+      const promptPorts = connectors.map((connector: any) => ({
+        id: connector.id,
+        label: connector.name,
+        support_data_types: supportedDataTypes,
+        tooltip: `Input for ${connector.name} prompt variable`,
+        isPromptConnector: true,
+      }));
+
+      // Get current node to ensure we have the latest inputs
+      const currentNode = getNode(id);
+      if (!currentNode) return;
+
+      // Get all existing inputs from the node
+      const existingInputs = Array.isArray(currentNode.data.inputs)
+        ? [...currentNode.data.inputs]
+        : [];
+
+      // Filter out old prompt connectors to avoid duplicates
+      const nonPromptInputs = existingInputs.filter(
+        (input: any) => !input.isPromptConnector
+      );
+
+      // Combine existing non-prompt inputs with new prompt connectors
+      const updatedInputs = [...nonPromptInputs, ...promptPorts];
+
+      // Only update if we have connectors to add
+      if (promptPorts.length > 0) {
+        // Update the node with the new combined inputs
+        setNodes((nodes) =>
+          nodes.map((node) => {
+            if (node.id === id) {
+              return {
+                ...node,
+                data: {
+                  ...node.data,
+                  inputs: updatedInputs,
+                },
+              };
+            }
+            return node;
+          })
+        );
+
+        // Also update our local state for rendering
+        setInputPorts(updatedInputs);
+      }
+
+      // Mark this node as processed for the current config
+      processedRef.current = true;
+    }
+  }, [id, isPromptType, getNodeConfig, data, getNode, setNodes]);
+
+  const handleDelete = () => {};
+
+  const renderInputPorts = () => {
+    if (!inputPorts || inputPorts.length === 0) {
+      // If no input ports defined, render the default handle
+      return (
+        <Handle
+          type="target"
+          position={Position.Left}
+          className="!w-3 !h-3 !rounded-sm !bg-background !border-gray-300 !flex !items-center !justify-center !z-[5]"
+        >
+          <ChevronRight className="text-gray-500 !z-[5] w-3 h-3" />
+        </Handle>
+      );
+    }
+
+    // Calculate position for each input port
+    const FIRST_PORT_Y = isPromptType ? 50 : 30;
+    const PORT_GAP = isPromptType ? 35 : 25;
+    const totalPorts = inputPorts.length;
+
+    // If there's only one port, position it in the center
+    if (totalPorts === 1) {
+      const port = inputPorts[0];
+      const isTriggerType = port.support_data_types?.includes("trigger");
+
+      // Format the data types for display
+      const dataTypes = port.support_data_types || ["any"];
+
+      const typeTooltip = (
+        <div className="p-2">
+          <p className="text-sm flex items-center flex-wrap gap-1">
+            Input type:
+            {dataTypes.map((type: string, index: number) => (
+              <span
+                key={index}
+                className="bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-300 py-0.5 px-2 rounded text-xs"
+              >
+                {type}
+              </span>
+            ))}
+          </p>
+          <p className="text-xs mt-2">Drag and connect compatible outputs</p>
+        </div>
+      );
+
+      return (
+        <Tooltip
+          key={`${id}-input-${port.id}`}
+          message={typeTooltip}
+          side="left"
+          className="z-[99999]"
+        >
+          <div
+            className="absolute flex items-center z-[50]"
+            style={{ top: "50%", transform: "translateY(-50%)" }}
+          >
+            {/* Hide labels for single trigger inputs */}
+            {!isTriggerType && (
+              <div
+                className="absolute flex items-center text-xs text-text whitespace-nowrap bg-gray-100 dark:bg-gray-800 h-[16px] rounded-[2px] py-[2px] px-[4px]"
+                style={{ right: "12px" }}
+              >
+                {port.label}
+              </div>
+            )}
+            <Handle
+              type="target"
+              id={`${id}-input-${port.id}`}
+              position={Position.Left}
+              className="!w-3 !h-3 !rounded-sm !bg-background !border-gray-300 !flex !items-center !justify-center !z-[5]"
+              isConnectable={true}
+            >
+              <ChevronRight className="text-gray-500 !z-[5] w-3 h-3" />
+            </Handle>
+          </div>
+        </Tooltip>
+      );
+    }
+
+    return inputPorts.map((port, index) => {
+      // Format the data types for display
+      const dataTypes = port.support_data_types || ["any"];
+
+      const typeTooltip = (
+        <div className="p-2">
+          <p className="text-sm flex items-center flex-wrap gap-1">
+            Input type:
+            {dataTypes.map((type: string, index: number) => (
+              <span
+                key={index}
+                className="bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-300 py-0.5 px-2 rounded text-xs"
+              >
+                {type}
+              </span>
+            ))}
+          </p>
+          <p className="text-xs mt-2">Drag and connect compatible outputs</p>
+        </div>
+      );
+
+      return (
+        <Tooltip
+          key={`${id}-input-${port.id}`}
+          message={typeTooltip}
+          side="left"
+          className="z-[99999]"
+        >
+          <div
+            className="absolute flex items-center z-[50]"
+            style={{
+              top: `${FIRST_PORT_Y + index * PORT_GAP}px`,
+            }}
+          >
+            <div
+              className="absolute flex items-center text-xs text-text whitespace-nowrap bg-gray-100 dark:bg-gray-800 h-[16px] rounded-[2px] py-[2px] px-[4px]"
+              style={{ right: "12px" }}
+            >
+              {port.label}
+            </div>
+            <Handle
+              type="target"
+              id={`${id}-input-${port.id}`}
+              position={Position.Left}
+              className="!w-3 !h-3 !rounded-sm !bg-background !border-gray-300 !flex !items-center !justify-center !z-[5]"
+              isConnectable={true}
+            >
+              <ChevronRight className="text-gray-500 !z-[5] w-3 h-3" />
+            </Handle>
+          </div>
+        </Tooltip>
+      );
+    });
+  };
+
+  const getConnectorCount = () => {
+    return inputPorts.length || 0;
+  };
+
+  const calculateNodeHeight = (
+    connectorCount: number,
+    hasDescription: boolean
+  ) => {
+    const isPromptType =
+      data.component_type?.toLowerCase()?.includes("prompt") ||
+      data.component_type?.toLowerCase()?.includes("text");
+
+    if (!hasDescription) return 80;
+    if (!isPromptType) return 40;
+    if (connectorCount === 1) return 40;
+    const baseHeight = 70;
+    const additionalHeightPerConnector = isPromptType ? 35 : 25;
+    const minConnectorSpace = connectorCount * additionalHeightPerConnector;
+    return Math.max(baseHeight, minConnectorSpace + 45);
+  };
+
+  const nodeHeight = calculateNodeHeight(getConnectorCount(), hasDescription);
+
+  if (isHandler) {
+    return (
+      <NodeWrapper nodeId={id} isHandler={data.isHandler}>
+        <div className="group relative">
+          {!data.isHandler && (
+            <NodeToolbar
+              nodeType={data.component_family}
+              onDelete={handleDelete}
+              nodeId={id}
+              componentType={data.component_type}
+              activeNodeId={activeNodeId || undefined}
+            />
+          )}
+          <Handle
+            type="target"
+            position={Position.Left}
+            className={`${
+              data.isHandler
+                ? "!w-3 !h-3 !rounded-sm !bg-transparent !border-transparent"
+                : "!w-3 !h-3 !rounded-sm !bg-background !border-gray-300 !flex !items-center !justify-center"
+            }`}
+          >
+            <ChevronRight
+              className={`${
+                data.isHandler ? "text-transparent" : "text-gray-500"
+              } w-3 h-3`}
+            />
+          </Handle>
+
+          <div
+            className={cn(
+              "w-6 h-6 rounded-[4px] cursor-pointer",
+              "bg-white border border-gray-400",
+              "flex items-center justify-center",
+              "hover:border-[0px] hover:border-transparent hover:bg-gradient-to-r hover:from-automation-node-border-from hover:to-automation-node-border-to hover:p-[1.5px]"
+            )}
+            onClick={(e) => {
+              e.stopPropagation();
+
+              // For handlers, find the incoming edge to determine compatible components
+              if (data.isHandler) {
+                const edges = getEdges();
+                const incomingEdge = edges.find((e) => e.target === id);
+                let sourceId = null;
+                let sourceOutputTypes = null;
+
+                if (incomingEdge?.source) {
+                  sourceId = incomingEdge.source;
+                  // Get source node from the flow
+                  const sourceNode = getNode(sourceId);
+
+                  // Extract output types from source node
+                  if (
+                    sourceNode?.data?.outputs &&
+                    Array.isArray(sourceNode.data.outputs) &&
+                    sourceNode.data.outputs.length > 0
+                  ) {
+                    const sourceOutputType =
+                      sourceNode.data.outputs[0].data_type;
+                    sourceOutputTypes = Array.isArray(sourceOutputType)
+                      ? sourceOutputType
+                      : [sourceOutputType];
+                  }
+
+                  // Dispatch custom event for handler node click
+                  const event = new CustomEvent("handlerNodeClick", {
+                    detail: {
+                      handlerId: id,
+                      sourceId,
+                      sourceOutputTypes,
+                    },
+                  });
+                  document.dispatchEvent(event);
+                }
+              }
+
+              setOpen(true);
+              setActiveNodeFamily("action");
+              setCurrentNode(data);
+            }}
+          >
+            <div
+              className={cn(
+                "w-full h-full rounded-[3px] bg-white flex items-center justify-center",
+                activeNodeId === id && "bg-gray-200"
+              )}
+            >
+              <Plus className="w-4 h-4 text-gray-400" />
+            </div>
+          </div>
+        </div>
+      </NodeWrapper>
+    );
+  }
+
+  // Find the output data type
+  const outputs = data?.outputs || [];
+  const outputTypes =
+    outputs.length > 0 && outputs[0]?.data_type
+      ? Array.isArray(outputs[0].data_type)
+        ? outputs[0].data_type
+        : [outputs[0].data_type]
+      : ["any"];
+
+  const outputTooltip = (
+    <div className="p-2">
+      <p className="text-sm flex items-center flex-wrap gap-1">
+        Output type:
+        {outputTypes.map((type: string, index: number) => (
+          <span
+            key={index}
+            className="bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-300 py-0.5 px-2 rounded text-xs"
+          >
+            {type}
+          </span>
+        ))}
+      </p>
+      <p className="text-xs mt-2">Drag to connect compatible inputs</p>
+    </div>
+  );
+
+  return (
+    <NodeWrapper nodeId={id} isHandler={data.isHandler}>
+      <div className="group relative">
+        <NodeToolbar
+          nodeType={data.component_family}
+          onDelete={handleDelete}
+          nodeId={id}
+          componentType={data.component_type}
+          onExpand={() => setIsExpanded(!isExpanded)}
+          isExpanded={isExpanded}
+          activeNodeId={activeNodeId || undefined}
+        />
+        {renderInputPorts()}
+        <div
+          className={cn(
+            `w-[240px] rounded-lg cursor-pointer ${
+              hasDescription ? "" : "h-[80px]"
+            }`,
+            "bg-automation-action-bg",
+            "border-2 relative",
+            activeNodeId === id
+              ? "border-transparent border-[0px] bg-gradient-to-r from-automation-node-border-from to-automation-node-border-to p-[2px]"
+              : "border-border hover:border-[0px] hover:border-transparent hover:bg-gradient-to-r hover:from-automation-node-border-from hover:to-automation-node-border-to hover:p-[1px]"
+          )}
+          style={{
+            minHeight: `${
+              inputPorts.length > 1
+                ? Math.max(
+                    80,
+                    30 + inputPorts.length * (isPromptType ? 35 : 25)
+                  )
+                : nodeHeight
+            }px`,
+          }}
+          onClick={(e) => {
+            e.stopPropagation();
+            setOpen(true);
+            setActiveNodeFamily("action");
+            setCurrentNode(data);
+          }}
+        >
+          <div
+            className={cn(
+              "flex items-center w-full h-full rounded-[6px] bg-automation-action-bg px-3",
+              "flex-col items-start justify-center py-2"
+            )}
+          >
+            <div className="flex items-center gap-2">
+              {data.icon && (
+                <Image
+                  src={
+                    theme === "dark"
+                      ? data.icon.dark || "/placeholder.svg"
+                      : data.icon.light || "/placeholder.svg"
+                  }
+                  className="w-4 h-4"
+                  alt="Node icon"
+                  width={16}
+                  height={16}
+                />
+              )}
+              <span className="text-sm font-medium text-text">
+                {compiledConfig?.component_name ||
+                  data?.component_name?.default_value}
+              </span>
+            </div>
+            <NodeDescription
+              descriptionId={data?.description_id}
+              compiledConfig={compiledConfig}
+              isExpanded={isExpanded}
+              setHasDescription={setHasDescription}
+              nodeHeight={nodeHeight}
+            />
+          </div>
+        </div>
+        {!data.isHandler && (
+          <Tooltip message={outputTooltip} side="right" className="z-[99999]">
+            <Handle
+              type="source"
+              position={Position.Right}
+              className="!w-3 !h-3 !rounded-sm !bg-background !border-gray-300 !z-[5]"
+            />
+          </Tooltip>
+        )}
+      </div>
+    </NodeWrapper>
+  );
+}

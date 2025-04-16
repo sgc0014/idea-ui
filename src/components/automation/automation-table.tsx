@@ -1,0 +1,250 @@
+import { ColumnDef } from "@tanstack/react-table";
+import {
+  ArrowUpDown,
+  CircleCheck,
+  TriangleAlert,
+  Pause,
+  Play,
+  CalendarOff,
+  Calendar,
+  Square,
+} from "lucide-react";
+import { DataTable } from "../ui/data-table";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { cn } from "@/lib/utils";
+import Link from "next/link";
+import { Switch } from "@/components/ui/switch";
+import { Automation } from "@/hooks/data-fetching/useAutomation";
+import { useWorkflowList } from "@/hooks/data-fetching/useAutomation";
+import { humanise } from "@/utilities/string";
+import { Loader2 } from "lucide-react";
+import NotStartedSvg from "../../../public/images/notStartedSvg";
+import WorkflowAutomationSvg from "../../../public/images/workflowAutomationSvg";
+import PausedScheduleSvg from "@/components/icons/paused-schedule-svg";
+import { useState } from "react";
+
+export const columns: ColumnDef<Automation>[] = [
+  {
+    id: "select",
+    header: ({ table }) => (
+      <Checkbox
+        className={cn(
+          "mt-1 opacity-0 group-hover:opacity-100",
+          table.getIsAllPageRowsSelected() && "opacity-100"
+        )}
+        checked={
+          table.getIsAllPageRowsSelected() ||
+          (table.getIsSomePageRowsSelected() && "indeterminate")
+        }
+        onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
+        aria-label="Select all"
+      />
+    ),
+    cell: ({ row }) => (
+      <Checkbox
+        checked={row.getIsSelected()}
+        onCheckedChange={(value) => row.toggleSelected(!!value)}
+        aria-label="Select row"
+        className={cn(
+          "mt-1 opacity-0 group-hover:opacity-100",
+          row.getIsSelected() && "opacity-100"
+        )}
+      />
+    ),
+    enableSorting: false,
+    enableHiding: false,
+  },
+  {
+    accessorKey: "name",
+    header: ({ column }) => (
+      <Button
+        variant="ghost"
+        className="pl-0 text-gray-700"
+        onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
+      >
+        Name
+        <ArrowUpDown className="ml-2 h-4 w-4" />
+      </Button>
+    ),
+    cell: ({ row }) => (
+      <Link href={`/dashboard/automation/${row.original.id}`}>
+        <div className="flex items-center gap-2">
+          <WorkflowAutomationSvg width={16} height={16} className="text-text" />
+          <span className="font-medium hover:underline hover:text-primary text-gray-900">
+            {row.getValue("name")}
+          </span>
+        </div>
+      </Link>
+    ),
+  },
+  {
+    accessorKey: "next_execution",
+    header: ({ column }) => (
+      <Button
+        variant="ghost"
+        className="pl-0 text-gray-700"
+        onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
+      >
+        Next Execution
+        <ArrowUpDown className="ml-2 h-4 w-4" />
+      </Button>
+    ),
+    cell: ({ row }) => {
+      const status = row.getValue("last_execution_status") as string;
+      const value = row.getValue("next_execution")
+        ? new Date(row.getValue("next_execution"))
+        : null;
+
+      return (
+        <div className="flex items-center gap-2">
+          {status === "paused" ? (
+            <PausedScheduleSvg className="w-3.5 h-3.5 text-text" />
+          ) : value ? (
+            <Calendar className="w-3.5 h-3.5 text-text" />
+          ) : (
+            <CalendarOff className="w-3.5 h-3.5 text-text" />
+          )}
+          {value
+            ? value.toLocaleDateString("en-US", {
+                year: "numeric",
+                month: "short",
+                day: "numeric",
+                hour: "numeric",
+                minute: "2-digit",
+                hour12: true,
+              })
+            : "UnScheduled"}
+        </div>
+      );
+    },
+  },
+  {
+    accessorKey: "last_execution_status",
+    header: () => <div className="pl-0 text-gray-700">Last Execution</div>,
+    cell: ({ row }) => {
+      const status = row.getValue("last_execution_status") as string;
+      return (
+        <div className="flex items-center gap-2">
+          {status?.toLowerCase() === "completed" ? (
+            <>
+              <CircleCheck size={14} className="text-success" />
+              {status ? humanise(status) : "Completed"}
+            </>
+          ) : status?.toLowerCase() === "error" ? (
+            <>
+              <TriangleAlert size={14} className="text-error" />
+              {status ? humanise(status) : "Errored"}
+            </>
+          ) : status?.toLowerCase() === "running" ? (
+            <>
+              <Loader2
+                size={14}
+                className="text-secondary animate-spin"
+                strokeWidth={3}
+              />
+              {status ? humanise(status) : "Running"}
+            </>
+          ) : status?.toLowerCase() === "stopped" ? (
+            <>
+              <Pause size={14} className="text-text" />
+              {status ? humanise(status) : "Stopped"}
+            </>
+          ) : (
+            <>
+              <NotStartedSvg className="w-3.5 h-3.5 text-text" />
+              {status ? humanise(status) : "Not Started"}
+            </>
+          )}
+        </div>
+      );
+    },
+  },
+  {
+    accessorKey: "last_modified",
+    header: ({ column }) => (
+      <Button
+        variant="ghost"
+        className="pl-0 text-gray-700"
+        onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
+      >
+        Last Modified
+        <ArrowUpDown className="ml-2 h-4 w-4" />
+      </Button>
+    ),
+    cell: ({ row }) => {
+      const date = new Date(row.getValue("last_modified"));
+      return (
+        <div className="text-sm text-gray-700">
+          {date.toLocaleDateString("en-US", {
+            year: "numeric",
+            month: "short",
+            day: "numeric",
+            hour: "numeric",
+            minute: "2-digit",
+            hour12: true,
+          })}
+        </div>
+      );
+    },
+  },
+  {
+    accessorKey: "is_active",
+    header: () => <div className="pl-0 text-gray-700">Status</div>,
+    cell: ({ row }) => (
+      <Switch
+        checked={row.getValue("is_active") as boolean}
+        onCheckedChange={(checked) => {
+          console.log("Toggle automation:", row.original.id, checked);
+        }}
+      />
+    ),
+  },
+  {
+    id: "action",
+    header: () => <div className="pl-0 text-gray-700">Action</div>,
+    cell: ({ row }) => {
+      const status = row.getValue("last_execution_status") as string;
+      return (
+        <Button
+          variant="ghost"
+          className="pl-0 text-gray-700 p-4 border border-gray-200 rounded-md"
+          size="icon"
+          onClick={() => console.log("Run automation:", row.original.id)}
+        >
+          {status?.toLowerCase() === "running" ? (
+            <Square className="h-5 w-5 text-error" />
+          ) : (
+            <Play className="h-5 w-5" />
+          )}
+        </Button>
+      );
+    },
+  },
+];
+
+export function AutomationTable() {
+  const [currentPage, setCurrentPage] = useState(1);
+  const { data, isLoading } = useWorkflowList({
+    page: currentPage,
+    pageSize: 10,
+  });
+
+  return (
+    <div>
+      <DataTable
+        columns={columns}
+        data={data?.data || []}
+        isLoading={isLoading}
+        searchPlaceholder="Search for automation"
+        tableContentName="Automation"
+        serverSidePaginationEnabled={true}
+        pagination={{
+          pageCount: Math.ceil((data?.pagination.totalCount || 0) / 10),
+          currentPage: currentPage,
+          onPageChange: setCurrentPage,
+        }}
+      />
+    </div>
+  );
+}

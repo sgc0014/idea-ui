@@ -33,6 +33,9 @@ import {
   ZoomOut,
   Maximize,
   BookOpen,
+  LayoutGrid,
+  ScanSearch,
+  Focus,
 } from "lucide-react";
 import { useParams } from "next/navigation";
 import { ExecutionProgressPanel } from "./execution-progress/execution-progress-panel";
@@ -81,6 +84,17 @@ const CanvasToolbar = ({
   setShowMinimap: (show: boolean) => void;
 }) => {
   const { zoomIn, zoomOut, fitView } = useReactFlow();
+  const reactFlowInstance = useReactFlow();
+
+  const handleAutoLayout = () => {
+    // Instead of rearranging nodes, just fit the view to show all nodes
+    reactFlowInstance.fitView({
+      padding: 0.2,
+      includeHiddenNodes: true,
+      minZoom: 0.1,
+      maxZoom: 1,
+    });
+  };
 
   return (
     <div className="absolute left-4 bottom-[20px] flex flex-col gap-2 z-[100] bg-background rounded-md p-1 shadow-lg">
@@ -90,7 +104,7 @@ const CanvasToolbar = ({
         className="h-8 w-8 text-text hover:bg-gray-100"
         onClick={() => zoomIn()}
       >
-        <ZoomIn size={20} />
+        <ZoomIn className="h-5 w-5" />
       </Button>
       <Button
         variant="ghost"
@@ -98,7 +112,7 @@ const CanvasToolbar = ({
         className="h-8 w-8 text-text hover:bg-gray-100"
         onClick={() => zoomOut()}
       >
-        <ZoomOut size={20} />
+        <ZoomOut className="h-5 w-5" />
       </Button>
       <Button
         variant="ghost"
@@ -106,9 +120,16 @@ const CanvasToolbar = ({
         className="h-8 w-8 text-text hover:bg-gray-100"
         onClick={() => fitView({ padding: 0.2 })}
       >
-        <Maximize size={20} />
+        <Focus className="h-5 w-5" />
       </Button>
-      <div className="border-t border-gray-200 my-1"></div>
+      <Button
+        variant="ghost"
+        size="icon"
+        className="h-8 w-8 text-text hover:bg-gray-100"
+        onClick={handleAutoLayout}
+      >
+        <LayoutGrid className="h-5 w-5" />
+      </Button>
       <Button
         variant="ghost"
         size="icon"
@@ -118,7 +139,7 @@ const CanvasToolbar = ({
         )}
         onClick={() => setShowMinimap(!showMinimap)}
       >
-        <BookOpen size={20} />
+        <BookOpen className="h-5 w-5" />
       </Button>
     </div>
   );

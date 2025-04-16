@@ -90,6 +90,8 @@ export function SidePanel({
             width: position === "top" || position === "bottom" ? "100%" : width,
             height:
               position === "left" || position === "right" ? height : height,
+            boxShadow:
+              position === "right" ? "-4px 0px 4px 0px #0000001A" : undefined,
           }}
           className={cn(
             "bg-background-first",

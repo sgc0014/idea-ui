@@ -8,6 +8,9 @@ import {
   CalendarOff,
   Calendar,
   Square,
+  MoreVertical,
+  Settings2,
+  Trash2,
 } from "lucide-react";
 import { DataTable } from "../ui/data-table";
 import { Button } from "@/components/ui/button";
@@ -23,6 +26,100 @@ import NotStartedSvg from "../../../public/images/notStartedSvg";
 import WorkflowAutomationSvg from "../../../public/images/workflowAutomationSvg";
 import PausedScheduleSvg from "@/components/icons/paused-schedule-svg";
 import { useState } from "react";
+import {
+  useDeleteWorkflowById,
+  useDeleteWorkflows,
+} from "@/hooks/data-fetching/useAutomation";
+import { useToast } from "@/hooks/use-toast";
+import DeleteDialog from "@/components/ui/deleteDialog";
+import { Row } from "@tanstack/table-core";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+
+// Action Cell Component for individual row actions
+const ActionsCell = ({ row }: { row: Row<Automation> }) => {
+  const { toast } = useToast();
+  const [isDeleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+
+  const { mutateAsync: deleteWorkflow, isPending: isDeleting } =
+    useDeleteWorkflowById();
+
+  const workflow = row.original;
+
+  if (!workflow) {
+    return null;
+  }
+
+  const handleDelete = async () => {
+    try {
+      await deleteWorkflow(workflow.id);
+      toast({
+        title: "Automation deleted successfully",
+      });
+      setDeleteDialogOpen(false);
+    } catch (error) {
+      toast({
+        title: "Error while deleting",
+        description: (error as Error).message,
+        variant: "destructive",
+      });
+    }
+  };
+
+  return (
+    <>
+      <DropdownMenu open={isDropdownOpen} onOpenChange={setIsDropdownOpen}>
+        <DropdownMenuTrigger asChild>
+          <Button
+            variant="ghost"
+            className={cn(
+              "h-8 w-8 p-0 opacity-0 group-hover:opacity-100",
+              row.getIsSelected() && "opacity-100"
+            )}
+          >
+            <span className="sr-only">Open menu</span>
+            <MoreVertical className="h-4 w-4 text-text" />
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" className="w-[160px]">
+          <DropdownMenuItem
+            onClick={() =>
+              (window.location.href = `/dashboard/automation/${workflow.id}`)
+            }
+            className="gap-2"
+          >
+            <Settings2 />
+            <span>Edit</span>
+          </DropdownMenuItem>
+          <DropdownMenuItem
+            className="text-error gap-2"
+            onClick={() => {
+              setDeleteDialogOpen(true);
+              setIsDropdownOpen(false);
+            }}
+          >
+            <Trash2 />
+            <span>Delete</span>
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+
+      <DeleteDialog
+        tableContentName="Automation"
+        nameToDelete={workflow.name}
+        isDeleteDialogOpen={isDeleteDialogOpen}
+        setIsDeleteDialogOpen={setDeleteDialogOpen}
+        handleDelete={handleDelete}
+        isDeleting={isDeleting}
+      />
+    </>
+  );
+};
 
 export const columns: ColumnDef<Automation>[] = [
   {
@@ -221,6 +318,10 @@ export const columns: ColumnDef<Automation>[] = [
       );
     },
   },
+  {
+    id: "actions",
+    cell: ({ row }) => <ActionsCell row={row} />,
+  },
 ];
 
 export function AutomationTable() {
@@ -229,6 +330,27 @@ export function AutomationTable() {
     page: currentPage,
     pageSize: 10,
   });
+  const { toast } = useToast();
+  const { mutateAsync: deleteWorkflows, isPending: isDeleting } =
+    useDeleteWorkflows();
+
+  const handleDelete = async (ids: string[]) => {
+    try {
+      await deleteWorkflows({ workflow_ids: ids });
+      toast({
+        title: "Automations deleted successfully",
+      });
+    } catch (error) {
+      toast({
+        title: "Failed to delete automations",
+        description:
+          error instanceof Error
+            ? error.message
+            : "An unexpected error occurred",
+        variant: "destructive",
+      });
+    }
+  };
 
   return (
     <div>
@@ -244,6 +366,9 @@ export function AutomationTable() {
           currentPage: currentPage,
           onPageChange: setCurrentPage,
         }}
+        handleDelete={handleDelete}
+        isDeleting={isDeleting}
+        getRowId={(row: Automation) => row.id}
       />
     </div>
   );

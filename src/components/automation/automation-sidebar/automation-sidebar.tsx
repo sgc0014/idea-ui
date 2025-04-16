@@ -305,6 +305,12 @@ export function AutomationSidebar() {
     const handleCanvasClick = (event: MouseEvent) => {
       // Check if we clicked on the canvas itself (not on a node or edge)
       const target = event.target as Element;
+
+      // Skip if this is a click on a SidePanel backdrop (visible or transparent)
+      if (target.getAttribute("data-testid") === "side-panel-backdrop") {
+        return;
+      }
+
       const isCanvasClick = target.classList.contains("react-flow__pane");
 
       // If it's a canvas click and we have active filtering, reset it

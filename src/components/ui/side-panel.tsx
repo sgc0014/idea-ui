@@ -62,10 +62,13 @@ export function SidePanel({
 
   return (
     <>
-      {/* Backdrop Layer */}
-      {showBackdrop && isOpen && (
+      {/* Backdrop Layer - Always present but opacity changes based on showBackdrop */}
+      {isOpen && (
         <div
-          className="fixed inset-0 bg-black/20 z-40"
+          className={cn(
+            "fixed inset-0 z-40",
+            showBackdrop ? "bg-black/20" : "bg-transparent"
+          )}
           onClick={onClose}
           data-testid="side-panel-backdrop"
         />

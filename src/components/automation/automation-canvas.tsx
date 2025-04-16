@@ -1208,7 +1208,7 @@ function AutomationCanvas() {
       <ConfigurationPanel
         isOpen={isConfigPanelOpen}
         onClose={() => setIsConfigPanelOpen(false)}
-        showBackdrop={true}
+        showBackdrop={false}
       />
     </>
   );

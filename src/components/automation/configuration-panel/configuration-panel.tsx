@@ -90,10 +90,10 @@ export function ConfigurationPanel({
       onClose={handleClose}
       position="right"
       width="537px"
-      height="85vh"
+      // height="85vh"
       hideCloseButton={false}
       showBackdrop={showBackdrop}
-      className="bg-background-first dark:bg-background-first sm:mt-14 h-80 md:h-96 lg:h-1/2"
+      className="bg-background-first dark:bg-background-first sm:mt-16 h-80 md:h-96 lg:h-1/2"
       headerContent={
         <div className="space-y-2">
           <div className="flex items-center justify-between">

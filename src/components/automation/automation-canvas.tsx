@@ -84,13 +84,105 @@ const CanvasToolbar = ({
   const reactFlowInstance = useReactFlow();
 
   const handleAutoLayout = () => {
-    // Instead of rearranging nodes, just fit the view to show all nodes
-    reactFlowInstance.fitView({
-      padding: 0.2,
-      includeHiddenNodes: true,
-      minZoom: 0.1,
-      maxZoom: 1,
+    const nodes = reactFlowInstance.getNodes();
+    const edges = reactFlowInstance.getEdges();
+
+    if (nodes.length <= 1) {
+      // Just fit view if not enough nodes to layout
+      reactFlowInstance.fitView({
+        padding: 0.2,
+        includeHiddenNodes: true,
+        minZoom: 0.1,
+        maxZoom: 1,
+      });
+      return;
+    }
+
+    // Find trigger node (root node) - usually first in flow
+    const triggerNode = nodes.find((n) => n.type === "trigger");
+    const startNodeId = triggerNode ? triggerNode.id : nodes[0].id;
+
+    // Start position
+    let startX = 100;
+    let startY = 100;
+
+    // Layout nodes in a tree-like structure
+    const processedNodes = new Set<string>();
+    const nodePositions: Record<string, { x: number; y: number }> = {};
+
+    // Position the start node
+    nodePositions[startNodeId] = { x: startX, y: startY };
+    processedNodes.add(startNodeId);
+
+    // Queue for breadth-first traversal
+    const queue = [startNodeId];
+    const levelWidths: Record<number, number> = { 0: 1 };
+    const nodeLevel: Record<string, number> = { [startNodeId]: 0 };
+
+    // Process nodes breadth-first
+    while (queue.length > 0) {
+      const currentId = queue.shift()!;
+      const level = nodeLevel[currentId];
+
+      // Find all children of this node
+      const outgoingEdges = edges.filter((e) => e.source === currentId);
+
+      if (outgoingEdges.length > 0) {
+        // Calculate horizontal spacing for children
+        const childLevel = level + 1;
+        levelWidths[childLevel] = levelWidths[childLevel] || 0;
+
+        // Process each child
+        outgoingEdges.forEach((edge, index) => {
+          const childId = edge.target;
+
+          if (!processedNodes.has(childId)) {
+            // Position child node
+            const offsetX = index * 300; // Horizontal spacing between siblings
+            const childX = startX + offsetX + levelWidths[childLevel] * 300;
+            const childY = startY + childLevel * 200; // Vertical level spacing
+
+            nodePositions[childId] = { x: childX, y: childY };
+            processedNodes.add(childId);
+
+            // Add to queue for further processing
+            queue.push(childId);
+            nodeLevel[childId] = childLevel;
+
+            // Update level width
+            levelWidths[childLevel] += 1;
+          }
+        });
+      }
+    }
+
+    // Handle any remaining unprocessed nodes (disconnected)
+    let disconnectedX = startX;
+    const disconnectedY = startY + 500; // Place disconnected nodes below
+
+    nodes.forEach((node) => {
+      if (!processedNodes.has(node.id)) {
+        nodePositions[node.id] = { x: disconnectedX, y: disconnectedY };
+        disconnectedX += 300; // Space between disconnected nodes
+      }
     });
+
+    // Apply calculated positions to nodes
+    reactFlowInstance.setNodes((nodes) =>
+      nodes.map((node) => ({
+        ...node,
+        position: nodePositions[node.id] || node.position,
+      }))
+    );
+
+    // Fit view after layout is applied
+    setTimeout(() => {
+      reactFlowInstance.fitView({
+        padding: 0.2,
+        minZoom: 0.1,
+        maxZoom: 1,
+      });
+    }, 50);
   };
 
   return (

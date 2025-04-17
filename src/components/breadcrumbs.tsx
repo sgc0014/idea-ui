@@ -5,7 +5,6 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
-import { Small } from "@/components/ui/typography";
 import Link from "next/link";
 import { Skeleton } from "./ui/skeleton";
 import { ReactNode } from "react";

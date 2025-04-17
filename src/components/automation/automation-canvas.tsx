@@ -103,8 +103,8 @@ const CanvasToolbar = ({
     const startNodeId = triggerNode ? triggerNode.id : nodes[0].id;
 
     // Start position
-    let startX = 100;
-    let startY = 100;
+    const startX = 100;
+    const startY = 100;
 
     // Layout nodes in a tree-like structure
     const processedNodes = new Set<string>();
@@ -137,7 +137,7 @@ const CanvasToolbar = ({
 
       if (outgoingEdges.length > 0) {
         // Process each child
-        outgoingEdges.forEach((edge, index) => {
+        outgoingEdges.forEach((edge) => {
           const childId = edge.target;
 
           if (!processedNodes.has(childId)) {
@@ -281,11 +281,6 @@ function AutomationCanvas() {
     }),
     []
   );
-
-  // Object to track the drag offsets between parent nodes and their handlers
-  const [nodeOffsets, setNodeOffsets] = useState<
-    Record<string, { handlerId: string; dx: number; dy: number }>
-  >({});
 
   // Track handlers and their offsets during drag operations
   const dragOffsets = useRef<
@@ -547,6 +542,7 @@ function AutomationCanvas() {
       console.log("NODES", nodes);
       console.log("NODES EDGES", edges);
     },
+    // eslint-disable-next-line
     [
       activeNode,
       nodes,
@@ -614,7 +610,7 @@ function AutomationCanvas() {
       // If no exact match, return the first input port id or 'unknown'
       return targetInputs[0]?.id || "unknown";
     },
-    []
+    [nodes]
   );
 
   useEffect(() => {
@@ -626,7 +622,7 @@ function AutomationCanvas() {
     return () => {
       window.removeEventListener("addNode", handleAddNode as EventListener);
     };
-  }, [addNode]);
+  }, [addNode, nodes]);
 
   useEffect(() => {
     const handleDuplicateNode = (event: CustomEvent) => {
@@ -988,6 +984,7 @@ function AutomationCanvas() {
         }
       }
     },
+    // eslint-disable-next-line
     [nodes, edges, reactFlowInstance, setCurrentNode, setIsConfigPanelOpen]
   );
 
@@ -1306,7 +1303,14 @@ function AutomationCanvas() {
         document.dispatchEvent(edgeConnectedEvent);
       }
     },
-    [nodes, edges, setNodes, setEdges]
+    [
+      nodes,
+      edges,
+      setNodes,
+      setEdges,
+      findCompatibleInputPort,
+      findNodeOutputDataType,
+    ]
   );
 
   const onNodeDoubleClick = useCallback(

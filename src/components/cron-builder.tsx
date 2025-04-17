@@ -133,6 +133,7 @@ export function CronBuilder({ onChange }: CronBuilderProps) {
     generateCronExpression,
     validateCronExpression,
     onChange,
+    convertTimeToUTC,
   ]);
 
   // Update custom cron effect

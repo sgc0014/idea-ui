@@ -39,8 +39,6 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { useWorkflowExecution } from "@/hooks/use-workflow-execution";
-import { ExecutionProgressPanel } from "./execution-progress/execution-progress-panel";
 import { useTriggerWorkflow } from "@/hooks/data-fetching/useAutomation";
 import { useQueryClient } from "@tanstack/react-query";
 

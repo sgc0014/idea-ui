@@ -60,7 +60,10 @@ export function ConfigurationPanel({
     } else {
       currentNodeNameRef.current = "";
     }
-  }, [selectedNode?.component_id?.value]);
+  }, [
+    selectedNode?.component_id?.value,
+    selectedNode?.component_name?.default_value,
+  ]);
 
   const handleFormChange = (values: any, isValid: boolean) => {
     setFormValues({ ...formValues, ...values });

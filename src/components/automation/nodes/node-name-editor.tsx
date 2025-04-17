@@ -1,7 +1,5 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useRef } from "react";
 import { Check } from "lucide-react";
-import { cn } from "@/lib/utils";
-import { useAutomation } from "@/contexts/automation-context";
 import { useReactFlow } from "@xyflow/react";
 import { Button } from "@/components/ui/button";
 import { useAutomationConfiguration } from "@/hooks/use-automation-configuration";

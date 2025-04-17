@@ -269,6 +269,7 @@ function AutomationCanvas() {
     updateWorkflowConfig,
     updateWorkflowMetadata,
     workflowConfig,
+    updateNodeValidation,
   } = useAutomation();
   const [activeNode, setActiveNode] = useState<any | null>(null);
   const params = useParams();
@@ -342,8 +343,39 @@ function AutomationCanvas() {
         status: is_active ? "active" : "inactive",
         canvas_config,
       });
+
+      // Process trigger nodes
+      if (triggers) {
+        console.log("Processing trigger nodes for validation");
+        Object.entries(triggers).forEach(([nodeId, nodeData]) => {
+          // Update workflow config with this node data
+          updateWorkflowConfig(nodeId, nodeData);
+
+          // Validate node configuration
+          validateNodeConfiguration(nodeId, nodeData);
+        });
+      }
+
+      // Process action nodes
+      if (config) {
+        console.log("Processing action nodes for validation");
+        Object.entries(config).forEach(([nodeId, nodeData]) => {
+          // Update workflow config with this node data
+          updateWorkflowConfig(nodeId, nodeData);
+
+          // Validate node configuration
+          validateNodeConfiguration(nodeId, nodeData);
+        });
+      }
     }
-  }, [workflowData, workflowId, updateWorkflowMetadata, setNodes, setEdges]);
+  }, [
+    workflowData,
+    workflowId,
+    updateWorkflowMetadata,
+    updateWorkflowConfig,
+    setNodes,
+    setEdges,
+  ]);
 
   // Reset the loaded flag when workflow ID changes
   useEffect(() => {
@@ -1473,6 +1505,42 @@ function AutomationCanvas() {
       document.removeEventListener("saveWorkflow", handleSaveWorkflow);
     };
   }, [nodes, edges, createWorkflowMutation, updateWorkflowMutation]);
+
+  // Function to validate a node's configuration
+  const validateNodeConfiguration = useCallback(
+    (nodeId: string, nodeData: any) => {
+      console.log(`Validating node: ${nodeId}`);
+
+      try {
+        // Get the predefined properties from the node data
+        const compiledProperties = nodeData.predefined_properties || [];
+
+        // Simple validation logic - check if required properties have values
+        const isValid = compiledProperties.every((prop: any) => {
+          // Skip validation if the property is not required
+          if (!prop.is_required) return true;
+
+          // Check if the property has a value
+          return (
+            prop.value !== undefined && prop.value !== null && prop.value !== ""
+          );
+        });
+
+        console.log(`Node ${nodeId} validation result: ${isValid}`);
+
+        // Update the validation state in the context
+        updateNodeValidation(nodeId, isValid);
+
+        return isValid;
+      } catch (error) {
+        console.error(`Error validating node ${nodeId}:`, error);
+        // If there's an error in validation, mark as invalid
+        updateNodeValidation(nodeId, false);
+        return false;
+      }
+    },
+    [updateNodeValidation]
+  );
 
   return (
     <>

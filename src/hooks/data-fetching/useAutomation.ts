@@ -286,12 +286,27 @@ export interface WorkflowCreateResponse {
   };
 }
 
+export interface CanvasConfig {
+  nodes: any[];
+  edges: any[];
+  [key: string]: any;
+}
+
 export const useCreateWorkflow = () => {
-  return useMutation<WorkflowCreateResponse, Error, WorkflowCompiledConfig>({
+  return useMutation<
+    WorkflowCreateResponse,
+    Error,
+    WorkflowCompiledConfig & { canvas_config: CanvasConfig; ui_config?: any }
+  >({
     mutationFn: (data) => {
+      // Extract canvas_config and ui_config from data, ensure proper typing
+      const { canvas_config, ui_config, ...workflowData } = data as any;
+
       // Prepare the data with additional properties
       const apiData = {
-        ...data,
+        ...workflowData,
+        canvas_config,
+        ui_config,
         status: "active",
       };
 
@@ -305,12 +320,29 @@ export const useCreateWorkflow = () => {
 };
 
 export const useUpdateWorkflow = (workflowId: string) => {
-  return useMutation<WorkflowCreateResponse, Error, WorkflowCompiledConfig>({
+  return useMutation<
+    WorkflowCreateResponse,
+    Error,
+    WorkflowCompiledConfig & { canvas_config?: CanvasConfig; ui_config?: any }
+  >({
     mutationFn: (data) => {
+      // Extract canvas_config and ui_config from data, ensure proper typing
+      const { canvas_config, ui_config, ...workflowData } = data as any;
+
       // Prepare the data with additional properties
-      const apiData = {
-        ...data,
+      const apiData: any = {
+        ...workflowData,
       };
+
+      // Only include ui_config if it's provided
+      if (ui_config !== undefined) {
+        apiData.ui_config = ui_config;
+      }
+
+      // Only include canvas_config if it's provided
+      if (canvas_config !== undefined) {
+        apiData.canvas_config = canvas_config;
+      }
 
       return put(`/workflow/update/${workflowId}`, apiData);
     },

@@ -5,7 +5,10 @@ import { get, post, put, del } from "@/lib/http-client";
 import { useMutation } from "@tanstack/react-query";
 import { Edge } from "@xyflow/react";
 import queryClient from "@/lib/query-client";
-import { WorkflowCompiledConfig } from "@/contexts/automation-context";
+import {
+  WorkflowCompiledConfig,
+  CompiledNodeConfig,
+} from "@/contexts/automation-context";
 
 export interface Automation {
   id: string;
@@ -393,5 +396,64 @@ export const useDeleteWorkflows = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["workflows"] });
     },
+  });
+};
+
+interface WorkflowDetailResponse {
+  message: string;
+  status_code: number;
+  code: number;
+  data: {
+    result: {
+      id: string;
+      title: string;
+      config: Record<string, CompiledNodeConfig>;
+      triggers: Record<string, CompiledNodeConfig>;
+      canvas_config: CanvasConfig;
+      is_active: boolean;
+      created_at: string;
+      updated_at: string;
+      created_by: string;
+      updated_by: string;
+      next_execution: string | null;
+      workflow_execution_id: string | null;
+      last_execution_status: string | null;
+    };
+  };
+}
+
+export const useWorkflowById = (workflowId: string | null) => {
+  return useQuery<{
+    workflow: {
+      id: string;
+      title: string;
+      config: Record<string, CompiledNodeConfig>;
+      triggers: Record<string, CompiledNodeConfig>;
+      canvas_config: CanvasConfig;
+      is_active: boolean;
+    };
+  }>({
+    queryKey: ["workflow", workflowId],
+    queryFn: async () => {
+      if (!workflowId) {
+        throw new Error("Workflow ID is required");
+      }
+
+      const response = await get<WorkflowDetailResponse>(
+        `/workflow/fetch/${workflowId}`
+      );
+
+      return {
+        workflow: {
+          id: response.data.result.id,
+          title: response.data.result.title,
+          config: response.data.result.config,
+          triggers: response.data.result.triggers,
+          canvas_config: response.data.result.canvas_config,
+          is_active: response.data.result.is_active,
+        },
+      };
+    },
+    enabled: !!workflowId,
   });
 };

@@ -2,6 +2,7 @@ import {
   INITIAL_ACTION_NODE_DATA,
   INITIAL_TRIGGER_NODE_DATA,
   createEdgeData,
+  useWorkflowById,
 } from "@/hooks/data-fetching/useAutomation";
 import { NODE_FAMILIES } from "@/utilities/constants";
 import {
@@ -265,9 +266,13 @@ function AutomationCanvas() {
     selectedNode,
     setCurrentNode,
     isExecutionRunning,
+    updateWorkflowConfig,
+    updateWorkflowMetadata,
+    workflowConfig,
   } = useAutomation();
   const [activeNode, setActiveNode] = useState<any | null>(null);
   const params = useParams();
+  const workflowId = params?.automation as string;
   const {
     handleTriggerExecution,
     showTestProgress,
@@ -276,11 +281,14 @@ function AutomationCanvas() {
     isPending,
   } = useWorkflowExecution();
 
+  // Fetch workflow data using the hook
+  const { data: workflowData, isLoading: isWorkflowLoading } = useWorkflowById(
+    workflowId !== "new" ? workflowId : null
+  );
+
   // Initialize mutation hooks at component level
   const createWorkflowMutation = useCreateWorkflow();
-  const updateWorkflowMutation = useUpdateWorkflow(
-    params?.automation as string
-  );
+  const updateWorkflowMutation = useUpdateWorkflow(workflowId);
 
   const nodeTypes = useMemo(
     () => ({
@@ -297,9 +305,57 @@ function AutomationCanvas() {
     Record<string, Record<string, { dx: number; dy: number }>>
   >({});
 
+  // Track if workflow has been loaded
+  const workflowLoaded = useRef(false);
+
+  // Load workflow data when it becomes available
   useEffect(() => {
-    setEdges(initialEdges);
-  }, []);
+    // Only load workflow if:
+    // 1. We have workflow data
+    // 2. It's not a new workflow
+    // 3. We haven't already loaded this workflow (using the ref)
+    if (
+      workflowData?.workflow &&
+      workflowId !== "new" &&
+      !workflowLoaded.current
+    ) {
+      const { canvas_config, title, config, triggers, is_active } =
+        workflowData.workflow;
+
+      // Mark workflow as loaded to prevent repeated updates
+      workflowLoaded.current = true;
+
+      console.log("Loading workflow data", canvas_config);
+
+      // Update nodes and edges from canvas_config
+      if (canvas_config?.nodes && canvas_config?.edges) {
+        setNodes(canvas_config.nodes);
+        setEdges(canvas_config.edges);
+      }
+
+      // Update workflow config in context
+      updateWorkflowMetadata({
+        id: workflowId,
+        title,
+        config,
+        triggers,
+        status: is_active ? "active" : "inactive",
+        canvas_config,
+      });
+    }
+  }, [workflowData, workflowId, updateWorkflowMetadata, setNodes, setEdges]);
+
+  // Reset the loaded flag when workflow ID changes
+  useEffect(() => {
+    workflowLoaded.current = false;
+  }, [workflowId]);
+
+  // Initialize edges for new workflows
+  useEffect(() => {
+    if (workflowId === "new" && nodes.length === initialNodes.length) {
+      setEdges(initialEdges);
+    }
+  }, [workflowId, nodes.length]);
 
   useEffect(() => {
     const node = nodes.find((n) => n.id === activeNodeId);
@@ -1420,92 +1476,101 @@ function AutomationCanvas() {
 
   return (
     <>
-      <div
-        className="w-full h-full relative"
-        onDragOver={onDragOver}
-        onDrop={onDrop}
-      >
-        <ReactFlow
-          nodes={nodes}
-          edges={edges}
-          nodeTypes={nodeTypes}
-          edgeTypes={edgeTypes}
-          onNodesChange={onNodesChange}
-          onEdgesChange={onEdgesChange}
-          onPaneClick={onPaneClick}
-          onConnect={onConnect}
-          onNodeDragStop={onNodeDragStop}
-          onNodeDrag={onNodeDrag}
-          onNodeDragStart={onNodeDragStart}
-          onNodeDoubleClick={onNodeDoubleClick}
-          connectOnClick={false}
-          defaultViewport={{ x: 380, y: 130, zoom: 0.9 }}
-          defaultEdgeOptions={{
-            type: "plus",
-            animated: false,
-            style: { strokeWidth: 6, stroke: EDGE_COLOR },
-          }}
-        >
-          <Background />
-          {showMinimap && (
-            <MiniMap
-              nodeStrokeWidth={3}
-              nodeColor={"hsl(var(--gray-400))"}
-              nodeBorderRadius={2}
-              position="bottom-left"
-              pannable={true}
-              maskColor={"hsl(var(--background))"}
-              style={{
-                width: 180,
-                height: 120,
-                marginLeft: "calc(4rem)",
-                marginBottom: "20px",
-                borderRadius: "6px",
-                backgroundColor: "hsl(var(--minimap-mask-color))",
-                boxShadow:
-                  "0px 1px 10px 0px rgba(16, 24, 40, 0.1), 0px 1px 5px -1px rgba(0, 0, 0, 0.1)",
+      {isWorkflowLoading && workflowId !== "new" ? (
+        <div className="flex items-center justify-center h-full w-full">
+          <Loader2 className="h-8 w-8 animate-spin text-primary" />
+          <span className="ml-2 text-text">Loading workflow...</span>
+        </div>
+      ) : (
+        <>
+          <div
+            className="w-full h-full relative"
+            onDragOver={onDragOver}
+            onDrop={onDrop}
+          >
+            <ReactFlow
+              nodes={nodes}
+              edges={edges}
+              nodeTypes={nodeTypes}
+              edgeTypes={edgeTypes}
+              onNodesChange={onNodesChange}
+              onEdgesChange={onEdgesChange}
+              onPaneClick={onPaneClick}
+              onConnect={onConnect}
+              onNodeDragStop={onNodeDragStop}
+              onNodeDrag={onNodeDrag}
+              onNodeDragStart={onNodeDragStart}
+              onNodeDoubleClick={onNodeDoubleClick}
+              connectOnClick={false}
+              defaultViewport={{ x: 380, y: 130, zoom: 0.9 }}
+              defaultEdgeOptions={{
+                type: "plus",
+                animated: false,
+                style: { strokeWidth: 6, stroke: EDGE_COLOR },
               }}
-              maskStrokeColor="hsl(var(--primary))"
-              maskStrokeWidth={0.5}
-              className="custom-minimap"
-            />
-          )}
-          <CanvasToolbar
-            showMinimap={showMinimap}
-            setShowMinimap={setShowMinimap}
+            >
+              <Background />
+              {showMinimap && (
+                <MiniMap
+                  nodeStrokeWidth={3}
+                  nodeColor={"hsl(var(--gray-400))"}
+                  nodeBorderRadius={2}
+                  position="bottom-left"
+                  pannable={true}
+                  maskColor={"hsl(var(--background))"}
+                  style={{
+                    width: 180,
+                    height: 120,
+                    marginLeft: "calc(4rem)",
+                    marginBottom: "20px",
+                    borderRadius: "6px",
+                    backgroundColor: "hsl(var(--minimap-mask-color))",
+                    boxShadow:
+                      "0px 1px 10px 0px rgba(16, 24, 40, 0.1), 0px 1px 5px -1px rgba(0, 0, 0, 0.1)",
+                  }}
+                  maskStrokeColor="hsl(var(--primary))"
+                  maskStrokeWidth={0.5}
+                  className="custom-minimap"
+                />
+              )}
+              <CanvasToolbar
+                showMinimap={showMinimap}
+                setShowMinimap={setShowMinimap}
+              />
+            </ReactFlow>
+          </div>
+
+          <div className="absolute bottom-[40px] left-1/2 -translate-x-1/2">
+            <Button
+              onClick={() => handleTriggerExecution(workflowId)}
+              disabled={isExecutionRunning || workflowId === "new"}
+              className={cn(
+                "w-[121px] h-[40px] rounded-[6px] px-4 py-2 text-white gap-[10px] shadow-lg",
+                "bg-primary/90 hover:bg-primary/80"
+              )}
+            >
+              {isPending ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <WandSparkles className="h-4 w-4" />
+              )}
+              Test Now
+            </Button>
+          </div>
+
+          <ExecutionProgressPanel
+            isOpen={showTestProgress}
+            executionId={executionId}
+            onClose={closeExecutionProgress}
           />
-        </ReactFlow>
-      </div>
 
-      <div className="absolute bottom-[40px] left-1/2 -translate-x-1/2">
-        <Button
-          onClick={() => handleTriggerExecution(params.automation as string)}
-          disabled={isExecutionRunning || params?.automation === "new"}
-          className={cn(
-            "w-[121px] h-[40px] rounded-[6px] px-4 py-2 text-white gap-[10px] shadow-lg",
-            "bg-primary/90 hover:bg-primary/80"
-          )}
-        >
-          {isPending ? (
-            <Loader2 className="h-4 w-4 animate-spin" />
-          ) : (
-            <WandSparkles className="h-4 w-4" />
-          )}
-          Test Now
-        </Button>
-      </div>
-
-      <ExecutionProgressPanel
-        isOpen={showTestProgress}
-        executionId={executionId}
-        onClose={closeExecutionProgress}
-      />
-
-      <ConfigurationPanel
-        isOpen={isConfigPanelOpen}
-        onClose={() => setIsConfigPanelOpen(false)}
-        showBackdrop={false}
-      />
+          <ConfigurationPanel
+            isOpen={isConfigPanelOpen}
+            onClose={() => setIsConfigPanelOpen(false)}
+            showBackdrop={false}
+          />
+        </>
+      )}
     </>
   );
 }

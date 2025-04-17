@@ -34,6 +34,7 @@ export interface WorkflowCompiledConfig {
   triggers: {
     [key: string]: CompiledNodeConfig;
   };
+  canvas_config?: any;
 }
 
 interface AutomationContextType {

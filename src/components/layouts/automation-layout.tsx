@@ -42,6 +42,34 @@ export default function AutomationLayout({ children }: AutomationLayoutProps) {
   } = useWorkflowExecution();
 
   const { toast } = useToast();
+
+  // State to store nodes and edges from automation-canvas
+  const [canvasData, setCanvasData] = useState<{ nodes: any[]; edges: any[] }>({
+    nodes: [],
+    edges: [],
+  });
+
+  // Set up event listener for receiving nodes and edges
+  useEffect(() => {
+    const handleCanvasDataEvent = (event: CustomEvent) => {
+      setCanvasData(event.detail);
+    };
+
+    // Add event listener
+    document.addEventListener(
+      "canvasDataResponse",
+      handleCanvasDataEvent as EventListener
+    );
+
+    // Clean up
+    return () => {
+      document.removeEventListener(
+        "canvasDataResponse",
+        handleCanvasDataEvent as EventListener
+      );
+    };
+  }, []);
+
   const [isEditingName, setIsEditingName] = useState(false);
   const [automationName, setAutomationName] = useState("New Automation");
   const [isActive, setIsActive] = useState(
@@ -154,39 +182,40 @@ export default function AutomationLayout({ children }: AutomationLayoutProps) {
     }
 
     setIsSaving(true);
-    try {
-      // Ensure workflow has a name
-      const config = {
-        ...workflowConfig,
-        title: automationName || "New Automation",
-      };
 
-      let response;
-      if (automationId === "new") {
-        // Create new workflow
-        response = await createWorkflow.mutateAsync(config);
-        // Redirect to the new workflow page
-        router.push(`/dashboard/automation/${response.data?.id}`);
-        setIsActive(true);
-      } else {
-        // Update existing workflow
-        response = await updateWorkflow.mutateAsync(config);
+    // Dispatch a save event for automation-canvas to handle
+    document.dispatchEvent(
+      new CustomEvent("saveWorkflow", {
+        detail: {
+          workflowConfig,
+          automationName,
+          automationId,
+          isNew: automationId === "new",
+          callback: (success: boolean, message: string, id?: string) => {
+            setIsSaving(false);
 
-        toast({
-          title: "Success",
-          description: "Workflow updated successfully",
-        });
-      }
-    } catch (error) {
-      console.error("Error saving workflow:", error);
-      toast({
-        variant: "destructive",
-        title: "Error",
-        description: "Failed to save workflow",
-      });
-    } finally {
-      setIsSaving(false);
-    }
+            if (success) {
+              if (automationId === "new" && id) {
+                // Redirect to the new workflow page if it's a new workflow
+                router.push(`/dashboard/automation/${id}`);
+                setIsActive(true);
+              } else {
+                toast({
+                  title: "Success",
+                  description: "Workflow updated successfully",
+                });
+              }
+            } else {
+              toast({
+                variant: "destructive",
+                title: "Error",
+                description: message || "Failed to save workflow",
+              });
+            }
+          },
+        },
+      })
+    );
   };
 
   const breadcrumbs = (

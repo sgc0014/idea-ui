@@ -42,6 +42,10 @@ import { useWorkflowExecution } from "@/hooks/use-workflow-execution";
 import { IterateNode } from "./nodes/iterate-node";
 import { LoopEdge } from "./edges/loop-edge";
 import { useAutomation } from "@/contexts/automation-context";
+import {
+  useCreateWorkflow,
+  useUpdateWorkflow,
+} from "@/hooks/data-fetching/useAutomation";
 
 const EDGE_COLOR = "hsl(215 20.2% 65.1%)"; // Tailwind gray-400
 
@@ -271,6 +275,12 @@ function AutomationCanvas() {
     closeExecutionProgress,
     isPending,
   } = useWorkflowExecution();
+
+  // Initialize mutation hooks at component level
+  const createWorkflowMutation = useCreateWorkflow();
+  const updateWorkflowMutation = useUpdateWorkflow(
+    params?.automation as string
+  );
 
   const nodeTypes = useMemo(
     () => ({
@@ -1334,6 +1344,79 @@ function AutomationCanvas() {
     },
     [setCurrentNode, setIsConfigPanelOpen, setActiveNodeFamily]
   );
+
+  // Right before the return statement
+  useEffect(() => {
+    const handleRequestCanvasData = () => {
+      document.dispatchEvent(
+        new CustomEvent("canvasDataResponse", {
+          detail: {
+            nodes,
+            edges,
+          },
+        })
+      );
+    };
+
+    document.addEventListener("requestCanvasData", handleRequestCanvasData);
+    return () => {
+      document.removeEventListener(
+        "requestCanvasData",
+        handleRequestCanvasData
+      );
+    };
+  }, [nodes, edges]);
+
+  // Add an event listener for the saveWorkflow event
+  useEffect(() => {
+    const handleSaveWorkflow = async (event: Event) => {
+      // Cast to CustomEvent with the right type
+      const customEvent = event as CustomEvent<{
+        workflowConfig: any;
+        automationName: string;
+        automationId: string;
+        isNew: boolean;
+        callback: (success: boolean, message: string, id?: string) => void;
+      }>;
+
+      const { workflowConfig, automationName, automationId, isNew, callback } =
+        customEvent.detail;
+
+      try {
+        // Create the config object with the current nodes and edges
+        const config = {
+          ...workflowConfig,
+          title: automationName || "New Automation",
+          canvas_config: {
+            nodes,
+            edges,
+          },
+        };
+
+        // Use the mutation hooks instead of direct API calls
+        let response;
+        if (isNew) {
+          // Create new workflow using mutation hook
+          response = await createWorkflowMutation.mutateAsync(config);
+          callback(true, "Workflow created successfully", response.data?.id);
+        } else {
+          // Update existing workflow using mutation hook
+          response = await updateWorkflowMutation.mutateAsync(config);
+          callback(true, "Workflow updated successfully");
+        }
+      } catch (error) {
+        console.error("Error saving workflow:", error);
+        // Return the error response
+        callback(false, "Failed to save workflow");
+      }
+    };
+
+    document.addEventListener("saveWorkflow", handleSaveWorkflow);
+
+    return () => {
+      document.removeEventListener("saveWorkflow", handleSaveWorkflow);
+    };
+  }, [nodes, edges, createWorkflowMutation, updateWorkflowMutation]);
 
   return (
     <>

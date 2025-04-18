@@ -16,8 +16,10 @@ import {
   useCreateWorkflow,
   useUpdateWorkflow,
   useUpdateWorkflowStatus,
+  useWorkflowById,
 } from "@/hooks/data-fetching/useAutomation";
 import { useToast } from "@/hooks/use-toast";
+import { useQueryClient } from "@tanstack/react-query";
 
 interface AutomationLayoutProps {
   children: React.ReactNode;
@@ -42,6 +44,13 @@ export default function AutomationLayout({ children }: AutomationLayoutProps) {
   } = useWorkflowExecution();
 
   const { toast } = useToast();
+  const { data: workflowData } = useWorkflowById(
+    automationId !== "new" ? automationId : "",
+    {
+      enabled: automationId !== "new",
+      staleTime: 0,
+    }
+  );
 
   // State to store nodes and edges from automation-canvas
   const [canvasData, setCanvasData] = useState<{ nodes: any[]; edges: any[] }>({
@@ -72,34 +81,38 @@ export default function AutomationLayout({ children }: AutomationLayoutProps) {
 
   const [isEditingName, setIsEditingName] = useState(false);
   const [automationName, setAutomationName] = useState("New Automation");
-  const [isActive, setIsActive] = useState(
-    workflowConfig?.status === "active" || false
-  );
+  const [isActive, setIsActive] = useState(false);
   const [isStatusUpdating, setIsStatusUpdating] = useState(false);
   const nameInputRef = useRef<HTMLInputElement>(null);
 
-  const createWorkflow = useCreateWorkflow();
-  const updateWorkflow = useUpdateWorkflow(
-    automationId !== "new" ? automationId : ""
-  );
   const updateStatus = useUpdateWorkflowStatus(
     automationId !== "new" ? automationId : ""
   );
   const [isSaving, setIsSaving] = useState(false);
 
-  // Initialize name and status from workflow config when available
+  // Initialize name and status from workflowData and fall back to workflowConfig
   useEffect(() => {
-    if (workflowConfig) {
+    // First try to use the data from the API query
+    if (workflowData?.workflow) {
+      if (workflowData.workflow.title) {
+        setAutomationName(workflowData.workflow.title);
+      }
+
+      if (workflowData.workflow.is_active !== undefined) {
+        setIsActive(workflowData.workflow.is_active);
+      }
+    }
+    // Fall back to workflowConfig if workflowData is not available
+    else if (workflowConfig) {
       if (workflowConfig.title) {
         setAutomationName(workflowConfig.title);
       }
 
-      // Set active status based on workflow status
       if (workflowConfig.status !== undefined) {
         setIsActive(workflowConfig.status === "active");
       }
     }
-  }, [workflowConfig]);
+  }, [workflowData, workflowConfig]);
 
   useEffect(() => {
     // Focus name input when editing mode is enabled

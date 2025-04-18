@@ -1,6 +1,10 @@
 import { NODE_FAMILIES } from "@/utilities/constants";
 import { ComponentType } from "react";
-import { useQuery, UseQueryResult } from "@tanstack/react-query";
+import {
+  useQuery,
+  UseQueryResult,
+  UseQueryOptions,
+} from "@tanstack/react-query";
 import { get, post, put, del } from "@/lib/http-client";
 import { useMutation } from "@tanstack/react-query";
 import { Edge } from "@xyflow/react";
@@ -422,7 +426,7 @@ interface WorkflowDetailResponse {
   };
 }
 
-export const useWorkflowById = (workflowId: string | null) => {
+export const useWorkflowById = (workflowId: string | null, options?: any) => {
   return useQuery<{
     workflow: {
       id: string;
@@ -455,5 +459,6 @@ export const useWorkflowById = (workflowId: string | null) => {
       };
     },
     enabled: !!workflowId,
+    ...options,
   });
 };

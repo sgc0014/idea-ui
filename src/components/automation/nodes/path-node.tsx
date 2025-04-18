@@ -6,6 +6,7 @@ import { Handle, Position } from "@xyflow/react";
 import { ChevronRight } from "lucide-react";
 import { useTheme } from "next-themes";
 import { Tooltip } from "@/components/ui/tooltip";
+import { NODE_FAMILIES } from "@/utilities/automation_constants";
 
 interface PathNodeProps {
   id: string;
@@ -91,7 +92,7 @@ export function PathNode({ id, data }: PathNodeProps) {
           if (data.isHandler) {
             setOpen(true);
           }
-          setActiveNodeFamily("action");
+          setActiveNodeFamily(NODE_FAMILIES.ACTION);
           setCurrentNode(data);
         }}
       >

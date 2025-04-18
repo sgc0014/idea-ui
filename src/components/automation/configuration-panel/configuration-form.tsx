@@ -21,7 +21,7 @@ import { Plus, Minus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useGetAgents } from "@/hooks/data-fetching/useAgent";
 import { useGetKnowledgeBases } from "@/hooks/data-fetching/useKnowledgebase";
-import React, { useEffect } from "react";
+import React, { useEffect, useRef } from "react";
 import { useAutomation } from "@/contexts/automation-context";
 
 interface ConfigurationFormProps {
@@ -47,8 +47,20 @@ function FormContent({
 }) {
   const prevValues = React.useRef(formikProps.values);
   const prevIsValid = React.useRef(formikProps.isValid);
+  const didMount = React.useRef(false);
 
   useEffect(() => {
+    // On first render, call handleFormChange immediately to save initial values
+    console.log("nodeConfig formikProps", formikProps);
+    if (!didMount.current) {
+      handleFormChange(formikProps.values, formikProps.isValid);
+      didMount.current = true;
+      prevValues.current = formikProps.values;
+      prevIsValid.current = formikProps.isValid;
+      return;
+    }
+
+    // On subsequent renders, only call handleFormChange if values/validity changed
     if (
       JSON.stringify(prevValues.current) !==
         JSON.stringify(formikProps.values) ||
@@ -75,6 +87,7 @@ export function ConfigurationForm({
   const knowledgeBaseQuery = useGetKnowledgeBases();
   const { workflowConfig } = useAutomation();
   const [compiledNodeConfig, setCompiledNodeConfig] = React.useState<any>(null);
+  const [formKey, setFormKey] = React.useState<string>("");
 
   // Get the compiled configuration for this node from the context
   useEffect(() => {
@@ -83,9 +96,17 @@ export function ConfigurationForm({
       // Check if node configuration exists in config or triggers
       const nodeConfig =
         workflowConfig.config?.[nodeId] || workflowConfig.triggers?.[nodeId];
+
+      console.log("nodeConfig", nodeConfig, workflowConfig, nodeId);
       if (nodeConfig) {
         setCompiledNodeConfig(nodeConfig);
+      } else {
+        // Reset compiledNodeConfig when switching to a node without saved config
+        setCompiledNodeConfig(null);
       }
+
+      // Update form key whenever nodeData changes to ensure complete reset
+      setFormKey(`node-${nodeId}-${Date.now()}`);
     }
   }, [workflowConfig, nodeData]);
 
@@ -162,6 +183,8 @@ export function ConfigurationForm({
       initialValues[prop.id] = prop.default_value ?? "";
     });
 
+    console.log("nodeConfig setting initialValues", compiledNodeConfig);
+
     // If we have a compiled configuration for this node, use those values
     if (compiledNodeConfig && compiledNodeConfig.predefined_properties) {
       const compiledProperties = compiledNodeConfig.predefined_properties;
@@ -196,7 +219,7 @@ export function ConfigurationForm({
       }
     }
 
-    console.log("initialValues", initialValues);
+    console.log("nodeConfig initialValues", initialValues);
 
     return initialValues;
   };
@@ -519,9 +542,7 @@ export function ConfigurationForm({
 
   return (
     <Formik
-      key={`${nodeData?.component_id?.value}-${
-        compiledNodeConfig ? "compiled" : "default"
-      }`}
+      key={formKey}
       initialValues={generateInitialValues()}
       validationSchema={generateValidationSchema()}
       onSubmit={() => {}}

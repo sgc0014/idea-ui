@@ -480,18 +480,37 @@ export function ConfigurationForm({
 
   const renderContent = () => {
     if (isTriggerNode) {
-      // Get initial schedule from compiled config if available
-      const initialSchedule = compiledNodeConfig
-        ? reverseCompileConfiguration(nodeData, compiledNodeConfig).schedule
-        : undefined;
+      // Get initial schedule data from compiled config if available
+      const initialValues = compiledNodeConfig
+        ? reverseCompileConfiguration(nodeData, compiledNodeConfig)
+        : {};
 
       return (
         <div className="space-y-2">
           <CronBuilder
-            onChange={(cronExpression, isValid) => {
-              onChange({ schedule: cronExpression }, isValid);
+            onChange={(cronConfig, isValid) => {
+              onChange(
+                {
+                  schedule: cronConfig.schedule,
+                  schedule_type: cronConfig.schedule_type,
+                  minute: cronConfig.minute,
+                  time: cronConfig.time,
+                  day_of_week: cronConfig.day_of_week,
+                  day_of_month: cronConfig.day_of_month,
+                  timezone: cronConfig.timezone,
+                },
+                isValid
+              );
             }}
-            initialSchedule={initialSchedule}
+            initialValues={{
+              schedule: initialValues.schedule,
+              schedule_type: initialValues.schedule_type,
+              minute: initialValues.minute,
+              time: initialValues.time,
+              day_of_week: initialValues.day_of_week,
+              day_of_month: initialValues.day_of_month,
+              timezone: initialValues.timezone,
+            }}
           />
         </div>
       );

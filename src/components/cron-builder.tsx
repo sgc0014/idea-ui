@@ -24,16 +24,38 @@ interface CronBuilderProps {
     },
     isValid: boolean
   ) => void;
+  initialValues?: {
+    schedule?: string;
+    schedule_type?: string;
+    minute?: string;
+    time?: string;
+    day_of_week?: string;
+    day_of_month?: string;
+    timezone?: string;
+  };
 }
 
-export function CronBuilder({ onChange }: CronBuilderProps) {
-  const [scheduleType, setScheduleType] = useState<string>("");
-  const [minute, setMinute] = useState<string>("");
-  const [time, setTime] = useState<string>("");
-  const [dayOfWeek, setDayOfWeek] = useState<string>("");
-  const [dayOfMonth, setDayOfMonth] = useState<string>("");
-  const [timeZone, setTimeZone] = useState<string>("UTC");
-  const [cronExpression, setCronExpression] = useState("");
+export function CronBuilder({
+  onChange,
+  initialValues = {},
+}: CronBuilderProps) {
+  const [scheduleType, setScheduleType] = useState<string>(
+    initialValues.schedule_type || ""
+  );
+  const [minute, setMinute] = useState<string>(initialValues.minute || "");
+  const [time, setTime] = useState<string>(initialValues.time || "");
+  const [dayOfWeek, setDayOfWeek] = useState<string>(
+    initialValues.day_of_week || ""
+  );
+  const [dayOfMonth, setDayOfMonth] = useState<string>(
+    initialValues.day_of_month || ""
+  );
+  const [timeZone, setTimeZone] = useState<string>(
+    initialValues.timezone || "UTC"
+  );
+  const [cronExpression, setCronExpression] = useState(
+    initialValues.schedule || ""
+  );
   const [cronDescription, setCronDescription] = useState("");
 
   const { generateCronExpression, validateCronExpression, convertTimeToUTC } =
@@ -47,6 +69,18 @@ export function CronBuilder({ onChange }: CronBuilderProps) {
   const prevDayOfMonthRef = useRef(dayOfMonth);
   const prevTimeZoneRef = useRef(timeZone);
   const prevCronExpressionRef = useRef(cronExpression);
+
+  // Set initial description if custom schedule is provided
+  useEffect(() => {
+    if (initialValues.schedule && initialValues.schedule_type === "custom") {
+      const { description } = validateCronExpression(initialValues.schedule);
+      setCronDescription(description);
+    }
+  }, [
+    initialValues.schedule,
+    initialValues.schedule_type,
+    validateCronExpression,
+  ]);
 
   // Reset other fields when schedule type changes
   const handleScheduleTypeChange = (value: string) => {

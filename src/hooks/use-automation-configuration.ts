@@ -19,15 +19,65 @@ export function useAutomationConfiguration() {
     const type = nodeData?.component_type?.toLowerCase();
 
     if (type === "trigger") {
-      const scheduleProperties = currentValues.schedule
-        ? Object.entries(currentValues.schedule).map(([key, value]) => ({
-            id: key,
-            value: value as string,
-          }))
-        : [];
+      // For trigger nodes, extract all schedule-related properties from currentValues
+      const properties = [];
+
+      // Add schedule property
+      if (currentValues.schedule) {
+        properties.push({
+          id: "schedule",
+          value: currentValues.schedule,
+        });
+      }
+
+      // Add schedule_type property
+      if (currentValues.schedule_type) {
+        properties.push({
+          id: "schedule_type",
+          value: currentValues.schedule_type,
+        });
+      }
+
+      // Add minute property if exists
+      if (currentValues.minute) {
+        properties.push({
+          id: "minute",
+          value: currentValues.minute,
+        });
+      }
+
+      // Add time property if exists
+      if (currentValues.time) {
+        properties.push({
+          id: "time",
+          value: currentValues.time,
+        });
+      }
+
+      // Add day_of_week property if exists
+      if (currentValues.day_of_week) {
+        properties.push({
+          id: "day_of_week",
+          value: currentValues.day_of_week,
+        });
+      }
+
+      // Add day_of_month property if exists
+      if (currentValues.day_of_month) {
+        properties.push({
+          id: "day_of_month",
+          value: currentValues.day_of_month,
+        });
+      }
+
+      // Add timezone property (default to UTC if not provided)
+      properties.push({
+        id: "timezone",
+        value: currentValues.timezone || "UTC",
+      });
 
       return {
-        predefined_properties: [...scheduleProperties],
+        predefined_properties: properties,
       };
     }
 
@@ -112,6 +162,46 @@ export function useAutomationConfiguration() {
         initialValues.schedule = scheduleProp.value;
       }
 
+      // Extract schedule type
+      const scheduleTypeProp = compiledConfig.predefined_properties.find(
+        (prop: any) => prop.id === "schedule_type"
+      );
+      if (scheduleTypeProp) {
+        initialValues.schedule_type = scheduleTypeProp.value;
+      }
+
+      // Extract minute
+      const minuteProp = compiledConfig.predefined_properties.find(
+        (prop: any) => prop.id === "minute"
+      );
+      if (minuteProp) {
+        initialValues.minute = minuteProp.value;
+      }
+
+      // Extract time
+      const timeProp = compiledConfig.predefined_properties.find(
+        (prop: any) => prop.id === "time"
+      );
+      if (timeProp) {
+        initialValues.time = timeProp.value;
+      }
+
+      // Extract day_of_week
+      const dayOfWeekProp = compiledConfig.predefined_properties.find(
+        (prop: any) => prop.id === "day_of_week"
+      );
+      if (dayOfWeekProp) {
+        initialValues.day_of_week = dayOfWeekProp.value;
+      }
+
+      // Extract day_of_month
+      const dayOfMonthProp = compiledConfig.predefined_properties.find(
+        (prop: any) => prop.id === "day_of_month"
+      );
+      if (dayOfMonthProp) {
+        initialValues.day_of_month = dayOfMonthProp.value;
+      }
+
       // Look for timezone value
       const timezoneProp = compiledConfig.predefined_properties.find(
         (prop: any) => prop.id === "timezone"
@@ -126,6 +216,11 @@ export function useAutomationConfiguration() {
       compiledConfig.predefined_properties.forEach((prop: any) => {
         if (
           prop.id !== "schedule" &&
+          prop.id !== "schedule_type" &&
+          prop.id !== "minute" &&
+          prop.id !== "time" &&
+          prop.id !== "day_of_week" &&
+          prop.id !== "day_of_month" &&
           prop.id !== "timezone" &&
           prop.value !== undefined
         ) {

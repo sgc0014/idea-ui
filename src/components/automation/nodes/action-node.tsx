@@ -19,6 +19,7 @@ import {
 import { NodeDescription } from "./node-description";
 import Image from "next/image";
 import { NodeNameEditor } from "./node-name-editor";
+import { NODE_FAMILIES, NODE_TYPES } from "@/utilities/automation_constants";
 
 export function ActionNode({ id, data }: { id: string; data: any }) {
   const { theme } = useTheme();
@@ -256,7 +257,7 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
             data: {
               ...data,
               component_id: { value: path.id },
-              component_type: "path",
+              component_type: NODE_TYPES.PATH,
               component_name: { default_value: path.name },
               outputs: [
                 {
@@ -488,7 +489,9 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
     // If there's only one port, position it in the center
     if (totalPorts === 1) {
       const port = inputPorts[0];
-      const isTriggerType = port.support_data_types?.includes("trigger");
+      const isTriggerType = port.support_data_types?.includes(
+        NODE_FAMILIES.TRIGGER
+      );
 
       // Format the data types for display
       const dataTypes = port.support_data_types || ["any"];
@@ -608,8 +611,8 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
     hasDescription: boolean
   ) => {
     const isPromptType =
-      data.component_type?.toLowerCase()?.includes("prompt") ||
-      data.component_type?.toLowerCase()?.includes("text");
+      data.component_type?.toLowerCase()?.includes(NODE_TYPES.PROMPT) ||
+      data.component_type?.toLowerCase()?.includes(NODE_TYPES.TEXT);
 
     if (!hasDescription) return 80;
     if (!isPromptType) return 40;
@@ -699,7 +702,7 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
                 setOpen(true);
               }
 
-              setActiveNodeFamily("action");
+              setActiveNodeFamily(NODE_FAMILIES.ACTION);
               setCurrentNode(data);
             }}
           >
@@ -793,7 +796,7 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
             if (data.isHandler) {
               setOpen(true);
             }
-            setActiveNodeFamily("action");
+            setActiveNodeFamily(NODE_FAMILIES.ACTION);
             setCurrentNode(data);
           }}
         >

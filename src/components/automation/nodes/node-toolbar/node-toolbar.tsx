@@ -15,6 +15,7 @@ import { useAutomation } from "@/contexts/automation-context";
 import ExpandSvg from "../../../../../public/images/expandSvg";
 import CollapseSvg from "../../../../../public/images/collapseSvg";
 import { useAutomationConfiguration } from "@/hooks/use-automation-configuration";
+import { PROMPT_NODES } from "@/utilities/automation_constants";
 
 interface NodeToolbarProps {
   onDelete: () => void;
@@ -52,9 +53,7 @@ export function NodeToolbar({
   const isValid = isConfigValid && connectionValidation.isValid;
 
   const showExpandButton =
-    ["Text Input", "Static Prompt", "AI Prompt"].includes(
-      componentType || ""
-    ) && isValid;
+    PROMPT_NODES.includes(componentType || "") && isValid;
 
   const handleDelete = () => {
     const nodes = getNodes();

@@ -740,9 +740,9 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
                   });
                   document.dispatchEvent(event);
                 }
+                setOpen(true);
               }
 
-              setOpen(true);
               setActiveNodeFamily("action");
               setCurrentNode(data);
             }}
@@ -834,7 +834,9 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
           }}
           onClick={(e) => {
             e.stopPropagation();
-            setOpen(true);
+            if (data.isHandler) {
+              setOpen(true);
+            }
             setActiveNodeFamily("action");
             setCurrentNode(data);
           }}

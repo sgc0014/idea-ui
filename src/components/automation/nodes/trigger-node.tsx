@@ -110,7 +110,9 @@ export function TriggerNode({ id, data }: { id: string; data: any }) {
           )}
           onClick={(e) => {
             e.stopPropagation();
-            setOpen(true);
+            if (data.isHandler) {
+              setOpen(true);
+            }
             setActiveNodeFamily("trigger");
             setCurrentNode(data);
           }}

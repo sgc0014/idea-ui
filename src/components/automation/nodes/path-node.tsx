@@ -88,7 +88,9 @@ export function PathNode({ id, data }: PathNodeProps) {
         )}
         onClick={(e) => {
           e.stopPropagation();
-          setOpen(true);
+          if (data.isHandler) {
+            setOpen(true);
+          }
           setActiveNodeFamily("action");
           setCurrentNode(data);
         }}

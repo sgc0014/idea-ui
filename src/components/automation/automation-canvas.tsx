@@ -6,8 +6,8 @@ import {
 import { NODE_FAMILIES } from "@/utilities/constants";
 import {
   Background,
-  Controls,
   Edge,
+  MiniMap,
   Node,
   OnEdgesChange,
   OnNodesChange,
@@ -25,7 +25,15 @@ import { ActionNode } from "./nodes/action-node";
 import { ConfigurationPanel } from "./configuration-panel/configuration-panel";
 import { PathNode } from "./nodes/path-node";
 import { Button } from "@/components/ui/button";
-import { WandSparkles, Loader2 } from "lucide-react";
+import {
+  WandSparkles,
+  Loader2,
+  ZoomIn,
+  ZoomOut,
+  LayoutGrid,
+  Focus,
+  Map,
+} from "lucide-react";
 import { useParams } from "next/navigation";
 import { ExecutionProgressPanel } from "./execution-progress/execution-progress-panel";
 import { cn } from "@/lib/utils";
@@ -64,10 +72,185 @@ const initialEdges: Edge[] = [
   },
 ];
 
+// Custom toolbar component
+const CanvasToolbar = ({
+  showMinimap,
+  setShowMinimap,
+}: {
+  showMinimap: boolean;
+  setShowMinimap: (show: boolean) => void;
+}) => {
+  const { zoomIn, zoomOut, fitView } = useReactFlow();
+  const reactFlowInstance = useReactFlow();
+
+  const handleAutoLayout = () => {
+    const nodes = reactFlowInstance.getNodes();
+    const edges = reactFlowInstance.getEdges();
+
+    if (nodes.length <= 1) {
+      // Just fit view if not enough nodes to layout
+      reactFlowInstance.fitView({
+        padding: 0.2,
+        includeHiddenNodes: true,
+        minZoom: 0.1,
+        maxZoom: 1,
+      });
+      return;
+    }
+
+    // Find trigger node (root node) - usually first in flow
+    const triggerNode = nodes.find((n) => n.type === "trigger");
+    const startNodeId = triggerNode ? triggerNode.id : nodes[0].id;
+
+    // Start position
+    const startX = 100;
+    const startY = 100;
+
+    // Layout nodes in a tree-like structure
+    const processedNodes = new Set<string>();
+    const nodePositions: Record<string, { x: number; y: number }> = {};
+
+    // Position the start node
+    nodePositions[startNodeId] = { x: startX, y: startY };
+    processedNodes.add(startNodeId);
+
+    // Queue for breadth-first traversal
+    const queue = [startNodeId];
+    const nodeLevelPositions: Record<number, number> = { 0: startY };
+    const nodeLevel: Record<string, number> = { [startNodeId]: 0 };
+
+    // Track current X position
+    let currentX = startX;
+    const horizontalSpacing = 300; // Space between nodes horizontally
+    const verticalSpacing = 150; // Space between levels vertically
+
+    // Process nodes breadth-first
+    while (queue.length > 0) {
+      const currentId = queue.shift()!;
+      const level = nodeLevel[currentId];
+
+      // Move to next horizontal position
+      currentX += horizontalSpacing;
+
+      // Find all children of this node
+      const outgoingEdges = edges.filter((e) => e.source === currentId);
+
+      if (outgoingEdges.length > 0) {
+        // Process each child
+        outgoingEdges.forEach((edge) => {
+          const childId = edge.target;
+
+          if (!processedNodes.has(childId)) {
+            // Calculate child level
+            const childLevel = level + 1;
+
+            // Initialize level position if needed
+            if (!nodeLevelPositions[childLevel]) {
+              nodeLevelPositions[childLevel] =
+                startY + childLevel * verticalSpacing;
+            }
+
+            // Position child node - align horizontally with increasing X
+            const childX = currentX;
+            const childY = nodeLevelPositions[childLevel];
+
+            nodePositions[childId] = { x: childX, y: childY };
+            processedNodes.add(childId);
+
+            // Add to queue for further processing
+            queue.push(childId);
+            nodeLevel[childId] = childLevel;
+
+            // Update Y position for this level for next node
+            nodeLevelPositions[childLevel] += verticalSpacing;
+          }
+        });
+      }
+    }
+
+    // Handle any remaining unprocessed nodes (disconnected)
+    let disconnectedX = startX;
+    const disconnectedY = startY + 500; // Place disconnected nodes below
+
+    nodes.forEach((node) => {
+      if (!processedNodes.has(node.id)) {
+        nodePositions[node.id] = { x: disconnectedX, y: disconnectedY };
+        disconnectedX += horizontalSpacing; // Space between disconnected nodes
+      }
+    });
+
+    // Apply calculated positions to nodes
+    reactFlowInstance.setNodes((nodes) =>
+      nodes.map((node) => ({
+        ...node,
+        position: nodePositions[node.id] || node.position,
+      }))
+    );
+
+    // Fit view after layout is applied
+    setTimeout(() => {
+      reactFlowInstance.fitView({
+        padding: 0.2,
+        minZoom: 0.1,
+        maxZoom: 1,
+      });
+    }, 50);
+  };
+
+  return (
+    <div className="absolute left-4 bottom-[20px] flex flex-col gap-2 z-[100] bg-background rounded-md p-1 shadow-lg">
+      <Button
+        variant="ghost"
+        size="icon"
+        className="h-8 w-8 text-text hover:bg-gray-100"
+        onClick={() => zoomIn()}
+      >
+        <ZoomIn className="h-4 w-4" />
+      </Button>
+      <Button
+        variant="ghost"
+        size="icon"
+        className="h-8 w-8 text-text hover:bg-gray-100"
+        onClick={() => zoomOut()}
+      >
+        <ZoomOut className="h-4 w-4" />
+      </Button>
+      <Button
+        variant="ghost"
+        size="icon"
+        className="h-8 w-8 text-text hover:bg-gray-100"
+        onClick={() => fitView({ padding: 0.2 })}
+      >
+        <Focus className="h-4 w-4" />
+      </Button>
+      <Button
+        variant="ghost"
+        size="icon"
+        className="h-8 w-8 text-text hover:bg-gray-100"
+        onClick={handleAutoLayout}
+      >
+        <LayoutGrid className="h-4 w-4" />
+      </Button>
+      <Button
+        variant="ghost"
+        size="icon"
+        className={cn(
+          "h-8 w-8 hover:bg-gray-100",
+          showMinimap ? "text-primary" : "text-text"
+        )}
+        onClick={() => setShowMinimap(!showMinimap)}
+      >
+        <Map className="h-4 w-4" />
+      </Button>
+    </div>
+  );
+};
+
 function AutomationCanvas() {
   const reactFlowInstance = useReactFlow();
   const [nodes, setNodes] = useState(initialNodes);
   const [edges, setEdges] = useState(initialEdges);
+  const [showMinimap, setShowMinimap] = useState(false);
   const {
     setActiveNodeFamily,
     activeNodeId,
@@ -98,11 +281,6 @@ function AutomationCanvas() {
     }),
     []
   );
-
-  // Object to track the drag offsets between parent nodes and their handlers
-  const [nodeOffsets, setNodeOffsets] = useState<
-    Record<string, { handlerId: string; dx: number; dy: number }>
-  >({});
 
   // Track handlers and their offsets during drag operations
   const dragOffsets = useRef<
@@ -364,6 +542,7 @@ function AutomationCanvas() {
       console.log("NODES", nodes);
       console.log("NODES EDGES", edges);
     },
+    // eslint-disable-next-line
     [
       activeNode,
       nodes,
@@ -431,7 +610,7 @@ function AutomationCanvas() {
       // If no exact match, return the first input port id or 'unknown'
       return targetInputs[0]?.id || "unknown";
     },
-    []
+    [nodes]
   );
 
   useEffect(() => {
@@ -443,7 +622,7 @@ function AutomationCanvas() {
     return () => {
       window.removeEventListener("addNode", handleAddNode as EventListener);
     };
-  }, [addNode]);
+  }, [addNode, nodes]);
 
   useEffect(() => {
     const handleDuplicateNode = (event: CustomEvent) => {
@@ -805,6 +984,7 @@ function AutomationCanvas() {
         }
       }
     },
+    // eslint-disable-next-line
     [nodes, edges, reactFlowInstance, setCurrentNode, setIsConfigPanelOpen]
   );
 
@@ -1123,7 +1303,14 @@ function AutomationCanvas() {
         document.dispatchEvent(edgeConnectedEvent);
       }
     },
-    [nodes, edges, setNodes, setEdges]
+    [
+      nodes,
+      edges,
+      setNodes,
+      setEdges,
+      findCompatibleInputPort,
+      findNodeOutputDataType,
+    ]
   );
 
   const onNodeDoubleClick = useCallback(
@@ -1177,7 +1364,33 @@ function AutomationCanvas() {
           }}
         >
           <Background />
-          <Controls />
+          {showMinimap && (
+            <MiniMap
+              nodeStrokeWidth={3}
+              nodeColor={"hsl(var(--gray-400))"}
+              nodeBorderRadius={2}
+              position="bottom-left"
+              pannable={true}
+              maskColor={"hsl(var(--background))"}
+              style={{
+                width: 180,
+                height: 120,
+                marginLeft: "calc(4rem)",
+                marginBottom: "20px",
+                borderRadius: "6px",
+                backgroundColor: "hsl(var(--minimap-mask-color))",
+                boxShadow:
+                  "0px 1px 10px 0px rgba(16, 24, 40, 0.1), 0px 1px 5px -1px rgba(0, 0, 0, 0.1)",
+              }}
+              maskStrokeColor="hsl(var(--primary))"
+              maskStrokeWidth={0.5}
+              className="custom-minimap"
+            />
+          )}
+          <CanvasToolbar
+            showMinimap={showMinimap}
+            setShowMinimap={setShowMinimap}
+          />
         </ReactFlow>
       </div>
 
@@ -1208,6 +1421,7 @@ function AutomationCanvas() {
       <ConfigurationPanel
         isOpen={isConfigPanelOpen}
         onClose={() => setIsConfigPanelOpen(false)}
+        showBackdrop={false}
       />
     </>
   );

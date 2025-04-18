@@ -107,7 +107,7 @@ export function AIRouter({ property, onChange }: AIRouterProps) {
               <span className="text-gray-500 text-sm">
                 Path {String.fromCharCode(65 + index)}
               </span>
-              <span className="text-sm">{path.name}</span>
+              <span className="text-sm text-text">{path.name}</span>
             </div>
           ))}
         </div>

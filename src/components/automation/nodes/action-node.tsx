@@ -18,6 +18,7 @@ import {
 } from "@/hooks/data-fetching/useAutomation";
 import { NodeDescription } from "./node-description";
 import Image from "next/image";
+import { NodeNameEditor } from "./node-name-editor";
 
 export function ActionNode({ id, data }: { id: string; data: any }) {
   const { theme } = useTheme();
@@ -32,6 +33,7 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
   const processedRef = useRef(false);
   const lastConfigRef = useRef<string>("");
   const timerRef = useRef<number | null>(null);
+  const [isRenaming, setIsRenaming] = useState(false);
 
   const isHandler = data.isHandler;
   const isRouterType = data.component_type?.toLowerCase().includes("router");
@@ -481,6 +483,33 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
 
   const handleDelete = () => {};
 
+  const handleRename = () => {
+    setIsRenaming(true);
+  };
+
+  const handleNameSave = (newName: string) => {
+    // Update the node data directly
+    data.component_name = {
+      ...data.component_name,
+      default_value: newName,
+    };
+
+    // Set the current node with updated data to refresh UI
+    setCurrentNode({
+      ...data,
+      component_name: {
+        ...data.component_name,
+        default_value: newName,
+      },
+    });
+
+    setIsRenaming(false);
+  };
+
+  const handleNameCancel = () => {
+    setIsRenaming(false);
+  };
+
   const renderInputPorts = () => {
     if (!inputPorts || inputPorts.length === 0) {
       // If no input ports defined, render the default handle
@@ -530,7 +559,7 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
           key={`${id}-input-${port.id}`}
           message={typeTooltip}
           side="left"
-          className="z-[99999]"
+          className="z-[9999999]"
         >
           <div
             className="absolute flex items-center z-[50]"
@@ -585,7 +614,7 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
           key={`${id}-input-${port.id}`}
           message={typeTooltip}
           side="left"
-          className="z-[99999]"
+          className="z-[9999999]"
         >
           <div
             className="absolute flex items-center z-[50]"
@@ -640,7 +669,7 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
   if (isHandler) {
     return (
       <NodeWrapper nodeId={id} isHandler={data.isHandler}>
-        <div className="group relative">
+        <div className="group relative bg-a">
           {!data.isHandler && (
             <NodeToolbar
               nodeType={data.component_family}
@@ -711,20 +740,30 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
                   });
                   document.dispatchEvent(event);
                 }
+                setOpen(true);
               }
 
-              setOpen(true);
               setActiveNodeFamily("action");
               setCurrentNode(data);
             }}
           >
             <div
               className={cn(
-                "w-full h-full rounded-[3px] bg-white flex items-center justify-center",
+                "w-full h-full rounded-[3px] bg-background flex items-center justify-center",
                 activeNodeId === id && "bg-gray-200"
               )}
             >
-              <Plus className="w-4 h-4 text-gray-400" />
+              <Plus
+                className={cn(
+                  "w-4 h-4",
+                  theme === "dark" ? "text-gray-400" : "text-gray-400",
+                  activeNodeId === id
+                    ? theme === "dark"
+                      ? "text-text"
+                      : "text-gray-400"
+                    : ""
+                )}
+              />
             </div>
           </div>
         </div>
@@ -767,6 +806,7 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
           nodeId={id}
           componentType={data.component_type}
           onExpand={() => setIsExpanded(!isExpanded)}
+          onRename={handleRename}
           isExpanded={isExpanded}
           activeNodeId={activeNodeId || undefined}
         />
@@ -794,7 +834,9 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
           }}
           onClick={(e) => {
             e.stopPropagation();
-            setOpen(true);
+            if (data.isHandler) {
+              setOpen(true);
+            }
             setActiveNodeFamily("action");
             setCurrentNode(data);
           }}
@@ -802,10 +844,11 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
           <div
             className={cn(
               "flex items-center w-full h-full rounded-[6px] bg-automation-action-bg px-3",
-              "flex-col items-start justify-center py-2"
+              "flex-col items-start justify-center",
+              isRenaming ? "py-3" : "py-2"
             )}
           >
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 w-full overflow-hidden">
               {data.icon && (
                 <Image
                   src={
@@ -813,16 +856,30 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
                       ? data.icon.dark || "/placeholder.svg"
                       : data.icon.light || "/placeholder.svg"
                   }
-                  className="w-4 h-4"
+                  className="w-4 h-4 flex-shrink-0"
                   alt="Node icon"
                   width={16}
                   height={16}
                 />
               )}
-              <span className="text-sm font-medium text-text">
-                {compiledConfig?.component_name ||
-                  data?.component_name?.default_value}
-              </span>
+              {isRenaming ? (
+                <NodeNameEditor
+                  nodeId={id}
+                  initialName={
+                    compiledConfig?.component_name ||
+                    data?.component_name?.default_value ||
+                    ""
+                  }
+                  nodeData={data}
+                  onSave={handleNameSave}
+                  onCancel={handleNameCancel}
+                />
+              ) : (
+                <span className="text-sm font-medium text-text truncate">
+                  {compiledConfig?.component_name ||
+                    data?.component_name?.default_value}
+                </span>
+              )}
             </div>
             <NodeDescription
               descriptionId={data?.description_id}
@@ -834,7 +891,7 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
           </div>
         </div>
         {!data.isHandler && (
-          <Tooltip message={outputTooltip} side="right" className="z-[99999]">
+          <Tooltip message={outputTooltip} side="right" className="z-[9999999]">
             <Handle
               type="source"
               position={Position.Right}

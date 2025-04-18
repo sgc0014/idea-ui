@@ -88,7 +88,9 @@ export function PathNode({ id, data }: PathNodeProps) {
         )}
         onClick={(e) => {
           e.stopPropagation();
-          setOpen(true);
+          if (data.isHandler) {
+            setOpen(true);
+          }
           setActiveNodeFamily("action");
           setCurrentNode(data);
         }}
@@ -118,7 +120,7 @@ export function PathNode({ id, data }: PathNodeProps) {
         </div>
       </div>
       {!data.isHandler && (
-        <Tooltip message={outputTooltip} side="right" className="z-[99999]">
+        <Tooltip message={outputTooltip} side="right" className="z-[9999999]">
           <Handle
             type="source"
             position={Position.Right}

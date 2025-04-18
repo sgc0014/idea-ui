@@ -1,5 +1,6 @@
 import { cn } from "@/lib/utils";
 import { humaniseSnakeCase } from "@/utilities/string";
+import { useTheme } from "next-themes";
 import { useEffect } from "react";
 
 interface NodeDescriptionProps {
@@ -19,6 +20,8 @@ export function NodeDescription({
   setHasDescription,
   nodeHeight,
 }: NodeDescriptionProps) {
+  const { theme } = useTheme();
+
   const getDescription = () => {
     if (descriptionId && compiledConfig) {
       if (compiledConfig.component_type?.toLowerCase()?.includes("prompt")) {
@@ -65,7 +68,11 @@ export function NodeDescription({
       )}
       style={{ minHeight: `${nodeHeight}px` }}
     >
-      <p className="text-sm text-text dark:text-gray-400 py-1 pr-1 items-center">
+      <p
+        className={`text-sm ${
+          theme === "dark" ? "text-gray-500" : "text-text"
+        } py-1 pr-1 items-center`}
+      >
         {descriptionText ? humaniseSnakeCase(descriptionText) : ""}
       </p>
     </div>

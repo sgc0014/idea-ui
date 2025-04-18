@@ -22,6 +22,7 @@ interface NodeToolbarProps {
   nodeId: string;
   componentType?: string;
   onExpand?: () => void;
+  onRename?: () => void;
   isExpanded?: boolean;
   activeNodeId?: string;
 }
@@ -31,6 +32,7 @@ export function NodeToolbar({
   nodeId,
   componentType,
   onExpand,
+  onRename,
   isExpanded,
   activeNodeId,
 }: NodeToolbarProps) {
@@ -238,10 +240,17 @@ export function NodeToolbar({
   };
 
   const handleRename = () => {
-    const node = getNodes().find((n) => n.id === nodeId);
+    setIsContextMenuOpen(false);
     setSelectedOption("rename");
-    setCurrentNode(node?.data);
-    setIsConfigPanelOpen(true);
+    if (onRename) {
+      onRename();
+    } else {
+      // For backwards compatibility, if onRename isn't provided
+      const node = getNodes().find((n) => n.id === nodeId);
+      setSelectedOption("rename");
+      setCurrentNode(node?.data);
+      setIsConfigPanelOpen(true);
+    }
   };
 
   const handleDuplicate = () => {
@@ -281,7 +290,7 @@ export function NodeToolbar({
     <div
       ref={toolbarRef}
       className={cn(
-        "absolute -top-10 right-1 bg-transparent flex items-center gap-2 p-1 transition-opacity z-50",
+        "absolute -top-10 right-0 bg-transparent flex items-center gap-2 py-1 transition-opacity z-50",
         nodeId === activeNodeId
           ? "opacity-100"
           : "opacity-0 group-hover:opacity-100"

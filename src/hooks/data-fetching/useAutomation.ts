@@ -1,7 +1,7 @@
 import { NODE_FAMILIES } from "@/utilities/constants";
 import { ComponentType } from "react";
 import { useQuery, UseQueryResult } from "@tanstack/react-query";
-import { get, post, put } from "@/lib/http-client";
+import { get, post, put, del } from "@/lib/http-client";
 import { useMutation } from "@tanstack/react-query";
 import { Edge } from "@xyflow/react";
 import queryClient from "@/lib/query-client";
@@ -340,6 +340,26 @@ export const useUpdateWorkflowStatus = (workflowId: string) => {
       queryClient.invalidateQueries({ queryKey: ["workflows"] });
       queryClient.invalidateQueries({ queryKey: ["workflow", workflowId] });
       return response;
+    },
+  });
+};
+
+// Mutation for deleting a single workflow by ID
+export const useDeleteWorkflowById = () => {
+  return useMutation<void, Error, string>({
+    mutationFn: (workflowId: string) => del(`/workflow/delete/${workflowId}`),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["workflows"] });
+    },
+  });
+};
+
+// Mutation for bulk deleting multiple workflows
+export const useDeleteWorkflows = () => {
+  return useMutation<void, Error, { workflow_ids: string[] }>({
+    mutationFn: (data) => del("/workflow/bulk_delete", data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["workflows"] });
     },
   });
 };

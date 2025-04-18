@@ -60,6 +60,10 @@ body {
     --gray-700: 217 19% 27%;
     --gray-900: 221 39% 11%;
 
+    /* Custom Colors */
+    --minimap-node-color: 236 77% 57%;
+    --minimap-mask-color: 236 92% 90%;
+
     --sidebar-background: 210 20% 98%;
     --sidebar-foreground: 240 5.3% 26.1%;
     --sidebar-primary: 240 5.9% 10%;
@@ -132,6 +136,9 @@ body {
     --gray-100: 216 6% 24%;
     --gray-50: 216 6% 16%;
 
+    --minimap-node-color: 236 77% 57%;
+    --minimap-mask-color: 236 92% 90%;
+
     --sidebar-background: 0 0% 9%;
     --sidebar-foreground: 240 4.8% 95.9%;
     --sidebar-primary: 224.3 76.3% 48%;
@@ -172,4 +179,14 @@ body {
   body {
     @apply bg-background-second text-foreground;
   }
+}
+
+/* Custom MiniMap Styling */
+.custom-minimap {
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.custom-minimap .react-flow__minimap-mask {
+  filter: drop-shadow(0px 1px 3px rgba(0, 0, 0, 0.1));
 }

@@ -12,12 +12,16 @@ import { useState, useEffect, useCallback } from "react";
 import { NodeDescription } from "./node-description";
 import Image from "next/image";
 import { Tooltip } from "@/components/ui/tooltip";
+import { NodeNameEditor } from "./node-name-editor";
+import { useTheme } from "next-themes";
 
 export function TriggerNode({ id, data }: { id: string; data: any }) {
   const { setOpen } = useSidebar();
   const { setActiveNodeFamily, activeNodeId, setCurrentNode, workflowConfig } =
     useAutomation();
   const [compiledConfig, setCompiledConfig] = useState<CompiledNodeConfig>();
+  const [isRenaming, setIsRenaming] = useState(false);
+  const { theme } = useTheme();
 
   const isHandler = data.isHandler;
   const handleDelete = () => {};
@@ -55,6 +59,33 @@ export function TriggerNode({ id, data }: { id: string; data: any }) {
     </div>
   );
 
+  const handleRename = () => {
+    setIsRenaming(true);
+  };
+
+  const handleNameSave = (newName: string) => {
+    // Update the node data directly
+    data.component_name = {
+      ...data.component_name,
+      default_value: newName,
+    };
+
+    // Set the current node with updated data to refresh UI
+    setCurrentNode({
+      ...data,
+      component_name: {
+        ...data.component_name,
+        default_value: newName,
+      },
+    });
+
+    setIsRenaming(false);
+  };
+
+  const handleNameCancel = () => {
+    setIsRenaming(false);
+  };
+
   return (
     <NodeWrapper nodeId={id} isHandler={data.isHandler}>
       <div className="group relative">
@@ -63,6 +94,7 @@ export function TriggerNode({ id, data }: { id: string; data: any }) {
             nodeType={data.component_family}
             onDelete={handleDelete}
             nodeId={id}
+            onRename={handleRename}
             activeNodeId={activeNodeId || undefined}
           />
         )}
@@ -78,7 +110,9 @@ export function TriggerNode({ id, data }: { id: string; data: any }) {
           )}
           onClick={(e) => {
             e.stopPropagation();
-            setOpen(true);
+            if (data.isHandler) {
+              setOpen(true);
+            }
             setActiveNodeFamily("trigger");
             setCurrentNode(data);
           }}
@@ -86,7 +120,8 @@ export function TriggerNode({ id, data }: { id: string; data: any }) {
           <div
             className={cn(
               `flex items-center w-full h-full rounded-[6px] bg-automation-trigger-bg px-3`,
-              `flex-col items-start justify-center py-2`
+              `flex-col items-start justify-center`,
+              isRenaming ? "py-3" : "py-2"
             )}
           >
             {isHandler ? (
@@ -100,20 +135,38 @@ export function TriggerNode({ id, data }: { id: string; data: any }) {
               </>
             ) : (
               <>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 w-full overflow-hidden">
                   {data.icon && (
                     <Image
-                      src={data.icon.light || "/placeholder.svg"}
-                      className="w-4 h-4"
+                      src={
+                        theme === "dark"
+                          ? data.icon.dark || "/placeholder.svg"
+                          : data.icon.light || "/placeholder.svg"
+                      }
+                      className="w-4 h-4 flex-shrink-0"
                       alt="Trigger icon"
                       width={16}
                       height={16}
                     />
                   )}
-                  <span className="text-sm font-medium text-text">
-                    {compiledConfig?.component_name ||
-                      data?.component_name?.default_value}
-                  </span>
+                  {isRenaming ? (
+                    <NodeNameEditor
+                      nodeId={id}
+                      initialName={
+                        compiledConfig?.component_name ||
+                        data?.component_name?.default_value ||
+                        ""
+                      }
+                      nodeData={data}
+                      onSave={handleNameSave}
+                      onCancel={handleNameCancel}
+                    />
+                  ) : (
+                    <span className="text-sm font-medium text-text truncate">
+                      {compiledConfig?.component_name ||
+                        data?.component_name?.default_value}
+                    </span>
+                  )}
                 </div>
                 <NodeDescription
                   descriptionId={data?.description_id}
@@ -123,7 +176,7 @@ export function TriggerNode({ id, data }: { id: string; data: any }) {
             )}
           </div>
         </div>
-        <Tooltip message={outputTooltip} side="right" className="z-[99999]">
+        <Tooltip message={outputTooltip} side="right" className="z-[9999999]">
           <Handle
             type="source"
             position={Position.Right}

@@ -4,55 +4,78 @@ import { useGetAgent, useGetAgentConfig } from "@/hooks/data-fetching/useAgent";
 import { Settings2 } from "lucide-react";
 import { useRouter } from "next/router";
 import { Button } from "../ui/button";
+import { Header } from "../ui/header";
 
-export default function AgentChatLayout({ children }: { children: React.ReactNode }) {
+export default function AgentChatLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   const router = useRouter();
 
-  const { data: agentResponse, isLoading } = useGetAgent(router.query.agent as string);
+  const { data: agentResponse, isLoading } = useGetAgent(
+    router.query.agent as string
+  );
 
   useGetAgentConfig(router.query.agent as string);
 
   const agent = agentResponse?.data;
+
+  const breadcrumbs = (
+    <Breadcrumbs
+      routes={[
+        {
+          name: "Agents",
+          href: "/dashboard/agents",
+        },
+        {
+          name: agent?.name || "",
+          href: `/dashboard/agents/${agent?.id}`,
+          isLoading,
+        },
+      ]}
+    />
+  );
+
+  const actions = (
+    <Button
+      variant="outline"
+      className="bg-background-first"
+      disabled={!agent?.id}
+      onClick={() => {
+        if (agent?.id) {
+          router.push(`/dashboard/agents/${agent?.id}`);
+        }
+      }}
+    >
+      <Settings2 size={20} />
+      Edit
+    </Button>
+  );
+
   return (
-    <>
-      <ChatSidebar />
-
-      <div className="flex-1 h-screen overflow-hidden">
-        <header className="px-6 py-2 border-b border-b-sidebar-border bg-background-first flex justify-between w-full z-30">
-          <Breadcrumbs
-            routes={[
-              {
-                name: "Agents",
-                href: "/dashboard/agents"
-              },
-              {
-                name: agent?.name || "",
-                href: `/dashboard/agents/${agent?.id}`,
-                isLoading
-              }
-            ]}
-          />
-
-          {/* <EditAgentDialog /> */}
-          <Button
-            variant="outline"
-            className="bg-background-first"
-            disabled={!agent?.id}
-            onClick={() => {
-              if (agent?.id) {
-                router.push(`/dashboard/agents/${agent?.id}`);
-              }
-            }}
-          >
-            <Settings2 size={20} />
-            Edit
-          </Button>
-        </header>
-
-        <main className="flex flex-col h-[calc(100%-44px)] overflow-hidden bg-background-second ">
-          <div className="px-6 pt-3 pb-16 rounded-xl flex-1 flex flex-col overflow-hidden">{children}</div>
-        </main>
+    <div className="flex flex-col h-screen w-full overflow-hidden">
+      {/* Header - Full width with higher z-index */}
+      <div className="z-20 relative">
+        <Header start={breadcrumbs} end={actions} />
       </div>
-    </>
+
+      {/* Main content area that includes the sidebar */}
+      <div className="flex w-full flex-1 overflow-hidden pt-2">
+        {/* Sidebar */}
+        <div className="h-full z-0">
+          <ChatSidebar />
+        </div>
+
+        {/* Main content area */}
+        <div className="flex-1 h-full w-full overflow-hidden bg-background-second">
+          <main className="flex flex-col h-full overflow-hidden">
+            <div className="px-6 pt-3 pb-16 rounded-xl flex-1 flex flex-col overflow-hidden">
+              {children}
+            </div>
+          </main>
+        </div>
+      </div>
+    </div>
   );
 }

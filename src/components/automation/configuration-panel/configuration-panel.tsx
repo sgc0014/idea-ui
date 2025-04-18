@@ -11,11 +11,13 @@ import Image from "next/image";
 interface ConfigurationPanelProps {
   isOpen: boolean;
   onClose: () => void;
+  showBackdrop?: boolean;
 }
 
 export function ConfigurationPanel({
   isOpen,
   onClose,
+  showBackdrop = true,
 }: ConfigurationPanelProps) {
   const { selectedNode } = useAutomation();
   const { theme } = useTheme();
@@ -25,8 +27,24 @@ export function ConfigurationPanel({
   const nameInputRef = useRef<HTMLInputElement>(null);
   const { updateNodeConfiguration } = useAutomationConfiguration();
 
+  const currentNodeNameRef = useRef<string>("");
+
   useEffect(() => {
-    // Focus name input when editing mode is enabled
+    if (selectedNode) {
+      const nodeName = selectedNode?.component_name?.default_value;
+
+      if (nodeName && nodeName !== currentNodeNameRef.current) {
+        currentNodeNameRef.current = nodeName;
+
+        setFormValues((prevValues) => ({
+          ...prevValues,
+          name: nodeName,
+        }));
+      }
+    }
+  }, [selectedNode, selectedNode?.component_name?.default_value]);
+
+  useEffect(() => {
     if (isEditing && nameInputRef.current) {
       nameInputRef.current.focus();
     }
@@ -36,11 +54,27 @@ export function ConfigurationPanel({
     setFormValues({});
     setIsFormValid(false);
     setIsEditing(false);
-  }, [selectedNode?.component_id?.value]);
+
+    if (selectedNode?.component_name?.default_value) {
+      currentNodeNameRef.current = selectedNode.component_name.default_value;
+    } else {
+      currentNodeNameRef.current = "";
+    }
+  }, [
+    selectedNode?.component_id?.value,
+    selectedNode?.component_name?.default_value,
+  ]);
 
   const handleFormChange = (values: any, isValid: boolean) => {
     setFormValues({ ...formValues, ...values });
     setIsFormValid(isValid);
+
+    if (
+      values.name !== undefined &&
+      values.name !== currentNodeNameRef.current
+    ) {
+      currentNodeNameRef.current = values.name;
+    }
   };
 
   const handleClose = () => {
@@ -59,9 +93,10 @@ export function ConfigurationPanel({
       onClose={handleClose}
       position="right"
       width="537px"
-      height="85vh"
+      // height="85vh"
       hideCloseButton={false}
-      showBackdrop={true}
+      showBackdrop={showBackdrop}
+      roundedBorders={false}
       className="bg-background-first dark:bg-background-first sm:mt-14 h-80 md:h-96 lg:h-1/2"
       headerContent={
         <div className="space-y-2">
@@ -95,7 +130,7 @@ export function ConfigurationPanel({
                         isFormValid
                       )
                     }
-                    className="text-sm font-semibold px-2 py-1 bg-transparent rounded-md border border-border focus:outline-none focus:ring-1 focus:ring-primary"
+                    className="text-sm text-text font-semibold px-2 py-1 bg-transparent rounded-md border border-border focus:outline-none focus:ring-1 focus:ring-primary"
                     onKeyDown={(e) => {
                       if (e.key === "Enter") {
                         setIsEditing(false);
@@ -117,7 +152,7 @@ export function ConfigurationPanel({
                 </div>
               ) : (
                 <div className="flex items-center gap-2">
-                  <h2 className="text-md font-semibold">
+                  <h2 className="text-md text-text font-semibold">
                     {formValues.name ||
                       selectedNode?.component_name?.default_value ||
                       "Configuration"}

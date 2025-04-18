@@ -19,6 +19,7 @@ interface SidePanelProps {
   hideCloseButton?: boolean;
   contentClassName?: string;
   titleClassName?: string;
+  roundedBorders?: boolean;
 }
 
 export function SidePanel({
@@ -35,6 +36,7 @@ export function SidePanel({
   hideCloseButton = true,
   contentClassName,
   titleClassName,
+  roundedBorders = true,
 }: SidePanelProps) {
   useEffect(() => {
     if (isOpen) {
@@ -62,19 +64,26 @@ export function SidePanel({
 
   return (
     <>
-      {showBackdrop && (
+      {/* Backdrop Layer - Always present but opacity changes based on showBackdrop */}
+      {isOpen && (
         <div
           className={cn(
-            "fixed inset-0 bg-black/20 z-40 transition-opacity duration-300",
-            isOpen ? "opacity-100" : "opacity-0 pointer-events-none"
+            "fixed inset-0 z-40",
+            showBackdrop ? "bg-black/20" : "bg-transparent"
           )}
           onClick={onClose}
+          data-testid="side-panel-backdrop"
         />
       )}
 
+      {/* Panel Layer */}
       <div
         className={cn(
-          "fixed inset-0 z-50 flex items-start justify-end mt-1",
+          "fixed z-50 mt-1",
+          position === "left" && "left-0 top-0 bottom-0",
+          position === "right" && "right-0 top-0 bottom-0",
+          position === "top" && "top-0 left-0 right-0",
+          position === "bottom" && "bottom-0 left-0 right-0",
           !isOpen && "pointer-events-none"
         )}
       >
@@ -83,15 +92,24 @@ export function SidePanel({
             width: position === "top" || position === "bottom" ? "100%" : width,
             height:
               position === "left" || position === "right" ? height : height,
+            boxShadow:
+              position === "right" ? "-4px 0px 4px 0px #0000001A" : undefined,
           }}
           className={cn(
             "bg-background-first",
-            "transform transition-transform duration-300 ease-in-out",
-            "border shadow-lg rounded-l-lg",
+            "transition-transform duration-300",
+            "border",
             position === "right" && "border-l",
             position === "left" && "border-r",
             position === "top" && "border-b",
             position === "bottom" && "border-t",
+            roundedBorders && [
+              "shadow-lg",
+              position === "right" && "rounded-l-lg",
+              position === "left" && "rounded-r-lg",
+              position === "top" && "rounded-b-lg",
+              position === "bottom" && "rounded-t-lg",
+            ],
             getTransformStyle(position),
             className
           )}

@@ -1,7 +1,20 @@
 import { Box } from "@/components/ui/box";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogClose, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import {
   Sidebar,
@@ -11,14 +24,25 @@ import {
   SidebarMenuItem,
   SidebarProvider,
   SidebarTrigger,
-  useSidebar
+  useSidebar,
 } from "@/components/ui/sidebar";
 import { ExtraSmall, Small } from "@/components/ui/typography";
 import { useGetAgent } from "@/hooks/data-fetching/useAgent";
-import { useCreateSession, useDeleteSession, useGetSessions, useUpdateSession } from "@/hooks/data-fetching/useSession";
+import {
+  useCreateSession,
+  useDeleteSession,
+  useGetSessions,
+  useUpdateSession,
+} from "@/hooks/data-fetching/useSession";
 import { cn } from "@/lib/utils";
 import { VisuallyHidden } from "@radix-ui/react-visually-hidden";
-import { MessageCirclePlus, MoreHorizontal, Pencil, Search, Trash2 } from "lucide-react";
+import {
+  MessageCirclePlus,
+  MoreHorizontal,
+  Pencil,
+  Search,
+  Trash2,
+} from "lucide-react";
 import { Inter } from "next/font/google";
 import Link from "next/link";
 import { useRouter } from "next/router";
@@ -74,7 +98,7 @@ function SidebarComponent({ ...props }: React.ComponentProps<typeof Sidebar>) {
       const tempChatSession = {
         id: "temp-" + Date.now().toString(),
         title: "New Chat",
-        group: "Today"
+        group: "Today",
       };
       setTempChat(tempChatSession);
       router.push(`/dashboard/agents/${agent.id}/chat`);
@@ -82,9 +106,13 @@ function SidebarComponent({ ...props }: React.ComponentProps<typeof Sidebar>) {
   };
 
   const { isPending: isCreatingSession } = useCreateSession(agent?.id || "");
-  const { data: sessionsData, isLoading: chatsLoading } = useGetSessions(agent?.id || "");
-  const { mutate: updateSession, isPending: isRenamingSession } = useUpdateSession(agent?.id || "");
-  const { mutate: deleteSession, isPending: isDeletingSession } = useDeleteSession(agent?.id || "");
+  const { data: sessionsData, isLoading: chatsLoading } = useGetSessions(
+    agent?.id || ""
+  );
+  const { mutate: updateSession, isPending: isRenamingSession } =
+    useUpdateSession(agent?.id || "");
+  const { mutate: deleteSession, isPending: isDeletingSession } =
+    useDeleteSession(agent?.id || "");
 
   const confirmRename = () => {
     if (selectedChat && newTitle.trim()) {
@@ -93,7 +121,7 @@ function SidebarComponent({ ...props }: React.ComponentProps<typeof Sidebar>) {
         {
           onSuccess: () => {
             setRenameDialogOpen(false);
-          }
+          },
         }
       );
     }
@@ -104,7 +132,7 @@ function SidebarComponent({ ...props }: React.ComponentProps<typeof Sidebar>) {
       deleteSession(selectedChat.id, {
         onSuccess: () => {
           setDeleteDialogOpen(false);
-        }
+        },
       });
     }
   };
@@ -124,7 +152,10 @@ function SidebarComponent({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const groupedChats = React.useMemo(() => {
     if (!sessionsData?.data.agent_sessions) return {};
 
-    const sortedSessions = [...sessionsData.data.agent_sessions].sort((a, b) => new Date(b.updated_on).getTime() - new Date(a.updated_on).getTime());
+    const sortedSessions = [...sessionsData.data.agent_sessions].sort(
+      (a, b) =>
+        new Date(b.updated_on).getTime() - new Date(a.updated_on).getTime()
+    );
 
     // Get current date in local time
     const now = new Date();
@@ -151,7 +182,7 @@ function SidebarComponent({ ...props }: React.ComponentProps<typeof Sidebar>) {
       Yesterday: [],
       "This week": [],
       "Last week": [],
-      Older: []
+      Older: [],
     };
 
     sortedSessions.forEach((session) => {
@@ -173,7 +204,7 @@ function SidebarComponent({ ...props }: React.ComponentProps<typeof Sidebar>) {
       result[group].push({
         id: session.id,
         title: session.session_name,
-        group
+        group,
       });
     });
 
@@ -194,7 +225,10 @@ function SidebarComponent({ ...props }: React.ComponentProps<typeof Sidebar>) {
 
   React.useEffect(() => {
     // Only clear tempChat when navigating to a specific chat, not when creating a new one
-    if (router.query.chat_id && !router.query.chat_id.toString().startsWith("temp-")) {
+    if (
+      router.query.chat_id &&
+      !router.query.chat_id.toString().startsWith("temp-")
+    ) {
       setTempChat(null);
     }
   }, [router.query.chat_id]);
@@ -204,9 +238,11 @@ function SidebarComponent({ ...props }: React.ComponentProps<typeof Sidebar>) {
   return (
     <>
       <Sidebar collapsible="icon" {...props} className="left-auto z-0">
-        <SidebarHeader className={cn(isCollapsed && "pt-4")}>
+        <SidebarHeader className={cn("mt-12", isCollapsed && "pt-4")}>
           <SidebarMenu>
-            <SidebarMenuItem className={cn(isCollapsed && "flex items-center justify-center")}>
+            <SidebarMenuItem
+              className={cn(isCollapsed && "flex items-center justify-center")}
+            >
               {isCollapsed && (
                 <Tooltip side="right" message={<p>Expand</p>}>
                   <SidebarTrigger className="mt-0.5" />
@@ -215,7 +251,9 @@ function SidebarComponent({ ...props }: React.ComponentProps<typeof Sidebar>) {
             </SidebarMenuItem>
           </SidebarMenu>
           <SidebarMenu>
-            <SidebarMenuItem className={cn(isCollapsed && "flex items-center justify-center")}>
+            <SidebarMenuItem
+              className={cn(isCollapsed && "flex items-center justify-center")}
+            >
               <div className="flex items-center justify-between gap-2 group-data-[collapsible=icon]:hidden group-data-[state=collapsed]:px-5">
                 <ExtraSmall>Chats</ExtraSmall>
                 <div className="flex items-center gap-6">
@@ -228,7 +266,10 @@ function SidebarComponent({ ...props }: React.ComponentProps<typeof Sidebar>) {
                       </DialogTrigger>
                     </Tooltip>
 
-                    <DialogContent className={`${inter.className} max-w-full p-0 h-96 overflow-hidden`} style={{ width: "715px" }}>
+                    <DialogContent
+                      className={`${inter.className} max-w-full p-0 h-96 overflow-hidden`}
+                      style={{ width: "715px" }}
+                    >
                       <VisuallyHidden>
                         <DialogTitle />
                       </VisuallyHidden>
@@ -239,15 +280,29 @@ function SidebarComponent({ ...props }: React.ComponentProps<typeof Sidebar>) {
                         className="max-w-full min-h-14 p-2 border-0 border-b border-b-input rounded-none bg-transparent
                          focus-visible:border-0 focus-visible:border-b focus-visible:border-b-input"
                       />
-                      <div className={cn("px-2 overflow-y-auto", scrollStyles.scrollbarStyle)}>
-                        <SearchList searchQuery={searchQuery} groupedChats={groupedChats} agent={agent} />
+                      <div
+                        className={cn(
+                          "px-2 overflow-y-auto",
+                          scrollStyles.scrollbarStyle
+                        )}
+                      >
+                        <SearchList
+                          searchQuery={searchQuery}
+                          groupedChats={groupedChats}
+                          agent={agent}
+                        />
                       </div>
                     </DialogContent>
                   </Dialog>
 
                   <Link href={`/dashboard/agents/${agent?.id}/chat`}>
                     <Tooltip side="bottom" message={<p>New Chat</p>}>
-                      <Button size="icon_small" variant="icon_ghost" disabled={isCreatingSession} onClick={addNewChat}>
+                      <Button
+                        size="icon_small"
+                        variant="icon_ghost"
+                        disabled={isCreatingSession}
+                        onClick={addNewChat}
+                      >
                         {isCreatingSession ? (
                           <div className="animate-spin h-4 w-4 border-2 border-primary border-t-transparent rounded-full" />
                         ) : (
@@ -267,11 +322,18 @@ function SidebarComponent({ ...props }: React.ComponentProps<typeof Sidebar>) {
 
         <SidebarContent className="p-2">
           <SidebarMenu>
-            <SidebarMenuItem className={cn(isCollapsed && "flex items-center justify-center ")}>
+            <SidebarMenuItem
+              className={cn(isCollapsed && "flex items-center justify-center ")}
+            >
               {isCollapsed && (
                 <Link href={`/dashboard/agents/${agent?.id}/chat`}>
                   <Tooltip message="New Chat" side="right">
-                    <Button variant="icon_ghost" size="icon_small" onClick={addNewChat} disabled={isCreatingSession}>
+                    <Button
+                      variant="icon_ghost"
+                      size="icon_small"
+                      onClick={addNewChat}
+                      disabled={isCreatingSession}
+                    >
                       <MessageCirclePlus />
                     </Button>
                   </Tooltip>
@@ -280,7 +342,13 @@ function SidebarComponent({ ...props }: React.ComponentProps<typeof Sidebar>) {
             </SidebarMenuItem>
           </SidebarMenu>
 
-          <ChatList groupedChats={groupedChats} agent={agent} onRename={handleRename} onDelete={handleDelete} chatsLoading={chatsLoading} />
+          <ChatList
+            groupedChats={groupedChats}
+            agent={agent}
+            onRename={handleRename}
+            onDelete={handleDelete}
+            chatsLoading={chatsLoading}
+          />
         </SidebarContent>
       </Sidebar>
       {isMobile && <SidebarTrigger className="mt-5 ml-3" />}
@@ -290,9 +358,17 @@ function SidebarComponent({ ...props }: React.ComponentProps<typeof Sidebar>) {
           <DialogHeader>
             <DialogTitle>Rename Chat</DialogTitle>
           </DialogHeader>
-          <Input value={newTitle} onChange={(e) => setNewTitle(e.target.value)} placeholder="Enter new title" />
+          <Input
+            value={newTitle}
+            onChange={(e) => setNewTitle(e.target.value)}
+            placeholder="Enter new title"
+          />
           <DialogFooter>
-            <Button variant="outline" onClick={() => setRenameDialogOpen(false)} disabled={isRenamingSession}>
+            <Button
+              variant="outline"
+              onClick={() => setRenameDialogOpen(false)}
+              disabled={isRenamingSession}
+            >
               Cancel
             </Button>
             <Button onClick={confirmRename} disabled={isRenamingSession}>
@@ -314,12 +390,22 @@ function SidebarComponent({ ...props }: React.ComponentProps<typeof Sidebar>) {
           <DialogHeader>
             <DialogTitle>Delete Chat?</DialogTitle>
           </DialogHeader>
-          <p className="text-text">This will permanently delete the chat and cannot be recovered.</p>
+          <p className="text-text">
+            This will permanently delete the chat and cannot be recovered.
+          </p>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setDeleteDialogOpen(false)} disabled={isDeletingSession}>
+            <Button
+              variant="outline"
+              onClick={() => setDeleteDialogOpen(false)}
+              disabled={isDeletingSession}
+            >
               Cancel
             </Button>
-            <Button variant="destructive" onClick={confirmDelete} disabled={isDeletingSession}>
+            <Button
+              variant="destructive"
+              onClick={confirmDelete}
+              disabled={isDeletingSession}
+            >
               {isDeletingSession ? (
                 <div className="flex items-center gap-2">
                   <div className="animate-spin h-4 w-4 border-2 border-background border-t-transparent rounded-full" />
@@ -341,7 +427,7 @@ function ChatList({
   agent,
   onRename,
   onDelete,
-  chatsLoading
+  chatsLoading,
 }: {
   groupedChats: Record<string, Array<Chat>>;
   agent: any;
@@ -366,7 +452,11 @@ function ChatList({
   }
 
   if (!Object.keys(groupedChats).length && state === "expanded") {
-    return <ExtraSmall className="text-center">Let&apos;s start a new chat!</ExtraSmall>;
+    return (
+      <ExtraSmall className="text-center">
+        Let&apos;s start a new chat!
+      </ExtraSmall>
+    );
   }
 
   return (
@@ -380,14 +470,18 @@ function ChatList({
             <div className="absolute left-1 top-0 bottom-0 w-[1px] bg-border" />
             <div className="space-y-1 ml-1">
               {groupChats.map((chat) => (
-                <Link href={`/dashboard/agents/${agent?.id}/chat/${chat.id}`} key={chat.id}>
+                <Link
+                  href={`/dashboard/agents/${agent?.id}/chat/${chat.id}`}
+                  key={chat.id}
+                >
                   <Button
                     asChild
                     size="sm"
                     variant="ghost"
                     className={cn(
                       "w-full justify-between rounded-lg py-1 mb-1 gap-0",
-                      (sessionId === chat.id || chat.id.startsWith("temp-")) && "bg-background-active"
+                      (sessionId === chat.id || chat.id.startsWith("temp-")) &&
+                        "bg-background-active"
                     )}
                     onMouseEnter={() => setHoveredChatId(chat.id)}
                     onMouseLeave={() => setHoveredChatId(null)}
@@ -402,7 +496,10 @@ function ChatList({
                             variant="ghost"
                             className="h-6 w-6 rounded-full flex-shrink-0 hover:text-primary"
                             style={{
-                              visibility: hoveredChatId === chat.id ? "visible" : "hidden"
+                              visibility:
+                                hoveredChatId === chat.id
+                                  ? "visible"
+                                  : "hidden",
                             }}
                           >
                             <MoreHorizontal />
@@ -413,7 +510,10 @@ function ChatList({
                             <Pencil />
                             Rename
                           </DropdownMenuItem>
-                          <DropdownMenuItem onClick={() => onDelete(chat)} className="text-error">
+                          <DropdownMenuItem
+                            onClick={() => onDelete(chat)}
+                            className="text-error"
+                          >
                             <Trash2 />
                             Delete
                           </DropdownMenuItem>
@@ -431,7 +531,15 @@ function ChatList({
   );
 }
 
-function SearchList({ groupedChats, agent, searchQuery }: { groupedChats: Record<string, Array<Chat>>; agent: any; searchQuery: string }) {
+function SearchList({
+  groupedChats,
+  agent,
+  searchQuery,
+}: {
+  groupedChats: Record<string, Array<Chat>>;
+  agent: any;
+  searchQuery: string;
+}) {
   const [hoveredChatId, setHoveredChatId] = React.useState<string | null>(null);
   const { state } = useSidebar();
 
@@ -441,7 +549,9 @@ function SearchList({ groupedChats, agent, searchQuery }: { groupedChats: Record
 
     const filtered: Record<string, Array<Chat>> = {};
     Object.entries(groupedChats).forEach(([group, chats]) => {
-      const matchingChats = chats.filter((chat) => chat.title.toLowerCase().includes(searchQuery.toLowerCase()));
+      const matchingChats = chats.filter((chat) =>
+        chat.title.toLowerCase().includes(searchQuery.toLowerCase())
+      );
       if (matchingChats.length > 0) {
         filtered[group] = matchingChats;
       }

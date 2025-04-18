@@ -94,7 +94,7 @@ export function PromptBuilder({ property, onChange }: PromptBuilderProps) {
               <span className="text-gray-500 text-sm">
                 Connector {String.fromCharCode(65 + index)}
               </span>
-              <span className="text-sm">{connector.name}</span>
+              <span className="text-sm text-text">{connector.name}</span>
             </div>
           ))}
         </div>

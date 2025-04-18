@@ -1,7 +1,7 @@
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { Button } from "@/components/ui/button";
 import { useRouter } from "next/router";
-import { Play, Loader2, Check, Save } from "lucide-react";
+import { Play, Loader2, Check } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
 import { AutomationSidebar } from "../automation/automation-sidebar/automation-sidebar";
 import { Header } from "../ui/header";
@@ -224,7 +224,7 @@ export default function AutomationLayout({ children }: AutomationLayoutProps) {
                 <>
                   <span>{automationName}</span>
                   <button
-                    className="hover:bg-background-hover p-1.5 rounded-md"
+                    className="hover:bg-background-hover rounded-md"
                     onClick={() => setIsEditingName(true)}
                   >
                     <PencilSvg className="w-4 h-4" />
@@ -306,25 +306,32 @@ export default function AutomationLayout({ children }: AutomationLayoutProps) {
   );
 
   return (
-    <>
-      <SidebarProvider defaultOpen={false}>
-        <AutomationSidebar />
-        <div className="flex-1 h-screen overflow-hidden">
-          <Header start={breadcrumbs} center={headerCenter} end={actions} />
+    <div className="flex flex-col h-screen w-full overflow-hidden">
+      <div className="z-20 relative">
+        <Header start={breadcrumbs} center={headerCenter} end={actions} />
+      </div>
 
-          <main className="flex flex-col h-[calc(100%-44px)] overflow-hidden bg-background-second">
-            <div className="pb-8 rounded-xl flex-1 flex flex-col overflow-hidden">
-              {children}
+      <div className="flex w-full flex-1 overflow-hidden pt-2">
+        <SidebarProvider defaultOpen={false}>
+          <div className="flex h-full w-full">
+            <div className="h-full overflow-y-auto">
+              <AutomationSidebar />
             </div>
-          </main>
 
-          <ExecutionProgressPanel
-            isOpen={showTestProgress}
-            executionId={executionId}
-            onClose={closeExecutionProgress}
-          />
-        </div>
-      </SidebarProvider>
-    </>
+            <div className="flex-1 h-full w-full overflow-hidden bg-background-second">
+              <main className="w-full h-full overflow-hidden">
+                <div className="w-full h-full overflow-hidden">{children}</div>
+              </main>
+
+              <ExecutionProgressPanel
+                isOpen={showTestProgress}
+                executionId={executionId}
+                onClose={closeExecutionProgress}
+              />
+            </div>
+          </div>
+        </SidebarProvider>
+      </div>
+    </div>
   );
 }

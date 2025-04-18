@@ -12,3 +12,8 @@ export const NODE_TYPES = {
 };
 
 export const PROMPT_NODES = ["Text Input", "Static Prompt", "AI Prompt"];
+
+export const MANIFEST_NODE_FAMILIES = {
+  TRIGGER: "Trigger Nodes",
+  ACTION: "Action Nodes",
+} as const;

@@ -4,7 +4,11 @@ import {
   createEdgeData,
   useWorkflowById,
 } from "@/hooks/data-fetching/useAutomation";
-import { NODE_FAMILIES, NODE_TYPES } from "@/utilities/automation_constants";
+import {
+  MANIFEST_NODE_FAMILIES,
+  NODE_FAMILIES,
+  NODE_TYPES,
+} from "@/utilities/automation_constants";
 import {
   Background,
   Edge,
@@ -566,7 +570,7 @@ function AutomationCanvas() {
         return;
       }
 
-      if (nodeData.component_family === NODE_FAMILIES.TRIGGER) {
+      if (nodeData.component_family === MANIFEST_NODE_FAMILIES.TRIGGER) {
         // Replace trigger handler node content
 
         nodeData.component_id = {
@@ -774,7 +778,7 @@ function AutomationCanvas() {
       const newNode = {
         id: newNodeId,
         type:
-          nodeData.component_family === NODE_FAMILIES.TRIGGER
+          nodeData.component_family === MANIFEST_NODE_FAMILIES.TRIGGER
             ? NODE_FAMILIES.TRIGGER
             : NODE_FAMILIES.ACTION,
         position: position,
@@ -870,7 +874,7 @@ function AutomationCanvas() {
           return;
         }
 
-        if (nodeData.component_family === NODE_FAMILIES.TRIGGER) {
+        if (nodeData.component_family === MANIFEST_NODE_FAMILIES.TRIGGER) {
           nodeData.component_id = {
             ...nodeData.component_id,
             value: handlerNode.id,
@@ -1064,7 +1068,7 @@ function AutomationCanvas() {
       } else {
         // Dropping on canvas (not on a handler)
         // Prevent trigger nodes from being dropped on canvas
-        if (nodeData.component_family === NODE_FAMILIES.TRIGGER) {
+        if (nodeData.component_family === MANIFEST_NODE_FAMILIES.TRIGGER) {
           console.log("Trigger nodes can only be dropped on trigger handler");
           return;
         }
@@ -1198,9 +1202,10 @@ function AutomationCanvas() {
 
       // Validate connections - only allow specific component family combinations
       const isValidConnection =
-        (sourceNode?.data.component_family === NODE_FAMILIES.ACTION &&
-          targetNode?.data.component_family === NODE_FAMILIES.ACTION) ||
-        targetNode?.data.component_family === NODE_FAMILIES.ACTION;
+        (sourceNode?.data.component_family === MANIFEST_NODE_FAMILIES.ACTION &&
+          targetNode?.data.component_family ===
+            MANIFEST_NODE_FAMILIES.ACTION) ||
+        targetNode?.data.component_family === MANIFEST_NODE_FAMILIES.ACTION;
 
       if (!isValidConnection) {
         return;
@@ -1391,9 +1396,11 @@ function AutomationCanvas() {
 
         // Validate connections - only allow specific component family combinations
         const isValidConnection =
-          (sourceNode?.data.component_family === NODE_FAMILIES.ACTION &&
-            targetNode?.data.component_family === NODE_FAMILIES.ACTION) ||
-          targetNode?.data.component_family === NODE_FAMILIES.ACTION;
+          (sourceNode?.data.component_family ===
+            MANIFEST_NODE_FAMILIES.ACTION &&
+            targetNode?.data.component_family ===
+              MANIFEST_NODE_FAMILIES.ACTION) ||
+          targetNode?.data.component_family === MANIFEST_NODE_FAMILIES.ACTION;
 
         if (!isValidConnection) return;
 

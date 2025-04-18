@@ -14,7 +14,6 @@ import Image from "next/image";
 import { Tooltip } from "@/components/ui/tooltip";
 import { NodeNameEditor } from "./node-name-editor";
 import { useTheme } from "next-themes";
-import { NODE_FAMILIES } from "@/utilities/automation_constants";
 
 export function TriggerNode({ id, data }: { id: string; data: any }) {
   const { setOpen } = useSidebar();
@@ -114,7 +113,7 @@ export function TriggerNode({ id, data }: { id: string; data: any }) {
             if (data.isHandler) {
               setOpen(true);
             }
-            setActiveNodeFamily(NODE_FAMILIES.TRIGGER);
+            setActiveNodeFamily("trigger");
             setCurrentNode(data);
           }}
         >

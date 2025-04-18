@@ -4,7 +4,7 @@ import {
   createEdgeData,
   useWorkflowById,
 } from "@/hooks/data-fetching/useAutomation";
-import { NODE_FAMILIES, NODE_TYPES } from "@/utilities/automation_constants";
+import { NODE_FAMILIES } from "@/utilities/constants";
 import {
   Background,
   Edge,
@@ -107,7 +107,7 @@ const CanvasToolbar = ({
     }
 
     // Find trigger node (root node) - usually first in flow
-    const triggerNode = nodes.find((n) => n.type === NODE_FAMILIES.TRIGGER);
+    const triggerNode = nodes.find((n) => n.type === "trigger");
     const startNodeId = triggerNode ? triggerNode.id : nodes[0].id;
 
     // Start position
@@ -296,7 +296,8 @@ function AutomationCanvas() {
   const updateWorkflowMutation = useUpdateWorkflow(workflowId);
 
   // Get validateConfiguration from the hook
-  const { validateConfiguration } = useAutomationConfiguration();
+  const { reverseCompileConfiguration, validateConfiguration } =
+    useAutomationConfiguration();
 
   // Function to validate a node's configuration using the hook's validateConfiguration
   const validateNodeConfiguration = useCallback(
@@ -614,13 +615,13 @@ function AutomationCanvas() {
 
         const isRouterType = nodeData.component_type
           ?.toLowerCase()
-          .includes(NODE_TYPES.ROUTER);
+          .includes("router");
 
         setNodes((nds) => [
           ...nds.filter((n) => n.id !== activeNode.id),
           {
             id: newNodeId,
-            type: NODE_FAMILIES.ACTION,
+            type: "action",
             position: { x: lastNodeX, y: lastNodeY },
             data: {
               ...nodeData,
@@ -634,7 +635,7 @@ function AutomationCanvas() {
             : [
                 {
                   id: newHandlerId,
-                  type: NODE_FAMILIES.ACTION,
+                  type: "action",
                   position: { x: lastNodeX + 300, y: lastNodeY },
                   data: newHandlerData,
                 },
@@ -775,8 +776,8 @@ function AutomationCanvas() {
         id: newNodeId,
         type:
           nodeData.component_family === NODE_FAMILIES.TRIGGER
-            ? NODE_FAMILIES.TRIGGER
-            : NODE_FAMILIES.ACTION,
+            ? "trigger"
+            : "action",
         position: position,
         data: {
           ...nodeData,
@@ -791,7 +792,7 @@ function AutomationCanvas() {
       // Create handler node
       const handlerNode = {
         id: newHandlerId,
-        type: NODE_FAMILIES.ACTION,
+        type: "action",
         position: {
           x: position.x + 300,
           y: position.y,
@@ -841,10 +842,10 @@ function AutomationCanvas() {
       );
       const isRouterType = nodeData.component_type
         ?.toLowerCase()
-        .includes(NODE_TYPES.ROUTER);
+        .includes("router");
       const isIterateType = nodeData.component_type
         ?.toLowerCase()
-        .includes(NODE_TYPES.ITERATE);
+        .includes("iterate");
       // Get the drop position
       const position = reactFlowInstance.screenToFlowPosition({
         x: event.clientX,
@@ -962,7 +963,7 @@ function AutomationCanvas() {
               ...nds.filter((n) => n.id !== handlerNode.id),
               {
                 id: newNodeId,
-                type: NODE_FAMILIES.ACTION,
+                type: "action",
                 position: handlerNode.position,
                 data: {
                   ...nodeData,
@@ -975,7 +976,7 @@ function AutomationCanvas() {
                 : [
                     {
                       id: newHandlerId,
-                      type: NODE_FAMILIES.ACTION,
+                      type: "action",
                       position: {
                         x: handlerNode.position.x + 300,
                         y: handlerNode.position.y,
@@ -1022,7 +1023,7 @@ function AutomationCanvas() {
               ...nds,
               {
                 id: newNodeId,
-                type: NODE_FAMILIES.ACTION,
+                type: "action",
                 position: nodePosition,
                 data: {
                   ...nodeData,
@@ -1035,7 +1036,7 @@ function AutomationCanvas() {
                 : [
                     {
                       id: newHandlerId,
-                      type: NODE_FAMILIES.ACTION,
+                      type: "action",
                       position: {
                         x: nodePosition.x + 300,
                         y: nodePosition.y,
@@ -1088,7 +1089,7 @@ function AutomationCanvas() {
           ...nds,
           {
             id: newNodeId,
-            type: NODE_FAMILIES.ACTION,
+            type: "action",
             position,
             data: {
               ...nodeData,
@@ -1101,7 +1102,7 @@ function AutomationCanvas() {
             : [
                 {
                   id: newHandlerId,
-                  type: NODE_FAMILIES.ACTION,
+                  type: "action",
                   position: { x: position.x + 300, y: position.y },
                   data: newHandlerData,
                 },
@@ -1454,15 +1455,12 @@ function AutomationCanvas() {
       if (node.data.isHandler) return;
       if (
         typeof node.data.component_type === "string" &&
-        node.data.component_type?.toLowerCase().includes(NODE_TYPES.ITERATE)
+        node.data.component_type?.toLowerCase().includes("iterate")
       )
         return;
       if (node.data.component_type === "path") return;
 
-      const nodeFamily =
-        node.type === NODE_FAMILIES.TRIGGER
-          ? NODE_FAMILIES.TRIGGER
-          : NODE_FAMILIES.ACTION;
+      const nodeFamily = node.type === "trigger" ? "trigger" : "action";
       setActiveNodeFamily(nodeFamily);
 
       setCurrentNode(node.data);

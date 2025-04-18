@@ -335,21 +335,16 @@ export function useAutomationConfiguration() {
 
   const validateConfiguration = (nodeData: any, compiledConfig: any) => {
     const type = nodeData?.component_type?.toLowerCase();
-    // First check if all required fields have values
-    const requiredProps = nodeData.predefined_properties
-      .filter((prop: any) => prop.is_required)
-      .map((prop: any) => prop.id);
 
-    // Then check specific node type validations
+    // For trigger nodes, we mainly check if the schedule exists
     if (type === "trigger") {
       return compiledConfig.predefined_properties?.some(
         (prop: any) => prop.id === "schedule" && prop.value
       );
     }
 
+    // For conditional router, check if at least 2 paths exist and are properly defined
     if (type === "conditional router") {
-      // Get the paths from the compiled config
-      console.log("compiledConfig compiledConfigfff", compiledConfig);
       const paths = compiledConfig.predefined_properties?.find(
         (prop: any) => prop.id === "output_edges"
       )?.extendable_component_properties;
@@ -366,6 +361,7 @@ export function useAutomationConfiguration() {
       );
     }
 
+    // For AI router, check if at least 1 path exists and is properly defined
     if (type === "ai-router") {
       const edges = compiledConfig.predefined_properties?.find(
         (prop: any) => prop.id === "output_edges"
@@ -383,25 +379,55 @@ export function useAutomationConfiguration() {
       );
     }
 
+    // For AI prompt or static prompt
     if (type === "ai prompt" || type === "static prompt") {
-      return compiledConfig.predefined_properties?.every((prop: any) => {
-        if (prop.id === "parameterized_brackets") {
-          const connectors = prop.extendable_component_properties || [];
-          return (
-            connectors.length > 0 &&
-            connectors.every(
-              (connector: any) =>
-                connector.id &&
-                connector.name &&
-                connector.value &&
-                connector.prompt
-            )
+      return compiledConfig.predefined_properties?.every(
+        (compiledProp: any) => {
+          if (compiledProp.id === "parameterized_brackets") {
+            const connectors =
+              compiledProp.extendable_component_properties || [];
+            return (
+              connectors.length > 0 &&
+              connectors.every(
+                (connector: any) =>
+                  connector.id &&
+                  connector.name &&
+                  connector.value &&
+                  connector.prompt
+              )
+            );
+          }
+
+          // Check if this property is in the required properties of nodeData
+          const matchingNodeDataProp = nodeData.predefined_properties?.find(
+            (nodeProp: any) => nodeProp.id === compiledProp.id
           );
+
+          // If the original property is required, check if it has a value
+          const isRequired = matchingNodeDataProp?.is_required === true;
+
+          if (isRequired) {
+            return (
+              compiledProp.value !== undefined &&
+              compiledProp.value !== null &&
+              compiledProp.value !== ""
+            );
+          }
+
+          return true;
         }
-        return prop.is_required
-          ? prop.value !== undefined && prop.value !== null && prop.value !== ""
-          : true;
-      });
+      );
+    }
+
+    // For other node types, find required props from nodeData and check if they have values in compiledConfig
+    const requiredProps =
+      nodeData.predefined_properties
+        ?.filter((prop: any) => prop.is_required === true)
+        ?.map((prop: any) => prop.id) || [];
+
+    if (requiredProps.length === 0) {
+      // If no required props, consider it valid
+      return true;
     }
 
     const hasAllRequiredFields = requiredProps.every((propId: string) =>
@@ -412,14 +438,6 @@ export function useAutomationConfiguration() {
           prop.value !== null &&
           prop.value !== ""
       )
-    );
-
-    console.log(
-      "validation result: hasAllRequiredFields",
-      nodeData,
-      compiledConfig.predefined_properties,
-      requiredProps,
-      hasAllRequiredFields
     );
 
     return hasAllRequiredFields;

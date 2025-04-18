@@ -302,8 +302,26 @@ function AutomationCanvas() {
       console.log(`Validating node: ${nodeId}`);
 
       try {
-        // Use validateConfiguration from the hook
-        const isValid = validateConfiguration(nodeData, {
+        // Get the ReactFlow node to access its data
+        const node = nodes.find((n) => n.id === nodeId);
+
+        // First check if node exists in the flow
+        if (!node) {
+          console.warn(`Node ${nodeId} not found in the flow`);
+          updateNodeValidation(nodeId, false);
+          return false;
+        }
+
+        // Get original node data (containing is_required flags) from the node in the flow
+        // If node.data is available and has predefined_properties, use it
+        // otherwise fall back to the passed nodeData
+        const originalNodeData = node.data?.predefined_properties
+          ? node.data
+          : nodeData;
+
+        // Use validateConfiguration from the hook with original node data
+        // and the compiled config from the passed nodeData
+        const isValid = validateConfiguration(originalNodeData, {
           predefined_properties: nodeData.predefined_properties || [],
         });
 
@@ -320,7 +338,7 @@ function AutomationCanvas() {
         return false;
       }
     },
-    [validateConfiguration, updateNodeValidation]
+    [validateConfiguration, updateNodeValidation, nodes]
   );
 
   const nodeTypes = useMemo(
@@ -383,8 +401,29 @@ function AutomationCanvas() {
           // Update workflow config with this node data
           updateWorkflowConfig(nodeId, nodeData);
 
-          // Validate node configuration
-          validateNodeConfiguration(nodeId, nodeData);
+          // Look for the actual node in the ReactFlow to get original node definition
+          const node = canvas_config?.nodes?.find((n) => n.id === nodeId);
+
+          // If we have the node with original data, use it for validation
+          if (node?.data) {
+            // Create a merged object with the original node definition (which contains is_required)
+            // and the compiled config (which contains values)
+            const mergedData = {
+              ...node.data,
+              predefined_properties: nodeData.predefined_properties || [],
+            };
+
+            // Use the validateConfiguration directly to avoid lookups within validateNodeConfiguration
+            const isValid = validateConfiguration(node.data, {
+              predefined_properties: nodeData.predefined_properties || [],
+            });
+
+            // Update validation state
+            updateNodeValidation(nodeId, isValid);
+          } else {
+            // Fall back to the regular validation function
+            validateNodeConfiguration(nodeId, nodeData);
+          }
         });
       }
 
@@ -395,8 +434,22 @@ function AutomationCanvas() {
           // Update workflow config with this node data
           updateWorkflowConfig(nodeId, nodeData);
 
-          // Validate node configuration
-          validateNodeConfiguration(nodeId, nodeData);
+          // Look for the actual node in the ReactFlow to get original node definition
+          const node = canvas_config?.nodes?.find((n) => n.id === nodeId);
+
+          // If we have the node with original data, use it for validation
+          if (node?.data) {
+            // Use the validateConfiguration directly to avoid lookups within validateNodeConfiguration
+            const isValid = validateConfiguration(node.data, {
+              predefined_properties: nodeData.predefined_properties || [],
+            });
+
+            // Update validation state
+            updateNodeValidation(nodeId, isValid);
+          } else {
+            // Fall back to the regular validation function
+            validateNodeConfiguration(nodeId, nodeData);
+          }
         });
       }
     }

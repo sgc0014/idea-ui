@@ -476,13 +476,19 @@ export function useAutomationConfiguration() {
               incomingEdges.find((e) => e.targetHandle === targetHandle) ||
               incomingEdges.find((e) => e.data?.targetInputId === input.id);
 
+            const nodes = getNodes();
+            //get the input node
+            const inputNode = edge
+              ? nodes?.find((n) => n.id === edge.source)
+              : undefined;
+
             // Only include inputs that have connected edges
             if (!edge) return null;
 
             return {
               id: input.id,
               input_component_id: edge.source,
-              input_component_type: "END",
+              input_component_type: inputNode?.data?.component_type || "END",
               input_edge_id: edge.id,
             };
           })

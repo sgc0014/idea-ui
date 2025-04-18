@@ -22,6 +22,7 @@ interface ExecutionResponse {
       updated_at: string;
       created_by: string;
       updated_by: string;
+      completed_at: string | null;
     }>;
     total_count: number;
     page: number;

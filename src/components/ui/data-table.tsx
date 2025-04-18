@@ -200,7 +200,7 @@ export function DataTable<TData>({
               <TableRow>
                 <TableCell
                   colSpan={columns.length}
-                  className="h-24 text-center"
+                  className="h-24 text-center text-text"
                 >
                   No results.
                 </TableCell>

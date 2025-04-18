@@ -448,6 +448,7 @@ export function useAutomationConfiguration() {
     const compiledProperties = compileConfiguration(nodeData, config.values);
     const isValid = validateConfiguration(nodeData, compiledProperties);
     const node = getNodes().find((node) => node.id === nodeId);
+    const edges = getEdges();
 
     // Store the current configuration
     setNodeConfigurations((prev) => ({
@@ -464,6 +465,55 @@ export function useAutomationConfiguration() {
       (nodeData as any)?.component_name?.default_value ||
       "Unnamed Component";
 
+    // Process inputs - find all incoming edges to this node
+    const incomingEdges = edges.filter((edge) => edge.target === nodeId);
+    const formattedInputs = nodeData.inputs
+      ? nodeData.inputs
+          .map((input: any) => {
+            // Find an edge that connects to this input
+            const targetHandle = `${nodeId}-input-${input.id}`;
+            const edge =
+              incomingEdges.find((e) => e.targetHandle === targetHandle) ||
+              incomingEdges.find((e) => e.data?.targetInputId === input.id);
+
+            // Only include inputs that have connected edges
+            if (!edge) return null;
+
+            return {
+              id: input.id,
+              input_component_id: edge.source,
+              input_component_type: "END",
+              input_edge_id: edge.id,
+            };
+          })
+          .filter(Boolean) // Remove null entries
+      : [];
+
+    // Process outputs - find all outgoing edges from this node
+    const outgoingEdges = edges.filter((edge) => edge.source === nodeId);
+    const formattedOutputs = nodeData.outputs
+      ? nodeData.outputs
+          .map((output: any) => {
+            // For each output, there could be multiple edges
+            const connectedEdges = outgoingEdges.filter(
+              (e) =>
+                e.sourceHandle === `${nodeId}-output-${output.id}` ||
+                !e.sourceHandle // If no specific sourceHandle, assume it's using this output
+            );
+
+            // Only include outputs that have connected edges
+            if (connectedEdges.length === 0) return null;
+
+            return {
+              id: output.id,
+              output_component_id: connectedEdges[0].target,
+              output_component_type: "END",
+              output_edge_id: connectedEdges[0].id,
+            };
+          })
+          .filter(Boolean) // Remove null entries
+      : [];
+
     // Create compiled config
     const compiledConfig = {
       component_type: nodeData.component_type,
@@ -473,8 +523,8 @@ export function useAutomationConfiguration() {
         x: node?.position.x ?? 100,
         y: node?.position.y ?? 100,
       },
-      inputs: nodeData.inputs || [],
-      outputs: nodeData.outputs || [],
+      inputs: formattedInputs,
+      outputs: formattedOutputs,
       ...compiledProperties,
     };
 

@@ -22,6 +22,7 @@ import { Button } from "@/components/ui/button";
 import { useGetAgents } from "@/hooks/data-fetching/useAgent";
 import { useGetKnowledgeBases } from "@/hooks/data-fetching/useKnowledgebase";
 import React, { useEffect } from "react";
+import { useAutomation } from "@/contexts/automation-context";
 
 interface ConfigurationFormProps {
   nodeData: any;
@@ -72,6 +73,21 @@ export function ConfigurationForm({
 }: ConfigurationFormProps) {
   const agentQuery = useGetAgents();
   const knowledgeBaseQuery = useGetKnowledgeBases();
+  const { workflowConfig } = useAutomation();
+  const [compiledNodeConfig, setCompiledNodeConfig] = React.useState<any>(null);
+
+  // Get the compiled configuration for this node from the context
+  useEffect(() => {
+    if (workflowConfig && nodeData?.component_id?.value) {
+      const nodeId = nodeData.component_id.value;
+      // Check if node configuration exists in config or triggers
+      const nodeConfig =
+        workflowConfig.config?.[nodeId] || workflowConfig.triggers?.[nodeId];
+      if (nodeConfig) {
+        setCompiledNodeConfig(nodeConfig);
+      }
+    }
+  }, [workflowConfig, nodeData]);
 
   const handleFormChange = useCallback(
     (values: any, isValid: boolean) => {
@@ -140,15 +156,48 @@ export function ConfigurationForm({
   // Generate initial values from predefined properties
   const generateInitialValues = () => {
     const initialValues: { [key: string]: any } = {};
+
+    // First, set default values from node definition
     nodeData?.predefined_properties?.forEach((prop: any) => {
       initialValues[prop.id] = prop.default_value ?? "";
     });
 
+    // If we have a compiled configuration for this node, use those values
+    if (compiledNodeConfig && compiledNodeConfig.predefined_properties) {
+      const compiledProperties = compiledNodeConfig.predefined_properties;
+
+      // Handle array of predefined properties
+      if (Array.isArray(compiledProperties)) {
+        compiledProperties.forEach((prop: any) => {
+          if (prop.id && prop.value !== undefined) {
+            initialValues[prop.id] = prop.value;
+          }
+        });
+      }
+    }
+
     // Add schedule and timezone fields for trigger nodes
     if (nodeData?.component_type?.toLowerCase() === "trigger") {
-      initialValues.schedule = "";
-      initialValues.timezone = "UTC";
+      // Try to get schedule from compiled config if available
+      if (compiledNodeConfig?.predefined_properties) {
+        const scheduleProp = Array.isArray(
+          compiledNodeConfig.predefined_properties
+        )
+          ? compiledNodeConfig.predefined_properties.find(
+              (p: any) => p.id === "schedule"
+            )
+          : null;
+
+        initialValues.schedule = scheduleProp?.value || "";
+        initialValues.timezone = "UTC"; // Default or from compiled config
+      } else {
+        initialValues.schedule = "";
+        initialValues.timezone = "UTC";
+      }
     }
+
+    console.log("initialValues", initialValues);
+
     return initialValues;
   };
 
@@ -470,7 +519,9 @@ export function ConfigurationForm({
 
   return (
     <Formik
-      key={nodeData?.component_id?.value}
+      key={`${nodeData?.component_id?.value}-${
+        compiledNodeConfig ? "compiled" : "default"
+      }`}
       initialValues={generateInitialValues()}
       validationSchema={generateValidationSchema()}
       onSubmit={() => {}}

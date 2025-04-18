@@ -88,6 +88,104 @@ export function useAutomationConfiguration() {
     };
   };
 
+  // New function to reverse compile configuration
+  const reverseCompileConfiguration = (nodeData: any, compiledConfig: any) => {
+    if (!compiledConfig?.predefined_properties) {
+      return {};
+    }
+
+    const type = nodeData?.component_type?.toLowerCase();
+    const initialValues: { [key: string]: any } = {};
+
+    // First set default values from node definition
+    nodeData?.predefined_properties?.forEach((prop: any) => {
+      initialValues[prop.id] = prop.default_value ?? "";
+    });
+
+    // Handle specific node types
+    if (type === "trigger") {
+      // Handle triggers - find the schedule value specifically
+      const scheduleProp = compiledConfig.predefined_properties.find(
+        (prop: any) => prop.id === "schedule"
+      );
+      if (scheduleProp) {
+        initialValues.schedule = scheduleProp.value;
+      }
+
+      // Look for timezone value
+      const timezoneProp = compiledConfig.predefined_properties.find(
+        (prop: any) => prop.id === "timezone"
+      );
+      if (timezoneProp) {
+        initialValues.timezone = timezoneProp.value;
+      } else {
+        initialValues.timezone = "UTC"; // Default timezone
+      }
+
+      // Handle any other properties
+      compiledConfig.predefined_properties.forEach((prop: any) => {
+        if (
+          prop.id !== "schedule" &&
+          prop.id !== "timezone" &&
+          prop.value !== undefined
+        ) {
+          initialValues[prop.id] = prop.value;
+        }
+      });
+    } else if (type === "conditional router" || type === "ai-router") {
+      // Handle routers - extract paths from output_edges
+      const outputEdgesProp = compiledConfig.predefined_properties.find(
+        (prop: any) => prop.id === "output_edges"
+      );
+
+      if (outputEdgesProp?.extendable_component_properties) {
+        initialValues.paths =
+          outputEdgesProp.extendable_component_properties.map((prop: any) => ({
+            input_edge_id: prop.id,
+            name: prop.name,
+            conditions: {
+              input_edge_condition: prop.input_edge_condition,
+              input_edge_value: prop.input_edge_value,
+            },
+            isValid: true,
+          }));
+      }
+    } else if (type === "ai prompt" || type === "static prompt") {
+      // Handle prompt nodes
+      compiledConfig.predefined_properties.forEach((prop: any) => {
+        if (
+          prop.id === "parameterized_brackets" &&
+          prop.extendable_component_properties
+        ) {
+          initialValues[prop.id] = prop.extendable_component_properties.map(
+            (extProp: any) => ({
+              id: extProp.id,
+              name: extProp.name,
+              value: extProp.value,
+              prompt: extProp.prompt || prop.prompt,
+              isValid: true,
+            })
+          );
+        } else if (prop.value !== undefined) {
+          initialValues[prop.id] = prop.value;
+        }
+      });
+    } else {
+      // Handle standard nodes
+      compiledConfig.predefined_properties.forEach((prop: any) => {
+        // Special handling for properties with extendable_component_properties
+        if (prop.extendable_component_properties) {
+          initialValues[prop.id] = prop.extendable_component_properties;
+        } else if (prop.value !== undefined) {
+          initialValues[prop.id] = prop.value;
+        }
+      });
+    }
+
+    console.log("Reversed configuration:", initialValues);
+    return initialValues;
+  };
+
   const validateNodeConnections = (
     nodeId: string,
     nodeData: any
@@ -282,5 +380,6 @@ export function useAutomationConfiguration() {
     getNodeValidationState,
     getCompiledNodeConfiguration,
     validateNodeConnections,
+    reverseCompileConfiguration,
   };
 }

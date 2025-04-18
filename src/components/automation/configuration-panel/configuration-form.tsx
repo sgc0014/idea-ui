@@ -23,6 +23,7 @@ import { useGetAgents } from "@/hooks/data-fetching/useAgent";
 import { useGetKnowledgeBases } from "@/hooks/data-fetching/useKnowledgebase";
 import React, { useEffect, useRef } from "react";
 import { useAutomation } from "@/contexts/automation-context";
+import { useAutomationConfiguration } from "@/hooks/use-automation-configuration";
 
 interface ConfigurationFormProps {
   nodeData: any;
@@ -86,6 +87,7 @@ export function ConfigurationForm({
   const agentQuery = useGetAgents();
   const knowledgeBaseQuery = useGetKnowledgeBases();
   const { workflowConfig } = useAutomation();
+  const { reverseCompileConfiguration } = useAutomationConfiguration();
   const [compiledNodeConfig, setCompiledNodeConfig] = React.useState<any>(null);
   const [formKey, setFormKey] = React.useState<string>("");
 
@@ -176,51 +178,30 @@ export function ConfigurationForm({
 
   // Generate initial values from predefined properties
   const generateInitialValues = () => {
+    // If we have a compiled configuration, use the reverseCompileConfiguration utility
+    if (compiledNodeConfig) {
+      console.log(
+        "nodeConfig Using reverse mapping for initial values",
+        compiledNodeConfig
+      );
+      return reverseCompileConfiguration(nodeData, compiledNodeConfig);
+    }
+
+    // Default initialization if no compiled config exists
     const initialValues: { [key: string]: any } = {};
 
-    // First, set default values from node definition
+    // Set default values from node definition
     nodeData?.predefined_properties?.forEach((prop: any) => {
       initialValues[prop.id] = prop.default_value ?? "";
     });
 
-    console.log("nodeConfig setting initialValues", compiledNodeConfig);
-
-    // If we have a compiled configuration for this node, use those values
-    if (compiledNodeConfig && compiledNodeConfig.predefined_properties) {
-      const compiledProperties = compiledNodeConfig.predefined_properties;
-
-      // Handle array of predefined properties
-      if (Array.isArray(compiledProperties)) {
-        compiledProperties.forEach((prop: any) => {
-          if (prop.id && prop.value !== undefined) {
-            initialValues[prop.id] = prop.value;
-          }
-        });
-      }
-    }
-
     // Add schedule and timezone fields for trigger nodes
     if (nodeData?.component_type?.toLowerCase() === "trigger") {
-      // Try to get schedule from compiled config if available
-      if (compiledNodeConfig?.predefined_properties) {
-        const scheduleProp = Array.isArray(
-          compiledNodeConfig.predefined_properties
-        )
-          ? compiledNodeConfig.predefined_properties.find(
-              (p: any) => p.id === "schedule"
-            )
-          : null;
-
-        initialValues.schedule = scheduleProp?.value || "";
-        initialValues.timezone = "UTC"; // Default or from compiled config
-      } else {
-        initialValues.schedule = "";
-        initialValues.timezone = "UTC";
-      }
+      initialValues.schedule = "";
+      initialValues.timezone = "UTC";
     }
 
-    console.log("nodeConfig initialValues", initialValues);
-
+    console.log("nodeConfig initialValues from defaults", initialValues);
     return initialValues;
   };
 
@@ -531,6 +512,7 @@ export function ConfigurationForm({
             />
           );
         }
+        return null;
       });
     }
     return nodeData.predefined_properties.map((property: any) => (

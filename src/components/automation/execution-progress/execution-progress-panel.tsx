@@ -49,13 +49,13 @@ export function ExecutionProgressPanel({
         headerContent={headerContent}
         height="285px"
         width="360px"
-        className="bg-background-first dark:bg-background-first sm:mt-24 h-80 md:h-96 lg:h-1/2"
-        titleClassName="text-sm font-medium"
+        className="bg-background-first dark:bg-background-first sm:mt-24 h-80 md:h-96 lg:h-1/2 text-text"
+        titleClassName="text-sm font-medium text-text"
         contentClassName="h-[calc(335px-65px)] p-4"
         showBackdrop={false}
       >
         <div className="bg-gray-100 rounded-md p-2 flex flex-col gap-2">
-          <p className="text-sm font-medium">Run Log</p>
+          <p className="text-sm text-text font-medium">Run Log</p>
           <LogsRenderer
             logs={data?.logs || []}
             autoScroll={true}

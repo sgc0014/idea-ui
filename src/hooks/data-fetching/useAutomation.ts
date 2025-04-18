@@ -32,6 +32,7 @@ export interface Automation {
   };
   status: "active" | "inactive";
   next_execution: string | null;
+  workflow_execution_id?: string;
 }
 
 export interface NodeType {
@@ -260,6 +261,7 @@ export const useWorkflowList = ({
         },
         status: workflow.is_active ? "active" : "inactive",
         next_execution: workflow.next_execution,
+        workflow_execution_id: workflow.workflow_execution_id,
       }));
 
       return {
@@ -399,6 +401,18 @@ export const useDeleteWorkflows = () => {
     mutationFn: (data) => del("/workflow/bulk_delete", data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["workflows"] });
+    },
+  });
+};
+
+// Hook to cancel workflow execution
+export const useCancelWorkflowExecution = () => {
+  return useMutation<void, Error, string>({
+    mutationFn: (executionId: string) => get(`/workflow/cancel/${executionId}`),
+    onSuccess: () => {
+      // Invalidate both workflow list and execution logs to reflect the cancelled status
+      queryClient.invalidateQueries({ queryKey: ["workflows"] });
+      queryClient.invalidateQueries({ queryKey: ["execution-logs"] });
     },
   });
 };

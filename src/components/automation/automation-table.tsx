@@ -25,6 +25,7 @@ import {
   useDeleteWorkflowById,
   useDeleteWorkflows,
   useTriggerWorkflow,
+  useCancelWorkflowExecution,
 } from "@/hooks/data-fetching/useAutomation";
 import { humanise } from "@/utilities/string";
 import { Loader2 } from "lucide-react";
@@ -138,7 +139,8 @@ function ActionCell({ row }: { row: Row<Automation> }) {
 
   // Custom execution handler without using context
   const handleRunWorkflow = async () => {
-    if (!isActive || isRunning || isPending) {
+    // Only prevent running if already running or pending
+    if (isRunning || isPending) {
       return;
     }
 
@@ -168,11 +170,48 @@ function ActionCell({ row }: { row: Row<Automation> }) {
     }
   };
 
+  // Import the hook at the top of the file
+  const cancelExecution = useCancelWorkflowExecution();
+  const [isCancelling, setIsCancelling] = useState(false);
+
   // Handle stop workflow
-  const handleStopWorkflow = () => {
-    // Implement stop workflow functionality when API is available
-    console.log("Stop workflow:", automationId);
+  const handleStopWorkflow = async () => {
+    // Get the execution ID from the row data
+    const executionId = row.original.workflow_execution_id;
+
+    if (!executionId) {
+      toast({
+        title: "Error",
+        description: "No active execution found for this workflow",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setIsCancelling(true);
+    try {
+      await cancelExecution.mutateAsync(executionId);
+      toast({
+        title: "Success",
+        description: "Workflow execution cancelled successfully",
+      });
+    } catch (error) {
+      console.error("Error cancelling workflow:", error);
+      toast({
+        title: "Error",
+        description:
+          error instanceof Error
+            ? error.message
+            : "Failed to cancel workflow execution",
+        variant: "destructive",
+      });
+    } finally {
+      setIsCancelling(false);
+    }
   };
+
+  // Determine if any operation is in progress
+  const isOperationInProgress = isPending || isCancelling;
 
   return (
     <Button
@@ -180,16 +219,10 @@ function ActionCell({ row }: { row: Row<Automation> }) {
       className="pl-0 text-gray-700 p-4 border border-gray-200 rounded-md"
       size="icon"
       onClick={isRunning ? handleStopWorkflow : handleRunWorkflow}
-      disabled={(!isActive && !isRunning) || isPending}
-      title={
-        !isActive
-          ? "Enable workflow to run it"
-          : isRunning
-          ? "Stop workflow"
-          : "Run workflow"
-      }
+      disabled={isOperationInProgress} // Only disable during operations
+      title={isRunning ? "Stop workflow" : "Run workflow"}
     >
-      {isPending ? (
+      {isOperationInProgress ? (
         <Loader2 className="h-5 w-5 animate-spin text-primary" />
       ) : isRunning ? (
         <Square className="h-5 w-5 text-error" />
@@ -372,13 +405,9 @@ export const columns: ColumnDef<Automation>[] = [
       const queryClient = useQueryClient();
       const { toast } = useToast();
       const updateWorkflowStatus = useUpdateWorkflowStatus(workflow.id);
-      const [localStatus, setLocalStatus] = useState(
-        workflow.status === "active"
-      );
 
       const handleStatusChange = async (checked: boolean) => {
         // Update local state immediately for responsive UI
-        setLocalStatus(checked);
 
         const newStatus = checked ? "active" : "inactive";
         try {
@@ -395,7 +424,6 @@ export const columns: ColumnDef<Automation>[] = [
           });
         } catch (error) {
           // Revert local state on error
-          setLocalStatus(!checked);
           console.error("Error updating workflow status:", error);
           toast({
             title: "Failed to update workflow status",
@@ -411,7 +439,7 @@ export const columns: ColumnDef<Automation>[] = [
       return (
         <div className="flex items-center">
           <Switch
-            checked={localStatus}
+            checked={row.getValue("status") === "active"}
             onCheckedChange={handleStatusChange}
             disabled={updateWorkflowStatus.isPending}
           />

@@ -262,7 +262,7 @@ function AutomationCanvas() {
   const reactFlowInstance = useReactFlow();
   const [nodes, setNodes] = useState(initialNodes);
   const [edges, setEdges] = useState(initialEdges);
-  const [showMinimap, setShowMinimap] = useState(false);
+  const [showMinimap, setShowMinimap] = useState(true);
   const {
     setActiveNodeFamily,
     activeNodeId,
@@ -1186,7 +1186,14 @@ function AutomationCanvas() {
           ? targetPort.support_data_types
           : [];
 
-        isValidType = supportedTypes.includes(sourceOutput.data_type);
+        //if sourceOutput.data_type is an array, check if any of the types are supported by the target input port
+        if (Array.isArray(sourceOutput.data_type)) {
+          isValidType = sourceOutput.data_type.some((type: any) =>
+            supportedTypes.includes(type)
+          );
+        } else {
+          isValidType = supportedTypes.includes(sourceOutput.data_type);
+        }
 
         if (!isValidType) {
           console.warn(

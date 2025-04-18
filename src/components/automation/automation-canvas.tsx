@@ -48,6 +48,8 @@ import {
   useUpdateWorkflow,
 } from "@/hooks/data-fetching/useAutomation";
 import { useAutomationConfiguration } from "@/hooks/use-automation-configuration";
+import { useToast } from "@/hooks/use-toast";
+import { useQueryClient } from "@tanstack/react-query";
 
 const EDGE_COLOR = "hsl(215 20.2% 65.1%)"; // Tailwind gray-400
 
@@ -282,6 +284,8 @@ function AutomationCanvas() {
     closeExecutionProgress,
     isPending,
   } = useWorkflowExecution();
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
 
   // Fetch workflow data using the hook
   const { data: workflowData, isLoading: isWorkflowLoading } = useWorkflowById(
@@ -1572,14 +1576,52 @@ function AutomationCanvas() {
         if (isNew) {
           // Create new workflow using mutation hook
           response = await createWorkflowMutation.mutateAsync(config);
+
+          // Show success toast
+          toast({
+            title: "Success",
+            description: "Workflow created successfully",
+          });
+
+          // Pre-populate the cache with workflow data to avoid loading state after creation
+          if (response.data?.id) {
+            // Add the workflow to the cache to avoid loading state on redirect
+            queryClient.setQueryData(["workflow", response.data.id], {
+              workflow: {
+                id: response.data.id,
+                title: automationName || "New Automation",
+                config: config.config || {},
+                triggers: config.triggers || {},
+                canvas_config: {
+                  nodes,
+                  edges,
+                },
+                is_active: true,
+              },
+            });
+          }
+
           callback(true, "Workflow created successfully", response.data?.id);
         } else {
           // Update existing workflow using mutation hook
           response = await updateWorkflowMutation.mutateAsync(config);
+
+          // Show success toast
+          toast({
+            title: "Success",
+            description: "Workflow updated successfully",
+          });
+
           callback(true, "Workflow updated successfully");
         }
       } catch (error) {
         console.error("Error saving workflow:", error);
+        // Show error toast
+        toast({
+          title: "Error",
+          description: "Failed to save workflow",
+          variant: "destructive",
+        });
         // Return the error response
         callback(false, "Failed to save workflow");
       }
@@ -1590,7 +1632,14 @@ function AutomationCanvas() {
     return () => {
       document.removeEventListener("saveWorkflow", handleSaveWorkflow);
     };
-  }, [nodes, edges, createWorkflowMutation, updateWorkflowMutation]);
+  }, [
+    nodes,
+    edges,
+    createWorkflowMutation,
+    updateWorkflowMutation,
+    toast,
+    queryClient,
+  ]);
 
   return (
     <>

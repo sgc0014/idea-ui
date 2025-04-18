@@ -37,7 +37,6 @@ const defaultAgentState: AgentContextState = {
   created_by_display_name: "",
   agent_icon_uri: "",
   is_knowledge_base_enabled: false,
-  knowledge_base_id: "",
   is_ideaboxai_template_agent: false,
   draft_instruction: ""
 };
@@ -144,7 +143,8 @@ export function AgentProvider({ children }: { children: ReactNode }) {
     } catch (error) {
       console.error("Error saving agent:", error);
       toast({
-        title: "Error while saving. Try again"
+        title: "Error while saving. Try again",
+        variant: "destructive"
       });
     }
   };

@@ -380,6 +380,14 @@ export function ConfigurationForm({
         );
 
       case "extendable_component_by_bracket":
+        // Get initialConnectors from compiled config if available
+        const initialConnectors =
+          compiledNodeConfig &&
+          (nodeData?.component_type?.toLowerCase() === "ai prompt" ||
+            nodeData?.component_type?.toLowerCase() === "static prompt")
+            ? reverseCompileConfiguration(nodeData, compiledNodeConfig)[id]
+            : undefined;
+
         return (
           <PromptBuilder
             key={id}
@@ -387,6 +395,7 @@ export function ConfigurationForm({
             onChange={(values) => {
               form.setFieldValue(id, values);
             }}
+            initialConnectors={initialConnectors}
           />
         );
 

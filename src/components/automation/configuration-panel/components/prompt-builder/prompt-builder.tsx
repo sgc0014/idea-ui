@@ -13,14 +13,42 @@ interface Connector {
 interface PromptBuilderProps {
   property: any;
   onChange: (values: any[], isValid: boolean) => void;
+  initialConnectors?: any[];
 }
 
-export function PromptBuilder({ property, onChange }: PromptBuilderProps) {
+export function PromptBuilder({
+  property,
+  onChange,
+  initialConnectors,
+}: PromptBuilderProps) {
   const { selectedNode } = useAutomation();
-  const [promptText, setPromptText] = useState("");
-  const [connectors, setConnectors] = useState<Connector[]>([]);
+
+  // If initialConnectors exists, extract prompt text from the first connector
+  const initialPrompt =
+    initialConnectors && initialConnectors.length > 0
+      ? initialConnectors[0].prompt || ""
+      : "";
+
+  const [promptText, setPromptText] = useState(initialPrompt);
+
+  // Initialize connectors with initialConnectors if provided
+  const [connectors, setConnectors] = useState<Connector[]>(() => {
+    if (initialConnectors && initialConnectors.length > 0) {
+      console.log(
+        "Using initial connectors for prompt builder:",
+        initialConnectors
+      );
+      return initialConnectors.map((connector) => ({
+        ...connector,
+        isValid: true, // Assume connectors from saved config are valid
+      }));
+    }
+    return [];
+  });
+
   // Keep a ref to the latest prompt text
   const promptTextRef = useRef(promptText);
+  const initialSetupDone = useRef(false);
 
   useEffect(() => {
     promptTextRef.current = promptText;
@@ -60,12 +88,25 @@ export function PromptBuilder({ property, onChange }: PromptBuilderProps) {
     );
   };
 
-  // Reset when node changes
+  // Reset when node changes (but respect initialConnectors)
   useEffect(() => {
-    setPromptText("");
-    setConnectors([]);
-    promptTextRef.current = "";
-  }, [selectedNode?.component_id?.value]);
+    // If we've already processed initialConnectors, don't override
+    if (
+      initialConnectors &&
+      initialConnectors.length > 0 &&
+      !initialSetupDone.current
+    ) {
+      initialSetupDone.current = true;
+      return;
+    }
+
+    // Only reset when node changes and we don't have initial connectors
+    if (!initialConnectors || initialConnectors.length === 0) {
+      setPromptText("");
+      setConnectors([]);
+      promptTextRef.current = "";
+    }
+  }, [selectedNode?.component_id?.value, initialConnectors]);
 
   return (
     <div className="space-y-4">

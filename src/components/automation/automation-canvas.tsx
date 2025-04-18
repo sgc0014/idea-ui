@@ -51,7 +51,7 @@ import { useAutomationConfiguration } from "@/hooks/use-automation-configuration
 import { useToast } from "@/hooks/use-toast";
 import { useQueryClient } from "@tanstack/react-query";
 
-const EDGE_COLOR = "hsl(215 20.2% 65.1%)"; // Tailwind gray-400
+const EDGE_COLOR = "hsl(var(--gray-400))";
 
 const edgeTypes = {
   plus: PlusEdge,
@@ -129,8 +129,8 @@ const CanvasToolbar = ({
 
     // Track current X position
     let currentX = startX;
-    const horizontalSpacing = 300; // Space between nodes horizontally
-    const verticalSpacing = 150; // Space between levels vertically
+    const horizontalSpacing = 300;
+    const verticalSpacing = 150;
 
     // Process nodes breadth-first
     while (queue.length > 0) {
@@ -178,12 +178,12 @@ const CanvasToolbar = ({
 
     // Handle any remaining unprocessed nodes (disconnected)
     let disconnectedX = startX;
-    const disconnectedY = startY + 500; // Place disconnected nodes below
+    const disconnectedY = startY + 500;
 
     nodes.forEach((node) => {
       if (!processedNodes.has(node.id)) {
         nodePositions[node.id] = { x: disconnectedX, y: disconnectedY };
-        disconnectedX += horizontalSpacing; // Space between disconnected nodes
+        disconnectedX += horizontalSpacing;
       }
     });
 
@@ -271,7 +271,6 @@ function AutomationCanvas() {
     isExecutionRunning,
     updateWorkflowConfig,
     updateWorkflowMetadata,
-    workflowConfig,
     updateNodeValidation,
   } = useAutomation();
   const [activeNode, setActiveNode] = useState<any | null>(null);
@@ -303,34 +302,22 @@ function AutomationCanvas() {
   // Function to validate a node's configuration using the hook's validateConfiguration
   const validateNodeConfiguration = useCallback(
     (nodeId: string, nodeData: any) => {
-      console.log(`Validating node: ${nodeId}`);
-
       try {
-        // Get the ReactFlow node to access its data
         const node = nodes.find((n) => n.id === nodeId);
 
-        // First check if node exists in the flow
         if (!node) {
-          console.warn(`Node ${nodeId} not found in the flow`);
           updateNodeValidation(nodeId, false);
           return false;
         }
 
         // Get original node data (containing is_required flags) from the node in the flow
-        // If node.data is available and has predefined_properties, use it
-        // otherwise fall back to the passed nodeData
         const originalNodeData = node.data?.predefined_properties
           ? node.data
           : nodeData;
 
-        // Use validateConfiguration from the hook with original node data
-        // and the compiled config from the passed nodeData
         const isValid = validateConfiguration(originalNodeData, {
           predefined_properties: nodeData.predefined_properties || [],
         });
-
-        console.log(`Node ${nodeId} validation result: ${isValid}`);
-
         // Update the validation state in the context
         updateNodeValidation(nodeId, isValid);
 
@@ -360,15 +347,10 @@ function AutomationCanvas() {
     Record<string, Record<string, { dx: number; dy: number }>>
   >({});
 
-  // Track if workflow has been loaded
   const workflowLoaded = useRef(false);
 
   // Load workflow data when it becomes available
   useEffect(() => {
-    // Only load workflow if:
-    // 1. We have workflow data
-    // 2. It's not a new workflow
-    // 3. We haven't already loaded this workflow (using the ref)
     if (
       workflowData?.workflow &&
       workflowId !== "new" &&
@@ -379,8 +361,6 @@ function AutomationCanvas() {
 
       // Mark workflow as loaded to prevent repeated updates
       workflowLoaded.current = true;
-
-      console.log("Loading workflow data", canvas_config);
 
       // Update nodes and edges from canvas_config
       if (canvas_config?.nodes && canvas_config?.edges) {
@@ -400,24 +380,17 @@ function AutomationCanvas() {
 
       // Process trigger nodes
       if (triggers) {
-        console.log("Processing trigger nodes for validation");
         Object.entries(triggers).forEach(([nodeId, nodeData]) => {
-          // Update workflow config with this node data
           updateWorkflowConfig(nodeId, nodeData);
 
-          // Look for the actual node in the ReactFlow to get original node definition
           const node = canvas_config?.nodes?.find((n) => n.id === nodeId);
 
-          // If we have the node with original data, use it for validation
           if (node?.data) {
-            // Create a merged object with the original node definition (which contains is_required)
-            // and the compiled config (which contains values)
             const mergedData = {
               ...node.data,
               predefined_properties: nodeData.predefined_properties || [],
             };
 
-            // Use the validateConfiguration directly to avoid lookups within validateNodeConfiguration
             const isValid = validateConfiguration(node.data, {
               predefined_properties: nodeData.predefined_properties || [],
             });
@@ -433,17 +406,13 @@ function AutomationCanvas() {
 
       // Process action nodes
       if (config) {
-        console.log("Processing action nodes for validation");
         Object.entries(config).forEach(([nodeId, nodeData]) => {
           // Update workflow config with this node data
           updateWorkflowConfig(nodeId, nodeData);
 
-          // Look for the actual node in the ReactFlow to get original node definition
           const node = canvas_config?.nodes?.find((n) => n.id === nodeId);
 
-          // If we have the node with original data, use it for validation
           if (node?.data) {
-            // Use the validateConfiguration directly to avoid lookups within validateNodeConfiguration
             const isValid = validateConfiguration(node.data, {
               predefined_properties: nodeData.predefined_properties || [],
             });
@@ -451,7 +420,6 @@ function AutomationCanvas() {
             // Update validation state
             updateNodeValidation(nodeId, isValid);
           } else {
-            // Fall back to the regular validation function
             validateNodeConfiguration(nodeId, nodeData);
           }
         });
@@ -603,7 +571,6 @@ function AutomationCanvas() {
       if (nodeData.component_family === NODE_FAMILIES.TRIGGER) {
         // Replace trigger handler node content
 
-        console.log("Edge data type node data", nodeData);
         nodeData.component_id = {
           ...nodeData.component_id,
           value: activeNode.id,
@@ -642,8 +609,6 @@ function AutomationCanvas() {
             value: newHandlerId,
           },
         };
-
-        console.log("NEW HANDLER DATA", newHandlerData);
 
         const sourceEdge = edges.find((e) => e.target === activeNode.id);
         const sourceNode = nodes.find((n) => n.id === sourceEdge?.source);
@@ -726,9 +691,6 @@ function AutomationCanvas() {
       if (!isIterateType) {
         setIsConfigPanelOpen(true);
       }
-
-      console.log("NODES", nodes);
-      console.log("NODES EDGES", edges);
     },
     // eslint-disable-next-line
     [
@@ -758,13 +720,6 @@ function AutomationCanvas() {
   // Helper function to find a compatible input port on the target node
   const findCompatibleInputPort = useCallback(
     (sourceNodeData: any, targetNodeData: any) => {
-      console.log(
-        "Edge data type SOURCE OUTPUT",
-        nodes,
-        sourceNodeData,
-        targetNodeData
-      );
-
       if (!sourceNodeData || !targetNodeData) return "unknown";
 
       // Get source output type
@@ -773,8 +728,6 @@ function AutomationCanvas() {
         Array.isArray(sourceOutputs) && sourceOutputs.length > 0
           ? sourceOutputs[0]
           : null;
-
-      console.log("Edge data type SOURCE OUTPUT", sourceOutputs, sourceOutput);
 
       if (!sourceOutput || !sourceOutput.data_type) return "unknown";
 
@@ -1061,8 +1014,6 @@ function AutomationCanvas() {
               ]);
             }
           } else {
-            // If types are incompatible, add the new node without replacing the handler node
-            // Calculate a position near but not on top of the handler node
             const nodePosition = {
               x: handlerNode.position.x + 150,
               y: handlerNode.position.y + 100,
@@ -1190,8 +1141,6 @@ function AutomationCanvas() {
       if (sourceNode?.data.isHandler || targetNode?.data.isHandler) {
         return;
       }
-
-      console.log("params", sourceNode, targetNode, params);
       // Check if this is a connection to a specific input port
       const isInputPortConnection = params.targetHandle?.includes("-input-");
 
@@ -1265,8 +1214,6 @@ function AutomationCanvas() {
           nodes.find((n) => n.id === e.target)?.data.isHandler
       );
       const sourceHandlerId = sourceHandlerEdge?.target;
-
-      console.log("SOURCE HANDLE", params.targetHandle);
 
       // Remove the source node's handler node
       setNodes((nds) => nds.filter((n) => n.id !== sourceHandlerId));

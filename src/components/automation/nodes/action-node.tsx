@@ -49,8 +49,6 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
     return workflowConfig?.config[id];
   }, [id, workflowConfig]);
 
-  console.log("Workflow Config", workflowConfig);
-
   // Listen for edge connected events
   useEffect(() => {
     // Handler for the edgeConnected custom event
@@ -64,28 +62,12 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
           window.clearTimeout(timerRef.current);
         }
 
-        // Add a small delay to ensure edge changes are processed
         timerRef.current = window.setTimeout(() => {
           // Force the main effect to re-run by updating the timestamp
           setConnectionsUpdated(Date.now());
 
-          // If this is a router node and it's the source, we might need to update path types
-          if (isRouterType && sourceId === id) {
-            console.log(
-              "Router node connected to another node, may need to update paths"
-            );
-          }
-
-          // If this node is the target, we might need to update based on incoming data type
-          if (targetId === id) {
-            console.log(
-              "Node received new connection, may need to update based on input type"
-            );
-          }
-
-          // Clear the timer reference after execution
           timerRef.current = null;
-        }, 100); // Small delay to ensure edge state is updated
+        }, 100);
       }
     };
 
@@ -113,20 +95,14 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
   // Effect to initialize the node's config and handle special node types
   useEffect(
     () => {
-      console.log(`[${id}] Effect running, getting latest edges`);
-
       const config = getNodeConfig();
       setCompiledConfig(config);
 
-      // Get current edges - IMPORTANT: Call getEdges() directly to ensure we have the latest data
       const currentEdges = getEdges();
-      // Find edges specifically connected to this node
       const currentNodeEdges = currentEdges.filter(
         (e) => e.target === id || e.source === id
       );
-      console.log(`[${id}] Current node edges:`, currentNodeEdges);
 
-      // Initialize input ports from node data first, so they're available throughout the effect
       const nodeInputs = Array.isArray(data?.inputs) ? [...data.inputs] : [];
       setInputPorts(nodeInputs);
 
@@ -142,10 +118,8 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
         const paths =
           pathsConfigForRouterNodes?.extendable_component_properties || [];
 
-        // Determine the output data type for path nodes based on edge_data_type
-        let pathNodeOutputType = "any"; // Default output type as string
+        let pathNodeOutputType = "any";
 
-        // Check for edge_data_type in the path configuration
         const edgeDataTypeConfig = data?.predefined_properties?.find(
           (prop: any) => prop.id === "output_edges" || prop.id === "input_edges"
         );
@@ -158,7 +132,6 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
 
         if (edgeDataType) {
           if (edgeDataType.includes(".")) {
-            // Case 2: Dot notation means the output depends on a specific input
             const [, inputId] = edgeDataType.split(".");
 
             // Make sure we have the node inputs available
@@ -179,13 +152,6 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
                 edge.target === id && edge.data?.targetInputId === inputId
             );
 
-            console.log(
-              "Edge data type",
-              currentEdges.filter((e) => e.target === id),
-              relevantEdge,
-              inputId
-            );
-
             // If we find an edge with data, get source data type directly from it
             if (relevantEdge) {
               // First check if the edge has sourceDataType in its data
@@ -194,11 +160,6 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
                 typeof relevantEdge.data.sourceDataType === "string"
               ) {
                 pathNodeOutputType = relevantEdge.data.sourceDataType;
-
-                console.log(
-                  "Edge data type pathNodeOutputType",
-                  pathNodeOutputType
-                );
               } else {
                 // Fallback to finding the source node's output type
                 const sourceNode = getNode(relevantEdge.source);
@@ -249,10 +210,6 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
 
               // Only update if the output type has changed
               if (existingOutputType !== pathNodeOutputType) {
-                console.log(
-                  `Updating path node ${path.id} output type from ${existingOutputType} to ${pathNodeOutputType}`
-                );
-
                 // Update the node with the new output type
                 setNodes((nodes) =>
                   nodes.map((node) => {
@@ -350,10 +307,10 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
           // Create edges only for new nodes
           const newEdges = paths
             .flatMap((path: any, index: number) => {
-              const pathNode = newNodes[index * 2]; // First node of each pair is path node
-              const handlerNode = newNodes[index * 2 + 1]; // Second node is handler node
+              const pathNode = newNodes[index * 2];
+              const handlerNode = newNodes[index * 2 + 1];
 
-              if (!pathNode) return []; // Skip if pathNode doesn't exist
+              if (!pathNode) return [];
 
               const edges = [createEdgeData(id, pathNode.id)];
               if (handlerNode) {
@@ -404,13 +361,12 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
       setNodes,
       getEdges,
       data?.inputs,
-      connectionsUpdated, // Add connectionUpdateTime to dependency array
+      connectionsUpdated,
     ]
   );
 
   // Separate effect to handle prompt connectors without causing re-render loops
   useEffect(() => {
-    // Skip if this node has already been processed for the current config
     if (processedRef.current || !isPromptType) return;
 
     const config = getNodeConfig();

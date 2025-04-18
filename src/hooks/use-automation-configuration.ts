@@ -277,7 +277,6 @@ export function useAutomationConfiguration() {
       });
     }
 
-    console.log("Reversed configuration:", initialValues);
     return initialValues;
   };
 
@@ -447,7 +446,6 @@ export function useAutomationConfiguration() {
     // Existing validation logic
     const nodeData = config.nodeData;
     const compiledProperties = compileConfiguration(nodeData, config.values);
-    console.log("currentValues compiledConfig", compiledProperties, config);
     const isValid = validateConfiguration(nodeData, compiledProperties);
     const node = getNodes().find((node) => node.id === nodeId);
 

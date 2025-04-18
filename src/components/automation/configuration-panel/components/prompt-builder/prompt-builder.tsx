@@ -34,10 +34,6 @@ export function PromptBuilder({
   // Initialize connectors with initialConnectors if provided
   const [connectors, setConnectors] = useState<Connector[]>(() => {
     if (initialConnectors && initialConnectors.length > 0) {
-      console.log(
-        "Using initial connectors for prompt builder:",
-        initialConnectors
-      );
       return initialConnectors.map((connector) => ({
         ...connector,
         isValid: true, // Assume connectors from saved config are valid

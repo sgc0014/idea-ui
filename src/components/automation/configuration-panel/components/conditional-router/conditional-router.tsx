@@ -33,7 +33,6 @@ export function ConditionalRouter({
   const [paths, setPaths] = useState<Path[]>(() => {
     // If initialPaths is provided, use them
     if (initialPaths && initialPaths.length > 0) {
-      console.log("Using initial paths for conditional router:", initialPaths);
       return initialPaths.map((path) => ({
         ...path,
         isValid: true, // Assume paths from saved config are valid

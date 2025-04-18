@@ -29,7 +29,6 @@ export function AIRouter({ property, onChange, initialPaths }: AIRouterProps) {
   // Initialize paths with initialPaths if provided
   const [paths, setPaths] = useState<Path[]>(() => {
     if (initialPaths && initialPaths.length > 0) {
-      console.log("Using initial paths for AI router:", initialPaths);
       return initialPaths.map((path) => ({
         ...path,
         isValid: true, // Assume paths from saved config are valid

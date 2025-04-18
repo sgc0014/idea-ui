@@ -52,7 +52,6 @@ function FormContent({
 
   useEffect(() => {
     // On first render, call handleFormChange immediately to save initial values
-    console.log("nodeConfig formikProps", formikProps);
     if (!didMount.current) {
       handleFormChange(formikProps.values, formikProps.isValid);
       didMount.current = true;
@@ -99,7 +98,6 @@ export function ConfigurationForm({
       const nodeConfig =
         workflowConfig.config?.[nodeId] || workflowConfig.triggers?.[nodeId];
 
-      console.log("nodeConfig", nodeConfig, workflowConfig, nodeId);
       if (nodeConfig) {
         setCompiledNodeConfig(nodeConfig);
       } else {
@@ -137,7 +135,6 @@ export function ConfigurationForm({
           schema[prop.id] = Yup.string();
       }
 
-      // Add required validation if needed
       if (prop.is_required) {
         schema[prop.id] = schema[prop.id].required(`${prop.label} is required`);
       }
@@ -183,10 +180,8 @@ export function ConfigurationForm({
       return reverseCompileConfiguration(nodeData, compiledNodeConfig);
     }
 
-    // Default initialization if no compiled config exists
     const initialValues: { [key: string]: any } = {};
 
-    // Set default values from node definition
     nodeData?.predefined_properties?.forEach((prop: any) => {
       initialValues[prop.id] = prop.default_value ?? "";
     });

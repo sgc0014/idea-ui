@@ -179,7 +179,6 @@ export function NodeToolbar({
 
         //adding a new action handler node if there are no other nodes connected to the incoming edge
 
-        console.log("INCOMING EDGES", incomingEdges);
         incomingEdges.forEach((incomingEdge) => {
           if (incomingEdge.source && currentNodePosition) {
             const sourceHasOtherEdges = edges.some(

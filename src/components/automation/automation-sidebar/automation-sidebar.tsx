@@ -33,7 +33,9 @@ const areDataTypesCompatible = (
   const targetsArray = Array.isArray(targetTypes) ? targetTypes : [targetTypes];
 
   // Check if any sourceType matches any targetType
-  return sourcesArray.some((sourceType) => targetsArray.includes(sourceType));
+  return sourcesArray.some((sourceType) =>
+    targetsArray.includes(sourceType?.toLowerCase())
+  );
 };
 
 function GroupMenuItem({

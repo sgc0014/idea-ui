@@ -44,8 +44,11 @@ export function NodeToolbar({
   const { setIsConfigPanelOpen, setCurrentNode } = useAutomation();
   const { data: manifestResponse } = useWorkflowManifest();
   const nodes = manifestResponse?.data.result.manifest || [];
-  const { getNodeValidationState, validateNodeConnections } =
-    useAutomationConfiguration();
+  const {
+    getNodeValidationState,
+    validateNodeConnections,
+    deleteNodeConfiguration,
+  } = useAutomationConfiguration();
 
   const node = getNodes().find((n) => n.id === nodeId);
   const isConfigValid = getNodeValidationState(nodeId);
@@ -61,6 +64,11 @@ export function NodeToolbar({
     const currentNode = nodes.find((n) => n.id === nodeId);
 
     if (!currentNode) return;
+
+    // Call deleteNodeConfiguration to remove node from workflow config
+    if (!currentNode.data.isHandler) {
+      deleteNodeConfiguration(nodeId);
+    }
 
     if (currentNode.data.component_family === NODE_FAMILIES.ACTION) {
       const isRouterType = currentNode.data.component_type

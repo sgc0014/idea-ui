@@ -44,7 +44,9 @@ export function IterateNode({ id, data }: { id: string; data: any }) {
           )}
           onClick={(e) => {
             e.stopPropagation();
-            setOpen(true);
+            if (data.isHandler) {
+              setOpen(true);
+            }
             setActiveNodeFamily("action");
             setCurrentNode(data);
           }}

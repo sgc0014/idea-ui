@@ -42,7 +42,7 @@ export function RunLogs() {
       header: "Run ID",
       cell: ({ row }) => (
         <div className="flex items-center gap-2">
-          <span className="text-sm">{row.original.id}</span>
+          <span className="text-sm text-text">{row.original.id}</span>
         </div>
       ),
     },
@@ -65,9 +65,8 @@ export function RunLogs() {
           ? new Date(row.getValue("next_execution"))
           : null;
 
-        console.log("value", value);
         return (
-          <div className="flex items-center gap-2">
+          <div className="flex items-center text-text gap-2">
             {status === "paused" ? (
               <PausedScheduleSvg className="w-3.5 h-3.5 text-text" />
             ) : value ? (
@@ -99,13 +98,13 @@ export function RunLogs() {
           onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
         >
           Execution
-          <ArrowUpDown className="ml-2 h-4 w-4" />
+          <ArrowUpDown className="ml-2 h-4 w-4 text-text" />
         </Button>
       ),
       cell: ({ row }) => {
         const status = row.getValue("last_execution_status") as string;
         return (
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 text-text">
             {status?.toLowerCase() === "completed" ? (
               <>
                 <CircleCheck size={14} className="text-success" />
@@ -132,7 +131,7 @@ export function RunLogs() {
               </>
             ) : (
               <>
-                <NotStartedSvg className="w-3.5 h-3.5 text-gray-800" />
+                <NotStartedSvg className="w-3.5 h-3.5 text-text" />
                 {status ? humanise(status) : "Not Started"}
               </>
             )}
@@ -149,7 +148,7 @@ export function RunLogs() {
             className="p-2 hover:bg-gray-100 rounded border border-gray-100/90"
             onClick={() => setSelectedLog(row.original)}
           >
-            <LogsSvg className="w-5 h-5" />
+            <LogsSvg className="w-5 h-5 text-text" />
           </button>
         </div>
       ),

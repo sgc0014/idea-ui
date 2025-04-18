@@ -62,7 +62,10 @@ interface AutomationContextType {
   nodeValidationStates: Record<string, boolean>;
   updateNodeValidation: (nodeId: string, isValid: boolean) => void;
   workflowConfig: WorkflowCompiledConfig | null;
-  updateWorkflowConfig: (nodeId: string, config: CompiledNodeConfig) => void;
+  updateWorkflowConfig: (
+    nodeId: string,
+    config: CompiledNodeConfig | null | undefined
+  ) => void;
   updateWorkflowMetadata: (metadata: Partial<WorkflowCompiledConfig>) => void;
   setIsExecutionRunning: (isRunning: boolean) => void;
   isExecutionRunning: boolean;
@@ -103,8 +106,31 @@ export function AutomationProvider({ children }: { children: ReactNode }) {
     }));
   };
 
-  const updateWorkflowConfig = (nodeId: string, config: CompiledNodeConfig) => {
+  const updateWorkflowConfig = (
+    nodeId: string,
+    config: CompiledNodeConfig | null | undefined
+  ) => {
     setWorkflowConfig((prev) => {
+      // If config is null or undefined, remove the node configuration
+      if (config === null || config === undefined) {
+        if (!prev) return null;
+
+        // Create new config and triggers objects without the specified node
+        const newConfig = { ...prev.config };
+        const newTriggers = { ...prev.triggers };
+
+        // Delete from both config and triggers (it will only exist in one of them)
+        delete newConfig[nodeId];
+        delete newTriggers[nodeId];
+
+        return {
+          ...prev,
+          config: newConfig,
+          triggers: newTriggers,
+        };
+      }
+
+      // Normal update flow for existing config
       const isTrigger = config.component_type.toLowerCase() === "trigger";
       const section = isTrigger ? "triggers" : "config";
 

@@ -535,6 +535,21 @@ export function useAutomationConfiguration() {
     return compileConfiguration(nodeData, config.values);
   };
 
+  const deleteNodeConfiguration = (nodeId: string) => {
+    // Remove from local configurations state
+    setNodeConfigurations((prev) => {
+      const updated = { ...prev };
+      delete updated[nodeId];
+      return updated;
+    });
+
+    // Delete node validation state
+    updateNodeValidation(nodeId, false);
+
+    // Remove from workflow configuration
+    updateWorkflowConfig(nodeId, null);
+  };
+
   const getNodeValidationState = (nodeId: string) => {
     return nodeValidationStates[nodeId] ?? false;
   };
@@ -547,6 +562,7 @@ export function useAutomationConfiguration() {
 
   return {
     updateNodeConfiguration,
+    deleteNodeConfiguration,
     getNodeValidationState,
     getCompiledNodeConfiguration,
     validateNodeConnections,

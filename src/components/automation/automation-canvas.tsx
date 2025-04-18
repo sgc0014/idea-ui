@@ -47,6 +47,7 @@ import {
   useCreateWorkflow,
   useUpdateWorkflow,
 } from "@/hooks/data-fetching/useAutomation";
+import { useAutomationConfiguration } from "@/hooks/use-automation-configuration";
 
 const EDGE_COLOR = "hsl(215 20.2% 65.1%)"; // Tailwind gray-400
 
@@ -291,6 +292,37 @@ function AutomationCanvas() {
   const createWorkflowMutation = useCreateWorkflow();
   const updateWorkflowMutation = useUpdateWorkflow(workflowId);
 
+  // Get validateConfiguration from the hook
+  const { reverseCompileConfiguration, validateConfiguration } =
+    useAutomationConfiguration();
+
+  // Function to validate a node's configuration using the hook's validateConfiguration
+  const validateNodeConfiguration = useCallback(
+    (nodeId: string, nodeData: any) => {
+      console.log(`Validating node: ${nodeId}`);
+
+      try {
+        // Use validateConfiguration from the hook
+        const isValid = validateConfiguration(nodeData, {
+          predefined_properties: nodeData.predefined_properties || [],
+        });
+
+        console.log(`Node ${nodeId} validation result: ${isValid}`);
+
+        // Update the validation state in the context
+        updateNodeValidation(nodeId, isValid);
+
+        return isValid;
+      } catch (error) {
+        console.error(`Error validating node ${nodeId}:`, error);
+        // If there's an error in validation, mark as invalid
+        updateNodeValidation(nodeId, false);
+        return false;
+      }
+    },
+    [validateConfiguration, updateNodeValidation]
+  );
+
   const nodeTypes = useMemo(
     () => ({
       trigger: TriggerNode,
@@ -375,6 +407,7 @@ function AutomationCanvas() {
     updateWorkflowConfig,
     setNodes,
     setEdges,
+    validateNodeConfiguration,
   ]);
 
   // Reset the loaded flag when workflow ID changes
@@ -1505,42 +1538,6 @@ function AutomationCanvas() {
       document.removeEventListener("saveWorkflow", handleSaveWorkflow);
     };
   }, [nodes, edges, createWorkflowMutation, updateWorkflowMutation]);
-
-  // Function to validate a node's configuration
-  const validateNodeConfiguration = useCallback(
-    (nodeId: string, nodeData: any) => {
-      console.log(`Validating node: ${nodeId}`);
-
-      try {
-        // Get the predefined properties from the node data
-        const compiledProperties = nodeData.predefined_properties || [];
-
-        // Simple validation logic - check if required properties have values
-        const isValid = compiledProperties.every((prop: any) => {
-          // Skip validation if the property is not required
-          if (!prop.is_required) return true;
-
-          // Check if the property has a value
-          return (
-            prop.value !== undefined && prop.value !== null && prop.value !== ""
-          );
-        });
-
-        console.log(`Node ${nodeId} validation result: ${isValid}`);
-
-        // Update the validation state in the context
-        updateNodeValidation(nodeId, isValid);
-
-        return isValid;
-      } catch (error) {
-        console.error(`Error validating node ${nodeId}:`, error);
-        // If there's an error in validation, mark as invalid
-        updateNodeValidation(nodeId, false);
-        return false;
-      }
-    },
-    [updateNodeValidation]
-  );
 
   return (
     <>

@@ -413,6 +413,15 @@ export function useAutomationConfiguration() {
           prop.value !== ""
       )
     );
+
+    console.log(
+      "validation result: hasAllRequiredFields",
+      nodeData,
+      compiledConfig.predefined_properties,
+      requiredProps,
+      hasAllRequiredFields
+    );
+
     return hasAllRequiredFields;
   };
 
@@ -476,5 +485,6 @@ export function useAutomationConfiguration() {
     getCompiledNodeConfiguration,
     validateNodeConnections,
     reverseCompileConfiguration,
+    validateConfiguration,
   };
 }

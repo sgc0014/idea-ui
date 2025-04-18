@@ -349,89 +349,90 @@ function AutomationCanvas() {
   const workflowLoaded = useRef(false);
 
   // Load workflow data when it becomes available
-  useEffect(
-    () => {
-      if (
-        workflowData?.workflow &&
-        workflowId !== "new" &&
-        !workflowLoaded.current
-      ) {
-        const { canvas_config, title, config, triggers, is_active } =
-          workflowData.workflow;
+  useEffect(() => {
+    if (
+      workflowData?.workflow &&
+      workflowId !== "new" &&
+      !workflowLoaded.current
+    ) {
+      const { canvas_config, title, config, triggers, is_active } =
+        workflowData.workflow;
 
-        // Mark workflow as loaded to prevent repeated updates
-        workflowLoaded.current = true;
+      // Mark workflow as loaded to prevent repeated updates
+      workflowLoaded.current = true;
 
-        // Update nodes and edges from canvas_config
-        if (canvas_config?.nodes && canvas_config?.edges) {
-          setNodes(canvas_config.nodes);
-          setEdges(canvas_config.edges);
-        }
-
-        // Update workflow config in context
-        updateWorkflowMetadata({
-          id: workflowId,
-          title,
-          config,
-          triggers,
-          status: is_active ? "active" : "inactive",
-          canvas_config,
-        });
-
-        // Process trigger nodes
-        if (triggers) {
-          Object.entries(triggers).forEach(([nodeId, nodeData]) => {
-            updateWorkflowConfig(nodeId, nodeData);
-
-            const node = canvas_config?.nodes?.find((n) => n.id === nodeId);
-
-            if (node?.data) {
-              const isValid = validateConfiguration(node.data, {
-                predefined_properties: nodeData.predefined_properties || [],
-              });
-
-              // Update validation state
-              updateNodeValidation(nodeId, isValid);
-            } else {
-              // Fall back to the regular validation function
-              validateNodeConfiguration(nodeId, nodeData);
-            }
-          });
-        }
-
-        // Process action nodes
-        if (config) {
-          Object.entries(config).forEach(([nodeId, nodeData]) => {
-            // Update workflow config with this node data
-            updateWorkflowConfig(nodeId, nodeData);
-
-            const node = canvas_config?.nodes?.find((n) => n.id === nodeId);
-
-            if (node?.data) {
-              const isValid = validateConfiguration(node.data, {
-                predefined_properties: nodeData.predefined_properties || [],
-              });
-
-              // Update validation state
-              updateNodeValidation(nodeId, isValid);
-            } else {
-              validateNodeConfiguration(nodeId, nodeData);
-            }
-          });
-        }
+      // Update nodes and edges from canvas_config
+      if (canvas_config?.nodes && canvas_config?.edges) {
+        setNodes(canvas_config.nodes);
+        setEdges(canvas_config.edges);
       }
-    },
-    // eslint-disable-next-line
-    [
-      workflowData,
-      workflowId,
-      updateWorkflowMetadata,
-      updateWorkflowConfig,
-      setNodes,
-      setEdges,
-      validateNodeConfiguration,
-    ]
-  );
+
+      // Update workflow config in context
+      updateWorkflowMetadata({
+        id: workflowId,
+        title,
+        config,
+        triggers,
+        status: is_active ? "active" : "inactive",
+        canvas_config,
+      });
+
+      // Process trigger nodes
+      if (triggers) {
+        Object.entries(triggers).forEach(([nodeId, nodeData]) => {
+          updateWorkflowConfig(nodeId, nodeData);
+
+          const node = canvas_config?.nodes?.find((n) => n.id === nodeId);
+
+          if (node?.data) {
+            const mergedData = {
+              ...node.data,
+              predefined_properties: nodeData.predefined_properties || [],
+            };
+
+            const isValid = validateConfiguration(node.data, {
+              predefined_properties: nodeData.predefined_properties || [],
+            });
+
+            // Update validation state
+            updateNodeValidation(nodeId, isValid);
+          } else {
+            // Fall back to the regular validation function
+            validateNodeConfiguration(nodeId, nodeData);
+          }
+        });
+      }
+
+      // Process action nodes
+      if (config) {
+        Object.entries(config).forEach(([nodeId, nodeData]) => {
+          // Update workflow config with this node data
+          updateWorkflowConfig(nodeId, nodeData);
+
+          const node = canvas_config?.nodes?.find((n) => n.id === nodeId);
+
+          if (node?.data) {
+            const isValid = validateConfiguration(node.data, {
+              predefined_properties: nodeData.predefined_properties || [],
+            });
+
+            // Update validation state
+            updateNodeValidation(nodeId, isValid);
+          } else {
+            validateNodeConfiguration(nodeId, nodeData);
+          }
+        });
+      }
+    }
+  }, [
+    workflowData,
+    workflowId,
+    updateWorkflowMetadata,
+    updateWorkflowConfig,
+    setNodes,
+    setEdges,
+    validateNodeConfiguration,
+  ]);
 
   // Reset the loaded flag when workflow ID changes
   useEffect(() => {
@@ -749,7 +750,6 @@ function AutomationCanvas() {
       // If no exact match, return the first input port id or 'unknown'
       return targetInputs[0]?.id || "unknown";
     },
-    // eslint-disable-next-line
     [nodes]
   );
 
@@ -1506,7 +1506,7 @@ function AutomationCanvas() {
         callback: (success: boolean, message: string, id?: string) => void;
       }>;
 
-      const { workflowConfig, automationName, isNew, callback } =
+      const { workflowConfig, automationName, automationId, isNew, callback } =
         customEvent.detail;
 
       try {

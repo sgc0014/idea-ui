@@ -1,5 +1,5 @@
 import { ColumnDef } from "@tanstack/react-table";
-import { ArrowUpDown, Calendar } from "lucide-react";
+import { ArrowUpDown, Calendar, CalendarOff, Loader2 } from "lucide-react";
 import { useParams } from "next/navigation";
 import { DataTable } from "@/components/ui/data-table";
 import {
@@ -9,8 +9,10 @@ import {
 } from "@/hooks/data-fetching/useAutomationLogs";
 import { Button } from "@/components/ui/button";
 import LogsSvg from "../../../../public/images/logsSvg";
+import NotStartedSvg from "../../../../public/images/notStartedSvg";
 import { useState } from "react";
 import { LogViewerDialog } from "./log-viewer-dialog";
+import { humanise } from "@/utilities/string";
 
 export function RunLogs() {
   const params = useParams();
@@ -84,6 +86,7 @@ export function RunLogs() {
         </Button>
       ),
       cell: ({ row }) => {
+        const status = row.getValue("last_execution_status") as string;
         const value = row.getValue("completed_at")
           ? new Date(row.getValue("completed_at"))
           : null;

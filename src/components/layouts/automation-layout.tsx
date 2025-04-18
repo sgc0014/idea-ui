@@ -13,10 +13,13 @@ import { ExecutionProgressPanel } from "../automation/execution-progress/executi
 import PencilSvg from "../../../public/images/pencilSvg";
 import { useState, useRef, useEffect } from "react";
 import {
+  useCreateWorkflow,
+  useUpdateWorkflow,
   useUpdateWorkflowStatus,
   useWorkflowById,
 } from "@/hooks/data-fetching/useAutomation";
 import { useToast } from "@/hooks/use-toast";
+import { useQueryClient } from "@tanstack/react-query";
 
 interface AutomationLayoutProps {
   children: React.ReactNode;
@@ -48,6 +51,33 @@ export default function AutomationLayout({ children }: AutomationLayoutProps) {
       staleTime: 0,
     }
   );
+
+  // State to store nodes and edges from automation-canvas
+  const [canvasData, setCanvasData] = useState<{ nodes: any[]; edges: any[] }>({
+    nodes: [],
+    edges: [],
+  });
+
+  // Set up event listener for receiving nodes and edges
+  useEffect(() => {
+    const handleCanvasDataEvent = (event: CustomEvent) => {
+      setCanvasData(event.detail);
+    };
+
+    // Add event listener
+    document.addEventListener(
+      "canvasDataResponse",
+      handleCanvasDataEvent as EventListener
+    );
+
+    // Clean up
+    return () => {
+      document.removeEventListener(
+        "canvasDataResponse",
+        handleCanvasDataEvent as EventListener
+      );
+    };
+  }, []);
 
   const [isEditingName, setIsEditingName] = useState(false);
   const [automationName, setAutomationName] = useState("New Automation");

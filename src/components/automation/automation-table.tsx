@@ -133,6 +133,7 @@ function ActionCell({ row }: { row: Row<Automation> }) {
   const status = row.getValue("last_execution_status") as string;
   const automationId = row.original.id;
   const automationName = row.original.name;
+  const isActive = row.original.status === "active";
   const isRunning = status?.toLowerCase() === "running";
   const isPending = triggerWorkflow.isPending;
 
@@ -231,50 +232,6 @@ function ActionCell({ row }: { row: Row<Automation> }) {
     </Button>
   );
 }
-
-const StatusCell = ({ row }: { row: Row<Automation> }) => {
-  const workflow = row.original;
-  const queryClient = useQueryClient();
-  const { toast } = useToast();
-  const updateWorkflowStatus = useUpdateWorkflowStatus(workflow.id);
-
-  const handleStatusChange = async (checked: boolean) => {
-    // Update local state immediately for responsive UI
-    const newStatus = checked ? "active" : "inactive";
-    try {
-      await updateWorkflowStatus.mutateAsync({ status: newStatus });
-      // Refresh the workflow list
-      queryClient.invalidateQueries({ queryKey: ["workflows"] });
-      toast({
-        title: `Workflow ${checked ? "activated" : "deactivated"} successfully`,
-        description: `${workflow.name} is now ${
-          checked ? "active" : "inactive"
-        }`,
-      });
-    } catch (error) {
-      // Revert local state on error
-      console.error("Error updating workflow status:", error);
-      toast({
-        title: "Failed to update workflow status",
-        description:
-          error instanceof Error
-            ? error.message
-            : "An unexpected error occurred",
-        variant: "destructive",
-      });
-    }
-  };
-
-  return (
-    <div className="flex items-center">
-      <Switch
-        checked={row.getValue("status") === "active"}
-        onCheckedChange={handleStatusChange}
-        disabled={updateWorkflowStatus.isPending}
-      />
-    </div>
-  );
-};
 
 export const columns: ColumnDef<Automation>[] = [
   {
@@ -443,7 +400,52 @@ export const columns: ColumnDef<Automation>[] = [
   {
     accessorKey: "status",
     header: () => <div className="pl-0 text-gray-700">Status</div>,
-    cell: ({ row }) => <StatusCell row={row} />,
+    cell: ({ row }) => {
+      const workflow = row.original;
+      const queryClient = useQueryClient();
+      const { toast } = useToast();
+      const updateWorkflowStatus = useUpdateWorkflowStatus(workflow.id);
+
+      const handleStatusChange = async (checked: boolean) => {
+        // Update local state immediately for responsive UI
+
+        const newStatus = checked ? "active" : "inactive";
+        try {
+          await updateWorkflowStatus.mutateAsync({ status: newStatus });
+          // Refresh the workflow list
+          queryClient.invalidateQueries({ queryKey: ["workflows"] });
+          toast({
+            title: `Workflow ${
+              checked ? "activated" : "deactivated"
+            } successfully`,
+            description: `${workflow.name} is now ${
+              checked ? "active" : "inactive"
+            }`,
+          });
+        } catch (error) {
+          // Revert local state on error
+          console.error("Error updating workflow status:", error);
+          toast({
+            title: "Failed to update workflow status",
+            description:
+              error instanceof Error
+                ? error.message
+                : "An unexpected error occurred",
+            variant: "destructive",
+          });
+        }
+      };
+
+      return (
+        <div className="flex items-center">
+          <Switch
+            checked={row.getValue("status") === "active"}
+            onCheckedChange={handleStatusChange}
+            disabled={updateWorkflowStatus.isPending}
+          />
+        </div>
+      );
+    },
   },
   {
     id: "action",

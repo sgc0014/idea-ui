@@ -85,7 +85,7 @@ export function ConfigurationForm({
   onChange,
 }: ConfigurationFormProps) {
   const agentQuery = useGetAgents();
-  const knowledgeBaseQuery = useGetKnowledgeBases();
+  const knowledgeBaseQuery = useGetKnowledgeBases(false);
   const { workflowConfig } = useAutomation();
   const { reverseCompileConfiguration } = useAutomationConfiguration();
   const [compiledNodeConfig, setCompiledNodeConfig] = React.useState<any>(null);
@@ -180,10 +180,6 @@ export function ConfigurationForm({
   const generateInitialValues = () => {
     // If we have a compiled configuration, use the reverseCompileConfiguration utility
     if (compiledNodeConfig) {
-      console.log(
-        "nodeConfig Using reverse mapping for initial values",
-        compiledNodeConfig
-      );
       return reverseCompileConfiguration(nodeData, compiledNodeConfig);
     }
 
@@ -201,7 +197,6 @@ export function ConfigurationForm({
       initialValues.timezone = "UTC";
     }
 
-    console.log("nodeConfig initialValues from defaults", initialValues);
     return initialValues;
   };
 
@@ -400,22 +395,58 @@ export function ConfigurationForm({
         );
 
       case "api_dropdown":
+        // Check for both formats: "knowledge-base" and "knowledge_base" or "knowledgebase"
         const isAgentEndpoint = api_endpoint?.includes("agents") || false;
         const isKnowledgeBaseEndpoint =
-          api_endpoint?.includes("knowledge-base") || false;
+          api_endpoint?.includes("knowledge") ||
+          api_endpoint?.includes("kb") ||
+          false;
 
         // Use the already fetched data from the hooks at component level
-        const apiData = isAgentEndpoint
-          ? agentQuery.data?.data.agents.map((agent) => ({
-              label: agent.name,
-              value: agent.id,
-            }))
-          : isKnowledgeBaseEndpoint
-          ? knowledgeBaseQuery.data?.data.knowledge_bases.map((kb) => ({
+        let apiData: ApiDropdownOption[] = [];
+
+        if (isAgentEndpoint && agentQuery.data?.data?.agents) {
+          apiData = agentQuery.data.data.agents.map((agent) => ({
+            label: agent.name,
+            value: agent.id,
+          }));
+        } else if (isKnowledgeBaseEndpoint) {
+          // Extract knowledge bases from the response with different possible structures
+          const kbData = knowledgeBaseQuery.data?.data;
+
+          if (kbData?.knowledge_bases) {
+            // Standard structure: { data: { knowledge_bases: [...] } }
+            apiData = kbData.knowledge_bases.map((kb: any) => ({
               label: kb.name,
               value: kb.id,
-            }))
-          : [];
+            }));
+          } else if (Array.isArray(kbData)) {
+            // Alternative structure: { data: [...] }
+            apiData = kbData.map((kb: any) => ({
+              label: kb.name,
+              value: kb.id,
+            }));
+          } else if (typeof kbData === "object" && kbData !== null) {
+            // Try to find an array property that might contain knowledge bases
+            const potentialArrays = Object.values(kbData).filter(
+              (val) =>
+                Array.isArray(val) && val.length > 0 && val[0].id && val[0].name
+            );
+
+            if (potentialArrays.length > 0) {
+              // Use the first array that has objects with id and name
+              apiData = potentialArrays[0].map((item: any) => ({
+                label: item.name,
+                value: item.id,
+              }));
+            }
+          }
+        }
+
+        // Default to empty array if no data
+        if (!apiData) {
+          apiData = [];
+        }
 
         const isLoading = isAgentEndpoint
           ? agentQuery.isLoading

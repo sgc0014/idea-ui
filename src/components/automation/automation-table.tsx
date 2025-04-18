@@ -19,17 +19,19 @@ import { cn } from "@/lib/utils";
 import Link from "next/link";
 import { Switch } from "@/components/ui/switch";
 import { Automation } from "@/hooks/data-fetching/useAutomation";
-import { useWorkflowList } from "@/hooks/data-fetching/useAutomation";
+import {
+  useWorkflowList,
+  useUpdateWorkflowStatus,
+  useDeleteWorkflowById,
+  useDeleteWorkflows,
+  useTriggerWorkflow,
+} from "@/hooks/data-fetching/useAutomation";
 import { humanise } from "@/utilities/string";
 import { Loader2 } from "lucide-react";
 import NotStartedSvg from "../../../public/images/notStartedSvg";
 import WorkflowAutomationSvg from "../../../public/images/workflowAutomationSvg";
 import PausedScheduleSvg from "@/components/icons/paused-schedule-svg";
 import { useState } from "react";
-import {
-  useDeleteWorkflowById,
-  useDeleteWorkflows,
-} from "@/hooks/data-fetching/useAutomation";
 import { useToast } from "@/hooks/use-toast";
 import DeleteDialog from "@/components/ui/deleteDialog";
 import { Row } from "@tanstack/table-core";
@@ -39,7 +41,6 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { useTriggerWorkflow } from "@/hooks/data-fetching/useAutomation";
 import { useQueryClient } from "@tanstack/react-query";
 
 // Action Cell Component for individual row actions
@@ -364,16 +365,59 @@ export const columns: ColumnDef<Automation>[] = [
     },
   },
   {
-    accessorKey: "is_active",
+    accessorKey: "status",
     header: () => <div className="pl-0 text-gray-700">Status</div>,
-    cell: ({ row }) => (
-      <Switch
-        checked={row.getValue("is_active") as boolean}
-        onCheckedChange={(checked) => {
-          console.log("Toggle automation:", row.original.id, checked);
-        }}
-      />
-    ),
+    cell: ({ row }) => {
+      const workflow = row.original;
+      const queryClient = useQueryClient();
+      const { toast } = useToast();
+      const updateWorkflowStatus = useUpdateWorkflowStatus(workflow.id);
+      const [localStatus, setLocalStatus] = useState(
+        workflow.status === "active"
+      );
+
+      const handleStatusChange = async (checked: boolean) => {
+        // Update local state immediately for responsive UI
+        setLocalStatus(checked);
+
+        const newStatus = checked ? "active" : "inactive";
+        try {
+          await updateWorkflowStatus.mutateAsync({ status: newStatus });
+          // Refresh the workflow list
+          queryClient.invalidateQueries({ queryKey: ["workflows"] });
+          toast({
+            title: `Workflow ${
+              checked ? "activated" : "deactivated"
+            } successfully`,
+            description: `${workflow.name} is now ${
+              checked ? "active" : "inactive"
+            }`,
+          });
+        } catch (error) {
+          // Revert local state on error
+          setLocalStatus(!checked);
+          console.error("Error updating workflow status:", error);
+          toast({
+            title: "Failed to update workflow status",
+            description:
+              error instanceof Error
+                ? error.message
+                : "An unexpected error occurred",
+            variant: "destructive",
+          });
+        }
+      };
+
+      return (
+        <div className="flex items-center">
+          <Switch
+            checked={localStatus}
+            onCheckedChange={handleStatusChange}
+            disabled={updateWorkflowStatus.isPending}
+          />
+        </div>
+      );
+    },
   },
   {
     id: "action",

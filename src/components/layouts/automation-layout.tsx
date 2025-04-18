@@ -90,29 +90,45 @@ export default function AutomationLayout({ children }: AutomationLayoutProps) {
   );
   const [isSaving, setIsSaving] = useState(false);
 
+  // Track if user has edited the name
+  const [userEditedName, setUserEditedName] = useState(false);
+
   // Initialize name and status from workflowData and fall back to workflowConfig
   useEffect(() => {
-    // First try to use the data from the API query
-    if (workflowData?.workflow) {
-      if (workflowData.workflow.title) {
-        setAutomationName(workflowData.workflow.title);
-      }
+    // Only update the name if user hasn't edited it yet or it's the first load
+    if (!userEditedName) {
+      // First try to use the data from the API query
+      if (workflowData?.workflow) {
+        if (workflowData.workflow.title) {
+          setAutomationName(workflowData.workflow.title);
+        }
 
-      if (workflowData.workflow.is_active !== undefined) {
+        if (workflowData.workflow.is_active !== undefined) {
+          setIsActive(workflowData.workflow.is_active);
+        }
+      }
+      // Fall back to workflowConfig if workflowData is not available
+      else if (workflowConfig) {
+        if (workflowConfig.title) {
+          setAutomationName(workflowConfig.title);
+        }
+
+        if (workflowConfig.status !== undefined) {
+          setIsActive(workflowConfig.status === "active");
+        }
+      }
+    } else {
+      // Only update the status when user has edited the name
+      if (
+        workflowData?.workflow &&
+        workflowData.workflow.is_active !== undefined
+      ) {
         setIsActive(workflowData.workflow.is_active);
-      }
-    }
-    // Fall back to workflowConfig if workflowData is not available
-    else if (workflowConfig) {
-      if (workflowConfig.title) {
-        setAutomationName(workflowConfig.title);
-      }
-
-      if (workflowConfig.status !== undefined) {
+      } else if (workflowConfig?.status !== undefined) {
         setIsActive(workflowConfig.status === "active");
       }
     }
-  }, [workflowData, workflowConfig]);
+  }, [workflowData, workflowConfig, userEditedName]);
 
   useEffect(() => {
     // Focus name input when editing mode is enabled
@@ -132,6 +148,8 @@ export default function AutomationLayout({ children }: AutomationLayoutProps) {
           });
         }
         setIsEditingName(false);
+        // Mark that user has edited the name to prevent API responses from overriding it
+        setUserEditedName(true);
       } catch (error) {
         console.error("Error updating workflow name:", error);
         toast({
@@ -207,13 +225,24 @@ export default function AutomationLayout({ children }: AutomationLayoutProps) {
       return;
     }
 
+    // Ensure the workflowConfig has the latest name
+    if (workflowConfig.title !== automationName) {
+      updateWorkflowMetadata({
+        ...workflowConfig,
+        title: automationName,
+      });
+    }
+
     setIsSaving(true);
 
     // Dispatch a save event for automation-canvas to handle
     document.dispatchEvent(
       new CustomEvent("saveWorkflow", {
         detail: {
-          workflowConfig,
+          workflowConfig: {
+            ...workflowConfig,
+            title: automationName, // Ensure the latest name is included
+          },
           automationName,
           automationId,
           isNew: automationId === "new",
@@ -225,6 +254,8 @@ export default function AutomationLayout({ children }: AutomationLayoutProps) {
                 // Redirect to the new workflow page if it's a new workflow
                 router.push(`/dashboard/automation/${id}`);
                 setIsActive(true);
+                // Reset the flag for the new page
+                setUserEditedName(false);
               } else {
                 toast({
                   title: "Success",
@@ -260,7 +291,11 @@ export default function AutomationLayout({ children }: AutomationLayoutProps) {
                     ref={nameInputRef}
                     type="text"
                     value={automationName}
-                    onChange={(e) => setAutomationName(e.target.value)}
+                    onChange={(e) => {
+                      setAutomationName(e.target.value);
+                      // Mark that user is editing the name
+                      setUserEditedName(true);
+                    }}
                     className="text-sm px-2 py-1 bg-transparent rounded-md border border-border focus:outline-none focus:ring-1 focus:ring-primary max-w-[200px]"
                     onKeyDown={(e) => {
                       if (e.key === "Enter") {

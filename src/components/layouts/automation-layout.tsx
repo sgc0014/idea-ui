@@ -146,15 +146,25 @@ export default function AutomationLayout({ children }: AutomationLayoutProps) {
   const handleStatusToggle = async (checked: boolean) => {
     if (automationId === "new") return;
 
+    // Immediately update UI state
+    setIsActive(checked);
     setIsStatusUpdating(true);
-    try {
-      const newStatus = checked
-        ? "active"
-        : ("inactive" as "active" | "inactive");
-      await updateStatus.mutateAsync({ status: newStatus });
 
-      // Update local state
-      setIsActive(checked);
+    const newStatus = checked
+      ? "active"
+      : ("inactive" as "active" | "inactive");
+
+    // Update local workflow config immediately for UI consistency
+    if (workflowConfig) {
+      updateWorkflowMetadata({
+        ...workflowConfig,
+        status: newStatus,
+      });
+    }
+
+    try {
+      // The hook now handles optimistic updates to both detail and list views
+      await updateStatus.mutateAsync({ status: newStatus });
 
       toast({
         title: "Success",
@@ -162,18 +172,21 @@ export default function AutomationLayout({ children }: AutomationLayoutProps) {
           checked ? "enabled" : "disabled"
         } successfully`,
       });
+    } catch (error) {
+      console.error("Error updating workflow status:", error);
 
-      // Update local workflow config
+      // The hook will handle reverting UI state in the cache on error,
+      // but we need to revert local component state manually
+      setIsActive(!checked);
+
+      // Also revert workflow config metadata
       if (workflowConfig) {
         updateWorkflowMetadata({
           ...workflowConfig,
-          status: newStatus,
+          status: checked ? "inactive" : "active",
         });
       }
-    } catch (error) {
-      console.error("Error updating workflow status:", error);
-      // Revert the UI change
-      setIsActive(!checked);
+
       toast({
         variant: "destructive",
         title: "Error",

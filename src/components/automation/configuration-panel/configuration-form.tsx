@@ -21,7 +21,7 @@ import { Plus, Minus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useGetAgents } from "@/hooks/data-fetching/useAgent";
 import { useGetKnowledgeBases } from "@/hooks/data-fetching/useKnowledgebase";
-import React, { useEffect, useRef } from "react";
+import React, { useEffect } from "react";
 import { useAutomation } from "@/contexts/automation-context";
 import { useAutomationConfiguration } from "@/hooks/use-automation-configuration";
 

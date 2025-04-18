@@ -21,7 +21,7 @@ export interface Automation {
     | "paused"
     | "errored"
     | "completed"
-    | "stopped";
+    | "cancelled";
   created_by: {
     name: string;
     avatar?: string;
@@ -213,7 +213,7 @@ interface WorkflowListResponse {
         | "paused"
         | "errored"
         | "completed"
-        | "stopped";
+        | "cancelled";
     }>;
     total_count: number;
     page: number;

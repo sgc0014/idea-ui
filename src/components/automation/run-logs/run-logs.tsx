@@ -124,10 +124,10 @@ export function RunLogs() {
                 />
                 {status ? humanise(status) : "Running"}
               </>
-            ) : status?.toLowerCase() === "stopped" ? (
+            ) : status?.toLowerCase() === "cancelled" ? (
               <>
                 <Pause size={14} className="text-text" />
-                {status ? humanise(status) : "Stopped"}
+                {status ? humanise(status) : "Cancelled"}
               </>
             ) : (
               <>

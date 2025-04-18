@@ -485,6 +485,11 @@ export function ConfigurationForm({
     if (isConditionalRouterNode) {
       return nodeData.predefined_properties.map((property: any) => {
         if (property.type === "extendable_component_by_button") {
+          // Get initialPaths from compiled config if available
+          const initialPaths = compiledNodeConfig
+            ? reverseCompileConfiguration(nodeData, compiledNodeConfig).paths
+            : undefined;
+
           return (
             <ConditionalRouter
               key={property.id}
@@ -492,6 +497,7 @@ export function ConfigurationForm({
               onChange={(values, isValid) => {
                 onChange({ paths: values }, isValid);
               }}
+              initialPaths={initialPaths}
             />
           );
         }
@@ -504,11 +510,17 @@ export function ConfigurationForm({
     } else if (isAIRouterNode) {
       return nodeData.predefined_properties.map((property: any) => {
         if (property.type === "extendable_component_by_bracket") {
+          // Get initialPaths from compiled config if available
+          const initialPaths = compiledNodeConfig
+            ? reverseCompileConfiguration(nodeData, compiledNodeConfig).paths
+            : undefined;
+
           return (
             <AIRouter
               key={property.id}
               property={property}
               onChange={handleAIRouterChange}
+              initialPaths={initialPaths}
             />
           );
         }

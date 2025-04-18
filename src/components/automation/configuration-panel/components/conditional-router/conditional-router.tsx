@@ -10,6 +10,7 @@ import Image from "next/image";
 interface ConditionalRouterProps {
   property: any;
   onChange: (values: any[], isValid: boolean) => void;
+  initialPaths?: any[];
 }
 
 interface Path {
@@ -23,10 +24,23 @@ interface Path {
 export function ConditionalRouter({
   property,
   onChange,
+  initialPaths,
 }: ConditionalRouterProps) {
   const { selectedNode } = useAutomation();
   const { theme } = useTheme();
+
+  // Initialize paths state with initialPaths if provided
   const [paths, setPaths] = useState<Path[]>(() => {
+    // If initialPaths is provided, use them
+    if (initialPaths && initialPaths.length > 0) {
+      console.log("Using initial paths for conditional router:", initialPaths);
+      return initialPaths.map((path) => ({
+        ...path,
+        isValid: true, // Assume paths from saved config are valid
+      }));
+    }
+
+    // Otherwise use default paths
     const defaultPaths: Path[] = [
       {
         id: `path-1-${selectedNode?.component_id?.value}`,
@@ -45,33 +59,50 @@ export function ConditionalRouter({
     ];
     return defaultPaths;
   });
+
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [selectedPath, setSelectedPath] = useState<Path | null>(null);
   const previousPathsRef = useRef<Path[]>([]);
+  const initialSetupDone = useRef(false);
 
-  // Reset paths when node changes
+  // Reset paths when node changes (but respect initialPaths)
   useEffect(() => {
-    const defaultPaths = [
-      {
-        id: `path-1-${selectedNode?.component_id?.value}`,
-        name: "Path A",
-        input_edge_id: `edge-${Date.now()}-1`,
-        conditions: {},
-        isValid: false,
-      },
-      {
-        id: `path-2-${selectedNode?.component_id?.value}`,
-        name: "Path B",
-        input_edge_id: `edge-${Date.now()}-2`,
-        conditions: {},
-        isValid: false,
-      },
-    ];
-    previousPathsRef.current = defaultPaths;
-    setPaths(defaultPaths);
-    setSelectedPath(null);
-    setIsFormOpen(false);
-  }, [selectedNode?.component_id?.value]);
+    // If we've already processed initialPaths, don't override again
+    if (initialPaths && initialPaths.length > 0 && !initialSetupDone.current) {
+      const pathsWithValidity = initialPaths.map((path) => ({
+        ...path,
+        isValid: true, // Assume paths from saved config are valid
+      }));
+      previousPathsRef.current = pathsWithValidity;
+      setPaths(pathsWithValidity);
+      initialSetupDone.current = true;
+      return;
+    }
+
+    // Only reset when node changes and we don't have initial paths
+    if (!initialPaths || initialPaths.length === 0) {
+      const defaultPaths = [
+        {
+          id: `path-1-${selectedNode?.component_id?.value}`,
+          name: "Path A",
+          input_edge_id: `edge-${Date.now()}-1`,
+          conditions: {},
+          isValid: false,
+        },
+        {
+          id: `path-2-${selectedNode?.component_id?.value}`,
+          name: "Path B",
+          input_edge_id: `edge-${Date.now()}-2`,
+          conditions: {},
+          isValid: false,
+        },
+      ];
+      previousPathsRef.current = defaultPaths;
+      setPaths(defaultPaths);
+      setSelectedPath(null);
+      setIsFormOpen(false);
+    }
+  }, [selectedNode?.component_id?.value, initialPaths]);
 
   const validatePath = useCallback(
     (path: Path) => {

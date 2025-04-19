@@ -45,7 +45,7 @@ export interface CreateAgentData {
   agent_instruction: string;
   sample_questions: string[];
   llm_id: string;
-  knowledge_base_id: string;
+  knowledge_base_id?: string;
   tools: SavedTool[];
   agent_profile_pic: string;
   agent_profile_pic_extension?: string;
@@ -60,7 +60,7 @@ export const useGetAgents = (disabled?: boolean) => {
   return useQuery<MainResponse<{ agents: Agent[] }>, Error>({
     queryKey: ["agents"],
     queryFn: () => get("/agent"),
-    enabled: !disabled,
+    enabled: !disabled
   });
 };
 

@@ -318,6 +318,7 @@ export function NodeToolbar({
             const node = getNodes().find((n) => n.id === nodeId);
             setCurrentNode(node?.data);
           }}
+          title={isExpanded ? "Collapse Node" : "Expand Node"}
         >
           {isExpanded ? (
             <CollapseSvg className="h-4 w-4" />
@@ -331,6 +332,7 @@ export function NodeToolbar({
         size="icon"
         className="h-8 w-8 hover:bg-background-hover border border-border bg-automation-action-bg"
         onClick={handleDelete}
+        title="Delete Node"
       >
         <Trash2 className="h-4 w-4" />
       </Button>
@@ -342,6 +344,7 @@ export function NodeToolbar({
           isContextMenuOpen && "bg-primary/10"
         )}
         onClick={() => setIsContextMenuOpen(!isContextMenuOpen)}
+        title="More Options"
       >
         <MoreHorizontal className="h-4 w-4" />
       </Button>

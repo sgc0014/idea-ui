@@ -16,12 +16,13 @@ interface ExecutionResponse {
         | "paused"
         | "errored"
         | "completed"
-        | "stopped";
+        | "cancelled";
       next_execution: string | null;
       created_at: string;
       updated_at: string;
       created_by: string;
       updated_by: string;
+      completed_at: string | null;
     }>;
     total_count: number;
     page: number;

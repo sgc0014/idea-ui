@@ -13,9 +13,8 @@ import { ExecutionProgressPanel } from "../automation/execution-progress/executi
 import PencilSvg from "../../../public/images/pencilSvg";
 import { useState, useRef, useEffect } from "react";
 import {
-  useCreateWorkflow,
-  useUpdateWorkflow,
   useUpdateWorkflowStatus,
+  useWorkflowById,
 } from "@/hooks/data-fetching/useAutomation";
 import { useToast } from "@/hooks/use-toast";
 
@@ -42,36 +41,64 @@ export default function AutomationLayout({ children }: AutomationLayoutProps) {
   } = useWorkflowExecution();
 
   const { toast } = useToast();
+  const { data: workflowData } = useWorkflowById(
+    automationId !== "new" ? automationId : "",
+    {
+      enabled: automationId !== "new",
+      staleTime: 0,
+    }
+  );
+
   const [isEditingName, setIsEditingName] = useState(false);
   const [automationName, setAutomationName] = useState("New Automation");
-  const [isActive, setIsActive] = useState(
-    workflowConfig?.status === "active" || false
-  );
+  const [isActive, setIsActive] = useState(false);
   const [isStatusUpdating, setIsStatusUpdating] = useState(false);
   const nameInputRef = useRef<HTMLInputElement>(null);
 
-  const createWorkflow = useCreateWorkflow();
-  const updateWorkflow = useUpdateWorkflow(
-    automationId !== "new" ? automationId : ""
-  );
   const updateStatus = useUpdateWorkflowStatus(
     automationId !== "new" ? automationId : ""
   );
   const [isSaving, setIsSaving] = useState(false);
 
-  // Initialize name and status from workflow config when available
-  useEffect(() => {
-    if (workflowConfig) {
-      if (workflowConfig.title) {
-        setAutomationName(workflowConfig.title);
-      }
+  // Track if user has edited the name
+  const [userEditedName, setUserEditedName] = useState(false);
 
-      // Set active status based on workflow status
-      if (workflowConfig.status !== undefined) {
+  // Initialize name and status from workflowData and fall back to workflowConfig
+  useEffect(() => {
+    // Only update the name if user hasn't edited it yet or it's the first load
+    if (!userEditedName) {
+      // First try to use the data from the API query
+      if (workflowData?.workflow) {
+        if (workflowData.workflow.title) {
+          setAutomationName(workflowData.workflow.title);
+        }
+
+        if (workflowData.workflow.is_active !== undefined) {
+          setIsActive(workflowData.workflow.is_active);
+        }
+      }
+      // Fall back to workflowConfig if workflowData is not available
+      else if (workflowConfig) {
+        if (workflowConfig.title) {
+          setAutomationName(workflowConfig.title);
+        }
+
+        if (workflowConfig.status !== undefined) {
+          setIsActive(workflowConfig.status === "active");
+        }
+      }
+    } else {
+      // Only update the status when user has edited the name
+      if (
+        workflowData?.workflow &&
+        workflowData.workflow.is_active !== undefined
+      ) {
+        setIsActive(workflowData.workflow.is_active);
+      } else if (workflowConfig?.status !== undefined) {
         setIsActive(workflowConfig.status === "active");
       }
     }
-  }, [workflowConfig]);
+  }, [workflowData, workflowConfig, userEditedName]);
 
   useEffect(() => {
     // Focus name input when editing mode is enabled
@@ -91,6 +118,8 @@ export default function AutomationLayout({ children }: AutomationLayoutProps) {
           });
         }
         setIsEditingName(false);
+        // Mark that user has edited the name to prevent API responses from overriding it
+        setUserEditedName(true);
       } catch (error) {
         console.error("Error updating workflow name:", error);
         toast({
@@ -105,15 +134,25 @@ export default function AutomationLayout({ children }: AutomationLayoutProps) {
   const handleStatusToggle = async (checked: boolean) => {
     if (automationId === "new") return;
 
+    // Immediately update UI state
+    setIsActive(checked);
     setIsStatusUpdating(true);
-    try {
-      const newStatus = checked
-        ? "active"
-        : ("inactive" as "active" | "inactive");
-      await updateStatus.mutateAsync({ status: newStatus });
 
-      // Update local state
-      setIsActive(checked);
+    const newStatus = checked
+      ? "active"
+      : ("inactive" as "active" | "inactive");
+
+    // Update local workflow config immediately for UI consistency
+    if (workflowConfig) {
+      updateWorkflowMetadata({
+        ...workflowConfig,
+        status: newStatus,
+      });
+    }
+
+    try {
+      // The hook now handles optimistic updates to both detail and list views
+      await updateStatus.mutateAsync({ status: newStatus });
 
       toast({
         title: "Success",
@@ -121,18 +160,21 @@ export default function AutomationLayout({ children }: AutomationLayoutProps) {
           checked ? "enabled" : "disabled"
         } successfully`,
       });
+    } catch (error) {
+      console.error("Error updating workflow status:", error);
 
-      // Update local workflow config
+      // The hook will handle reverting UI state in the cache on error,
+      // but we need to revert local component state manually
+      setIsActive(!checked);
+
+      // Also revert workflow config metadata
       if (workflowConfig) {
         updateWorkflowMetadata({
           ...workflowConfig,
-          status: newStatus,
+          status: checked ? "inactive" : "active",
         });
       }
-    } catch (error) {
-      console.error("Error updating workflow status:", error);
-      // Revert the UI change
-      setIsActive(!checked);
+
       toast({
         variant: "destructive",
         title: "Error",
@@ -153,40 +195,54 @@ export default function AutomationLayout({ children }: AutomationLayoutProps) {
       return;
     }
 
-    setIsSaving(true);
-    try {
-      // Ensure workflow has a name
-      const config = {
+    // Ensure the workflowConfig has the latest name
+    if (workflowConfig.title !== automationName) {
+      updateWorkflowMetadata({
         ...workflowConfig,
-        title: automationName || "New Automation",
-      };
-
-      let response;
-      if (automationId === "new") {
-        // Create new workflow
-        response = await createWorkflow.mutateAsync(config);
-        // Redirect to the new workflow page
-        router.push(`/dashboard/automation/${response.data?.id}`);
-        setIsActive(true);
-      } else {
-        // Update existing workflow
-        response = await updateWorkflow.mutateAsync(config);
-
-        toast({
-          title: "Success",
-          description: "Workflow updated successfully",
-        });
-      }
-    } catch (error) {
-      console.error("Error saving workflow:", error);
-      toast({
-        variant: "destructive",
-        title: "Error",
-        description: "Failed to save workflow",
+        title: automationName,
       });
-    } finally {
-      setIsSaving(false);
     }
+
+    setIsSaving(true);
+
+    // Dispatch a save event for automation-canvas to handle
+    document.dispatchEvent(
+      new CustomEvent("saveWorkflow", {
+        detail: {
+          workflowConfig: {
+            ...workflowConfig,
+            title: automationName, // Ensure the latest name is included
+          },
+          automationName,
+          automationId,
+          isNew: automationId === "new",
+          callback: (success: boolean, message: string, id?: string) => {
+            setIsSaving(false);
+
+            if (success) {
+              if (automationId === "new" && id) {
+                // Redirect to the new workflow page if it's a new workflow
+                router.push(`/dashboard/automation/${id}`);
+                setIsActive(true);
+                // Reset the flag for the new page
+                setUserEditedName(false);
+              } else {
+                toast({
+                  title: "Success",
+                  description: "Workflow updated successfully",
+                });
+              }
+            } else {
+              toast({
+                variant: "destructive",
+                title: "Error",
+                description: message || "Failed to save workflow",
+              });
+            }
+          },
+        },
+      })
+    );
   };
 
   const breadcrumbs = (
@@ -205,7 +261,11 @@ export default function AutomationLayout({ children }: AutomationLayoutProps) {
                     ref={nameInputRef}
                     type="text"
                     value={automationName}
-                    onChange={(e) => setAutomationName(e.target.value)}
+                    onChange={(e) => {
+                      setAutomationName(e.target.value);
+                      // Mark that user is editing the name
+                      setUserEditedName(true);
+                    }}
                     className="text-sm px-2 py-1 bg-transparent rounded-md border border-border focus:outline-none focus:ring-1 focus:ring-primary max-w-[200px]"
                     onKeyDown={(e) => {
                       if (e.key === "Enter") {

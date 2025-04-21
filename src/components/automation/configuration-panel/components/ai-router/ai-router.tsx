@@ -13,15 +13,34 @@ interface Path {
 interface AIRouterProps {
   property: any;
   onChange: (values: any[], isValid: boolean) => void;
+  initialPaths?: any[];
 }
 
-export function AIRouter({ property, onChange }: AIRouterProps) {
+export function AIRouter({ property, onChange, initialPaths }: AIRouterProps) {
   const { selectedNode } = useAutomation();
-  const [conditionText, setConditionText] = useState("");
-  const [paths, setPaths] = useState<Path[]>([]);
+
+  // If initialPaths exists, extract condition text from the first path
+  const initialCondition =
+    initialPaths && initialPaths.length > 0
+      ? initialPaths[0].conditions?.input_edge_condition || ""
+      : "";
+
+  const [conditionText, setConditionText] = useState(initialCondition);
+  // Initialize paths with initialPaths if provided
+  const [paths, setPaths] = useState<Path[]>(() => {
+    if (initialPaths && initialPaths.length > 0) {
+      return initialPaths.map((path) => ({
+        ...path,
+        isValid: true, // Assume paths from saved config are valid
+      }));
+    }
+    return [];
+  });
+
   // Refs for tracking latest state values
   const pathsRef = useRef(paths);
   const conditionTextRef = useRef(conditionText);
+  const initialSetupDone = useRef(false);
 
   // Update refs when state changes
   useEffect(() => {
@@ -72,13 +91,22 @@ export function AIRouter({ property, onChange }: AIRouterProps) {
     [onChange, validatePaths]
   );
 
-  // Reset when node changes
+  // Reset when node changes (but respect initialPaths)
   useEffect(() => {
-    setConditionText("");
-    setPaths([]);
-    conditionTextRef.current = "";
-    pathsRef.current = [];
-  }, [selectedNode?.component_id?.value]);
+    // If we've already processed initialPaths, don't override
+    if (initialPaths && initialPaths.length > 0 && !initialSetupDone.current) {
+      initialSetupDone.current = true;
+      return;
+    }
+
+    // Only reset when node changes and we don't have initial paths
+    if (!initialPaths || initialPaths.length === 0) {
+      setConditionText("");
+      setPaths([]);
+      conditionTextRef.current = "";
+      pathsRef.current = [];
+    }
+  }, [selectedNode?.component_id?.value, initialPaths]);
 
   return (
     <div className="space-y-4">

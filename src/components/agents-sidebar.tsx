@@ -108,7 +108,7 @@ export function SidebarComponent({
         <SidebarMenu>
           <SidebarMenuItem
             className={cn(
-              state === "collapsed" && "flex items-center justify-center"
+              state === "collapsed" && "flex items-center justify-center mt-2.5"
             )}
           >
             {state === "collapsed" && (

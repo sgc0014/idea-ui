@@ -15,6 +15,7 @@ import { useAutomation } from "@/contexts/automation-context";
 import ExpandSvg from "../../../../../public/images/expandSvg";
 import CollapseSvg from "../../../../../public/images/collapseSvg";
 import { useAutomationConfiguration } from "@/hooks/use-automation-configuration";
+import { PROMPT_NODES } from "@/utilities/automation_constants";
 
 interface NodeToolbarProps {
   onDelete: () => void;
@@ -43,8 +44,11 @@ export function NodeToolbar({
   const { setIsConfigPanelOpen, setCurrentNode } = useAutomation();
   const { data: manifestResponse } = useWorkflowManifest();
   const nodes = manifestResponse?.data.result.manifest || [];
-  const { getNodeValidationState, validateNodeConnections } =
-    useAutomationConfiguration();
+  const {
+    getNodeValidationState,
+    validateNodeConnections,
+    deleteNodeConfiguration,
+  } = useAutomationConfiguration();
 
   const node = getNodes().find((n) => n.id === nodeId);
   const isConfigValid = getNodeValidationState(nodeId);
@@ -52,9 +56,7 @@ export function NodeToolbar({
   const isValid = isConfigValid && connectionValidation.isValid;
 
   const showExpandButton =
-    ["Text Input", "Static Prompt", "AI Prompt"].includes(
-      componentType || ""
-    ) && isValid;
+    PROMPT_NODES.includes(componentType || "") && isValid;
 
   const handleDelete = () => {
     const nodes = getNodes();
@@ -62,6 +64,11 @@ export function NodeToolbar({
     const currentNode = nodes.find((n) => n.id === nodeId);
 
     if (!currentNode) return;
+
+    // Call deleteNodeConfiguration to remove node from workflow config
+    if (!currentNode.data.isHandler) {
+      deleteNodeConfiguration(nodeId);
+    }
 
     if (currentNode.data.component_family === NODE_FAMILIES.ACTION) {
       const isRouterType = currentNode.data.component_type
@@ -179,7 +186,6 @@ export function NodeToolbar({
 
         //adding a new action handler node if there are no other nodes connected to the incoming edge
 
-        console.log("INCOMING EDGES", incomingEdges);
         incomingEdges.forEach((incomingEdge) => {
           if (incomingEdge.source && currentNodePosition) {
             const sourceHasOtherEdges = edges.some(
@@ -312,6 +318,7 @@ export function NodeToolbar({
             const node = getNodes().find((n) => n.id === nodeId);
             setCurrentNode(node?.data);
           }}
+          title={isExpanded ? "Collapse Node" : "Expand Node"}
         >
           {isExpanded ? (
             <CollapseSvg className="h-4 w-4" />
@@ -325,6 +332,7 @@ export function NodeToolbar({
         size="icon"
         className="h-8 w-8 hover:bg-background-hover border border-border bg-automation-action-bg"
         onClick={handleDelete}
+        title="Delete Node"
       >
         <Trash2 className="h-4 w-4" />
       </Button>
@@ -336,6 +344,7 @@ export function NodeToolbar({
           isContextMenuOpen && "bg-primary/10"
         )}
         onClick={() => setIsContextMenuOpen(!isContextMenuOpen)}
+        title="More Options"
       >
         <MoreHorizontal className="h-4 w-4" />
       </Button>

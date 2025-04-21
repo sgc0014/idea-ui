@@ -19,17 +19,20 @@ import { cn } from "@/lib/utils";
 import Link from "next/link";
 import { Switch } from "@/components/ui/switch";
 import { Automation } from "@/hooks/data-fetching/useAutomation";
-import { useWorkflowList } from "@/hooks/data-fetching/useAutomation";
+import {
+  useWorkflowList,
+  useUpdateWorkflowStatus,
+  useDeleteWorkflowById,
+  useDeleteWorkflows,
+  useTriggerWorkflow,
+  useCancelWorkflowExecution,
+} from "@/hooks/data-fetching/useAutomation";
 import { humanise } from "@/utilities/string";
 import { Loader2 } from "lucide-react";
 import NotStartedSvg from "../../../public/images/notStartedSvg";
 import WorkflowAutomationSvg from "../../../public/images/workflowAutomationSvg";
 import PausedScheduleSvg from "@/components/icons/paused-schedule-svg";
 import { useState } from "react";
-import {
-  useDeleteWorkflowById,
-  useDeleteWorkflows,
-} from "@/hooks/data-fetching/useAutomation";
 import { useToast } from "@/hooks/use-toast";
 import DeleteDialog from "@/components/ui/deleteDialog";
 import { Row } from "@tanstack/table-core";
@@ -39,7 +42,6 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { useTriggerWorkflow } from "@/hooks/data-fetching/useAutomation";
 import { useQueryClient } from "@tanstack/react-query";
 
 // Action Cell Component for individual row actions
@@ -131,13 +133,13 @@ function ActionCell({ row }: { row: Row<Automation> }) {
   const status = row.getValue("last_execution_status") as string;
   const automationId = row.original.id;
   const automationName = row.original.name;
-  const isActive = row.original.status === "active";
   const isRunning = status?.toLowerCase() === "running";
   const isPending = triggerWorkflow.isPending;
 
   // Custom execution handler without using context
   const handleRunWorkflow = async () => {
-    if (!isActive || isRunning || isPending) {
+    // Only prevent running if already running or pending
+    if (isRunning || isPending) {
       return;
     }
 
@@ -167,11 +169,48 @@ function ActionCell({ row }: { row: Row<Automation> }) {
     }
   };
 
+  // Import the hook at the top of the file
+  const cancelExecution = useCancelWorkflowExecution();
+  const [isCancelling, setIsCancelling] = useState(false);
+
   // Handle stop workflow
-  const handleStopWorkflow = () => {
-    // Implement stop workflow functionality when API is available
-    console.log("Stop workflow:", automationId);
+  const handleStopWorkflow = async () => {
+    // Get the execution ID from the row data
+    const executionId = row.original.workflow_execution_id;
+
+    if (!executionId) {
+      toast({
+        title: "Error",
+        description: "No active execution found for this workflow",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setIsCancelling(true);
+    try {
+      await cancelExecution.mutateAsync(executionId);
+      toast({
+        title: "Success",
+        description: "Workflow execution cancelled successfully",
+      });
+    } catch (error) {
+      console.error("Error cancelling workflow:", error);
+      toast({
+        title: "Error",
+        description:
+          error instanceof Error
+            ? error.message
+            : "Failed to cancel workflow execution",
+        variant: "destructive",
+      });
+    } finally {
+      setIsCancelling(false);
+    }
   };
+
+  // Determine if any operation is in progress
+  const isOperationInProgress = isPending || isCancelling;
 
   return (
     <Button
@@ -179,16 +218,10 @@ function ActionCell({ row }: { row: Row<Automation> }) {
       className="pl-0 text-gray-700 p-4 border border-gray-200 rounded-md"
       size="icon"
       onClick={isRunning ? handleStopWorkflow : handleRunWorkflow}
-      disabled={(!isActive && !isRunning) || isPending}
-      title={
-        !isActive
-          ? "Enable workflow to run it"
-          : isRunning
-          ? "Stop workflow"
-          : "Run workflow"
-      }
+      disabled={isOperationInProgress} // Only disable during operations
+      title={isRunning ? "Stop workflow" : "Run workflow"}
     >
-      {isPending ? (
+      {isOperationInProgress ? (
         <Loader2 className="h-5 w-5 animate-spin text-primary" />
       ) : isRunning ? (
         <Square className="h-5 w-5 text-error" />
@@ -198,6 +231,50 @@ function ActionCell({ row }: { row: Row<Automation> }) {
     </Button>
   );
 }
+
+const StatusCell = ({ row }: { row: Row<Automation> }) => {
+  const workflow = row.original;
+  const queryClient = useQueryClient();
+  const { toast } = useToast();
+  const updateWorkflowStatus = useUpdateWorkflowStatus(workflow.id);
+
+  const handleStatusChange = async (checked: boolean) => {
+    // Update local state immediately for responsive UI
+    const newStatus = checked ? "active" : "inactive";
+    try {
+      await updateWorkflowStatus.mutateAsync({ status: newStatus });
+      // Refresh the workflow list
+      queryClient.invalidateQueries({ queryKey: ["workflows"] });
+      toast({
+        title: `Workflow ${checked ? "activated" : "deactivated"} successfully`,
+        description: `${workflow.name} is now ${
+          checked ? "active" : "inactive"
+        }`,
+      });
+    } catch (error) {
+      // Revert local state on error
+      console.error("Error updating workflow status:", error);
+      toast({
+        title: "Failed to update workflow status",
+        description:
+          error instanceof Error
+            ? error.message
+            : "An unexpected error occurred",
+        variant: "destructive",
+      });
+    }
+  };
+
+  return (
+    <div className="flex items-center">
+      <Switch
+        checked={row.getValue("status") === "active"}
+        onCheckedChange={handleStatusChange}
+        disabled={updateWorkflowStatus.isPending}
+      />
+    </div>
+  );
+};
 
 export const columns: ColumnDef<Automation>[] = [
   {
@@ -320,10 +397,10 @@ export const columns: ColumnDef<Automation>[] = [
               />
               {status ? humanise(status) : "Running"}
             </>
-          ) : status?.toLowerCase() === "stopped" ? (
+          ) : status?.toLowerCase() === "cancelled" ? (
             <>
               <Pause size={14} className="text-text" />
-              {status ? humanise(status) : "Stopped"}
+              {status ? humanise(status) : "Cancelled"}
             </>
           ) : (
             <>
@@ -364,16 +441,9 @@ export const columns: ColumnDef<Automation>[] = [
     },
   },
   {
-    accessorKey: "is_active",
+    accessorKey: "status",
     header: () => <div className="pl-0 text-gray-700">Status</div>,
-    cell: ({ row }) => (
-      <Switch
-        checked={row.getValue("is_active") as boolean}
-        onCheckedChange={(checked) => {
-          console.log("Toggle automation:", row.original.id, checked);
-        }}
-      />
-    ),
+    cell: ({ row }) => <StatusCell row={row} />,
   },
   {
     id: "action",

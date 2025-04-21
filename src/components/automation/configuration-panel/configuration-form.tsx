@@ -22,6 +22,8 @@ import { Button } from "@/components/ui/button";
 import { useGetAgents } from "@/hooks/data-fetching/useAgent";
 import { useGetKnowledgeBases } from "@/hooks/data-fetching/useKnowledgebase";
 import React, { useEffect } from "react";
+import { useAutomation } from "@/contexts/automation-context";
+import { useAutomationConfiguration } from "@/hooks/use-automation-configuration";
 
 interface ConfigurationFormProps {
   nodeData: any;
@@ -46,8 +48,19 @@ function FormContent({
 }) {
   const prevValues = React.useRef(formikProps.values);
   const prevIsValid = React.useRef(formikProps.isValid);
+  const didMount = React.useRef(false);
 
   useEffect(() => {
+    // On first render, call handleFormChange immediately to save initial values
+    if (!didMount.current) {
+      handleFormChange(formikProps.values, formikProps.isValid);
+      didMount.current = true;
+      prevValues.current = formikProps.values;
+      prevIsValid.current = formikProps.isValid;
+      return;
+    }
+
+    // On subsequent renders, only call handleFormChange if values/validity changed
     if (
       JSON.stringify(prevValues.current) !==
         JSON.stringify(formikProps.values) ||
@@ -71,7 +84,31 @@ export function ConfigurationForm({
   onChange,
 }: ConfigurationFormProps) {
   const agentQuery = useGetAgents();
-  const knowledgeBaseQuery = useGetKnowledgeBases();
+  const knowledgeBaseQuery = useGetKnowledgeBases(false);
+  const { workflowConfig } = useAutomation();
+  const { reverseCompileConfiguration } = useAutomationConfiguration();
+  const [compiledNodeConfig, setCompiledNodeConfig] = React.useState<any>(null);
+  const [formKey, setFormKey] = React.useState<string>("");
+
+  // Get the compiled configuration for this node from the context
+  useEffect(() => {
+    if (workflowConfig && nodeData?.component_id?.value) {
+      const nodeId = nodeData.component_id.value;
+      // Check if node configuration exists in config or triggers
+      const nodeConfig =
+        workflowConfig.config?.[nodeId] || workflowConfig.triggers?.[nodeId];
+
+      if (nodeConfig) {
+        setCompiledNodeConfig(nodeConfig);
+      } else {
+        // Reset compiledNodeConfig when switching to a node without saved config
+        setCompiledNodeConfig(null);
+      }
+
+      // Update form key whenever nodeData changes to ensure complete reset
+      setFormKey(`node-${nodeId}-${Date.now()}`);
+    }
+  }, [workflowConfig, nodeData]);
 
   const handleFormChange = useCallback(
     (values: any, isValid: boolean) => {
@@ -98,7 +135,6 @@ export function ConfigurationForm({
           schema[prop.id] = Yup.string();
       }
 
-      // Add required validation if needed
       if (prop.is_required) {
         schema[prop.id] = schema[prop.id].required(`${prop.label} is required`);
       }
@@ -139,7 +175,13 @@ export function ConfigurationForm({
 
   // Generate initial values from predefined properties
   const generateInitialValues = () => {
+    // If we have a compiled configuration, use the reverseCompileConfiguration utility
+    if (compiledNodeConfig) {
+      return reverseCompileConfiguration(nodeData, compiledNodeConfig);
+    }
+
     const initialValues: { [key: string]: any } = {};
+
     nodeData?.predefined_properties?.forEach((prop: any) => {
       initialValues[prop.id] = prop.default_value ?? "";
     });
@@ -149,6 +191,7 @@ export function ConfigurationForm({
       initialValues.schedule = "";
       initialValues.timezone = "UTC";
     }
+
     return initialValues;
   };
 
@@ -327,6 +370,14 @@ export function ConfigurationForm({
         );
 
       case "extendable_component_by_bracket":
+        // Get initialConnectors from compiled config if available
+        const initialConnectors =
+          compiledNodeConfig &&
+          (nodeData?.component_type?.toLowerCase() === "ai prompt" ||
+            nodeData?.component_type?.toLowerCase() === "static prompt")
+            ? reverseCompileConfiguration(nodeData, compiledNodeConfig)[id]
+            : undefined;
+
         return (
           <PromptBuilder
             key={id}
@@ -334,26 +385,63 @@ export function ConfigurationForm({
             onChange={(values) => {
               form.setFieldValue(id, values);
             }}
+            initialConnectors={initialConnectors}
           />
         );
 
       case "api_dropdown":
+        // Check for both formats: "knowledge-base" and "knowledge_base" or "knowledgebase"
         const isAgentEndpoint = api_endpoint?.includes("agents") || false;
         const isKnowledgeBaseEndpoint =
-          api_endpoint?.includes("knowledge-base") || false;
+          api_endpoint?.includes("knowledge") ||
+          api_endpoint?.includes("kb") ||
+          false;
 
         // Use the already fetched data from the hooks at component level
-        const apiData = isAgentEndpoint
-          ? agentQuery.data?.data.agents.map((agent) => ({
-              label: agent.name,
-              value: agent.id,
-            }))
-          : isKnowledgeBaseEndpoint
-          ? knowledgeBaseQuery.data?.data.knowledge_bases.map((kb) => ({
+        let apiData: ApiDropdownOption[] = [];
+
+        if (isAgentEndpoint && agentQuery.data?.data?.agents) {
+          apiData = agentQuery.data.data.agents.map((agent) => ({
+            label: agent.name,
+            value: agent.id,
+          }));
+        } else if (isKnowledgeBaseEndpoint) {
+          // Extract knowledge bases from the response with different possible structures
+          const kbData = knowledgeBaseQuery.data?.data;
+
+          if (kbData?.knowledge_bases) {
+            // Standard structure: { data: { knowledge_bases: [...] } }
+            apiData = kbData.knowledge_bases.map((kb: any) => ({
               label: kb.name,
               value: kb.id,
-            }))
-          : [];
+            }));
+          } else if (Array.isArray(kbData)) {
+            // Alternative structure: { data: [...] }
+            apiData = kbData.map((kb: any) => ({
+              label: kb.name,
+              value: kb.id,
+            }));
+          } else if (typeof kbData === "object" && kbData !== null) {
+            // Try to find an array property that might contain knowledge bases
+            const potentialArrays = Object.values(kbData).filter(
+              (val) =>
+                Array.isArray(val) && val.length > 0 && val[0].id && val[0].name
+            );
+
+            if (potentialArrays.length > 0) {
+              // Use the first array that has objects with id and name
+              apiData = potentialArrays[0].map((item: any) => ({
+                label: item.name,
+                value: item.id,
+              }));
+            }
+          }
+        }
+
+        // Default to empty array if no data
+        if (!apiData) {
+          apiData = [];
+        }
 
         const isLoading = isAgentEndpoint
           ? agentQuery.isLoading
@@ -418,11 +506,36 @@ export function ConfigurationForm({
 
   const renderContent = () => {
     if (isTriggerNode) {
+      // Get initial schedule data from compiled config if available
+      const initialValues = compiledNodeConfig
+        ? reverseCompileConfiguration(nodeData, compiledNodeConfig)
+        : {};
+
       return (
         <div className="space-y-2">
           <CronBuilder
-            onChange={(cronExpression, isValid) => {
-              onChange({ schedule: cronExpression }, isValid);
+            onChange={(cronConfig, isValid) => {
+              onChange(
+                {
+                  schedule: cronConfig.schedule,
+                  schedule_type: cronConfig.schedule_type,
+                  minute: cronConfig.minute,
+                  time: cronConfig.time,
+                  day_of_week: cronConfig.day_of_week,
+                  day_of_month: cronConfig.day_of_month,
+                  timezone: cronConfig.timezone,
+                },
+                isValid
+              );
+            }}
+            initialValues={{
+              schedule: initialValues.schedule,
+              schedule_type: initialValues.schedule_type,
+              minute: initialValues.minute,
+              time: initialValues.time,
+              day_of_week: initialValues.day_of_week,
+              day_of_month: initialValues.day_of_month,
+              timezone: initialValues.timezone,
             }}
           />
         </div>
@@ -432,6 +545,11 @@ export function ConfigurationForm({
     if (isConditionalRouterNode) {
       return nodeData.predefined_properties.map((property: any) => {
         if (property.type === "extendable_component_by_button") {
+          // Get initialPaths from compiled config if available
+          const initialPaths = compiledNodeConfig
+            ? reverseCompileConfiguration(nodeData, compiledNodeConfig).paths
+            : undefined;
+
           return (
             <ConditionalRouter
               key={property.id}
@@ -439,6 +557,7 @@ export function ConfigurationForm({
               onChange={(values, isValid) => {
                 onChange({ paths: values }, isValid);
               }}
+              initialPaths={initialPaths}
             />
           );
         }
@@ -451,14 +570,21 @@ export function ConfigurationForm({
     } else if (isAIRouterNode) {
       return nodeData.predefined_properties.map((property: any) => {
         if (property.type === "extendable_component_by_bracket") {
+          // Get initialPaths from compiled config if available
+          const initialPaths = compiledNodeConfig
+            ? reverseCompileConfiguration(nodeData, compiledNodeConfig).paths
+            : undefined;
+
           return (
             <AIRouter
               key={property.id}
               property={property}
               onChange={handleAIRouterChange}
+              initialPaths={initialPaths}
             />
           );
         }
+        return null;
       });
     }
     return nodeData.predefined_properties.map((property: any) => (
@@ -470,7 +596,7 @@ export function ConfigurationForm({
 
   return (
     <Formik
-      key={nodeData?.component_id?.value}
+      key={formKey}
       initialValues={generateInitialValues()}
       validationSchema={generateValidationSchema()}
       onSubmit={() => {}}

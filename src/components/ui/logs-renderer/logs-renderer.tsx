@@ -50,7 +50,7 @@ export function LogsRenderer({
         onScroll={handleScroll}
         className={cn(
           "flex-1 overflow-auto p-4 bg-logsBackground relative",
-          "font-mono text-sm text-gray-300",
+          "font-mono text-sm text-gray-300 dark:text-white",
           "[&::-webkit-scrollbar]:w-2",
           "[&::-webkit-scrollbar-thumb]:rounded-lg",
           "[&::-webkit-scrollbar-thumb]:bg-gray-600",

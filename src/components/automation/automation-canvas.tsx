@@ -2,8 +2,13 @@ import {
   INITIAL_ACTION_NODE_DATA,
   INITIAL_TRIGGER_NODE_DATA,
   createEdgeData,
+  useWorkflowById,
 } from "@/hooks/data-fetching/useAutomation";
-import { NODE_FAMILIES } from "@/utilities/constants";
+import {
+  MANIFEST_NODE_FAMILIES,
+  NODE_FAMILIES,
+  NODE_TYPES,
+} from "@/utilities/automation_constants";
 import {
   Background,
   Edge,
@@ -42,8 +47,15 @@ import { useWorkflowExecution } from "@/hooks/use-workflow-execution";
 import { IterateNode } from "./nodes/iterate-node";
 import { LoopEdge } from "./edges/loop-edge";
 import { useAutomation } from "@/contexts/automation-context";
+import {
+  useCreateWorkflow,
+  useUpdateWorkflow,
+} from "@/hooks/data-fetching/useAutomation";
+import { useAutomationConfiguration } from "@/hooks/use-automation-configuration";
+import { useToast } from "@/hooks/use-toast";
+import { useQueryClient } from "@tanstack/react-query";
 
-const EDGE_COLOR = "hsl(215 20.2% 65.1%)"; // Tailwind gray-400
+const EDGE_COLOR = "hsl(var(--gray-400))";
 
 const edgeTypes = {
   plus: PlusEdge,
@@ -99,7 +111,7 @@ const CanvasToolbar = ({
     }
 
     // Find trigger node (root node) - usually first in flow
-    const triggerNode = nodes.find((n) => n.type === "trigger");
+    const triggerNode = nodes.find((n) => n.type === NODE_FAMILIES.TRIGGER);
     const startNodeId = triggerNode ? triggerNode.id : nodes[0].id;
 
     // Start position
@@ -121,8 +133,8 @@ const CanvasToolbar = ({
 
     // Track current X position
     let currentX = startX;
-    const horizontalSpacing = 300; // Space between nodes horizontally
-    const verticalSpacing = 150; // Space between levels vertically
+    const horizontalSpacing = 300;
+    const verticalSpacing = 150;
 
     // Process nodes breadth-first
     while (queue.length > 0) {
@@ -170,12 +182,12 @@ const CanvasToolbar = ({
 
     // Handle any remaining unprocessed nodes (disconnected)
     let disconnectedX = startX;
-    const disconnectedY = startY + 500; // Place disconnected nodes below
+    const disconnectedY = startY + 500;
 
     nodes.forEach((node) => {
       if (!processedNodes.has(node.id)) {
         nodePositions[node.id] = { x: disconnectedX, y: disconnectedY };
-        disconnectedX += horizontalSpacing; // Space between disconnected nodes
+        disconnectedX += horizontalSpacing;
       }
     });
 
@@ -204,6 +216,7 @@ const CanvasToolbar = ({
         size="icon"
         className="h-8 w-8 text-text hover:bg-gray-100"
         onClick={() => zoomIn()}
+        title="Zoom In"
       >
         <ZoomIn className="h-4 w-4" />
       </Button>
@@ -212,6 +225,7 @@ const CanvasToolbar = ({
         size="icon"
         className="h-8 w-8 text-text hover:bg-gray-100"
         onClick={() => zoomOut()}
+        title="Zoom Out"
       >
         <ZoomOut className="h-4 w-4" />
       </Button>
@@ -220,6 +234,7 @@ const CanvasToolbar = ({
         size="icon"
         className="h-8 w-8 text-text hover:bg-gray-100"
         onClick={() => fitView({ padding: 0.2 })}
+        title="Fit View"
       >
         <Focus className="h-4 w-4" />
       </Button>
@@ -228,6 +243,7 @@ const CanvasToolbar = ({
         size="icon"
         className="h-8 w-8 text-text hover:bg-gray-100"
         onClick={handleAutoLayout}
+        title="Auto Layout"
       >
         <LayoutGrid className="h-4 w-4" />
       </Button>
@@ -239,6 +255,7 @@ const CanvasToolbar = ({
           showMinimap ? "text-primary" : "text-text"
         )}
         onClick={() => setShowMinimap(!showMinimap)}
+        title={showMinimap ? "Hide Minimap" : "Show Minimap"}
       >
         <Map className="h-4 w-4" />
       </Button>
@@ -250,7 +267,7 @@ function AutomationCanvas() {
   const reactFlowInstance = useReactFlow();
   const [nodes, setNodes] = useState(initialNodes);
   const [edges, setEdges] = useState(initialEdges);
-  const [showMinimap, setShowMinimap] = useState(false);
+  const [showMinimap, setShowMinimap] = useState(true);
   const {
     setActiveNodeFamily,
     activeNodeId,
@@ -261,9 +278,13 @@ function AutomationCanvas() {
     selectedNode,
     setCurrentNode,
     isExecutionRunning,
+    updateWorkflowConfig,
+    updateWorkflowMetadata,
+    updateNodeValidation,
   } = useAutomation();
   const [activeNode, setActiveNode] = useState<any | null>(null);
   const params = useParams();
+  const workflowId = params?.automation as string;
   const {
     handleTriggerExecution,
     showTestProgress,
@@ -271,6 +292,53 @@ function AutomationCanvas() {
     closeExecutionProgress,
     isPending,
   } = useWorkflowExecution();
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+
+  // Fetch workflow data using the hook
+  const { data: workflowData, isLoading: isWorkflowLoading } = useWorkflowById(
+    workflowId !== "new" ? workflowId : null
+  );
+
+  // Initialize mutation hooks at component level
+  const createWorkflowMutation = useCreateWorkflow();
+  const updateWorkflowMutation = useUpdateWorkflow(workflowId);
+
+  // Get validateConfiguration from the hook
+  const { validateConfiguration } = useAutomationConfiguration();
+
+  // Function to validate a node's configuration using the hook's validateConfiguration
+  const validateNodeConfiguration = useCallback(
+    (nodeId: string, nodeData: any) => {
+      try {
+        const node = nodes.find((n) => n.id === nodeId);
+
+        if (!node) {
+          updateNodeValidation(nodeId, false);
+          return false;
+        }
+
+        // Get original node data (containing is_required flags) from the node in the flow
+        const originalNodeData = node.data?.predefined_properties
+          ? node.data
+          : nodeData;
+
+        const isValid = validateConfiguration(originalNodeData, {
+          predefined_properties: nodeData.predefined_properties || [],
+        });
+        // Update the validation state in the context
+        updateNodeValidation(nodeId, isValid);
+
+        return isValid;
+      } catch (error) {
+        console.error(`Error validating node ${nodeId}:`, error);
+        // If there's an error in validation, mark as invalid
+        updateNodeValidation(nodeId, false);
+        return false;
+      }
+    },
+    [validateConfiguration, updateNodeValidation, nodes]
+  );
 
   const nodeTypes = useMemo(
     () => ({
@@ -287,9 +355,104 @@ function AutomationCanvas() {
     Record<string, Record<string, { dx: number; dy: number }>>
   >({});
 
+  const workflowLoaded = useRef(false);
+
+  // Load workflow data when it becomes available
+  useEffect(
+    () => {
+      if (
+        workflowData?.workflow &&
+        workflowId !== "new" &&
+        !workflowLoaded.current
+      ) {
+        const { canvas_config, title, config, triggers, is_active } =
+          workflowData.workflow;
+
+        // Mark workflow as loaded to prevent repeated updates
+        workflowLoaded.current = true;
+
+        // Update nodes and edges from canvas_config
+        if (canvas_config?.nodes && canvas_config?.edges) {
+          setNodes(canvas_config.nodes);
+          setEdges(canvas_config.edges);
+        }
+
+        // Update workflow config in context
+        updateWorkflowMetadata({
+          id: workflowId,
+          title,
+          config,
+          triggers,
+          status: is_active ? "active" : "inactive",
+          canvas_config,
+        });
+
+        // Process trigger nodes
+        if (triggers) {
+          Object.entries(triggers).forEach(([nodeId, nodeData]) => {
+            updateWorkflowConfig(nodeId, nodeData);
+
+            const node = canvas_config?.nodes?.find((n) => n.id === nodeId);
+
+            if (node?.data) {
+              const isValid = validateConfiguration(node.data, {
+                predefined_properties: nodeData.predefined_properties || [],
+              });
+
+              // Update validation state
+              updateNodeValidation(nodeId, isValid);
+            } else {
+              // Fall back to the regular validation function
+              validateNodeConfiguration(nodeId, nodeData);
+            }
+          });
+        }
+
+        // Process action nodes
+        if (config) {
+          Object.entries(config).forEach(([nodeId, nodeData]) => {
+            // Update workflow config with this node data
+            updateWorkflowConfig(nodeId, nodeData);
+
+            const node = canvas_config?.nodes?.find((n) => n.id === nodeId);
+
+            if (node?.data) {
+              const isValid = validateConfiguration(node.data, {
+                predefined_properties: nodeData.predefined_properties || [],
+              });
+
+              // Update validation state
+              updateNodeValidation(nodeId, isValid);
+            } else {
+              validateNodeConfiguration(nodeId, nodeData);
+            }
+          });
+        }
+      }
+    },
+    // eslint-disable-next-line
+    [
+      workflowData,
+      workflowId,
+      updateWorkflowMetadata,
+      updateWorkflowConfig,
+      setNodes,
+      setEdges,
+      validateNodeConfiguration,
+    ]
+  );
+
+  // Reset the loaded flag when workflow ID changes
   useEffect(() => {
-    setEdges(initialEdges);
-  }, []);
+    workflowLoaded.current = false;
+  }, [workflowId]);
+
+  // Initialize edges for new workflows
+  useEffect(() => {
+    if (workflowId === "new" && nodes.length === initialNodes.length) {
+      setEdges(initialEdges);
+    }
+  }, [workflowId, nodes.length]);
 
   useEffect(() => {
     const node = nodes.find((n) => n.id === activeNodeId);
@@ -412,10 +575,9 @@ function AutomationCanvas() {
         return;
       }
 
-      if (nodeData.component_family === NODE_FAMILIES.TRIGGER) {
+      if (nodeData.component_family === MANIFEST_NODE_FAMILIES.TRIGGER) {
         // Replace trigger handler node content
 
-        console.log("Edge data type node data", nodeData);
         nodeData.component_id = {
           ...nodeData.component_id,
           value: activeNode.id,
@@ -455,20 +617,18 @@ function AutomationCanvas() {
           },
         };
 
-        console.log("NEW HANDLER DATA", newHandlerData);
-
         const sourceEdge = edges.find((e) => e.target === activeNode.id);
         const sourceNode = nodes.find((n) => n.id === sourceEdge?.source);
 
         const isRouterType = nodeData.component_type
           ?.toLowerCase()
-          .includes("router");
+          .includes(NODE_TYPES.ROUTER);
 
         setNodes((nds) => [
           ...nds.filter((n) => n.id !== activeNode.id),
           {
             id: newNodeId,
-            type: "action",
+            type: NODE_FAMILIES.ACTION,
             position: { x: lastNodeX, y: lastNodeY },
             data: {
               ...nodeData,
@@ -482,7 +642,7 @@ function AutomationCanvas() {
             : [
                 {
                   id: newHandlerId,
-                  type: "action",
+                  type: NODE_FAMILIES.ACTION,
                   position: { x: lastNodeX + 300, y: lastNodeY },
                   data: newHandlerData,
                 },
@@ -538,9 +698,6 @@ function AutomationCanvas() {
       if (!isIterateType) {
         setIsConfigPanelOpen(true);
       }
-
-      console.log("NODES", nodes);
-      console.log("NODES EDGES", edges);
     },
     // eslint-disable-next-line
     [
@@ -570,13 +727,6 @@ function AutomationCanvas() {
   // Helper function to find a compatible input port on the target node
   const findCompatibleInputPort = useCallback(
     (sourceNodeData: any, targetNodeData: any) => {
-      console.log(
-        "Edge data type SOURCE OUTPUT",
-        nodes,
-        sourceNodeData,
-        targetNodeData
-      );
-
       if (!sourceNodeData || !targetNodeData) return "unknown";
 
       // Get source output type
@@ -585,8 +735,6 @@ function AutomationCanvas() {
         Array.isArray(sourceOutputs) && sourceOutputs.length > 0
           ? sourceOutputs[0]
           : null;
-
-      console.log("Edge data type SOURCE OUTPUT", sourceOutputs, sourceOutput);
 
       if (!sourceOutput || !sourceOutput.data_type) return "unknown";
 
@@ -610,6 +758,7 @@ function AutomationCanvas() {
       // If no exact match, return the first input port id or 'unknown'
       return targetInputs[0]?.id || "unknown";
     },
+    // eslint-disable-next-line
     [nodes]
   );
 
@@ -634,9 +783,9 @@ function AutomationCanvas() {
       const newNode = {
         id: newNodeId,
         type:
-          nodeData.component_family === NODE_FAMILIES.TRIGGER
-            ? "trigger"
-            : "action",
+          nodeData.component_family === MANIFEST_NODE_FAMILIES.TRIGGER
+            ? NODE_FAMILIES.TRIGGER
+            : NODE_FAMILIES.ACTION,
         position: position,
         data: {
           ...nodeData,
@@ -651,7 +800,7 @@ function AutomationCanvas() {
       // Create handler node
       const handlerNode = {
         id: newHandlerId,
-        type: "action",
+        type: NODE_FAMILIES.ACTION,
         position: {
           x: position.x + 300,
           y: position.y,
@@ -701,10 +850,10 @@ function AutomationCanvas() {
       );
       const isRouterType = nodeData.component_type
         ?.toLowerCase()
-        .includes("router");
+        .includes(NODE_TYPES.ROUTER);
       const isIterateType = nodeData.component_type
         ?.toLowerCase()
-        .includes("iterate");
+        .includes(NODE_TYPES.ITERATE);
       // Get the drop position
       const position = reactFlowInstance.screenToFlowPosition({
         x: event.clientX,
@@ -730,7 +879,7 @@ function AutomationCanvas() {
           return;
         }
 
-        if (nodeData.component_family === NODE_FAMILIES.TRIGGER) {
+        if (nodeData.component_family === MANIFEST_NODE_FAMILIES.TRIGGER) {
           nodeData.component_id = {
             ...nodeData.component_id,
             value: handlerNode.id,
@@ -822,7 +971,7 @@ function AutomationCanvas() {
               ...nds.filter((n) => n.id !== handlerNode.id),
               {
                 id: newNodeId,
-                type: "action",
+                type: NODE_FAMILIES.ACTION,
                 position: handlerNode.position,
                 data: {
                   ...nodeData,
@@ -835,7 +984,7 @@ function AutomationCanvas() {
                 : [
                     {
                       id: newHandlerId,
-                      type: "action",
+                      type: NODE_FAMILIES.ACTION,
                       position: {
                         x: handlerNode.position.x + 300,
                         y: handlerNode.position.y,
@@ -873,8 +1022,6 @@ function AutomationCanvas() {
               ]);
             }
           } else {
-            // If types are incompatible, add the new node without replacing the handler node
-            // Calculate a position near but not on top of the handler node
             const nodePosition = {
               x: handlerNode.position.x + 150,
               y: handlerNode.position.y + 100,
@@ -884,7 +1031,7 @@ function AutomationCanvas() {
               ...nds,
               {
                 id: newNodeId,
-                type: "action",
+                type: NODE_FAMILIES.ACTION,
                 position: nodePosition,
                 data: {
                   ...nodeData,
@@ -897,7 +1044,7 @@ function AutomationCanvas() {
                 : [
                     {
                       id: newHandlerId,
-                      type: "action",
+                      type: NODE_FAMILIES.ACTION,
                       position: {
                         x: nodePosition.x + 300,
                         y: nodePosition.y,
@@ -926,7 +1073,7 @@ function AutomationCanvas() {
       } else {
         // Dropping on canvas (not on a handler)
         // Prevent trigger nodes from being dropped on canvas
-        if (nodeData.component_family === NODE_FAMILIES.TRIGGER) {
+        if (nodeData.component_family === MANIFEST_NODE_FAMILIES.TRIGGER) {
           console.log("Trigger nodes can only be dropped on trigger handler");
           return;
         }
@@ -950,7 +1097,7 @@ function AutomationCanvas() {
           ...nds,
           {
             id: newNodeId,
-            type: "action",
+            type: NODE_FAMILIES.ACTION,
             position,
             data: {
               ...nodeData,
@@ -963,7 +1110,7 @@ function AutomationCanvas() {
             : [
                 {
                   id: newHandlerId,
-                  type: "action",
+                  type: NODE_FAMILIES.ACTION,
                   position: { x: position.x + 300, y: position.y },
                   data: newHandlerData,
                 },
@@ -1002,8 +1149,6 @@ function AutomationCanvas() {
       if (sourceNode?.data.isHandler || targetNode?.data.isHandler) {
         return;
       }
-
-      console.log("params", sourceNode, targetNode, params);
       // Check if this is a connection to a specific input port
       const isInputPortConnection = params.targetHandle?.includes("-input-");
 
@@ -1046,7 +1191,14 @@ function AutomationCanvas() {
           ? targetPort.support_data_types
           : [];
 
-        isValidType = supportedTypes.includes(sourceOutput.data_type);
+        //if sourceOutput.data_type is an array, check if any of the types are supported by the target input port
+        if (Array.isArray(sourceOutput.data_type)) {
+          isValidType = sourceOutput.data_type.some((type: any) =>
+            supportedTypes.includes(type)
+          );
+        } else {
+          isValidType = supportedTypes.includes(sourceOutput.data_type);
+        }
 
         if (!isValidType) {
           console.warn(
@@ -1062,9 +1214,10 @@ function AutomationCanvas() {
 
       // Validate connections - only allow specific component family combinations
       const isValidConnection =
-        (sourceNode?.data.component_family === NODE_FAMILIES.ACTION &&
-          targetNode?.data.component_family === NODE_FAMILIES.ACTION) ||
-        targetNode?.data.component_family === NODE_FAMILIES.ACTION;
+        (sourceNode?.data.component_family === MANIFEST_NODE_FAMILIES.ACTION &&
+          targetNode?.data.component_family ===
+            MANIFEST_NODE_FAMILIES.ACTION) ||
+        targetNode?.data.component_family === MANIFEST_NODE_FAMILIES.ACTION;
 
       if (!isValidConnection) {
         return;
@@ -1077,8 +1230,6 @@ function AutomationCanvas() {
           nodes.find((n) => n.id === e.target)?.data.isHandler
       );
       const sourceHandlerId = sourceHandlerEdge?.target;
-
-      console.log("SOURCE HANDLE", params.targetHandle);
 
       // Remove the source node's handler node
       setNodes((nds) => nds.filter((n) => n.id !== sourceHandlerId));
@@ -1257,9 +1408,11 @@ function AutomationCanvas() {
 
         // Validate connections - only allow specific component family combinations
         const isValidConnection =
-          (sourceNode?.data.component_family === NODE_FAMILIES.ACTION &&
-            targetNode?.data.component_family === NODE_FAMILIES.ACTION) ||
-          targetNode?.data.component_family === NODE_FAMILIES.ACTION;
+          (sourceNode?.data.component_family ===
+            MANIFEST_NODE_FAMILIES.ACTION &&
+            targetNode?.data.component_family ===
+              MANIFEST_NODE_FAMILIES.ACTION) ||
+          targetNode?.data.component_family === MANIFEST_NODE_FAMILIES.ACTION;
 
         if (!isValidConnection) return;
 
@@ -1320,12 +1473,15 @@ function AutomationCanvas() {
       if (node.data.isHandler) return;
       if (
         typeof node.data.component_type === "string" &&
-        node.data.component_type?.toLowerCase().includes("iterate")
+        node.data.component_type?.toLowerCase().includes(NODE_TYPES.ITERATE)
       )
         return;
       if (node.data.component_type === "path") return;
 
-      const nodeFamily = node.type === "trigger" ? "trigger" : "action";
+      const nodeFamily =
+        node.type === NODE_FAMILIES.TRIGGER
+          ? NODE_FAMILIES.TRIGGER
+          : NODE_FAMILIES.ACTION;
       setActiveNodeFamily(nodeFamily);
 
       setCurrentNode(node.data);
@@ -1335,94 +1491,221 @@ function AutomationCanvas() {
     [setCurrentNode, setIsConfigPanelOpen, setActiveNodeFamily]
   );
 
+  // Right before the return statement
+  useEffect(() => {
+    const handleRequestCanvasData = () => {
+      document.dispatchEvent(
+        new CustomEvent("canvasDataResponse", {
+          detail: {
+            nodes,
+            edges,
+          },
+        })
+      );
+    };
+
+    document.addEventListener("requestCanvasData", handleRequestCanvasData);
+    return () => {
+      document.removeEventListener(
+        "requestCanvasData",
+        handleRequestCanvasData
+      );
+    };
+  }, [nodes, edges]);
+
+  // Add an event listener for the saveWorkflow event
+  useEffect(() => {
+    const handleSaveWorkflow = async (event: Event) => {
+      // Cast to CustomEvent with the right type
+      const customEvent = event as CustomEvent<{
+        workflowConfig: any;
+        automationName: string;
+        automationId: string;
+        isNew: boolean;
+        callback: (success: boolean, message: string, id?: string) => void;
+      }>;
+
+      const { workflowConfig, automationName, isNew, callback } =
+        customEvent.detail;
+
+      try {
+        // Create the config object with the current nodes and edges
+        const config = {
+          ...workflowConfig,
+          title: automationName || "New Automation",
+          canvas_config: {
+            nodes,
+            edges,
+          },
+        };
+
+        // Use the mutation hooks instead of direct API calls
+        let response;
+        if (isNew) {
+          // Create new workflow using mutation hook
+          response = await createWorkflowMutation.mutateAsync(config);
+
+          // Show success toast
+          toast({
+            title: "Success",
+            description: "Workflow created successfully",
+          });
+
+          // Pre-populate the cache with workflow data to avoid loading state after creation
+          if (response.data?.id) {
+            // Add the workflow to the cache to avoid loading state on redirect
+            queryClient.setQueryData(["workflow", response.data.id], {
+              workflow: {
+                id: response.data.id,
+                title: automationName || "New Automation",
+                config: config.config || {},
+                triggers: config.triggers || {},
+                canvas_config: {
+                  nodes,
+                  edges,
+                },
+                is_active: true,
+              },
+            });
+          }
+
+          callback(true, "Workflow created successfully", response.data?.id);
+        } else {
+          // Update existing workflow using mutation hook
+          response = await updateWorkflowMutation.mutateAsync(config);
+
+          // Show success toast
+          toast({
+            title: "Success",
+            description: "Workflow updated successfully",
+          });
+
+          callback(true, "Workflow updated successfully");
+        }
+      } catch (error) {
+        console.error("Error saving workflow:", error);
+        // Show error toast
+        toast({
+          title: "Error",
+          description: "Failed to save workflow",
+          variant: "destructive",
+        });
+        // Return the error response
+        callback(false, "Failed to save workflow");
+      }
+    };
+
+    document.addEventListener("saveWorkflow", handleSaveWorkflow);
+
+    return () => {
+      document.removeEventListener("saveWorkflow", handleSaveWorkflow);
+    };
+  }, [
+    nodes,
+    edges,
+    createWorkflowMutation,
+    updateWorkflowMutation,
+    toast,
+    queryClient,
+  ]);
+
   return (
     <>
-      <div
-        className="w-full h-full relative"
-        onDragOver={onDragOver}
-        onDrop={onDrop}
-      >
-        <ReactFlow
-          nodes={nodes}
-          edges={edges}
-          nodeTypes={nodeTypes}
-          edgeTypes={edgeTypes}
-          onNodesChange={onNodesChange}
-          onEdgesChange={onEdgesChange}
-          onPaneClick={onPaneClick}
-          onConnect={onConnect}
-          onNodeDragStop={onNodeDragStop}
-          onNodeDrag={onNodeDrag}
-          onNodeDragStart={onNodeDragStart}
-          onNodeDoubleClick={onNodeDoubleClick}
-          connectOnClick={false}
-          defaultViewport={{ x: 380, y: 130, zoom: 0.9 }}
-          defaultEdgeOptions={{
-            type: "plus",
-            animated: false,
-            style: { strokeWidth: 6, stroke: EDGE_COLOR },
-          }}
-        >
-          <Background />
-          {showMinimap && (
-            <MiniMap
-              nodeStrokeWidth={3}
-              nodeColor={"hsl(var(--gray-400))"}
-              nodeBorderRadius={2}
-              position="bottom-left"
-              pannable={true}
-              maskColor={"hsl(var(--background))"}
-              style={{
-                width: 180,
-                height: 120,
-                marginLeft: "calc(4rem)",
-                marginBottom: "20px",
-                borderRadius: "6px",
-                backgroundColor: "hsl(var(--minimap-mask-color))",
-                boxShadow:
-                  "0px 1px 10px 0px rgba(16, 24, 40, 0.1), 0px 1px 5px -1px rgba(0, 0, 0, 0.1)",
+      {isWorkflowLoading && workflowId !== "new" ? (
+        <div className="flex items-center justify-center h-full w-full">
+          <Loader2 className="h-8 w-8 animate-spin text-primary" />
+          <span className="ml-2 text-text">Loading workflow...</span>
+        </div>
+      ) : (
+        <>
+          <div
+            className="w-full h-full relative"
+            onDragOver={onDragOver}
+            onDrop={onDrop}
+          >
+            <ReactFlow
+              nodes={nodes}
+              edges={edges}
+              nodeTypes={nodeTypes}
+              edgeTypes={edgeTypes}
+              onNodesChange={onNodesChange}
+              onEdgesChange={onEdgesChange}
+              onPaneClick={onPaneClick}
+              onConnect={onConnect}
+              onNodeDragStop={onNodeDragStop}
+              onNodeDrag={onNodeDrag}
+              onNodeDragStart={onNodeDragStart}
+              onNodeDoubleClick={onNodeDoubleClick}
+              connectOnClick={false}
+              defaultViewport={{ x: 380, y: 130, zoom: 0.9 }}
+              defaultEdgeOptions={{
+                type: "plus",
+                animated: false,
+                style: { strokeWidth: 6, stroke: EDGE_COLOR },
               }}
-              maskStrokeColor="hsl(var(--primary))"
-              maskStrokeWidth={0.5}
-              className="custom-minimap"
-            />
-          )}
-          <CanvasToolbar
-            showMinimap={showMinimap}
-            setShowMinimap={setShowMinimap}
+            >
+              <Background />
+              {showMinimap && (
+                <MiniMap
+                  nodeStrokeWidth={3}
+                  nodeColor={"hsl(var(--gray-400))"}
+                  nodeBorderRadius={2}
+                  position="bottom-left"
+                  pannable={true}
+                  maskColor={"hsl(var(--background))"}
+                  style={{
+                    width: 180,
+                    height: 120,
+                    marginLeft: "calc(4rem)",
+                    marginBottom: "20px",
+                    borderRadius: "6px",
+                    backgroundColor: "hsl(var(--minimap-mask-color))",
+                    boxShadow:
+                      "0px 1px 10px 0px rgba(16, 24, 40, 0.1), 0px 1px 5px -1px rgba(0, 0, 0, 0.1)",
+                  }}
+                  maskStrokeColor="hsl(var(--primary))"
+                  maskStrokeWidth={0.5}
+                  className="custom-minimap"
+                />
+              )}
+              <CanvasToolbar
+                showMinimap={showMinimap}
+                setShowMinimap={setShowMinimap}
+              />
+            </ReactFlow>
+          </div>
+
+          <div className="absolute bottom-[40px] left-1/2 -translate-x-1/2">
+            <Button
+              onClick={() => handleTriggerExecution(workflowId)}
+              disabled={isExecutionRunning || workflowId === "new"}
+              className={cn(
+                "w-[121px] h-[40px] rounded-[6px] px-4 py-2 text-white gap-[10px] shadow-lg",
+                "bg-primary/90 hover:bg-primary/80"
+              )}
+            >
+              {isPending ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <WandSparkles className="h-4 w-4" />
+              )}
+              Test Now
+            </Button>
+          </div>
+
+          <ExecutionProgressPanel
+            isOpen={showTestProgress}
+            executionId={executionId}
+            onClose={closeExecutionProgress}
           />
-        </ReactFlow>
-      </div>
 
-      <div className="absolute bottom-[40px] left-1/2 -translate-x-1/2">
-        <Button
-          onClick={() => handleTriggerExecution(params.automation as string)}
-          disabled={isExecutionRunning || params?.automation === "new"}
-          className={cn(
-            "w-[121px] h-[40px] rounded-[6px] px-4 py-2 text-white gap-[10px] shadow-lg",
-            "bg-primary/90 hover:bg-primary/80"
-          )}
-        >
-          {isPending ? (
-            <Loader2 className="h-4 w-4 animate-spin" />
-          ) : (
-            <WandSparkles className="h-4 w-4" />
-          )}
-          Test Now
-        </Button>
-      </div>
-
-      <ExecutionProgressPanel
-        isOpen={showTestProgress}
-        executionId={executionId}
-        onClose={closeExecutionProgress}
-      />
-
-      <ConfigurationPanel
-        isOpen={isConfigPanelOpen}
-        onClose={() => setIsConfigPanelOpen(false)}
-        showBackdrop={false}
-      />
+          <ConfigurationPanel
+            isOpen={isConfigPanelOpen}
+            onClose={() => setIsConfigPanelOpen(false)}
+            showBackdrop={false}
+          />
+        </>
+      )}
     </>
   );
 }

@@ -1,4 +1,5 @@
 import { cn } from "@/lib/utils";
+import { NODE_TYPES } from "@/utilities/automation_constants";
 import { humaniseSnakeCase } from "@/utilities/string";
 import { useTheme } from "next-themes";
 import { useEffect } from "react";
@@ -24,7 +25,11 @@ export function NodeDescription({
 
   const getDescription = () => {
     if (descriptionId && compiledConfig) {
-      if (compiledConfig.component_type?.toLowerCase()?.includes("prompt")) {
+      if (
+        compiledConfig.component_type
+          ?.toLowerCase()
+          ?.includes(NODE_TYPES.PROMPT)
+      ) {
         const parameterizedBrackets =
           compiledConfig?.predefined_properties?.find(
             (prop: any) => prop.id === "parameterized_brackets"

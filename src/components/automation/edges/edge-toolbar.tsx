@@ -33,6 +33,7 @@ export function EdgeToolbar({
           size="icon"
           className="h-8 w-8 hover:bg-background-hover border border-border bg-automation-action-bg"
           onClick={onDelete}
+          title="Delete Edge"
         >
           <Trash2 className="h-4 w-4" />
         </Button>
@@ -50,6 +51,7 @@ export function EdgeToolbar({
           size="icon"
           className="h-8 w-8 hover:bg-background-hover border border-border bg-automation-action-bg"
           onClick={onAdd}
+          title="Add Node"
         >
           <Plus className="h-4 w-4" />
         </Button>

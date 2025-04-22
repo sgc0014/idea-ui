@@ -271,8 +271,22 @@ export default function AgentChatPage() {
           <div className="max-w-3xl mx-auto">
             <ChatInput
               onSubmit={handleSubmit}
-              cancelRequest={isPollingEnabled ? cancelInitiateConversation : cancelRequest}
-              isSending={isSending || isInitiating}
+              cancelRequest={() => {
+                if (isPollingEnabled) {
+                  cancelInitiateConversation();
+                  if (processId) {
+                    setProcessId("");
+                    setMessages((prev) =>
+                      prev.map((msg) =>
+                        msg.status === "thinking" ? { ...msg, status: "cancelled", content: "Message has cancelled", steps: [] } : msg
+                      )
+                    );
+                  }
+                } else {
+                  cancelRequest();
+                }
+              }}
+              isSending={isSending || isInitiating || !!processId}
               isDisabled={!!processId}
             />
           </div>

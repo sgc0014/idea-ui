@@ -581,18 +581,13 @@ export function useAutomationConfiguration() {
 
 
         if (existingConfig) {
-          const inputsChanged = JSON.stringify(existingConfig.inputs) !== JSON.stringify(formattedInputs);
-          const outputsChanged = JSON.stringify(existingConfig.outputs) !== JSON.stringify(formattedOutputs);
+          const updatedConfig = {
+            ...existingConfig,
+            inputs: formattedInputs,
+            outputs: formattedOutputs
+          };
           
-          if (inputsChanged || outputsChanged) {
-            const updatedConfig = {
-              ...existingConfig,
-              inputs: formattedInputs,
-              outputs: formattedOutputs
-            };
-            
-            updateWorkflowConfig(nodeId, updatedConfig);
-          }
+          updateWorkflowConfig(nodeId, updatedConfig);
         }
       });
     } finally {

@@ -305,7 +305,7 @@ function AutomationCanvas() {
   const updateWorkflowMutation = useUpdateWorkflow(workflowId);
 
   // Get validateConfiguration from the hook
-  const { validateConfiguration } = useAutomationConfiguration();
+  const { validateConfiguration, traverseAndUpdateNodeConnections } = useAutomationConfiguration();
 
   // Function to validate a node's configuration using the hook's validateConfiguration
   const validateNodeConfiguration = useCallback(
@@ -1277,6 +1277,9 @@ function AutomationCanvas() {
         },
       });
       document.dispatchEvent(edgeConnectedEvent);
+      
+      // Update all node connections to ensure input/output relationships are accurate
+      setTimeout(() => traverseAndUpdateNodeConnections(), 0);
     },
     [nodes, edges]
   );
@@ -1454,6 +1457,10 @@ function AutomationCanvas() {
           },
         });
         document.dispatchEvent(edgeConnectedEvent);
+        
+        
+        // Update all node connections to ensure input/output relationships are accurate
+        traverseAndUpdateNodeConnections();
       }
     },
     [

@@ -14,6 +14,8 @@ export function useAutomationConfiguration() {
   const [nodeConfigurations, setNodeConfigurations] = useState<
     Record<string, any>
   >({});
+  // Flag to prevent infinite recursion
+  const [isTraversing, setIsTraversing] = useState(false);
 
   const compileConfiguration = (nodeData: any, currentValues: any) => {
     const type = nodeData?.component_type?.toLowerCase();
@@ -488,11 +490,16 @@ export function useAutomationConfiguration() {
             return {
               id: input.id,
               input_component_id: edge.source,
-              input_component_type: inputNode?.data?.component_type || "END",
+              input_component_type: inputNode?.data?.component_type?.toString() || "END",
               input_edge_id: edge.id,
             };
           })
-          .filter(Boolean) // Remove null entries
+          .filter((input: any): input is { 
+            id: string;
+            input_component_id: string;
+            input_component_type: string;
+            input_edge_id: string;
+          } => input !== null) // Type guard to remove nulls
       : [];
 
     // Process outputs - find all outgoing edges from this node
@@ -510,14 +517,23 @@ export function useAutomationConfiguration() {
             // Only include outputs that have connected edges
             if (connectedEdges.length === 0) return null;
 
+            // Get the target node to extract its component type
+            const targetNode = getNodes().find((n) => n.id === connectedEdges[0].target);
+            const targetNodeType = targetNode?.data?.component_type?.toString() || "END";
+
             return {
               id: output.id,
               output_component_id: connectedEdges[0].target,
-              output_component_type: "END",
+              output_component_type: targetNodeType,
               output_edge_id: connectedEdges[0].id,
             };
           })
-          .filter(Boolean) // Remove null entries
+          .filter((output: any): output is {
+            id: string;
+            output_component_id: string;
+            output_component_type: string;
+            output_edge_id: string;
+          } => output !== null) // Type guard to remove nulls
       : [];
 
     // Create compiled config
@@ -538,7 +554,143 @@ export function useAutomationConfiguration() {
     updateNodeValidation(nodeId, isValid);
     updateWorkflowConfig(nodeId, compiledConfig);
 
+    // Update connected nodes' configurations if not already traversing
+    if (!isTraversing) {
+      traverseAndUpdateNodeConnections();
+    }
+
     return compileConfiguration(nodeData, config.values);
+  };
+
+  /**
+   * Updates the inputs and outputs for all nodes in the workflow
+   * This ensures all nodes have their connections properly configured
+   * @param startNodeId Optional node ID to start from (will update all nodes regardless)
+   */
+  const traverseAndUpdateNodeConnections = (startNodeId?: string) => {
+    // Prevent recursive calls
+    if (isTraversing) return;
+    
+    setIsTraversing(true);
+    
+    try {
+      const nodes = getNodes();
+      const edges = getEdges();
+      
+      // Process all nodes in the workflow
+      nodes.forEach(node => {
+        // Skip processing if no data
+        const nodeId = node.id;
+        if (!node?.data) return;
+        
+        const nodeData = node.data;
+        
+        // Process inputs - find all incoming edges to this node
+        const incomingEdges = edges.filter((edge) => edge.target === nodeId);
+        const formattedInputs = Array.isArray(nodeData.inputs)
+          ? nodeData.inputs
+              .map((input: any) => {
+                // Find an edge that connects to this input
+                const targetHandle = `${nodeId}-input-${input.id}`;
+                const edge =
+                  incomingEdges.find((e) => e.targetHandle === targetHandle) ||
+                  incomingEdges.find((e) => e.data?.targetInputId === input.id);
+
+                const inputNode = edge
+                  ? nodes?.find((n) => n.id === edge.source)
+                  : undefined;
+
+                // Only include inputs that have connected edges
+                if (!edge) return null;
+
+                return {
+                  id: input.id,
+                  input_component_id: edge.source,
+                  input_component_type: inputNode?.data?.component_type?.toString() || "END",
+                  input_edge_id: edge.id,
+                };
+              })
+              .filter((input: any): input is { 
+                id: string;
+                input_component_id: string;
+                input_component_type: string;
+                input_edge_id: string;
+              } => input !== null) // Type guard to remove nulls
+          : [];
+
+        // Process outputs - find all outgoing edges from this node
+        const outgoingEdges = edges.filter((edge) => edge.source === nodeId);
+        const formattedOutputs = Array.isArray(nodeData.outputs)
+          ? nodeData.outputs
+              .map((output: any) => {
+                // For each output, there could be multiple edges
+                const connectedEdges = outgoingEdges.filter(
+                  (e) =>
+                    e.sourceHandle === `${nodeId}-output-${output.id}` ||
+                    !e.sourceHandle // If no specific sourceHandle, assume it's using this output
+                );
+
+                // Only include outputs that have connected edges
+                if (connectedEdges.length === 0) return null;
+
+                // Get the target node to extract its component type
+                const targetNode = getNodes().find((n) => n.id === connectedEdges[0].target);
+                const targetNodeType = targetNode?.data?.component_type?.toString() || "END";
+
+                return {
+                  id: output.id,
+                  output_component_id: connectedEdges[0].target,
+                  output_component_type: targetNodeType,
+                  output_edge_id: connectedEdges[0].id,
+                };
+              })
+              .filter((output: any): output is {
+                id: string;
+                output_component_id: string;
+                output_component_type: string;
+                output_edge_id: string;
+              } => output !== null) // Type guard to remove nulls
+          : [];
+
+        // Get existing config from context
+        const existingConfig = nodeConfigurations[nodeId];
+        if (!existingConfig) return;
+        
+        // Create compiled properties
+        const compiledProperties = compileConfiguration(nodeData, existingConfig.values);
+        
+        // Get node name
+        const componentName =
+          existingConfig.values?.name ||
+          (node?.data as any)?.component_name?.default_value ||
+          (nodeData as any)?.component_name?.default_value ||
+          "Unnamed Component";
+        
+        // Create compiled config with correct typing to match CompiledNodeConfig
+        const compiledConfig = {
+          component_type: String(nodeData.component_type || ""),
+          component_name: componentName,
+          component_id: nodeId,
+          position: {
+            x: node?.position.x ?? 100,
+            y: node?.position.y ?? 100,
+          },
+          inputs: formattedInputs,
+          outputs: formattedOutputs,
+          ...compiledProperties,
+        };
+        
+        // Validate the configuration
+        const isValid = validateConfiguration(nodeData, compiledProperties);
+        
+        // Update compiled config in context without triggering new traversal
+        updateNodeValidation(nodeId, isValid);
+        updateWorkflowConfig(nodeId, compiledConfig);
+      });
+    } finally {
+      // Always reset traversing flag when done
+      setIsTraversing(false);
+    }
   };
 
   const deleteNodeConfiguration = (nodeId: string) => {
@@ -574,5 +726,6 @@ export function useAutomationConfiguration() {
     validateNodeConnections,
     reverseCompileConfiguration,
     validateConfiguration,
+    traverseAndUpdateNodeConnections,
   };
 }

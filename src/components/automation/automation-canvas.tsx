@@ -1382,7 +1382,7 @@ function AutomationCanvas() {
       if (!nodeElement) return;
 
       const nodeBounds = nodeElement.getBoundingClientRect();
-      const nodeCenterX = nodeBounds.left + nodeBounds.width / 2;
+      const nodeCenterX = nodeBounds.left + 20; // 10px beyond left margin
       const nodeCenterY = nodeBounds.top + nodeBounds.height / 2;
 
       // Find nodes that this node is overlapping with

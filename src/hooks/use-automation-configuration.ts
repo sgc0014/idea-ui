@@ -487,7 +487,7 @@ export function useAutomationConfiguration() {
     return compileConfiguration(nodeData, config.values);
   };
 
-  const traverseAndUpdateNodeConnections = ( currentConfig?: any) => {
+  const traverseAndUpdateNodeConnections = ( currentConfig?: any, nodeToDelete?: string) => {
     if (isTraversing) return;
     
     setIsTraversing(true);
@@ -500,10 +500,11 @@ export function useAutomationConfiguration() {
         const nodeId = node.id;
         if (!node?.data) return;
         if (node?.data?.isHandler) return;
+        if (nodeToDelete && nodeId === nodeToDelete) return;
         
         const nodeData = node.data;
         
-        const incomingEdges = edges.filter((edge) => edge.target === nodeId);
+        const incomingEdges = edges.filter((edge) => edge.target === nodeId && edge.source !== nodeToDelete);
         const inputsMap = new Map<string, {
           id: string;
           input_component_id: string;
@@ -539,7 +540,7 @@ export function useAutomationConfiguration() {
         
         const formattedInputs = Array.from(inputsMap.values());
 
-        const outgoingEdges = edges.filter((edge) => edge.source === nodeId);
+        const outgoingEdges = edges.filter((edge) => edge.source === nodeId && edge.target !== nodeToDelete);
         const outputsMap = new Map<string, {
           id: string;
           output_component_id: string;
@@ -610,7 +611,7 @@ export function useAutomationConfiguration() {
     // Delete node validation state
     updateNodeValidation(nodeId, false);
     if (!isTraversing) {
-      traverseAndUpdateNodeConnections();
+      traverseAndUpdateNodeConnections(null, nodeId);
     }
     // Remove from workflow configuration
     updateWorkflowConfig(nodeId, null);

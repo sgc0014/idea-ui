@@ -229,14 +229,14 @@ export default function AutomationLayout({ children }: AutomationLayoutProps) {
               } else {
                 toast({
                   title: "Success",
-                  description: "Workflow updated successfully",
+                  description: "Automation updated successfully",
                 });
               }
             } else {
               toast({
                 variant: "destructive",
                 title: "Error",
-                description: message || "Failed to save workflow",
+                description: message || "Failed to save automation",
               });
             }
           },

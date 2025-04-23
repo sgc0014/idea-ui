@@ -1556,7 +1556,7 @@ function AutomationCanvas() {
           // Show success toast
           toast({
             title: "Success",
-            description: "Workflow created successfully",
+            description: "Automation created successfully",
           });
 
           // Pre-populate the cache with workflow data to avoid loading state after creation
@@ -1577,7 +1577,7 @@ function AutomationCanvas() {
             });
           }
 
-          callback(true, "Workflow created successfully", response.data?.id);
+          callback(true, "Automation created successfully", response.data?.id);
         } else {
           // Update existing workflow using mutation hook
           response = await updateWorkflowMutation.mutateAsync(config);
@@ -1585,21 +1585,21 @@ function AutomationCanvas() {
           // Show success toast
           toast({
             title: "Success",
-            description: "Workflow updated successfully",
+            description: "Automation updated successfully",
           });
 
-          callback(true, "Workflow updated successfully");
+          callback(true, "Automation updated successfully");
         }
       } catch (error) {
-        console.error("Error saving workflow:", error);
+        console.error("Error saving automation:", error);
         // Show error toast
         toast({
           title: "Error",
-          description: "Failed to save workflow",
+          description: "Failed to save automation",
           variant: "destructive",
         });
         // Return the error response
-        callback(false, "Failed to save workflow");
+        callback(false, "Failed to save automation");
       }
     };
 
@@ -1622,7 +1622,7 @@ function AutomationCanvas() {
       {isWorkflowLoading && workflowId !== "new" ? (
         <div className="flex items-center justify-center h-full w-full">
           <Loader2 className="h-8 w-8 animate-spin text-primary" />
-          <span className="ml-2 text-text">Loading workflow...</span>
+          <span className="ml-2 text-text">Loading automation...</span>
         </div>
       ) : (
         <>

@@ -391,7 +391,7 @@ export default function AutomationLayout({ children }: AutomationLayoutProps) {
             automationId === "new" ||
             hasValidationErrors()
           }
-          className="bg-gray-700 text-white p-2"
+          className="bg-primary text-white p-2"
           side="bottom"
         >
           <Switch

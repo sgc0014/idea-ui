@@ -98,12 +98,13 @@ export default function AutomationLayout({ children }: AutomationLayoutProps) {
   };
 
   // Get tooltip message based on automation state
-  const getTooltipMessage = () => {
+  const getTooltipMessage = (isRunButton = false) => {
     if (!hasRequiredNodes()) {
       return (
         <div className="text-center whitespace-pre-line">
           Add a trigger node and{"\n"}
-          an action node to start{"\n"}
+          an action node to {isRunButton ? "run" : "start"}
+          {"\n"}
           the automation
         </div>
       );
@@ -412,7 +413,7 @@ export default function AutomationLayout({ children }: AutomationLayoutProps) {
   const actions = (
     <div className="flex items-center gap-4">
       <Tooltip
-        message={getTooltipMessage()}
+        message={getTooltipMessage(true)}
         render={
           !hasRequiredNodes() || automationId === "new" || hasValidationErrors()
         }

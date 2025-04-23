@@ -499,6 +499,7 @@ export function useAutomationConfiguration() {
       nodes.forEach(node => {
         const nodeId = node.id;
         if (!node?.data) return;
+        if (node?.data?.isHandler) return;
         
         const nodeData = node.data;
         
@@ -575,24 +576,24 @@ export function useAutomationConfiguration() {
         // Convert map to array for final outputs
         const formattedOutputs = Array.from(outputsMap.values());
 
+        console.log("INCOMING EDGES", incomingEdges,outgoingEdges, nodeData, formattedInputs, formattedOutputs);
+
         // Find existing configuration in context
         const existingConfig = workflowConfig?.config?.[nodeId] || workflowConfig?.triggers?.[nodeId]||currentConfig;
-        console.log("EXISTING CONFIG", existingConfig);
 
 
         if (existingConfig) {
           const inputsChanged = JSON.stringify(existingConfig.inputs) !== JSON.stringify(formattedInputs);
           const outputsChanged = JSON.stringify(existingConfig.outputs) !== JSON.stringify(formattedOutputs);
           
-          if (inputsChanged || outputsChanged) {
-            const updatedConfig = {
-              ...existingConfig,
-              inputs: formattedInputs,
-              outputs: formattedOutputs
-            };
-            
-            updateWorkflowConfig(nodeId, updatedConfig);
-          }
+          console.log("EXISTING CONFIG", existingConfig, formattedInputs, formattedOutputs, inputsChanged, outputsChanged);
+          const updatedConfig = {
+            ...existingConfig,
+            inputs: formattedInputs,
+            outputs: formattedOutputs
+          };
+          
+          updateWorkflowConfig(nodeId, updatedConfig);
         }
       });
     } finally {

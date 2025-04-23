@@ -17,6 +17,7 @@ import {
   useWorkflowById,
 } from "@/hooks/data-fetching/useAutomation";
 import { useToast } from "@/hooks/use-toast";
+import { Tooltip } from "@/components/ui/tooltip";
 
 interface AutomationLayoutProps {
   children: React.ReactNode;
@@ -62,6 +63,47 @@ export default function AutomationLayout({ children }: AutomationLayoutProps) {
 
   // Track if user has edited the name
   const [userEditedName, setUserEditedName] = useState(false);
+
+  // Check if automation has required nodes using workflowConfig
+  const hasRequiredNodes = () => {
+    if (!workflowConfig) return false;
+
+    // Check for trigger nodes
+    const hasTrigger = Object.values(workflowConfig.triggers || {}).some(
+      (node) =>
+        typeof node.component_type === "string" &&
+        node.component_type.toLowerCase() === "trigger"
+    );
+
+    // Check for action nodes
+    const hasAction = Object.values(workflowConfig.config || {}).some(
+      (node) =>
+        typeof node.component_type === "string" &&
+        node.component_type.toLowerCase() !== "trigger" &&
+        node.component_type.toLowerCase() !== "path"
+    );
+
+    return hasTrigger && hasAction;
+  };
+
+  // Get tooltip message based on automation state
+  const getTooltipMessage = () => {
+    if (!hasRequiredNodes()) {
+      return (
+        <div className="text-center whitespace-pre-line">
+          Add a trigger node and{"\n"}
+          an action node to start{"\n"}
+          the automation
+        </div>
+      );
+    }
+
+    if (automationId === "new") {
+      return <div>Save the automation first</div>;
+    }
+
+    return null;
+  };
 
   // Initialize name and status from workflowData and fall back to workflowConfig
   useEffect(() => {
@@ -190,7 +232,7 @@ export default function AutomationLayout({ children }: AutomationLayoutProps) {
       toast({
         variant: "destructive",
         title: "Error",
-        description: "No workflow data to save",
+        description: "No automation data to save",
       });
       return;
     }
@@ -322,11 +364,20 @@ export default function AutomationLayout({ children }: AutomationLayoutProps) {
         </TabsList>
       </Tabs>
       <div className="flex items-center gap-2">
-        <Switch
-          checked={isActive}
-          onCheckedChange={handleStatusToggle}
-          disabled={automationId === "new" || isStatusUpdating}
-        />
+        <Tooltip
+          message={getTooltipMessage()}
+          render={!hasRequiredNodes() || automationId === "new"}
+          className="bg-gray-700 text-white p-2"
+          side="bottom"
+        >
+          <Switch
+            checked={isActive}
+            onCheckedChange={handleStatusToggle}
+            disabled={
+              automationId === "new" || isStatusUpdating || !hasRequiredNodes()
+            }
+          />
+        </Tooltip>
       </div>
     </div>
   );

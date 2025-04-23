@@ -434,8 +434,6 @@ export default function AutomationLayout({ children }: AutomationLayoutProps) {
             isPending ||
             isExecutionRunning ||
             automationId === "new" ||
-            !isActive ||
-            !hasRequiredNodes() ||
             hasValidationErrors()
           }
         >

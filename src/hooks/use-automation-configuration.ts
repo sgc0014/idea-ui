@@ -561,12 +561,13 @@ export function useAutomationConfiguration() {
             connectedEdges.forEach(edge => {
               const targetNode = nodes.find((n) => n.id === edge.target);
               if (!targetNode) return;
-              
+              console.log("INCOMING EDGES", targetNode);
+
               // Add this connection to the outputs map
               outputsMap.set(`${output.id}-${edge.id}`, {
                 id: output.id,
                 output_component_id: edge.target,
-                output_component_type: targetNode?.data?.component_type?.toString() || "END",
+                output_component_type: targetNode?.data?.isHandler ? "END" : targetNode?.data?.component_type?.toString() || "END",
                 output_edge_id: edge.id,
               });
             });
@@ -576,7 +577,6 @@ export function useAutomationConfiguration() {
         // Convert map to array for final outputs
         const formattedOutputs = Array.from(outputsMap.values());
 
-        console.log("INCOMING EDGES", incomingEdges,outgoingEdges, nodeData, formattedInputs, formattedOutputs);
 
         // Find existing configuration in context
         const existingConfig = currentConfig?.component_id === nodeId ? currentConfig : workflowConfig?.config?.[nodeId] || workflowConfig?.triggers?.[nodeId];
@@ -609,7 +609,9 @@ export function useAutomationConfiguration() {
 
     // Delete node validation state
     updateNodeValidation(nodeId, false);
-
+    if (!isTraversing) {
+      traverseAndUpdateNodeConnections();
+    }
     // Remove from workflow configuration
     updateWorkflowConfig(nodeId, null);
   };

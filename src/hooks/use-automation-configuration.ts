@@ -579,20 +579,17 @@ export function useAutomationConfiguration() {
         console.log("INCOMING EDGES", incomingEdges,outgoingEdges, nodeData, formattedInputs, formattedOutputs);
 
         // Find existing configuration in context
-        const existingConfig = workflowConfig?.config?.[nodeId] || workflowConfig?.triggers?.[nodeId]||currentConfig;
+        const existingConfig = currentConfig?.component_id === nodeId ? currentConfig : workflowConfig?.config?.[nodeId] || workflowConfig?.triggers?.[nodeId];
 
 
         if (existingConfig) {
-          const inputsChanged = JSON.stringify(existingConfig.inputs) !== JSON.stringify(formattedInputs);
-          const outputsChanged = JSON.stringify(existingConfig.outputs) !== JSON.stringify(formattedOutputs);
-          
-          console.log("EXISTING CONFIG", existingConfig, formattedInputs, formattedOutputs, inputsChanged, outputsChanged);
           const updatedConfig = {
             ...existingConfig,
             inputs: formattedInputs,
             outputs: formattedOutputs
           };
-          
+
+          console.log("EXISTING CONFIG",workflowConfig,nodeId, currentConfig);
           updateWorkflowConfig(nodeId, updatedConfig);
         }
       });

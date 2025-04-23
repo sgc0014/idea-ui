@@ -98,8 +98,8 @@ export default function AutomationLayout({ children }: AutomationLayoutProps) {
   };
 
   // Get tooltip message based on automation state
-  const getTooltipMessage = (isRunButton = false) => {
-    if (!hasRequiredNodes() && !isRunButton) {
+  const getTooltipMessage = () => {
+    if (!hasRequiredNodes()) {
       return (
         <div className="text-center whitespace-pre-line">
           Add a trigger node and{"\n"}
@@ -416,10 +416,15 @@ export default function AutomationLayout({ children }: AutomationLayoutProps) {
   const actions = (
     <div className="flex items-center gap-4">
       <HoverTooltip
-        message={getTooltipMessage(true)}
-        show={
-          !hasRequiredNodes() || automationId === "new" || hasValidationErrors()
+        message={
+          hasValidationErrors() ? (
+            <div className="text-center whitespace-pre-line">
+              Complete all required{"\n"}
+              fields to continue
+            </div>
+          ) : null
         }
+        show={hasValidationErrors()}
       >
         <Button
           variant="default"
@@ -429,6 +434,7 @@ export default function AutomationLayout({ children }: AutomationLayoutProps) {
             isPending ||
             isExecutionRunning ||
             automationId === "new" ||
+            !isActive ||
             !hasRequiredNodes() ||
             hasValidationErrors()
           }

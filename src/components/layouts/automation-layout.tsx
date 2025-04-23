@@ -99,11 +99,11 @@ export default function AutomationLayout({ children }: AutomationLayoutProps) {
 
   // Get tooltip message based on automation state
   const getTooltipMessage = (isRunButton = false) => {
-    if (!hasRequiredNodes()) {
+    if (!hasRequiredNodes() && !isRunButton) {
       return (
         <div className="text-center whitespace-pre-line">
           Add a trigger node and{"\n"}
-          an action node to {isRunButton ? "run" : "start"}
+          an action node to start
           {"\n"}
           the automation
         </div>
@@ -123,7 +123,7 @@ export default function AutomationLayout({ children }: AutomationLayoutProps) {
       return <div>Save the automation first</div>;
     }
 
-    if (!isActive && isRunButton) {
+    if (!isActive) {
       return <div>Enable the automation to run it</div>;
     }
 
@@ -406,7 +406,7 @@ export default function AutomationLayout({ children }: AutomationLayoutProps) {
               !hasRequiredNodes() ||
               hasValidationErrors()
             }
-            className="data-[state=unchecked]:disabled:bg-gray-500/50 dark:data-[state=unchecked]:disabled:bg-gray-600 disabled:opacity-80"
+            className="data-[state=unchecked]:disabled:bg-gray-500/50 dark:data-[state=unchecked]:disabled:bg-gray-600 disabled:opacity-20"
           />
         </HoverTooltip>
       </div>
@@ -418,10 +418,7 @@ export default function AutomationLayout({ children }: AutomationLayoutProps) {
       <HoverTooltip
         message={getTooltipMessage(true)}
         show={
-          !hasRequiredNodes() ||
-          automationId === "new" ||
-          hasValidationErrors() ||
-          (!isActive && automationId !== "new")
+          !hasRequiredNodes() || automationId === "new" || hasValidationErrors()
         }
       >
         <Button
@@ -432,7 +429,6 @@ export default function AutomationLayout({ children }: AutomationLayoutProps) {
             isPending ||
             isExecutionRunning ||
             automationId === "new" ||
-            !isActive ||
             !hasRequiredNodes() ||
             hasValidationErrors()
           }

@@ -60,12 +60,10 @@ export function PlusEdge({
     const sourceId = currentEdge.source;
     const targetId = currentEdge.target;
 
-    // Get the source and target nodes
     const sourceNode = nodes.find((node) => node.id === sourceId);
     const targetNode = nodes.find((node) => node.id === targetId);
     if (!sourceNode) return;
 
-    // Check if source node has other outgoing edges
     const otherOutgoingEdges = edges.filter(
       (e) => e.source === sourceId && e.id !== id
     );
@@ -76,8 +74,6 @@ export function PlusEdge({
       (targetNode.type === "path" ||
         targetNode.data?.component_type === "path");
 
-    // If target is a path node, don't add a handler as the router handles this
-    // Also, if source has other connections, don't add a handler
     const shouldAddHandler =
       otherOutgoingEdges.length === 0 && !isTargetPathNode;
 
@@ -118,7 +114,6 @@ export function PlusEdge({
       addEdges([newEdge]);
     }
 
-    // Remove the current edge
     setEdges((edges) => edges.filter((e) => e.id !== id));
 
     // Update all node connections to ensure input/output relationships are accurate

@@ -54,6 +54,7 @@ import {
 import { useAutomationConfiguration } from "@/hooks/use-automation-configuration";
 import { useToast } from "@/hooks/use-toast";
 import { useQueryClient } from "@tanstack/react-query";
+import { HoverTooltip } from "../ui/hover-tooltip";
 
 const EDGE_COLOR = "hsl(var(--gray-400))";
 
@@ -282,6 +283,7 @@ function AutomationCanvas() {
     updateWorkflowMetadata,
     updateNodeValidation,
     setSelectedEdgeId,
+    nodeValidationStates,
   } = useAutomation();
   const [activeNode, setActiveNode] = useState<any | null>(null);
   const params = useParams();
@@ -300,6 +302,12 @@ function AutomationCanvas() {
   const { data: workflowData, isLoading: isWorkflowLoading } = useWorkflowById(
     workflowId !== "new" ? workflowId : null
   );
+  // Check if there are any validation errors
+  const hasValidationErrors = () => {
+    return Object.values(nodeValidationStates).some(
+      (isValid) => isValid === false
+    );
+  };
 
   // Initialize mutation hooks at component level
   const createWorkflowMutation = useCreateWorkflow();
@@ -1684,21 +1692,37 @@ function AutomationCanvas() {
           </div>
 
           <div className="absolute bottom-[40px] left-1/2 -translate-x-1/2">
-            <Button
-              onClick={() => handleTriggerExecution(workflowId)}
-              disabled={isExecutionRunning || workflowId === "new"}
-              className={cn(
-                "w-[121px] h-[40px] rounded-[6px] px-4 py-2 text-white gap-[10px] shadow-lg",
-                "bg-primary/90 hover:bg-primary/80"
-              )}
+            <HoverTooltip
+              message={
+                hasValidationErrors() ? (
+                  <div className="text-center whitespace-pre-line">
+                    Complete all required{"\n"}
+                    fields to continue
+                  </div>
+                ) : null
+              }
+              show={hasValidationErrors()}
             >
-              {isPending ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              ) : (
-                <WandSparkles className="h-4 w-4" />
-              )}
-              Test Now
-            </Button>
+              <Button
+                onClick={() => handleTriggerExecution(workflowId)}
+                disabled={
+                  isExecutionRunning ||
+                  workflowId === "new" ||
+                  hasValidationErrors()
+                }
+                className={cn(
+                  "w-[121px] h-[40px] rounded-[6px] px-4 py-2 text-white gap-[10px] shadow-lg",
+                  "bg-primary/90 hover:bg-primary/80"
+                )}
+              >
+                {isPending ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <WandSparkles className="h-4 w-4" />
+                )}
+                Test Now
+              </Button>
+            </HoverTooltip>
           </div>
 
           <ExecutionProgressPanel

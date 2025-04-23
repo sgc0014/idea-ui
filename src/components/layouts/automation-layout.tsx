@@ -62,14 +62,12 @@ export default function AutomationLayout({ children }: AutomationLayoutProps) {
   );
   const [isSaving, setIsSaving] = useState(false);
 
-  // Track if user has edited the name
   const [userEditedName, setUserEditedName] = useState(false);
 
   // Check if there are any validation errors
   const hasValidationErrors = () => {
     if (!nodeValidationStates) return false;
 
-    // Check if any node validation is false
     return Object.values(nodeValidationStates).some(
       (isValid) => isValid === false
     );

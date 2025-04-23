@@ -1281,7 +1281,7 @@ function AutomationCanvas() {
       // Update all node connections to ensure input/output relationships are accurate
       setTimeout(() => traverseAndUpdateNodeConnections(), 0);
     },
-    [nodes, edges]
+    [nodes, edges, traverseAndUpdateNodeConnections]
   );
 
   const onNodeDrag = useCallback(
@@ -1457,11 +1457,9 @@ function AutomationCanvas() {
           },
         });
         document.dispatchEvent(edgeConnectedEvent);
-        
-        
-        // Update all node connections to ensure input/output relationships are accurate
-        traverseAndUpdateNodeConnections();
       }
+            // Update all node connections to ensure input/output relationships are accurate
+            setTimeout(() => traverseAndUpdateNodeConnections(), 0);
     },
     [
       nodes,

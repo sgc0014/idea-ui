@@ -32,6 +32,7 @@ export default function AutomationLayout({ children }: AutomationLayoutProps) {
     isExecutionRunning,
     workflowConfig,
     updateWorkflowMetadata,
+    nodeValidationStates,
   } = useAutomation();
   const {
     handleTriggerExecution,
@@ -64,6 +65,16 @@ export default function AutomationLayout({ children }: AutomationLayoutProps) {
   // Track if user has edited the name
   const [userEditedName, setUserEditedName] = useState(false);
 
+  // Check if there are any validation errors
+  const hasValidationErrors = () => {
+    if (!nodeValidationStates) return false;
+
+    // Check if any node validation is false
+    return Object.values(nodeValidationStates).some(
+      (isValid) => isValid === false
+    );
+  };
+
   // Check if automation has required nodes using workflowConfig
   const hasRequiredNodes = () => {
     if (!workflowConfig) return false;
@@ -94,6 +105,15 @@ export default function AutomationLayout({ children }: AutomationLayoutProps) {
           Add a trigger node and{"\n"}
           an action node to start{"\n"}
           the automation
+        </div>
+      );
+    }
+
+    if (hasValidationErrors()) {
+      return (
+        <div className="text-center whitespace-pre-line">
+          Complete all required{"\n"}
+          fields to continue
         </div>
       );
     }
@@ -366,7 +386,11 @@ export default function AutomationLayout({ children }: AutomationLayoutProps) {
       <div className="flex items-center gap-2">
         <Tooltip
           message={getTooltipMessage()}
-          render={!hasRequiredNodes() || automationId === "new"}
+          render={
+            !hasRequiredNodes() ||
+            automationId === "new" ||
+            hasValidationErrors()
+          }
           className="bg-gray-700 text-white p-2"
           side="bottom"
         >
@@ -374,7 +398,10 @@ export default function AutomationLayout({ children }: AutomationLayoutProps) {
             checked={isActive}
             onCheckedChange={handleStatusToggle}
             disabled={
-              automationId === "new" || isStatusUpdating || !hasRequiredNodes()
+              automationId === "new" ||
+              isStatusUpdating ||
+              !hasRequiredNodes() ||
+              hasValidationErrors()
             }
           />
         </Tooltip>

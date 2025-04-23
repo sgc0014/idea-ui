@@ -28,7 +28,12 @@ export function PlusEdge({
 }: EdgeProps<Edge<{ startLabel: string; endLabel: string }>>) {
   const [isHovered, setIsHovered] = useState(false);
   const { setEdges, getEdges, getNodes, addNodes, addEdges } = useReactFlow();
-  const { setActiveNodeFamily, setIntermediateEdgeInfo } = useAutomation();
+  const {
+    setActiveNodeFamily,
+    setIntermediateEdgeInfo,
+    selectedEdgeId,
+    setSelectedEdgeId,
+  } = useAutomation();
   const { traverseAndUpdateNodeConnections } = useAutomationConfiguration();
   const { setOpen } = useSidebar();
   const edges = getEdges();
@@ -115,6 +120,7 @@ export function PlusEdge({
     }
 
     setEdges((edges) => edges.filter((e) => e.id !== id));
+    setSelectedEdgeId(null);
 
     // Update all node connections to ensure input/output relationships are accurate
     setTimeout(() => traverseAndUpdateNodeConnections(), 0);
@@ -171,6 +177,12 @@ export function PlusEdge({
 
     setActiveNodeFamily("action");
     setOpen(true);
+    setSelectedEdgeId(null);
+  };
+
+  const handleClick = (event: React.MouseEvent) => {
+    event.stopPropagation();
+    setSelectedEdgeId(id);
   };
 
   return (
@@ -178,6 +190,7 @@ export function PlusEdge({
       className="group"
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
+      onClick={handleClick}
     >
       <BaseEdge
         path={edgePath}
@@ -187,13 +200,15 @@ export function PlusEdge({
           ...style,
           strokeWidth: 2,
           stroke: `${
-            isHovered ? "hsl(var(--primary))" : "hsl(var(--gray-400))"
+            isHovered || selectedEdgeId === id
+              ? "hsl(var(--primary))"
+              : "hsl(var(--gray-400))"
           }`,
           pointerEvents: "all",
         }}
       />
       <EdgeToolbar
-        isVisible={isHovered && isDeletableEdge}
+        isVisible={(isHovered || selectedEdgeId === id) && isDeletableEdge}
         labelX={labelX}
         labelY={labelY}
         onDelete={handleDelete}

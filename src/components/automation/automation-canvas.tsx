@@ -281,6 +281,7 @@ function AutomationCanvas() {
     updateWorkflowConfig,
     updateWorkflowMetadata,
     updateNodeValidation,
+    setSelectedEdgeId,
   } = useAutomation();
   const [activeNode, setActiveNode] = useState<any | null>(null);
   const params = useParams();
@@ -305,7 +306,8 @@ function AutomationCanvas() {
   const updateWorkflowMutation = useUpdateWorkflow(workflowId);
 
   // Get validateConfiguration from the hook
-  const { validateConfiguration, traverseAndUpdateNodeConnections } = useAutomationConfiguration();
+  const { validateConfiguration, traverseAndUpdateNodeConnections } =
+    useAutomationConfiguration();
 
   // Function to validate a node's configuration using the hook's validateConfiguration
   const validateNodeConfiguration = useCallback(
@@ -1137,6 +1139,7 @@ function AutomationCanvas() {
 
   const onPaneClick = useCallback(() => {
     setCurrentNode(null);
+    setSelectedEdgeId(null);
     setActiveNodeFamily(null);
   }, [setCurrentNode, setActiveNodeFamily]);
 
@@ -1277,7 +1280,7 @@ function AutomationCanvas() {
         },
       });
       document.dispatchEvent(edgeConnectedEvent);
-      
+
       // Update all node connections to ensure input/output relationships are accurate
       setTimeout(() => traverseAndUpdateNodeConnections(), 0);
     },
@@ -1458,8 +1461,8 @@ function AutomationCanvas() {
         });
         document.dispatchEvent(edgeConnectedEvent);
       }
-            // Update all node connections to ensure input/output relationships are accurate
-            setTimeout(() => traverseAndUpdateNodeConnections(), 0);
+      // Update all node connections to ensure input/output relationships are accurate
+      setTimeout(() => traverseAndUpdateNodeConnections(), 0);
     },
     [
       nodes,

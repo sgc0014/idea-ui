@@ -59,6 +59,8 @@ interface AutomationContextType {
   selectedNode: any | null;
   setSelectedNode: (node: any | null) => void;
   setCurrentNode: (node: any) => void;
+  setSelectedEdgeId: (edgeId: string | null) => void;
+  selectedEdgeId: string | null;
   nodeValidationStates: Record<string, boolean>;
   updateNodeValidation: (nodeId: string, isValid: boolean) => void;
   workflowConfig: WorkflowCompiledConfig | null;
@@ -93,6 +95,7 @@ export function AutomationProvider({ children }: { children: ReactNode }) {
   const [workflowConfig, setWorkflowConfig] =
     useState<WorkflowCompiledConfig | null>(null);
   const [isExecutionRunning, setIsExecutionRunning] = useState<boolean>(false);
+  const [selectedEdgeId, setSelectedEdgeId] = useState<string | null>(null);
 
   const setCurrentNode = (node: any) => {
     setSelectedNode(node);
@@ -186,6 +189,8 @@ export function AutomationProvider({ children }: { children: ReactNode }) {
         updateWorkflowMetadata,
         setIsExecutionRunning,
         isExecutionRunning,
+        selectedEdgeId,
+        setSelectedEdgeId,
       }}
     >
       {children}

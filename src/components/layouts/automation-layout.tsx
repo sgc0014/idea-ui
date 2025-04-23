@@ -218,12 +218,12 @@ export default function AutomationLayout({ children }: AutomationLayoutProps) {
 
       toast({
         title: "Success",
-        description: `Workflow ${
+        description: `Automation ${
           checked ? "enabled" : "disabled"
         } successfully`,
       });
     } catch (error) {
-      console.error("Error updating workflow status:", error);
+      console.error("Error updating automation status:", error);
 
       // The hook will handle reverting UI state in the cache on error,
       // but we need to revert local component state manually
@@ -240,7 +240,7 @@ export default function AutomationLayout({ children }: AutomationLayoutProps) {
       toast({
         variant: "destructive",
         title: "Error",
-        description: `Failed to ${checked ? "enable" : "disable"} workflow`,
+        description: `Failed to ${checked ? "enable" : "disable"} automation`,
       });
     } finally {
       setIsStatusUpdating(false);
@@ -411,22 +411,35 @@ export default function AutomationLayout({ children }: AutomationLayoutProps) {
 
   const actions = (
     <div className="flex items-center gap-4">
-      <Button
-        variant="default"
-        className="h-10 px-4 gap-2.5 bg-primary/90 hover:bg-primary/80 text-white rounded-md"
-        onClick={() => handleTriggerExecution(automationId)}
-        disabled={
-          isPending || isExecutionRunning || automationId === "new" || !isActive
+      <Tooltip
+        message={getTooltipMessage()}
+        render={
+          !hasRequiredNodes() || automationId === "new" || hasValidationErrors()
         }
-        title={!isActive ? "Enable workflow to test it" : undefined}
+        className="bg-primary text-white p-2"
+        side="bottom"
       >
-        {isPending ? (
-          <Loader2 className="h-4 w-4 animate-spin" />
-        ) : (
-          <Play className="h-4 w-4" />
-        )}
-        Run
-      </Button>
+        <Button
+          variant="default"
+          className="h-10 px-4 gap-2.5 bg-primary/90 hover:bg-primary/80 text-white rounded-md"
+          onClick={() => handleTriggerExecution(automationId)}
+          disabled={
+            isPending ||
+            isExecutionRunning ||
+            automationId === "new" ||
+            !isActive ||
+            !hasRequiredNodes() ||
+            hasValidationErrors()
+          }
+        >
+          {isPending ? (
+            <Loader2 className="h-4 w-4 animate-spin" />
+          ) : (
+            <Play className="h-4 w-4" />
+          )}
+          Run
+        </Button>
+      </Tooltip>
 
       <Button
         variant="outline"

@@ -17,7 +17,7 @@ import {
   useWorkflowById,
 } from "@/hooks/data-fetching/useAutomation";
 import { useToast } from "@/hooks/use-toast";
-import { Tooltip } from "@/components/ui/tooltip";
+import { HoverTooltip } from "@/components/ui/hover-tooltip";
 
 interface AutomationLayoutProps {
   children: React.ReactNode;
@@ -121,6 +121,10 @@ export default function AutomationLayout({ children }: AutomationLayoutProps) {
 
     if (automationId === "new") {
       return <div>Save the automation first</div>;
+    }
+
+    if (!isActive && isRunButton) {
+      return <div>Enable the automation to run it</div>;
     }
 
     return null;
@@ -385,15 +389,13 @@ export default function AutomationLayout({ children }: AutomationLayoutProps) {
         </TabsList>
       </Tabs>
       <div className="flex items-center gap-2">
-        <Tooltip
+        <HoverTooltip
           message={getTooltipMessage()}
-          render={
+          show={
             !hasRequiredNodes() ||
             automationId === "new" ||
             hasValidationErrors()
           }
-          className="bg-primary text-white p-2"
-          side="bottom"
         >
           <Switch
             checked={isActive}
@@ -404,21 +406,23 @@ export default function AutomationLayout({ children }: AutomationLayoutProps) {
               !hasRequiredNodes() ||
               hasValidationErrors()
             }
+            className="data-[state=unchecked]:disabled:bg-gray-500/50 dark:data-[state=unchecked]:disabled:bg-gray-600 disabled:opacity-80"
           />
-        </Tooltip>
+        </HoverTooltip>
       </div>
     </div>
   );
 
   const actions = (
     <div className="flex items-center gap-4">
-      <Tooltip
+      <HoverTooltip
         message={getTooltipMessage(true)}
-        render={
-          !hasRequiredNodes() || automationId === "new" || hasValidationErrors()
+        show={
+          !hasRequiredNodes() ||
+          automationId === "new" ||
+          hasValidationErrors() ||
+          (!isActive && automationId !== "new")
         }
-        className="bg-primary text-white p-2"
-        side="bottom"
       >
         <Button
           variant="default"
@@ -440,7 +444,7 @@ export default function AutomationLayout({ children }: AutomationLayoutProps) {
           )}
           Run
         </Button>
-      </Tooltip>
+      </HoverTooltip>
 
       <Button
         variant="outline"

@@ -782,6 +782,45 @@ export function useAutomationConfiguration() {
     return compileConfiguration(config.nodeData, config.values);
   };
 
+  const updateNodeName = (nodeId: string, newName: string) => {
+    const currentConfig =
+      workflowConfig?.config?.[nodeId] || workflowConfig?.triggers?.[nodeId];
+    if (!currentConfig) return;
+
+    const node = getNodes().find((node) => node.id === nodeId);
+    if (!node || !node.data) return;
+
+    const nodeConfig = nodeConfigurations[nodeId];
+
+    const updatedConfig = {
+      ...currentConfig,
+      component_name: newName,
+    };
+    const isValid = validateConfiguration(currentConfig, updatedConfig);
+    updateNodeValidation(nodeId, isValid);
+
+    if (!isTraversing) {
+      traverseAndUpdateNodeConnections();
+    }
+    updateWorkflowConfig(nodeId, updatedConfig);
+
+    if (nodeConfig) {
+      const updatedLocalConfig = {
+        ...nodeConfig,
+        values: {
+          ...nodeConfig.values,
+          name: newName,
+        },
+      };
+
+      setNodeConfigurations((prev) => ({
+        ...prev,
+        [nodeId]: updatedLocalConfig,
+      }));
+    }
+    return updatedConfig;
+  };
+
   return {
     updateNodeConfiguration,
     deleteNodeConfiguration,
@@ -791,5 +830,6 @@ export function useAutomationConfiguration() {
     reverseCompileConfiguration,
     validateConfiguration,
     traverseAndUpdateNodeConnections,
+    updateNodeName,
   };
 }

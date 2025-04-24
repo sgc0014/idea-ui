@@ -33,9 +33,10 @@ export default function AutomationLayout({ children }: AutomationLayoutProps) {
     workflowConfig,
     updateWorkflowMetadata,
     nodeValidationStates,
+    setIsExecutionRunning,
   } = useAutomation();
   const {
-    handleTriggerExecution,
+    handleTriggerExecution: originalHandleTriggerExecution,
     showTestProgress,
     executionId,
     closeExecutionProgress,
@@ -308,6 +309,60 @@ export default function AutomationLayout({ children }: AutomationLayoutProps) {
         },
       })
     );
+  };
+
+  // Create a wrapper for handleTriggerExecution that first saves the workflow
+  const handleTriggerExecution = async (workflowId: string) => {
+    if (workflowId === "new" || !workflowConfig) {
+      return;
+    }
+
+    // First save the workflow silently
+    if (workflowConfig.title !== automationName) {
+      updateWorkflowMetadata({
+        ...workflowConfig,
+        title: automationName,
+      });
+    }
+
+    // Silent save - dispatch event with silentSave flag
+    const savePromise = new Promise<boolean>((resolve) => {
+      setIsExecutionRunning(true);
+      document.dispatchEvent(
+        new CustomEvent("saveWorkflow", {
+          detail: {
+            workflowConfig: {
+              ...workflowConfig,
+              title: automationName,
+            },
+            automationName,
+            automationId,
+            isNew: automationId === "new",
+            silentSave: true,
+            callback: (success: boolean, message: string, id?: string) => {
+              if (success) {
+                resolve(true);
+              } else {
+                console.error(
+                  "Failed to save workflow before running:",
+                  message
+                );
+                resolve(false);
+              }
+            },
+          },
+        })
+      );
+    });
+
+    const saveResult = await savePromise;
+
+    // Only trigger execution if save was successful
+    if (saveResult) {
+      originalHandleTriggerExecution(workflowId);
+    } else {
+      setIsExecutionRunning(false);
+    }
   };
 
   const breadcrumbs = (

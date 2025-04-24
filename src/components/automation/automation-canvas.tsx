@@ -1538,10 +1538,11 @@ function AutomationCanvas() {
         automationName: string;
         automationId: string;
         isNew: boolean;
+        silentSave?: boolean;
         callback: (success: boolean, message: string, id?: string) => void;
       }>;
 
-      const { workflowConfig, automationName, isNew, callback } =
+      const { workflowConfig, automationName, isNew, callback, silentSave } =
         customEvent.detail;
 
       try {
@@ -1561,11 +1562,13 @@ function AutomationCanvas() {
           // Create new workflow using mutation hook
           response = await createWorkflowMutation.mutateAsync(config);
 
-          // Show success toast
-          toast({
-            title: "Success",
-            description: "Automation created successfully",
-          });
+          // Show success toast only if not a silent save
+          if (!silentSave) {
+            toast({
+              title: "Success",
+              description: "Automation created successfully",
+            });
+          }
 
           // Pre-populate the cache with workflow data to avoid loading state after creation
           if (response.data?.id) {
@@ -1590,22 +1593,26 @@ function AutomationCanvas() {
           // Update existing workflow using mutation hook
           response = await updateWorkflowMutation.mutateAsync(config);
 
-          // Show success toast
-          toast({
-            title: "Success",
-            description: "Automation updated successfully",
-          });
+          // Show success toast only if not a silent save
+          if (!silentSave) {
+            toast({
+              title: "Success",
+              description: "Automation updated successfully",
+            });
+          }
 
           callback(true, "Automation updated successfully");
         }
       } catch (error) {
         console.error("Error saving automation:", error);
-        // Show error toast
-        toast({
-          title: "Error",
-          description: "Failed to save automation",
-          variant: "destructive",
-        });
+        // Show error toast only if not a silent save
+        if (!silentSave) {
+          toast({
+            title: "Error",
+            description: "Failed to save automation",
+            variant: "destructive",
+          });
+        }
         // Return the error response
         callback(false, "Failed to save automation");
       }

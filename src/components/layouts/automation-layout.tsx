@@ -426,9 +426,13 @@ export default function AutomationLayout({ children }: AutomationLayoutProps) {
               Complete all required{"\n"}
               fields to run the automation
             </div>
+          ) : automationId === "new" ? (
+            <div className="text-center whitespace-pre-line">
+              Save the automation first
+            </div>
           ) : null
         }
-        show={hasValidationErrors()}
+        show={hasValidationErrors() || automationId === "new"}
       >
         <Button
           variant="default"

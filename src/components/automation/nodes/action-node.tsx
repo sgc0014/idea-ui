@@ -737,7 +737,7 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
       ? Array.isArray(outputs[0].data_type)
         ? outputs[0].data_type
         : [outputs[0].data_type]
-      : ["any"];
+      : ["none"];
 
   const outputTooltip = (
     <div className="p-2">

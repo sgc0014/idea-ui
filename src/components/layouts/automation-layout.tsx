@@ -388,21 +388,27 @@ export default function AutomationLayout({ children }: AutomationLayoutProps) {
       </Tabs>
       <div className="flex items-center gap-2">
         <HoverTooltip
-          message={getTooltipMessage()}
-          show={
-            !hasRequiredNodes() ||
-            automationId === "new" ||
-            hasValidationErrors()
+          message={
+            !hasRequiredNodes() ? (
+              <div className="text-center whitespace-pre-line">
+                Add a trigger node and{"\n"}
+                an action node to start
+                {"\n"}
+                the automation
+              </div>
+            ) : automationId === "new" ? (
+              <div className="text-center whitespace-pre-line">
+                Save the automation first
+              </div>
+            ) : null
           }
+          show={!hasRequiredNodes() || automationId === "new"}
         >
           <Switch
             checked={isActive}
             onCheckedChange={handleStatusToggle}
             disabled={
-              automationId === "new" ||
-              isStatusUpdating ||
-              !hasRequiredNodes() ||
-              hasValidationErrors()
+              automationId === "new" || isStatusUpdating || !hasRequiredNodes()
             }
             className="data-[state=unchecked]:disabled:bg-gray-500/50 dark:data-[state=unchecked]:disabled:bg-gray-600 disabled:opacity-20"
           />
@@ -418,7 +424,7 @@ export default function AutomationLayout({ children }: AutomationLayoutProps) {
           hasValidationErrors() ? (
             <div className="text-center whitespace-pre-line">
               Complete all required{"\n"}
-              fields to continue
+              fields to run the automation
             </div>
           ) : null
         }
@@ -444,18 +450,35 @@ export default function AutomationLayout({ children }: AutomationLayoutProps) {
         </Button>
       </HoverTooltip>
 
-      <Button
-        variant="outline"
-        className="h-10 px-4 gap-2.5 bg-primary hover:bg-primary/90 text-white rounded-md hover:text-white"
-        onClick={handleSaveWorkflow}
-        disabled={isSaving}
+      <HoverTooltip
+        message={
+          hasValidationErrors() ? (
+            <div className="text-center whitespace-pre-line">
+              Complete all required{"\n"}
+              fields to save the automation
+            </div>
+          ) : !hasRequiredNodes() ? (
+            <div className="text-center whitespace-pre-line">
+              Add a trigger node and{"\n"}
+              an action node to save the automation
+            </div>
+          ) : null
+        }
+        show={hasValidationErrors() || !hasRequiredNodes()}
       >
-        {isSaving ? (
-          <Loader2 className="h-4 w-4 animate-spin mx-2" />
-        ) : (
-          <span className="text-md text-white">Save</span>
-        )}
-      </Button>
+        <Button
+          variant="default"
+          className="h-10 px-4 gap-2.5 bg-primary hover:bg-primary/90 text-white rounded-md hover:text-white disabled:opacity-50 disabled:bg-primary disabled:hover:bg-primary"
+          onClick={handleSaveWorkflow}
+          disabled={isSaving || !hasRequiredNodes() || hasValidationErrors()}
+        >
+          {isSaving ? (
+            <Loader2 className="h-4 w-4 animate-spin mx-2" />
+          ) : (
+            <span className="text-md text-white">Save</span>
+          )}
+        </Button>
+      </HoverTooltip>
     </div>
   );
 

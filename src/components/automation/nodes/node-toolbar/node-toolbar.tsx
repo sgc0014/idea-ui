@@ -41,7 +41,8 @@ export function NodeToolbar({
   const [selectedOption, setSelectedOption] = useState<string>();
   const toolbarRef = useRef<HTMLDivElement>(null);
   const { getNodes, setNodes, getEdges, setEdges } = useReactFlow();
-  const { setIsConfigPanelOpen, setCurrentNode } = useAutomation();
+  const { setIsConfigPanelOpen, setCurrentNode, updateNodeValidation } =
+    useAutomation();
   const { data: manifestResponse } = useWorkflowManifest();
   const nodes = manifestResponse?.data.result.manifest || [];
   const {
@@ -65,10 +66,11 @@ export function NodeToolbar({
 
     if (!currentNode) return;
 
-    // Call deleteNodeConfiguration to remove node from workflow config
     if (!currentNode.data.isHandler) {
       deleteNodeConfiguration(nodeId);
     }
+
+    updateNodeValidation(nodeId, null);
 
     if (currentNode.data.component_family === NODE_FAMILIES.ACTION) {
       const isRouterType = currentNode.data.component_type
@@ -76,7 +78,6 @@ export function NodeToolbar({
         .toLowerCase()
         .includes("router");
 
-      //checking for non-handler action nodes
       const actionNodes = nodes.filter(
         (n) =>
           n.data.component_family === NODE_FAMILIES.ACTION && !n.data.isHandler
@@ -87,12 +88,10 @@ export function NodeToolbar({
           (n) => n.data.component_family === NODE_FAMILIES.TRIGGER
         );
 
-        //remove the last action node
         let updatedNodes = nodes.filter(
           (n) => n.data.component_family !== NODE_FAMILIES.ACTION
         );
 
-        //remove any action handler node and its edges if there are any connected to the trigger node
         const triggerHandlerEdges = edges.filter(
           (e) => e.source === triggerNode!.id
         );
@@ -102,7 +101,6 @@ export function NodeToolbar({
             !triggerHandlerEdges.some((edge) => edge.target === n.id)
         );
 
-        //add a new action handler node
         updatedNodes.push({
           id: "action-handler-node-1",
           type: "action",
@@ -126,11 +124,9 @@ export function NodeToolbar({
         )?.position;
 
         if (isRouterType) {
-          // Find all path nodes and their handlers connected to this router
           const connectedEdges = edges.filter((e) => e.source === nodeId);
           const pathNodeIds = connectedEdges.map((e) => e.target);
 
-          // Find handler nodes connected to path nodes
           const pathHandlerEdges = edges.filter((e) =>
             pathNodeIds.includes(e.source)
           );
@@ -140,7 +136,6 @@ export function NodeToolbar({
               (targetId) => nodes.find((n) => n.id === targetId)?.data.isHandler
             );
 
-          // Remove router, path nodes, handlers, and all associated edges
           setNodes((nodes) =>
             nodes.filter(
               (n) =>
@@ -163,15 +158,18 @@ export function NodeToolbar({
 
           setCurrentNode(null);
         } else {
-          //deleting handler nodes and its edges
-          const handlerEdge = edges.find(
+          const handlerEdges = edges.filter(
             (e) =>
               e.source === nodeId &&
               nodes.find((n) => n.id === e.target)?.data.isHandler
           );
 
+          const handlerNodeIds = handlerEdges.map((e) => e.target);
+
           setNodes(
-            nodes.filter((n) => n.id !== nodeId && n.id !== handlerEdge?.target)
+            nodes.filter(
+              (n) => n.id !== nodeId && !handlerNodeIds.includes(n.id)
+            )
           );
 
           setEdges(
@@ -179,48 +177,79 @@ export function NodeToolbar({
               (e) =>
                 e.source !== nodeId &&
                 e.target !== nodeId &&
-                e.target !== handlerEdge?.target
+                !handlerNodeIds.includes(e.target)
             )
           );
         }
 
-        //adding a new action handler node if there are no other nodes connected to the incoming edge
+        if (incomingEdges.length > 0 && currentNodePosition) {
+          const newHandlerNodes: Array<{
+            id: string;
+            type: string;
+            position: { x: number; y: number };
+            data: any;
+          }> = [];
+          const newHandlerEdges: Array<any> = [];
 
-        incomingEdges.forEach((incomingEdge) => {
-          if (incomingEdge.source && currentNodePosition) {
-            const sourceHasOtherEdges = edges.some(
-              (e) =>
-                e.source === incomingEdge.source &&
-                e.target !== nodeId &&
-                nodes.find((n) => n.id === e.target)
-            );
+          incomingEdges.forEach((incomingEdge) => {
+            if (incomingEdge.source) {
+              const sourceNode = nodes.find(
+                (n) => n.id === incomingEdge.source
+              );
+              if (!sourceNode) return;
 
-            if (!sourceHasOtherEdges) {
-              const newHandlerId = `action-handler-${Math.random()}`;
-              const newHandlerData = {
-                ...INITIAL_ACTION_NODE_DATA,
-                component_id: {
-                  ...INITIAL_ACTION_NODE_DATA.component_id,
-                  value: newHandlerId,
-                },
-              };
-              setNodes((nodes) => [
-                ...nodes,
-                {
+              // Get handler node IDs to avoid connecting to them
+              const handlerIds = edges
+                .filter(
+                  (e) =>
+                    e.source === nodeId &&
+                    nodes.find((n) => n.id === e.target)?.data.isHandler
+                )
+                .map((e) => e.target);
+
+              const sourceHasOtherEdges = edges.some(
+                (e) =>
+                  e.source === incomingEdge.source &&
+                  e.target !== nodeId &&
+                  nodes.find((n) => n.id === e.target) &&
+                  !handlerIds.includes(e.target)
+              );
+
+              if (!sourceHasOtherEdges) {
+                const offsetY = newHandlerNodes.length * 100; // Space handlers 100px apart vertically
+
+                const newHandlerId = `action-handler-${Math.random()}`;
+                const newHandlerData = {
+                  ...INITIAL_ACTION_NODE_DATA,
+                  component_id: {
+                    ...INITIAL_ACTION_NODE_DATA.component_id,
+                    value: newHandlerId,
+                  },
+                };
+
+                newHandlerNodes.push({
                   id: newHandlerId,
                   type: "action",
-                  position: currentNodePosition,
+                  position: {
+                    x: currentNodePosition.x,
+                    y: currentNodePosition.y + offsetY,
+                  },
                   data: newHandlerData,
-                },
-              ]);
+                });
 
-              setEdges((edges) => [
-                ...edges,
-                createEdgeData(incomingEdge.source, newHandlerId),
-              ]);
+                newHandlerEdges.push(
+                  createEdgeData(incomingEdge.source, newHandlerId)
+                );
+              }
             }
+          });
+
+          // Add all new handler nodes and edges at once
+          if (newHandlerNodes.length > 0) {
+            setNodes((nodes) => [...nodes, ...newHandlerNodes]);
+            setEdges((edges) => [...edges, ...newHandlerEdges]);
           }
-        });
+        }
       }
     } else {
       setNodes(

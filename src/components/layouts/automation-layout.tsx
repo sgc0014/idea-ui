@@ -17,6 +17,7 @@ import {
   useWorkflowById,
 } from "@/hooks/data-fetching/useAutomation";
 import { useToast } from "@/hooks/use-toast";
+import { HoverTooltip } from "@/components/ui/hover-tooltip";
 
 interface AutomationLayoutProps {
   children: React.ReactNode;
@@ -31,9 +32,11 @@ export default function AutomationLayout({ children }: AutomationLayoutProps) {
     isExecutionRunning,
     workflowConfig,
     updateWorkflowMetadata,
+    nodeValidationStates,
+    setIsExecutionRunning,
   } = useAutomation();
   const {
-    handleTriggerExecution,
+    handleTriggerExecution: originalHandleTriggerExecution,
     showTestProgress,
     executionId,
     closeExecutionProgress,
@@ -60,14 +63,41 @@ export default function AutomationLayout({ children }: AutomationLayoutProps) {
   );
   const [isSaving, setIsSaving] = useState(false);
 
-  // Track if user has edited the name
   const [userEditedName, setUserEditedName] = useState(false);
 
-  // Initialize name and status from workflowData and fall back to workflowConfig
+  // Check if there are any validation errors
+  const hasValidationErrors = () => {
+    if (!nodeValidationStates) return false;
+
+    return Object.values(nodeValidationStates).some(
+      (isValid) => isValid === false
+    );
+  };
+
+  // Check if automation has required nodes using workflowConfig
+  const hasRequiredNodes = () => {
+    if (!workflowConfig) return false;
+
+    // Check for trigger nodes
+    const hasTrigger = Object.values(workflowConfig.triggers || {}).some(
+      (node) =>
+        typeof node.component_type === "string" &&
+        node.component_type.toLowerCase() === "trigger"
+    );
+
+    // Check for action nodes
+    const hasAction = Object.values(workflowConfig.config || {}).some(
+      (node) =>
+        typeof node.component_type === "string" &&
+        node.component_type.toLowerCase() !== "trigger" &&
+        node.component_type.toLowerCase() !== "path"
+    );
+
+    return hasTrigger && hasAction;
+  };
+
   useEffect(() => {
-    // Only update the name if user hasn't edited it yet or it's the first load
     if (!userEditedName) {
-      // First try to use the data from the API query
       if (workflowData?.workflow) {
         if (workflowData.workflow.title) {
           setAutomationName(workflowData.workflow.title);
@@ -156,12 +186,12 @@ export default function AutomationLayout({ children }: AutomationLayoutProps) {
 
       toast({
         title: "Success",
-        description: `Workflow ${
+        description: `Automation ${
           checked ? "enabled" : "disabled"
         } successfully`,
       });
     } catch (error) {
-      console.error("Error updating workflow status:", error);
+      console.error("Error updating automation status:", error);
 
       // The hook will handle reverting UI state in the cache on error,
       // but we need to revert local component state manually
@@ -178,7 +208,7 @@ export default function AutomationLayout({ children }: AutomationLayoutProps) {
       toast({
         variant: "destructive",
         title: "Error",
-        description: `Failed to ${checked ? "enable" : "disable"} workflow`,
+        description: `Failed to ${checked ? "enable" : "disable"} automation`,
       });
     } finally {
       setIsStatusUpdating(false);
@@ -190,7 +220,7 @@ export default function AutomationLayout({ children }: AutomationLayoutProps) {
       toast({
         variant: "destructive",
         title: "Error",
-        description: "No workflow data to save",
+        description: "No automation data to save",
       });
       return;
     }
@@ -229,20 +259,74 @@ export default function AutomationLayout({ children }: AutomationLayoutProps) {
               } else {
                 toast({
                   title: "Success",
-                  description: "Workflow updated successfully",
+                  description: "Automation updated successfully",
                 });
               }
             } else {
               toast({
                 variant: "destructive",
                 title: "Error",
-                description: message || "Failed to save workflow",
+                description: message || "Failed to save automation",
               });
             }
           },
         },
       })
     );
+  };
+
+  // Create a wrapper for handleTriggerExecution that first saves the workflow
+  const handleTriggerExecution = async (workflowId: string) => {
+    if (workflowId === "new" || !workflowConfig) {
+      return;
+    }
+
+    // First save the workflow silently
+    if (workflowConfig.title !== automationName) {
+      updateWorkflowMetadata({
+        ...workflowConfig,
+        title: automationName,
+      });
+    }
+
+    // Silent save - dispatch event with silentSave flag
+    const savePromise = new Promise<boolean>((resolve) => {
+      setIsExecutionRunning(true);
+      document.dispatchEvent(
+        new CustomEvent("saveWorkflow", {
+          detail: {
+            workflowConfig: {
+              ...workflowConfig,
+              title: automationName,
+            },
+            automationName,
+            automationId,
+            isNew: automationId === "new",
+            silentSave: true,
+            callback: (success: boolean, message: string) => {
+              if (success) {
+                resolve(true);
+              } else {
+                console.error(
+                  "Failed to save workflow before running:",
+                  message
+                );
+                resolve(false);
+              }
+            },
+          },
+        })
+      );
+    });
+
+    const saveResult = await savePromise;
+
+    // Only trigger execution if save was successful
+    if (saveResult) {
+      originalHandleTriggerExecution(workflowId);
+    } else {
+      setIsExecutionRunning(false);
+    }
   };
 
   const breadcrumbs = (
@@ -322,46 +406,102 @@ export default function AutomationLayout({ children }: AutomationLayoutProps) {
         </TabsList>
       </Tabs>
       <div className="flex items-center gap-2">
-        <Switch
-          checked={isActive}
-          onCheckedChange={handleStatusToggle}
-          disabled={automationId === "new" || isStatusUpdating}
-        />
+        <HoverTooltip
+          message={
+            !hasRequiredNodes() ? (
+              <div className="text-center whitespace-pre-line">
+                Add a trigger node and{"\n"}
+                an action node to start
+                {"\n"}
+                the automation
+              </div>
+            ) : automationId === "new" ? (
+              <div className="text-center whitespace-pre-line">
+                Save the automation first
+              </div>
+            ) : null
+          }
+          show={!hasRequiredNodes() || automationId === "new"}
+        >
+          <Switch
+            checked={isActive}
+            onCheckedChange={handleStatusToggle}
+            disabled={
+              automationId === "new" || isStatusUpdating || !hasRequiredNodes()
+            }
+            className="data-[state=unchecked]:disabled:bg-gray-500/50 dark:data-[state=unchecked]:disabled:bg-gray-600 disabled:opacity-20"
+          />
+        </HoverTooltip>
       </div>
     </div>
   );
 
   const actions = (
     <div className="flex items-center gap-4">
-      <Button
-        variant="default"
-        className="h-10 px-4 gap-2.5 bg-primary/90 hover:bg-primary/80 text-white rounded-md"
-        onClick={() => handleTriggerExecution(automationId)}
-        disabled={
-          isPending || isExecutionRunning || automationId === "new" || !isActive
+      <HoverTooltip
+        message={
+          hasValidationErrors() ? (
+            <div className="text-center whitespace-pre-line">
+              Complete all required{"\n"}
+              fields to run the automation
+            </div>
+          ) : automationId === "new" ? (
+            <div className="text-center whitespace-pre-line">
+              Save the automation first
+            </div>
+          ) : null
         }
-        title={!isActive ? "Enable workflow to test it" : undefined}
+        show={hasValidationErrors() || automationId === "new"}
       >
-        {isPending ? (
-          <Loader2 className="h-4 w-4 animate-spin" />
-        ) : (
-          <Play className="h-4 w-4" />
-        )}
-        Run
-      </Button>
+        <Button
+          variant="default"
+          className="h-10 px-4 gap-2.5 bg-primary/90 hover:bg-primary/80 text-white rounded-md"
+          onClick={() => handleTriggerExecution(automationId)}
+          disabled={
+            isPending ||
+            isExecutionRunning ||
+            automationId === "new" ||
+            hasValidationErrors()
+          }
+        >
+          {isPending ? (
+            <Loader2 className="h-4 w-4 animate-spin" />
+          ) : (
+            <Play className="h-4 w-4" />
+          )}
+          Run
+        </Button>
+      </HoverTooltip>
 
-      <Button
-        variant="outline"
-        className="h-10 px-4 gap-2.5 bg-primary hover:bg-primary/90 text-white rounded-md hover:text-white"
-        onClick={handleSaveWorkflow}
-        disabled={isSaving}
+      <HoverTooltip
+        message={
+          hasValidationErrors() ? (
+            <div className="text-center whitespace-pre-line">
+              Complete all required{"\n"}
+              fields to save the automation
+            </div>
+          ) : !hasRequiredNodes() ? (
+            <div className="text-center whitespace-pre-line">
+              Add a trigger node and{"\n"}
+              an action node to save the automation
+            </div>
+          ) : null
+        }
+        show={hasValidationErrors() || !hasRequiredNodes()}
       >
-        {isSaving ? (
-          <Loader2 className="h-4 w-4 animate-spin mx-2" />
-        ) : (
-          <span className="text-md text-white">Save</span>
-        )}
-      </Button>
+        <Button
+          variant="default"
+          className="h-10 px-4 gap-2.5 bg-primary hover:bg-primary/90 text-white rounded-md hover:text-white disabled:opacity-50 disabled:bg-primary disabled:hover:bg-primary"
+          onClick={handleSaveWorkflow}
+          disabled={isSaving || !hasRequiredNodes() || hasValidationErrors()}
+        >
+          {isSaving ? (
+            <Loader2 className="h-4 w-4 animate-spin mx-2" />
+          ) : (
+            <span className="text-md text-white">Save</span>
+          )}
+        </Button>
+      </HoverTooltip>
     </div>
   );
 

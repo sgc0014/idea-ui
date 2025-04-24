@@ -151,15 +151,15 @@ function ActionCell({ row }: { row: Row<Automation> }) {
 
       // Show success toast
       toast({
-        title: "Workflow execution started",
+        title: "Automation execution started",
         description: `${automationName} is now running`,
       });
     } catch (error) {
-      console.error("Failed to trigger workflow:", error);
+      console.error("Failed to trigger automation:", error);
 
       // Show error toast
       toast({
-        title: "Failed to trigger workflow",
+        title: "Failed to trigger automation",
         description:
           error instanceof Error
             ? error.message
@@ -181,7 +181,7 @@ function ActionCell({ row }: { row: Row<Automation> }) {
     if (!executionId) {
       toast({
         title: "Error",
-        description: "No active execution found for this workflow",
+        description: "No active execution found for this automation",
         variant: "destructive",
       });
       return;
@@ -192,16 +192,16 @@ function ActionCell({ row }: { row: Row<Automation> }) {
       await cancelExecution.mutateAsync(executionId);
       toast({
         title: "Success",
-        description: "Workflow execution cancelled successfully",
+        description: "Automation execution cancelled successfully",
       });
     } catch (error) {
-      console.error("Error cancelling workflow:", error);
+      console.error("Error cancelling automation:", error);
       toast({
         title: "Error",
         description:
           error instanceof Error
             ? error.message
-            : "Failed to cancel workflow execution",
+            : "Failed to cancel automation execution",
         variant: "destructive",
       });
     } finally {
@@ -219,7 +219,7 @@ function ActionCell({ row }: { row: Row<Automation> }) {
       size="icon"
       onClick={isRunning ? handleStopWorkflow : handleRunWorkflow}
       disabled={isOperationInProgress} // Only disable during operations
-      title={isRunning ? "Stop workflow" : "Run workflow"}
+      title={isRunning ? "Stop automation" : "Run automation"}
     >
       {isOperationInProgress ? (
         <Loader2 className="h-5 w-5 animate-spin text-primary" />
@@ -246,16 +246,16 @@ const StatusCell = ({ row }: { row: Row<Automation> }) => {
       // Refresh the workflow list
       queryClient.invalidateQueries({ queryKey: ["workflows"] });
       toast({
-        title: `Workflow ${checked ? "activated" : "deactivated"} successfully`,
+        title: `Automation ${checked ? "started" : "stopped"} successfully`,
         description: `${workflow.name} is now ${
           checked ? "active" : "inactive"
         }`,
       });
     } catch (error) {
       // Revert local state on error
-      console.error("Error updating workflow status:", error);
+      console.error("Error updating automation status:", error);
       toast({
-        title: "Failed to update workflow status",
+        title: "Failed to update automation status",
         description:
           error instanceof Error
             ? error.message

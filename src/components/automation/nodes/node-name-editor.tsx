@@ -21,7 +21,8 @@ export function NodeNameEditor({
 }: NodeNameEditorProps) {
   const [name, setName] = useState(initialName);
   const inputRef = useRef<HTMLInputElement>(null);
-  const { updateNodeConfiguration } = useAutomationConfiguration();
+  const { updateNodeConfiguration, updateNodeName } =
+    useAutomationConfiguration();
   const { setNodes } = useReactFlow();
 
   const handleSave = () => {
@@ -54,6 +55,7 @@ export function NodeNameEditor({
         values: { name },
       });
 
+      updateNodeName(nodeId, name);
       onSave(name);
     } else {
       onCancel();

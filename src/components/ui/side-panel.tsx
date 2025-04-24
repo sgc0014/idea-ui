@@ -79,7 +79,7 @@ export function SidePanel({
       {/* Panel Layer */}
       <div
         className={cn(
-          "fixed z-50 mt-1",
+          "fixed z-50 mt-0.5",
           position === "left" && "left-0 top-0 bottom-0",
           position === "right" && "right-0 top-0 bottom-0",
           position === "top" && "top-0 left-0 right-0",

@@ -450,7 +450,7 @@ export const useWorkflowById = (workflowId: string | null, options?: any) => {
     queryKey: ["workflow", workflowId],
     queryFn: async () => {
       if (!workflowId) {
-        throw new Error("Workflow ID is required");
+        throw new Error("Automation ID is required");
       }
 
       const response = await get<WorkflowDetailResponse>(

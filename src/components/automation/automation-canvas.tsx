@@ -54,6 +54,7 @@ import {
 import { useAutomationConfiguration } from "@/hooks/use-automation-configuration";
 import { useToast } from "@/hooks/use-toast";
 import { useQueryClient } from "@tanstack/react-query";
+import { HoverTooltip } from "../ui/hover-tooltip";
 
 const EDGE_COLOR = "hsl(var(--gray-400))";
 
@@ -281,6 +282,8 @@ function AutomationCanvas() {
     updateWorkflowConfig,
     updateWorkflowMetadata,
     updateNodeValidation,
+    setSelectedEdgeId,
+    nodeValidationStates,
   } = useAutomation();
   const [activeNode, setActiveNode] = useState<any | null>(null);
   const params = useParams();
@@ -299,13 +302,20 @@ function AutomationCanvas() {
   const { data: workflowData, isLoading: isWorkflowLoading } = useWorkflowById(
     workflowId !== "new" ? workflowId : null
   );
+  // Check if there are any validation errors
+  const hasValidationErrors = () => {
+    return Object.values(nodeValidationStates).some(
+      (isValid) => isValid === false
+    );
+  };
 
   // Initialize mutation hooks at component level
   const createWorkflowMutation = useCreateWorkflow();
   const updateWorkflowMutation = useUpdateWorkflow(workflowId);
 
   // Get validateConfiguration from the hook
-  const { validateConfiguration } = useAutomationConfiguration();
+  const { validateConfiguration, traverseAndUpdateNodeConnections } =
+    useAutomationConfiguration();
 
   // Function to validate a node's configuration using the hook's validateConfiguration
   const validateNodeConfiguration = useCallback(
@@ -1137,8 +1147,9 @@ function AutomationCanvas() {
 
   const onPaneClick = useCallback(() => {
     setCurrentNode(null);
+    setSelectedEdgeId(null);
     setActiveNodeFamily(null);
-  }, [setCurrentNode, setActiveNodeFamily]);
+  }, [setCurrentNode, setActiveNodeFamily, setSelectedEdgeId]);
 
   const onConnect = useCallback(
     (params: any) => {
@@ -1277,8 +1288,11 @@ function AutomationCanvas() {
         },
       });
       document.dispatchEvent(edgeConnectedEvent);
+
+      // Update all node connections to ensure input/output relationships are accurate
+      setTimeout(() => traverseAndUpdateNodeConnections(), 0);
     },
-    [nodes, edges]
+    [nodes, edges, traverseAndUpdateNodeConnections]
   );
 
   const onNodeDrag = useCallback(
@@ -1368,7 +1382,7 @@ function AutomationCanvas() {
       if (!nodeElement) return;
 
       const nodeBounds = nodeElement.getBoundingClientRect();
-      const nodeCenterX = nodeBounds.left + nodeBounds.width / 2;
+      const nodeCenterX = nodeBounds.left + 20; // 10px beyond left margin
       const nodeCenterY = nodeBounds.top + nodeBounds.height / 2;
 
       // Find nodes that this node is overlapping with
@@ -1455,6 +1469,8 @@ function AutomationCanvas() {
         });
         document.dispatchEvent(edgeConnectedEvent);
       }
+      // Update all node connections to ensure input/output relationships are accurate
+      setTimeout(() => traverseAndUpdateNodeConnections(), 0);
     },
     [
       nodes,
@@ -1463,6 +1479,7 @@ function AutomationCanvas() {
       setEdges,
       findCompatibleInputPort,
       findNodeOutputDataType,
+      traverseAndUpdateNodeConnections,
     ]
   );
 
@@ -1522,10 +1539,11 @@ function AutomationCanvas() {
         automationName: string;
         automationId: string;
         isNew: boolean;
+        silentSave?: boolean;
         callback: (success: boolean, message: string, id?: string) => void;
       }>;
 
-      const { workflowConfig, automationName, isNew, callback } =
+      const { workflowConfig, automationName, isNew, callback, silentSave } =
         customEvent.detail;
 
       try {
@@ -1545,11 +1563,13 @@ function AutomationCanvas() {
           // Create new workflow using mutation hook
           response = await createWorkflowMutation.mutateAsync(config);
 
-          // Show success toast
-          toast({
-            title: "Success",
-            description: "Workflow created successfully",
-          });
+          // Show success toast only if not a silent save
+          if (!silentSave) {
+            toast({
+              title: "Success",
+              description: "Automation created successfully",
+            });
+          }
 
           // Pre-populate the cache with workflow data to avoid loading state after creation
           if (response.data?.id) {
@@ -1569,29 +1589,33 @@ function AutomationCanvas() {
             });
           }
 
-          callback(true, "Workflow created successfully", response.data?.id);
+          callback(true, "Automation created successfully", response.data?.id);
         } else {
           // Update existing workflow using mutation hook
           response = await updateWorkflowMutation.mutateAsync(config);
 
-          // Show success toast
-          toast({
-            title: "Success",
-            description: "Workflow updated successfully",
-          });
+          // Show success toast only if not a silent save
+          if (!silentSave) {
+            toast({
+              title: "Success",
+              description: "Automation updated successfully",
+            });
+          }
 
-          callback(true, "Workflow updated successfully");
+          callback(true, "Automation updated successfully");
         }
       } catch (error) {
-        console.error("Error saving workflow:", error);
-        // Show error toast
-        toast({
-          title: "Error",
-          description: "Failed to save workflow",
-          variant: "destructive",
-        });
+        console.error("Error saving automation:", error);
+        // Show error toast only if not a silent save
+        if (!silentSave) {
+          toast({
+            title: "Error",
+            description: "Failed to save automation",
+            variant: "destructive",
+          });
+        }
         // Return the error response
-        callback(false, "Failed to save workflow");
+        callback(false, "Failed to save automation");
       }
     };
 
@@ -1614,7 +1638,7 @@ function AutomationCanvas() {
       {isWorkflowLoading && workflowId !== "new" ? (
         <div className="flex items-center justify-center h-full w-full">
           <Loader2 className="h-8 w-8 animate-spin text-primary" />
-          <span className="ml-2 text-text">Loading workflow...</span>
+          <span className="ml-2 text-text">Loading automation...</span>
         </div>
       ) : (
         <>
@@ -1676,21 +1700,37 @@ function AutomationCanvas() {
           </div>
 
           <div className="absolute bottom-[40px] left-1/2 -translate-x-1/2">
-            <Button
-              onClick={() => handleTriggerExecution(workflowId)}
-              disabled={isExecutionRunning || workflowId === "new"}
-              className={cn(
-                "w-[121px] h-[40px] rounded-[6px] px-4 py-2 text-white gap-[10px] shadow-lg",
-                "bg-primary/90 hover:bg-primary/80"
-              )}
+            <HoverTooltip
+              message={
+                hasValidationErrors() ? (
+                  <div className="text-center whitespace-pre-line">
+                    Complete all required{"\n"}
+                    fields to continue
+                  </div>
+                ) : null
+              }
+              show={hasValidationErrors()}
             >
-              {isPending ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              ) : (
-                <WandSparkles className="h-4 w-4" />
-              )}
-              Test Now
-            </Button>
+              <Button
+                onClick={() => handleTriggerExecution(workflowId)}
+                disabled={
+                  isExecutionRunning ||
+                  workflowId === "new" ||
+                  hasValidationErrors()
+                }
+                className={cn(
+                  "w-[121px] h-[40px] rounded-[6px] px-4 py-2 text-white gap-[10px] shadow-lg",
+                  "bg-primary/90 hover:bg-primary/80"
+                )}
+              >
+                {isPending ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <WandSparkles className="h-4 w-4" />
+                )}
+                Test Now
+              </Button>
+            </HoverTooltip>
           </div>
 
           <ExecutionProgressPanel

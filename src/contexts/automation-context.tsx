@@ -59,8 +59,10 @@ interface AutomationContextType {
   selectedNode: any | null;
   setSelectedNode: (node: any | null) => void;
   setCurrentNode: (node: any) => void;
+  setSelectedEdgeId: (edgeId: string | null) => void;
+  selectedEdgeId: string | null;
   nodeValidationStates: Record<string, boolean>;
-  updateNodeValidation: (nodeId: string, isValid: boolean) => void;
+  updateNodeValidation: (nodeId: string, isValid: boolean | null) => void;
   workflowConfig: WorkflowCompiledConfig | null;
   updateWorkflowConfig: (
     nodeId: string,
@@ -93,17 +95,28 @@ export function AutomationProvider({ children }: { children: ReactNode }) {
   const [workflowConfig, setWorkflowConfig] =
     useState<WorkflowCompiledConfig | null>(null);
   const [isExecutionRunning, setIsExecutionRunning] = useState<boolean>(false);
+  const [selectedEdgeId, setSelectedEdgeId] = useState<string | null>(null);
 
   const setCurrentNode = (node: any) => {
     setSelectedNode(node);
     setActiveNodeId(node?.component_id?.value);
   };
 
-  const updateNodeValidation = (nodeId: string, isValid: boolean) => {
-    setNodeValidationStates((prev) => ({
-      ...prev,
-      [nodeId]: isValid,
-    }));
+  const updateNodeValidation = (nodeId: string, isValid: boolean | null) => {
+    setNodeValidationStates((prev) => {
+      // If isValid is null, remove the node from validation states
+      if (isValid === null) {
+        const newStates = { ...prev };
+        delete newStates[nodeId];
+        return newStates;
+      }
+
+      // Otherwise update as normal
+      return {
+        ...prev,
+        [nodeId]: isValid,
+      };
+    });
   };
 
   const updateWorkflowConfig = (
@@ -186,6 +199,8 @@ export function AutomationProvider({ children }: { children: ReactNode }) {
         updateWorkflowMetadata,
         setIsExecutionRunning,
         isExecutionRunning,
+        selectedEdgeId,
+        setSelectedEdgeId,
       }}
     >
       {children}

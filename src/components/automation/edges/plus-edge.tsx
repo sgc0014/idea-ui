@@ -11,6 +11,8 @@ import {
 } from "@xyflow/react";
 import { useState } from "react";
 import { EdgeToolbar } from "./edge-toolbar";
+import { useAutomationConfiguration } from "@/hooks/use-automation-configuration";
+import { INITIAL_ACTION_NODE_DATA } from "@/hooks/data-fetching/useAutomation";
 
 export function PlusEdge({
   id,
@@ -25,8 +27,14 @@ export function PlusEdge({
   ...props
 }: EdgeProps<Edge<{ startLabel: string; endLabel: string }>>) {
   const [isHovered, setIsHovered] = useState(false);
-  const { setEdges, getEdges, getNodes } = useReactFlow();
-  const { setActiveNodeFamily, setIntermediateEdgeInfo } = useAutomation();
+  const { setEdges, getEdges, getNodes, addNodes, addEdges } = useReactFlow();
+  const {
+    setActiveNodeFamily,
+    setIntermediateEdgeInfo,
+    selectedEdgeId,
+    setSelectedEdgeId,
+  } = useAutomation();
+  const { traverseAndUpdateNodeConnections } = useAutomationConfiguration();
   const { setOpen } = useSidebar();
   const edges = getEdges();
   const nodes = getNodes();
@@ -50,7 +58,72 @@ export function PlusEdge({
   });
 
   const handleDelete = () => {
+    // First get the current edge details
+    const currentEdge = edges.find((e) => e.id === id);
+    if (!currentEdge) return;
+
+    const sourceId = currentEdge.source;
+    const targetId = currentEdge.target;
+
+    const sourceNode = nodes.find((node) => node.id === sourceId);
+    const targetNode = nodes.find((node) => node.id === targetId);
+    if (!sourceNode) return;
+
+    const otherOutgoingEdges = edges.filter(
+      (e) => e.source === sourceId && e.id !== id
+    );
+
+    // Check if target is a path node (used by a router)
+    const isTargetPathNode =
+      targetNode &&
+      (targetNode.type === "path" ||
+        targetNode.data?.component_type === "path");
+
+    const shouldAddHandler =
+      otherOutgoingEdges.length === 0 && !isTargetPathNode;
+
+    if (shouldAddHandler) {
+      // Create a new handler node ID
+      const newHandlerId = `action-handler-${Math.random()}`;
+      const newHandlerData = {
+        ...INITIAL_ACTION_NODE_DATA,
+        component_id: {
+          ...INITIAL_ACTION_NODE_DATA.component_id,
+          value: newHandlerId,
+        },
+      };
+
+      // Create a new handler node
+      const newHandlerNode = {
+        id: newHandlerId,
+        type: "action",
+        position: {
+          x: sourceNode.position.x + 300,
+          y: sourceNode.position.y,
+        },
+        data: newHandlerData,
+      };
+
+      // Create new edge connecting source node to the new handler
+      const newEdge = {
+        id: `e-${Math.random()}`,
+        source: sourceId,
+        target: newHandlerId,
+        type: "plus",
+        animated: false,
+        style: { strokeWidth: 2, stroke: "hsl(var(--gray-400))" },
+      };
+
+      // Add the new node and edge
+      addNodes(newHandlerNode);
+      addEdges([newEdge]);
+    }
+
     setEdges((edges) => edges.filter((e) => e.id !== id));
+    setSelectedEdgeId(null);
+
+    // Update all node connections to ensure input/output relationships are accurate
+    setTimeout(() => traverseAndUpdateNodeConnections(), 0);
   };
 
   const handleAddIntermediateNode = () => {
@@ -104,6 +177,12 @@ export function PlusEdge({
 
     setActiveNodeFamily("action");
     setOpen(true);
+    setSelectedEdgeId(null);
+  };
+
+  const handleClick = (event: React.MouseEvent) => {
+    event.stopPropagation();
+    setSelectedEdgeId(id);
   };
 
   return (
@@ -111,6 +190,7 @@ export function PlusEdge({
       className="group"
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
+      onClick={handleClick}
     >
       <BaseEdge
         path={edgePath}
@@ -120,13 +200,15 @@ export function PlusEdge({
           ...style,
           strokeWidth: 2,
           stroke: `${
-            isHovered ? "hsl(var(--primary))" : "hsl(var(--gray-400))"
+            isHovered || selectedEdgeId === id
+              ? "hsl(var(--primary))"
+              : "hsl(var(--gray-400))"
           }`,
           pointerEvents: "all",
         }}
       />
       <EdgeToolbar
-        isVisible={isHovered && isDeletableEdge}
+        isVisible={(isHovered || selectedEdgeId === id) && isDeletableEdge}
         labelX={labelX}
         labelY={labelY}
         onDelete={handleDelete}

@@ -8,12 +8,18 @@ interface NodeValidationState {
 }
 
 export function useAutomationConfiguration() {
-  const { nodeValidationStates, updateNodeValidation, updateWorkflowConfig } =
-    useAutomation();
+  const {
+    nodeValidationStates,
+    updateNodeValidation,
+    updateWorkflowConfig,
+    workflowConfig,
+  } = useAutomation();
   const { getNodes, getEdges } = useReactFlow();
   const [nodeConfigurations, setNodeConfigurations] = useState<
     Record<string, any>
   >({});
+  // Flag to prevent infinite recursion
+  const [isTraversing, setIsTraversing] = useState(false);
 
   const compileConfiguration = (nodeData: any, currentValues: any) => {
     const type = nodeData?.component_type?.toLowerCase();
@@ -448,79 +454,19 @@ export function useAutomationConfiguration() {
     const compiledProperties = compileConfiguration(nodeData, config.values);
     const isValid = validateConfiguration(nodeData, compiledProperties);
     const node = getNodes().find((node) => node.id === nodeId);
-    const edges = getEdges();
 
-    // Store the current configuration
     setNodeConfigurations((prev) => ({
       ...prev,
       [nodeId]: config,
     }));
 
-    // Get name with fallbacks
-    // Use the value provided explicitly in config.values.name if it exists
-    // Otherwise, fall back to the component_name in the WorkflowConfig or use "Unnamed Component"
     const componentName =
       config.values?.name ||
       (node?.data as any)?.component_name?.default_value ||
       (nodeData as any)?.component_name?.default_value ||
       "Unnamed Component";
 
-    // Process inputs - find all incoming edges to this node
-    const incomingEdges = edges.filter((edge) => edge.target === nodeId);
-    const formattedInputs = nodeData.inputs
-      ? nodeData.inputs
-          .map((input: any) => {
-            // Find an edge that connects to this input
-            const targetHandle = `${nodeId}-input-${input.id}`;
-            const edge =
-              incomingEdges.find((e) => e.targetHandle === targetHandle) ||
-              incomingEdges.find((e) => e.data?.targetInputId === input.id);
-
-            const nodes = getNodes();
-            //get the input node
-            const inputNode = edge
-              ? nodes?.find((n) => n.id === edge.source)
-              : undefined;
-
-            // Only include inputs that have connected edges
-            if (!edge) return null;
-
-            return {
-              id: input.id,
-              input_component_id: edge.source,
-              input_component_type: inputNode?.data?.component_type || "END",
-              input_edge_id: edge.id,
-            };
-          })
-          .filter(Boolean) // Remove null entries
-      : [];
-
-    // Process outputs - find all outgoing edges from this node
-    const outgoingEdges = edges.filter((edge) => edge.source === nodeId);
-    const formattedOutputs = nodeData.outputs
-      ? nodeData.outputs
-          .map((output: any) => {
-            // For each output, there could be multiple edges
-            const connectedEdges = outgoingEdges.filter(
-              (e) =>
-                e.sourceHandle === `${nodeId}-output-${output.id}` ||
-                !e.sourceHandle // If no specific sourceHandle, assume it's using this output
-            );
-
-            // Only include outputs that have connected edges
-            if (connectedEdges.length === 0) return null;
-
-            return {
-              id: output.id,
-              output_component_id: connectedEdges[0].target,
-              output_component_type: "END",
-              output_edge_id: connectedEdges[0].id,
-            };
-          })
-          .filter(Boolean) // Remove null entries
-      : [];
-
-    // Create compiled config
+    // Create compiled config without inputs/outputs (will be set by traverseAndUpdateNodeConnections)
     const compiledConfig = {
       component_type: nodeData.component_type,
       component_name: componentName,
@@ -529,8 +475,8 @@ export function useAutomationConfiguration() {
         x: node?.position.x ?? 100,
         y: node?.position.y ?? 100,
       },
-      inputs: formattedInputs,
-      outputs: formattedOutputs,
+      inputs: [],
+      outputs: [],
       ...compiledProperties,
     };
 
@@ -538,7 +484,275 @@ export function useAutomationConfiguration() {
     updateNodeValidation(nodeId, isValid);
     updateWorkflowConfig(nodeId, compiledConfig);
 
+    if (!isTraversing) {
+      traverseAndUpdateNodeConnections(compiledConfig);
+    }
+
     return compileConfiguration(nodeData, config.values);
+  };
+
+  const traverseAndUpdateNodeConnections = (
+    currentConfig?: any,
+    nodeToDelete?: string
+  ) => {
+    if (isTraversing) return;
+
+    setIsTraversing(true);
+
+    try {
+      const nodes = getNodes();
+      const edges = getEdges();
+
+      nodes.forEach((node) => {
+        const nodeId = node.id;
+        if (!node?.data) return;
+        if (node?.data?.isHandler) return;
+        if (nodeToDelete && nodeId === nodeToDelete) return;
+
+        const nodeData = node.data;
+        const nodeComponentType =
+          typeof nodeData.component_type === "string"
+            ? nodeData.component_type.toLowerCase()
+            : "";
+        const isRouter = nodeComponentType?.includes("router");
+
+        const incomingEdges = edges.filter(
+          (edge) => edge.target === nodeId && edge.source !== nodeToDelete
+        );
+        const inputsMap = new Map<
+          string,
+          {
+            id: string;
+            input_component_id: string;
+            input_component_type: string;
+            input_edge_id: string;
+          }
+        >();
+
+        // Group inputs by their ID to handle multiple edges per input
+        if (Array.isArray(nodeData.inputs)) {
+          nodeData.inputs.forEach((input: any) => {
+            // Look for edges to this input
+            const targetHandle = `${nodeId}-input-${input.id}`;
+            const connectedEdges = incomingEdges.filter(
+              (e) =>
+                e.targetHandle === targetHandle ||
+                e.data?.targetInputId === input.id
+            );
+
+            // Process each connected edge for this input
+            connectedEdges.forEach((edge) => {
+              const inputNode = nodes.find((n) => n.id === edge.source);
+              if (!inputNode) return;
+
+              // Add this connection to the inputs map
+              inputsMap.set(`${input.id}-${edge.id}`, {
+                id: input.id,
+                input_component_id: edge.source,
+                input_component_type:
+                  inputNode?.data?.component_type?.toString() || "END",
+                input_edge_id: edge.id,
+              });
+            });
+          });
+        }
+
+        const formattedInputs = Array.from(inputsMap.values());
+
+        // Handle outputs differently based on node type
+        const outgoingEdges = edges.filter(
+          (edge) => edge.source === nodeId && edge.target !== nodeToDelete
+        );
+        const outputsMap = new Map<
+          string,
+          {
+            id: string;
+            output_component_id: string;
+            output_component_type: string;
+            output_edge_id: string;
+            path_node_id?: string;
+            router_to_path_edge_id?: string;
+          }
+        >();
+
+        if (isRouter) {
+          // identify all path nodes connected to this router
+          const pathNodes = nodes.filter((n) => {
+            return (
+              outgoingEdges.some((e) => e.target === n.id) &&
+              (n.data?.component_type === "path" ||
+                n.type === "path" ||
+                (nodeComponentType?.includes("router") && !n.data?.isHandler))
+            );
+          });
+
+          pathNodes.forEach((pathNode) => {
+            const pathNodeId = pathNode.id;
+            const pathOutgoingEdges = edges.filter(
+              (e) => e.source === pathNodeId
+            );
+
+            const routerToPathEdge = edges.find(
+              (e) => e.source === nodeId && e.target === pathNodeId
+            );
+            if (!routerToPathEdge) {
+              console.warn(
+                `No edge found from router ${nodeId} to path node ${pathNodeId}`
+              );
+              return;
+            }
+
+            if (
+              nodeComponentType?.includes("router") &&
+              pathOutgoingEdges.length === 0
+            ) {
+              if (
+                !Array.isArray(nodeData.outputs) ||
+                nodeData.outputs.length === 0
+              ) {
+                const syntheticOutputId = pathNodeId;
+                const key = `${syntheticOutputId}-direct-${routerToPathEdge.id}`;
+
+                outputsMap.set(key, {
+                  id: syntheticOutputId,
+                  output_component_id: pathNodeId,
+                  output_component_type: pathNode?.data?.isHandler
+                    ? "END"
+                    : pathNode?.data?.component_type?.toString() || "END",
+                  output_edge_id: routerToPathEdge.id,
+                  path_node_id: pathNodeId,
+                });
+              } else {
+                nodeData.outputs.forEach((output: any) => {
+                  const key = `${output.id}-direct-${routerToPathEdge.id}`;
+
+                  outputsMap.set(key, {
+                    id: output.id,
+                    output_component_id: pathNodeId,
+                    output_component_type: pathNode?.data?.isHandler
+                      ? "END"
+                      : pathNode?.data?.component_type?.toString() || "END",
+                    output_edge_id: routerToPathEdge.id,
+                    path_node_id: pathNodeId,
+                  });
+                });
+              }
+            } else {
+              pathOutgoingEdges.forEach((pathEdge) => {
+                const targetNode = nodes.find((n) => n.id === pathEdge.target);
+
+                if (!targetNode) return;
+
+                if (
+                  !Array.isArray(nodeData.outputs) ||
+                  nodeData.outputs.length === 0
+                ) {
+                  // Create a synthetic output for the router
+                  const syntheticOutputId = pathNodeId;
+
+                  // Create a unique key for this path connection
+                  const key = `${syntheticOutputId}-${pathNodeId}-${pathEdge.id}`;
+
+                  // Add this connection to outputs
+                  outputsMap.set(key, {
+                    id: syntheticOutputId,
+                    output_component_id: pathEdge.target,
+                    output_component_type: targetNode?.data?.isHandler
+                      ? "END"
+                      : targetNode?.data?.component_type?.toString() || "END",
+                    output_edge_id: pathEdge.id,
+                    path_node_id: pathNodeId,
+                    router_to_path_edge_id: routerToPathEdge.id,
+                  });
+                } else {
+                  // For each output in the original router node
+                  nodeData.outputs.forEach((output: any) => {
+                    // Create a unique key that includes the path node
+                    const key = `${output.id}-${pathNodeId}-${pathEdge.id}`;
+
+                    // Create an output entry for this path's connection
+                    outputsMap.set(key, {
+                      id: output.id,
+                      output_component_id: pathEdge.target,
+                      output_component_type: targetNode?.data?.isHandler
+                        ? "END"
+                        : targetNode?.data?.component_type?.toString() || "END",
+                      output_edge_id: pathEdge.id,
+                      // Include path information so it can be tracked
+                      path_node_id: pathNodeId,
+                      router_to_path_edge_id: routerToPathEdge.id,
+                    });
+                  });
+                }
+              });
+            }
+          });
+        } else {
+          // Standard output handling for non-router nodes
+          if (Array.isArray(nodeData.outputs)) {
+            nodeData.outputs.forEach((output: any) => {
+              // Look for edges from this output
+              const sourceHandle = `${nodeId}-output-${output.id}`;
+              const connectedEdges = outgoingEdges.filter(
+                (e) =>
+                  e.sourceHandle === sourceHandle ||
+                  (!e.sourceHandle &&
+                    output.id ===
+                      (nodeData.outputs &&
+                      Array.isArray(nodeData.outputs) &&
+                      nodeData.outputs.length > 0
+                        ? nodeData.outputs[0]?.id
+                        : undefined))
+              );
+
+              // Process each connected edge for this output
+              connectedEdges.forEach((edge) => {
+                const targetNode = nodes.find((n) => n.id === edge.target);
+                if (!targetNode) return;
+
+                // Add this connection to the outputs map
+                outputsMap.set(`${output.id}-${edge.id}`, {
+                  id: output.id,
+                  output_component_id: edge.target,
+                  output_component_type: targetNode?.data?.isHandler
+                    ? "END"
+                    : targetNode?.data?.component_type?.toString() || "END",
+                  output_edge_id: edge.id,
+                });
+              });
+            });
+          }
+        }
+
+        const formattedOutputs = Array.from(outputsMap.values()) as Array<{
+          id: string;
+          output_component_id: string;
+          output_component_type: string;
+          output_edge_id: string;
+          path_node_id?: string;
+          router_to_path_edge_id?: string;
+        }>;
+
+        const existingConfig =
+          currentConfig?.component_id === nodeId
+            ? currentConfig
+            : workflowConfig?.config?.[nodeId] ||
+              workflowConfig?.triggers?.[nodeId];
+
+        if (existingConfig) {
+          const updatedConfig = {
+            ...existingConfig,
+            inputs: formattedInputs,
+            outputs: formattedOutputs,
+          };
+
+          updateWorkflowConfig(nodeId, updatedConfig);
+        }
+      });
+    } finally {
+      // Always reset traversing flag when done
+      setIsTraversing(false);
+    }
   };
 
   const deleteNodeConfiguration = (nodeId: string) => {
@@ -551,7 +765,9 @@ export function useAutomationConfiguration() {
 
     // Delete node validation state
     updateNodeValidation(nodeId, false);
-
+    if (!isTraversing) {
+      traverseAndUpdateNodeConnections(null, nodeId);
+    }
     // Remove from workflow configuration
     updateWorkflowConfig(nodeId, null);
   };
@@ -566,6 +782,45 @@ export function useAutomationConfiguration() {
     return compileConfiguration(config.nodeData, config.values);
   };
 
+  const updateNodeName = (nodeId: string, newName: string) => {
+    const currentConfig =
+      workflowConfig?.config?.[nodeId] || workflowConfig?.triggers?.[nodeId];
+    if (!currentConfig) return;
+
+    const node = getNodes().find((node) => node.id === nodeId);
+    if (!node || !node.data) return;
+
+    const nodeConfig = nodeConfigurations[nodeId];
+
+    const updatedConfig = {
+      ...currentConfig,
+      component_name: newName,
+    };
+    const isValid = validateConfiguration(currentConfig, updatedConfig);
+    updateNodeValidation(nodeId, isValid);
+
+    if (!isTraversing) {
+      traverseAndUpdateNodeConnections();
+    }
+    updateWorkflowConfig(nodeId, updatedConfig);
+
+    if (nodeConfig) {
+      const updatedLocalConfig = {
+        ...nodeConfig,
+        values: {
+          ...nodeConfig.values,
+          name: newName,
+        },
+      };
+
+      setNodeConfigurations((prev) => ({
+        ...prev,
+        [nodeId]: updatedLocalConfig,
+      }));
+    }
+    return updatedConfig;
+  };
+
   return {
     updateNodeConfiguration,
     deleteNodeConfiguration,
@@ -574,5 +829,7 @@ export function useAutomationConfiguration() {
     validateNodeConnections,
     reverseCompileConfiguration,
     validateConfiguration,
+    traverseAndUpdateNodeConnections,
+    updateNodeName,
   };
 }

@@ -62,7 +62,7 @@ interface AutomationContextType {
   setSelectedEdgeId: (edgeId: string | null) => void;
   selectedEdgeId: string | null;
   nodeValidationStates: Record<string, boolean>;
-  updateNodeValidation: (nodeId: string, isValid: boolean) => void;
+  updateNodeValidation: (nodeId: string, isValid: boolean | null) => void;
   workflowConfig: WorkflowCompiledConfig | null;
   updateWorkflowConfig: (
     nodeId: string,
@@ -102,11 +102,21 @@ export function AutomationProvider({ children }: { children: ReactNode }) {
     setActiveNodeId(node?.component_id?.value);
   };
 
-  const updateNodeValidation = (nodeId: string, isValid: boolean) => {
-    setNodeValidationStates((prev) => ({
-      ...prev,
-      [nodeId]: isValid,
-    }));
+  const updateNodeValidation = (nodeId: string, isValid: boolean | null) => {
+    setNodeValidationStates((prev) => {
+      // If isValid is null, remove the node from validation states
+      if (isValid === null) {
+        const newStates = { ...prev };
+        delete newStates[nodeId];
+        return newStates;
+      }
+
+      // Otherwise update as normal
+      return {
+        ...prev,
+        [nodeId]: isValid,
+      };
+    });
   };
 
   const updateWorkflowConfig = (

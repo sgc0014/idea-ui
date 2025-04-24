@@ -41,7 +41,8 @@ export function NodeToolbar({
   const [selectedOption, setSelectedOption] = useState<string>();
   const toolbarRef = useRef<HTMLDivElement>(null);
   const { getNodes, setNodes, getEdges, setEdges } = useReactFlow();
-  const { setIsConfigPanelOpen, setCurrentNode } = useAutomation();
+  const { setIsConfigPanelOpen, setCurrentNode, updateNodeValidation } =
+    useAutomation();
   const { data: manifestResponse } = useWorkflowManifest();
   const nodes = manifestResponse?.data.result.manifest || [];
   const {
@@ -69,6 +70,9 @@ export function NodeToolbar({
     if (!currentNode.data.isHandler) {
       deleteNodeConfiguration(nodeId);
     }
+
+    // Remove the node from validation states
+    updateNodeValidation(nodeId, null);
 
     if (currentNode.data.component_family === NODE_FAMILIES.ACTION) {
       const isRouterType = currentNode.data.component_type

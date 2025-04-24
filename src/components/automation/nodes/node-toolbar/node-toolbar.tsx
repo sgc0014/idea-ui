@@ -124,6 +124,7 @@ export function NodeToolbar({
         setNodes(updatedNodes);
         setEdges(newEdges);
       } else {
+        // Get all incoming edges to the node being deleted
         const incomingEdges = edges.filter((e) => e.target === nodeId);
         const currentNodePosition = nodes.find(
           (n) => n.id === nodeId
@@ -167,15 +168,20 @@ export function NodeToolbar({
 
           setCurrentNode(null);
         } else {
-          //deleting handler nodes and its edges
-          const handlerEdge = edges.find(
+          // Find and delete any handler nodes connected to this node
+          const handlerEdges = edges.filter(
             (e) =>
               e.source === nodeId &&
               nodes.find((n) => n.id === e.target)?.data.isHandler
           );
 
+          const handlerNodeIds = handlerEdges.map((e) => e.target);
+
+          // Remove the node being deleted, its handlers, and all associated edges
           setNodes(
-            nodes.filter((n) => n.id !== nodeId && n.id !== handlerEdge?.target)
+            nodes.filter(
+              (n) => n.id !== nodeId && !handlerNodeIds.includes(n.id)
+            )
           );
 
           setEdges(
@@ -183,48 +189,85 @@ export function NodeToolbar({
               (e) =>
                 e.source !== nodeId &&
                 e.target !== nodeId &&
-                e.target !== handlerEdge?.target
+                !handlerNodeIds.includes(e.target)
             )
           );
         }
 
-        //adding a new action handler node if there are no other nodes connected to the incoming edge
+        // For each incoming edge, check if source node has other outgoing edges
+        // If not, add a handler node for that source
+        if (incomingEdges.length > 0 && currentNodePosition) {
+          // Keep track of new nodes and edges to add in a single batch
+          const newHandlerNodes: Array<{
+            id: string;
+            type: string;
+            position: { x: number; y: number };
+            data: any;
+          }> = [];
+          const newHandlerEdges: Array<any> = [];
 
-        incomingEdges.forEach((incomingEdge) => {
-          if (incomingEdge.source && currentNodePosition) {
-            const sourceHasOtherEdges = edges.some(
-              (e) =>
-                e.source === incomingEdge.source &&
-                e.target !== nodeId &&
-                nodes.find((n) => n.id === e.target)
-            );
+          incomingEdges.forEach((incomingEdge) => {
+            if (incomingEdge.source) {
+              const sourceNode = nodes.find(
+                (n) => n.id === incomingEdge.source
+              );
+              if (!sourceNode) return;
 
-            if (!sourceHasOtherEdges) {
-              const newHandlerId = `action-handler-${Math.random()}`;
-              const newHandlerData = {
-                ...INITIAL_ACTION_NODE_DATA,
-                component_id: {
-                  ...INITIAL_ACTION_NODE_DATA.component_id,
-                  value: newHandlerId,
-                },
-              };
-              setNodes((nodes) => [
-                ...nodes,
-                {
+              // Get handler node IDs to avoid connecting to them
+              const handlerIds = edges
+                .filter(
+                  (e) =>
+                    e.source === nodeId &&
+                    nodes.find((n) => n.id === e.target)?.data.isHandler
+                )
+                .map((e) => e.target);
+
+              const sourceHasOtherEdges = edges.some(
+                (e) =>
+                  e.source === incomingEdge.source &&
+                  e.target !== nodeId &&
+                  // Make sure the target node still exists (not being deleted)
+                  nodes.find((n) => n.id === e.target) &&
+                  !handlerIds.includes(e.target)
+              );
+
+              if (!sourceHasOtherEdges) {
+                // Calculate position for the new handler - offset each handler
+                // vertically to prevent overlap
+                const offsetY = newHandlerNodes.length * 100; // Space handlers 100px apart vertically
+
+                const newHandlerId = `action-handler-${Math.random()}`;
+                const newHandlerData = {
+                  ...INITIAL_ACTION_NODE_DATA,
+                  component_id: {
+                    ...INITIAL_ACTION_NODE_DATA.component_id,
+                    value: newHandlerId,
+                  },
+                };
+
+                newHandlerNodes.push({
                   id: newHandlerId,
                   type: "action",
-                  position: currentNodePosition,
+                  position: {
+                    x: currentNodePosition.x,
+                    y: currentNodePosition.y + offsetY,
+                  },
                   data: newHandlerData,
-                },
-              ]);
+                });
 
-              setEdges((edges) => [
-                ...edges,
-                createEdgeData(incomingEdge.source, newHandlerId),
-              ]);
+                newHandlerEdges.push(
+                  createEdgeData(incomingEdge.source, newHandlerId)
+                );
+              }
             }
+          });
+
+          // Add all new handler nodes and edges at once
+          if (newHandlerNodes.length > 0) {
+            setNodes((nodes) => [...nodes, ...newHandlerNodes]);
+            setEdges((edges) => [...edges, ...newHandlerEdges]);
           }
-        });
+        }
       }
     } else {
       setNodes(

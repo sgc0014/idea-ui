@@ -66,12 +66,10 @@ export function NodeToolbar({
 
     if (!currentNode) return;
 
-    // Call deleteNodeConfiguration to remove node from workflow config
     if (!currentNode.data.isHandler) {
       deleteNodeConfiguration(nodeId);
     }
 
-    // Remove the node from validation states
     updateNodeValidation(nodeId, null);
 
     if (currentNode.data.component_family === NODE_FAMILIES.ACTION) {
@@ -80,7 +78,6 @@ export function NodeToolbar({
         .toLowerCase()
         .includes("router");
 
-      //checking for non-handler action nodes
       const actionNodes = nodes.filter(
         (n) =>
           n.data.component_family === NODE_FAMILIES.ACTION && !n.data.isHandler
@@ -91,12 +88,10 @@ export function NodeToolbar({
           (n) => n.data.component_family === NODE_FAMILIES.TRIGGER
         );
 
-        //remove the last action node
         let updatedNodes = nodes.filter(
           (n) => n.data.component_family !== NODE_FAMILIES.ACTION
         );
 
-        //remove any action handler node and its edges if there are any connected to the trigger node
         const triggerHandlerEdges = edges.filter(
           (e) => e.source === triggerNode!.id
         );
@@ -106,7 +101,6 @@ export function NodeToolbar({
             !triggerHandlerEdges.some((edge) => edge.target === n.id)
         );
 
-        //add a new action handler node
         updatedNodes.push({
           id: "action-handler-node-1",
           type: "action",
@@ -124,18 +118,15 @@ export function NodeToolbar({
         setNodes(updatedNodes);
         setEdges(newEdges);
       } else {
-        // Get all incoming edges to the node being deleted
         const incomingEdges = edges.filter((e) => e.target === nodeId);
         const currentNodePosition = nodes.find(
           (n) => n.id === nodeId
         )?.position;
 
         if (isRouterType) {
-          // Find all path nodes and their handlers connected to this router
           const connectedEdges = edges.filter((e) => e.source === nodeId);
           const pathNodeIds = connectedEdges.map((e) => e.target);
 
-          // Find handler nodes connected to path nodes
           const pathHandlerEdges = edges.filter((e) =>
             pathNodeIds.includes(e.source)
           );
@@ -145,7 +136,6 @@ export function NodeToolbar({
               (targetId) => nodes.find((n) => n.id === targetId)?.data.isHandler
             );
 
-          // Remove router, path nodes, handlers, and all associated edges
           setNodes((nodes) =>
             nodes.filter(
               (n) =>
@@ -168,7 +158,6 @@ export function NodeToolbar({
 
           setCurrentNode(null);
         } else {
-          // Find and delete any handler nodes connected to this node
           const handlerEdges = edges.filter(
             (e) =>
               e.source === nodeId &&
@@ -177,7 +166,6 @@ export function NodeToolbar({
 
           const handlerNodeIds = handlerEdges.map((e) => e.target);
 
-          // Remove the node being deleted, its handlers, and all associated edges
           setNodes(
             nodes.filter(
               (n) => n.id !== nodeId && !handlerNodeIds.includes(n.id)
@@ -194,10 +182,7 @@ export function NodeToolbar({
           );
         }
 
-        // For each incoming edge, check if source node has other outgoing edges
-        // If not, add a handler node for that source
         if (incomingEdges.length > 0 && currentNodePosition) {
-          // Keep track of new nodes and edges to add in a single batch
           const newHandlerNodes: Array<{
             id: string;
             type: string;
@@ -226,14 +211,11 @@ export function NodeToolbar({
                 (e) =>
                   e.source === incomingEdge.source &&
                   e.target !== nodeId &&
-                  // Make sure the target node still exists (not being deleted)
                   nodes.find((n) => n.id === e.target) &&
                   !handlerIds.includes(e.target)
               );
 
               if (!sourceHasOtherEdges) {
-                // Calculate position for the new handler - offset each handler
-                // vertically to prevent overlap
                 const offsetY = newHandlerNodes.length * 100; // Space handlers 100px apart vertically
 
                 const newHandlerId = `action-handler-${Math.random()}`;

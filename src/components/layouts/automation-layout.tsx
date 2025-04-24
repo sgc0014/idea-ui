@@ -96,44 +96,8 @@ export default function AutomationLayout({ children }: AutomationLayoutProps) {
     return hasTrigger && hasAction;
   };
 
-  // Get tooltip message based on automation state
-  const getTooltipMessage = () => {
-    if (!hasRequiredNodes()) {
-      return (
-        <div className="text-center whitespace-pre-line">
-          Add a trigger node and{"\n"}
-          an action node to start
-          {"\n"}
-          the automation
-        </div>
-      );
-    }
-
-    if (hasValidationErrors()) {
-      return (
-        <div className="text-center whitespace-pre-line">
-          Complete all required{"\n"}
-          fields to continue
-        </div>
-      );
-    }
-
-    if (automationId === "new") {
-      return <div>Save the automation first</div>;
-    }
-
-    if (!isActive) {
-      return <div>Enable the automation to run it</div>;
-    }
-
-    return null;
-  };
-
-  // Initialize name and status from workflowData and fall back to workflowConfig
   useEffect(() => {
-    // Only update the name if user hasn't edited it yet or it's the first load
     if (!userEditedName) {
-      // First try to use the data from the API query
       if (workflowData?.workflow) {
         if (workflowData.workflow.title) {
           setAutomationName(workflowData.workflow.title);
@@ -339,7 +303,7 @@ export default function AutomationLayout({ children }: AutomationLayoutProps) {
             automationId,
             isNew: automationId === "new",
             silentSave: true,
-            callback: (success: boolean, message: string, id?: string) => {
+            callback: (success: boolean, message: string) => {
               if (success) {
                 resolve(true);
               } else {

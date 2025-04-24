@@ -1149,7 +1149,7 @@ function AutomationCanvas() {
     setCurrentNode(null);
     setSelectedEdgeId(null);
     setActiveNodeFamily(null);
-  }, [setCurrentNode, setActiveNodeFamily]);
+  }, [setCurrentNode, setActiveNodeFamily, setSelectedEdgeId]);
 
   const onConnect = useCallback(
     (params: any) => {
@@ -1479,6 +1479,7 @@ function AutomationCanvas() {
       setEdges,
       findCompatibleInputPort,
       findNodeOutputDataType,
+      traverseAndUpdateNodeConnections,
     ]
   );
 

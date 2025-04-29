@@ -124,9 +124,9 @@ export function ChatMessages({ messages, onRegenerate, setAgentStepData, isPolli
   };
 
   return (
-    <div className={cn("flex-1 overflow-y-auto p-4 pb-0 space-y-6", scrollStyles.scrollbarStyle)}>
+    <div className={cn("flex-1 overflow-x-hidden overflow-y-auto p-0 max-w-[calc(100%-1px)] space-y-6", scrollStyles.scrollbarStyle)}>
       {messages.map((message) => (
-        <div key={message.id} className={cn("flex gap-3 mx-auto justify-start w-full")}>
+        <div key={message.id} className={cn("flex mx-auto w-full", message.role === "user" ? "flex-row-reverse gap-3" : "flex-row")}>
           <div className="flex items-center"></div>
           {message.role === "assistant" ? (
             <>
@@ -137,7 +137,7 @@ export function ChatMessages({ messages, onRegenerate, setAgentStepData, isPolli
           ) : (
             <Avatar className={cn("h-10 w-10 bg-gray-500")} />
           )}
-          <div className={cn("rounded-xl p-4 pt-0 pl-2 flex-1", message.role === "user" && "py-0 pt-1")}>
+          <div className={cn("rounded-xl p-4 pt-0 pl-3 flex-1 w-full", message.role === "user" ? "py-3 bg-primary/10" : "pr-10")}>
             {message.role === "assistant" && (
               <>
                 {message.status === "thinking" && (

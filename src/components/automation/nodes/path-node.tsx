@@ -42,7 +42,7 @@ export function PathNode({ id, data }: PathNodeProps) {
       ? Array.isArray(outputs[0].data_type)
         ? outputs[0].data_type
         : [outputs[0].data_type]
-      : ["any"];
+      : ["none"];
 
   const outputTooltip = (
     <div className="p-2">

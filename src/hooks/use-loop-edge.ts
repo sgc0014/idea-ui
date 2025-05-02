@@ -37,41 +37,53 @@ export function useLoopEdge({
 
       const nodeId = currentNode.id;
 
-      const newHandlerEndId = `action-handler-${Math.random()}`;
-      const newHandlerEndData = {
-        ...INITIAL_ACTION_NODE_DATA,
-        component_id: {
-          ...INITIAL_ACTION_NODE_DATA.component_id,
-          value: newHandlerEndId,
-        },
-      };
+      // Check if there are any outgoing edges from the loop end handle
+      const edges = getEdges();
+      const hasOutgoingEdges = edges.some(
+        (edge) =>
+          edge.source === nodeId &&
+          edge.sourceHandle === nodeId + HANDLE_SUFFIXES.LOOP_END
+      );
 
-      const handlerNodeEnd = {
-        id: newHandlerEndId,
-        type: "action",
-        position: {
-          x:
-            currentNode.position.x +
-            offsets.horizontal +
-            EDGE_PROPERTIES.END_HANDLER_HORIZONTAL_OFFSET,
-          y: currentNode.position.y + 29,
-        },
-        data: newHandlerEndData,
-      };
-
-      setNodes((nodes) => [...nodes, handlerNodeEnd]);
-      setEdges((eds) => [
-        ...eds,
-        createEdgeData(nodeId, handlerNodeEnd.id, {
-          sourceHandle: nodeId + HANDLE_SUFFIXES.LOOP_END,
-          data: {
-            startLabel: "End",
+      // Only create end handler if there are no outgoing edges
+      if (!hasOutgoingEdges) {
+        const newHandlerEndId = `action-handler-loop-end-${Math.random()}`;
+        const newHandlerEndData = {
+          ...INITIAL_ACTION_NODE_DATA,
+          component_id: {
+            ...INITIAL_ACTION_NODE_DATA.component_id,
+            value: newHandlerEndId,
           },
-        }),
-      ]);
+        };
+
+        const handlerNodeEnd = {
+          id: newHandlerEndId,
+          type: "action",
+          position: {
+            x:
+              currentNode.position.x +
+              offsets.horizontal +
+              EDGE_PROPERTIES.END_HANDLER_HORIZONTAL_OFFSET,
+            y: currentNode.position.y + 29,
+          },
+          data: newHandlerEndData,
+        };
+
+        setNodes((nodes) => [...nodes, handlerNodeEnd]);
+        setEdges((eds) => [
+          ...eds,
+          createEdgeData(nodeId, handlerNodeEnd.id, {
+            sourceHandle: nodeId + HANDLE_SUFFIXES.LOOP_END,
+            isIterateOutput: true,
+            data: {
+              startLabel: "End",
+            },
+          }),
+        ]);
+      }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [id, getNode, setEdges, setNodes]);
+  }, [id, getNode, setEdges, setNodes, getEdges]);
 
   const calculateEdgePath = (
     sourceX: number,

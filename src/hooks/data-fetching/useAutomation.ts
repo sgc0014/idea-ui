@@ -154,10 +154,14 @@ export const INITIAL_ACTION_NODE_DATA = {
 
 const EDGE_COLOR = "hsl(var(--gray-400))";
 
+export interface CustomEdge extends Edge {
+  isIterateOutput?: boolean;
+}
+
 export const createEdgeData = (
   sourceId: string,
   targetId: string,
-  otherOptions: Partial<Edge> = {}
+  otherOptions: Partial<CustomEdge> = {}
 ) => ({
   id: `e-${Math.random()}`,
   source: sourceId,

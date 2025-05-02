@@ -3,13 +3,18 @@ import { Trash2, MoreHorizontal } from "lucide-react";
 import { useState, useRef } from "react";
 import { NodeContextMenu } from "./node-context-menu";
 import { cn } from "@/lib/utils";
-import { useReactFlow } from "@xyflow/react";
-import { NODE_FAMILIES } from "@/utilities/constants";
+import { MarkerType, useReactFlow } from "@xyflow/react";
+import {
+  HANDLE_SUFFIXES,
+  MARKER_PROPERTIES,
+  NODE_FAMILIES,
+} from "@/utilities/constants";
 import {
   INITIAL_TRIGGER_NODE_DATA,
   INITIAL_ACTION_NODE_DATA,
   createEdgeData,
   useWorkflowManifest,
+  CustomEdge,
 } from "@/hooks/data-fetching/useAutomation";
 import { useAutomation } from "@/contexts/automation-context";
 import ExpandSvg from "../../../../../public/images/expandSvg";
@@ -191,13 +196,62 @@ export function NodeToolbar({
           }> = [];
           const newHandlerEdges: Array<any> = [];
 
-          incomingEdges.forEach((incomingEdge) => {
+          incomingEdges.forEach((incomingEdge: CustomEdge) => {
             if (incomingEdge.source) {
               const sourceNode = nodes.find(
                 (n) => n.id === incomingEdge.source
               );
               if (!sourceNode) return;
+              if (incomingEdge?.type === "loop") return;
 
+              if (
+                sourceNode.data.component_type
+                  ?.toString()
+                  .toLowerCase()
+                  .includes("iterate")
+              ) {
+                const newHandlerId = `action-handler-${Math.random()}`;
+                const newHandlerStartData = {
+                  ...INITIAL_ACTION_NODE_DATA,
+                  component_id: {
+                    ...INITIAL_ACTION_NODE_DATA.component_id,
+                    value: newHandlerId,
+                  },
+                };
+
+                const handlerNode = {
+                  id: newHandlerId,
+                  type: "action",
+                  position: {
+                    x: currentNode.position.x + 10,
+                    y: currentNode.position.y + 10,
+                  },
+                  data: newHandlerStartData,
+                };
+
+                setNodes((nodes) => [...nodes, handlerNode]);
+                setEdges((eds) => [
+                  ...eds,
+                  createEdgeData(sourceNode?.id, handlerNode.id, {
+                    sourceHandle: incomingEdge?.isIterateOutput
+                      ? incomingEdge?.sourceHandle
+                      : sourceNode?.id + HANDLE_SUFFIXES.LOOP_START,
+                    isIterateOutput: incomingEdge?.isIterateOutput,
+                  }),
+                  createEdgeData(sourceNode?.id, handlerNode.id, {
+                    sourceHandle: sourceNode?.id + HANDLE_SUFFIXES.LOOP_TOP,
+                    type: "loop",
+                    targetHandle: handlerNode.id + HANDLE_SUFFIXES.LOOP_BOTTOM,
+                    markerEnd: {
+                      type: MarkerType.Arrow,
+                      color: "hsl(var(--gray-400))",
+                      width: MARKER_PROPERTIES.WIDTH,
+                      height: MARKER_PROPERTIES.HEIGHT,
+                      markerUnits: "strokeWidth",
+                    },
+                  }),
+                ]);
+              }
               // Get handler node IDs to avoid connecting to them
               const handlerIds = edges
                 .filter(
@@ -380,6 +434,7 @@ export function NodeToolbar({
       {isContextMenuOpen && (
         <div className="absolute top-full right-0 mt-0">
           <NodeContextMenu
+            componentType={componentType}
             componentFamily={nodeType}
             isOpen={isContextMenuOpen}
             onOpen={handleOpen}

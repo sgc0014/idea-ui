@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { useAutomation } from "@/contexts/automation-context";
 import { useReactFlow } from "@xyflow/react";
+import { CompiledNodeConfig } from "@/contexts/automation-context";
+import { CustomEdge } from "@/hooks/data-fetching/useAutomation";
 
 interface NodeValidationState {
   isValid: boolean;
@@ -14,7 +16,7 @@ export function useAutomationConfiguration() {
     updateWorkflowConfig,
     workflowConfig,
   } = useAutomation();
-  const { getNodes, getEdges } = useReactFlow();
+  const { getNodes, getEdges, getNode } = useReactFlow();
   const [nodeConfigurations, setNodeConfigurations] = useState<
     Record<string, any>
   >({});
@@ -134,8 +136,14 @@ export function useAutomationConfiguration() {
       };
     }
 
+    if (type === "iterate") {
+      return {
+        predefined_properties: [],
+      };
+    }
+
     return {
-      predefined_properties: nodeData.predefined_properties.map(
+      predefined_properties: nodeData?.predefined_properties?.map(
         (prop: any) => ({
           id: prop.id,
           value: currentValues[prop.id],
@@ -424,9 +432,13 @@ export function useAutomationConfiguration() {
       );
     }
 
+    if (type === "iterate") {
+      return true;
+    }
+
     // For other node types, find required props from nodeData and check if they have values in compiledConfig
     const requiredProps =
-      nodeData.predefined_properties
+      (nodeData?.predefined_properties || [])
         ?.filter((prop: any) => prop.is_required === true)
         ?.map((prop: any) => prop.id) || [];
 
@@ -448,6 +460,51 @@ export function useAutomationConfiguration() {
     return hasAllRequiredFields;
   };
 
+  const updateIterativeNodeConfig = (nodeId: string, compiledConfig: any) => {
+    const incomingEdges = getEdges().filter((edge) => edge.target === nodeId);
+    const sourceNodes = getNodes().filter((node) =>
+      incomingEdges.some((edge) => edge.source === node.id)
+    );
+    if (sourceNodes.length > 0) {
+      //filter the sourceNodes that are iterate nodes
+      const iterateNode = sourceNodes.find((node) =>
+        (node.data as any)?.component_type?.toLowerCase().includes("iterate")
+      );
+      const incomingEdge: CustomEdge | any = incomingEdges.find(
+        (edge) => edge.source === iterateNode?.id
+      );
+
+      if (iterateNode) {
+        //add a new property as isIterative to the compiledConfig
+        if (!incomingEdge?.isIterateOutput) {
+          compiledConfig = {
+            ...compiledConfig,
+            isIterative: true,
+            iterate_node_id: iterateNode.id,
+          };
+        }
+      }
+      //else if the source node has isIterative true,
+      else {
+        sourceNodes?.forEach((sourceNode) => {
+          const existingConfig = workflowConfig?.config?.[sourceNode?.id];
+          const incomingEdge: CustomEdge | any = incomingEdges.find(
+            (edge) => edge.source === sourceNode?.id
+          );
+
+          if (existingConfig?.isIterative && !incomingEdge?.isIterateOutput) {
+            compiledConfig = {
+              ...compiledConfig,
+              isIterative: true,
+              iterate_node_id: (existingConfig as any).iterate_node_id,
+            };
+          }
+        });
+      }
+    }
+    return compiledConfig;
+  };
+
   const updateNodeConfiguration = (nodeId: string, config: any) => {
     // Existing validation logic
     const nodeData = config.nodeData;
@@ -467,8 +524,8 @@ export function useAutomationConfiguration() {
       "Unnamed Component";
 
     // Create compiled config without inputs/outputs (will be set by traverseAndUpdateNodeConnections)
-    const compiledConfig = {
-      component_type: nodeData.component_type,
+    let compiledConfig: CompiledNodeConfig = {
+      component_type: nodeData?.component_type || "",
       component_name: componentName,
       component_id: nodeId,
       position: {
@@ -477,15 +534,59 @@ export function useAutomationConfiguration() {
       },
       inputs: [],
       outputs: [],
-      ...compiledProperties,
+      predefined_properties: compiledProperties.predefined_properties || [],
     };
+
+    //evaluate the source node of the current node
+    const incomingEdges = getEdges().filter((edge) => edge.target === nodeId);
+    const sourceNodes = getNodes().filter((node) =>
+      incomingEdges.some((edge) => edge.source === node.id)
+    );
+    if (sourceNodes.length > 0) {
+      //filter the sourceNodes that are iterate nodes
+      const iterateNode = sourceNodes.find((node) =>
+        (node.data as any)?.component_type?.toLowerCase().includes("iterate")
+      );
+      const incomingEdge: CustomEdge | any = incomingEdges.find(
+        (edge) => edge.source === iterateNode?.id
+      );
+
+      if (iterateNode) {
+        //add a new property as isIterative to the compiledConfig
+        if (!incomingEdge?.isIterateOutput) {
+          compiledConfig = {
+            ...compiledConfig,
+            isIterative: true,
+            iterate_node_id: iterateNode.id,
+          };
+        }
+      }
+      //else if the source node has isIterative true,
+      else {
+        sourceNodes?.forEach((sourceNode) => {
+          const existingConfig = workflowConfig?.config?.[sourceNode?.id];
+          const incomingEdge: CustomEdge | any = incomingEdges.find(
+            (edge) => edge.source === sourceNode?.id
+          );
+
+          if (existingConfig?.isIterative && !incomingEdge?.isIterateOutput) {
+            compiledConfig = {
+              ...compiledConfig,
+              isIterative: true,
+              iterate_node_id: (existingConfig as any).iterate_node_id,
+            };
+          }
+        });
+      }
+    }
 
     // Update compiled config in context
     updateNodeValidation(nodeId, isValid);
-    updateWorkflowConfig(nodeId, compiledConfig);
+    const updatedConfig = updateIterativeNodeConfig(nodeId, compiledConfig);
+    updateWorkflowConfig(nodeId, updatedConfig);
 
     if (!isTraversing) {
-      traverseAndUpdateNodeConnections(compiledConfig);
+      traverseAndUpdateNodeConnections(updatedConfig);
     }
 
     return compileConfiguration(nodeData, config.values);
@@ -515,6 +616,7 @@ export function useAutomationConfiguration() {
             ? nodeData.component_type.toLowerCase()
             : "";
         const isRouter = nodeComponentType?.includes("router");
+        const isIterate = nodeComponentType?.includes("iterate");
 
         const incomingEdges = edges.filter(
           (edge) => edge.target === nodeId && edge.source !== nodeToDelete
@@ -528,6 +630,8 @@ export function useAutomationConfiguration() {
             input_edge_id: string;
           }
         >();
+
+        updateIterativeNodeConfig(nodeId, currentConfig);
 
         // Group inputs by their ID to handle multiple edges per input
         if (Array.isArray(nodeData.inputs)) {
@@ -661,6 +765,7 @@ export function useAutomationConfiguration() {
                       ? "END"
                       : targetNode?.data?.component_type?.toString() || "END",
                     output_edge_id: pathEdge.id,
+                    // Include path information so it can be tracked
                     path_node_id: pathNodeId,
                     router_to_path_edge_id: routerToPathEdge.id,
                   });
@@ -708,14 +813,37 @@ export function useAutomationConfiguration() {
               // Process each connected edge for this output
               connectedEdges.forEach((edge) => {
                 const targetNode = nodes.find((n) => n.id === edge.target);
+                const sourceNode = nodes.find((n) => n.id === edge.source);
+
+                if (!sourceNode) return;
+                const sourceNodeConfig =
+                  workflowConfig?.config?.[sourceNode?.id];
+
+                const configToEvaluate = sourceNodeConfig || currentConfig;
+
                 if (!targetNode) return;
 
+                console.log(
+                  "SOURCEEEE NODEEEE",
+                  currentConfig,
+                  sourceNodeConfig,
+                  targetNode?.data?.isHandler,
+                  sourceNode?.data?.isIterative,
+                  currentConfig?.isIterative
+                );
                 // Add this connection to the outputs map
                 outputsMap.set(`${output.id}-${edge.id}`, {
                   id: output.id,
-                  output_component_id: edge.target,
+                  output_component_id: (targetNode?.data?.isHandler
+                    ? configToEvaluate?.isIterative
+                      ? (configToEvaluate?.iterate_node_id as string) ||
+                        edge.target
+                      : edge.target
+                    : edge.target) as string,
                   output_component_type: targetNode?.data?.isHandler
-                    ? "END"
+                    ? configToEvaluate?.isIterative
+                      ? "Iterate"
+                      : "END"
                     : targetNode?.data?.component_type?.toString() || "END",
                   output_edge_id: edge.id,
                 });
@@ -740,11 +868,63 @@ export function useAutomationConfiguration() {
               workflowConfig?.triggers?.[nodeId];
 
         if (existingConfig) {
-          const updatedConfig = {
+          const updatedConfig = updateIterativeNodeConfig(nodeId, {
             ...existingConfig,
             inputs: formattedInputs,
             outputs: formattedOutputs,
-          };
+          });
+
+          // Add iterable_instances for iterate nodes
+          if (isIterate) {
+            // Get regular output edges (non-iterate output edges)
+            const regularOutputEdges = edges.filter(
+              (edge: CustomEdge) =>
+                edge.source === nodeId &&
+                !edge?.isIterateOutput &&
+                edge.type !== "loop" &&
+                !nodes?.find((n) => n.id === edge.target)?.data?.isHandler
+            );
+
+            // Get iterate output edges
+            const iterateOutputEdges = edges.filter(
+              (edge: CustomEdge) =>
+                edge.source === nodeId && edge?.isIterateOutput
+            );
+
+            // Set iterable_instances based on regular output edges
+            const iterableInstances = regularOutputEdges.map((edge) => {
+              const targetNode = nodes.find((n) => n.id === edge.target);
+              return {
+                id: "start_node",
+                component_id: edge.target,
+                component_type: targetNode?.data?.isHandler
+                  ? "END"
+                  : targetNode?.data?.component_type?.toString() || "END",
+              };
+            });
+
+            // Set outputs based on iterate output edges
+            const iterateOutputs = iterateOutputEdges.map((edge) => {
+              if (edge.type !== "loop") {
+                const targetNode = nodes.find((n) => n.id === edge.target);
+                return {
+                  id:
+                    Array.isArray(node?.data?.outputs) &&
+                    node.data.outputs.length > 0
+                      ? node.data.outputs[0].id
+                      : "default",
+                  output_component_id: edge.target,
+                  output_component_type: targetNode?.data?.isHandler
+                    ? "END"
+                    : targetNode?.data?.component_type?.toString() || "END",
+                  output_edge_id: edge.id,
+                };
+              }
+            });
+
+            updatedConfig.iterable_instances = iterableInstances;
+            updatedConfig.outputs = iterateOutputs;
+          }
 
           updateWorkflowConfig(nodeId, updatedConfig);
         }
@@ -821,6 +1001,36 @@ export function useAutomationConfiguration() {
     return updatedConfig;
   };
 
+  const getIterableDataType = (nodeData: any, id: string) => {
+    const iterableInstance = nodeData?.iterable_instance || [];
+    const iterableConfig = iterableInstance.find(
+      (item: any) => item.id === "iterable"
+    );
+
+    if (!iterableConfig || !iterableConfig.type_depends_on) return "none";
+
+    const [, inputId] = iterableConfig.type_depends_on.split(".");
+    if (!inputId) return "none";
+
+    const edges = getEdges();
+    const relevantEdge = edges.find(
+      (edge) =>
+        edge.target === id && edge.targetHandle === `${id}-input-${inputId}`
+    );
+
+    if (!relevantEdge) return "none";
+
+    // Get source node's output type
+    const sourceNode = getNode(relevantEdge.source) as any | null;
+    if (!sourceNode?.data?.outputs?.[0]?.data_type) return "none";
+
+    const sourceType = sourceNode.data.outputs[0].data_type;
+    const typeString = Array.isArray(sourceType) ? sourceType[0] : sourceType;
+    const match = typeString.match(/list<([^>]+)>/);
+
+    return match ? match[1] : typeString;
+  };
+
   return {
     updateNodeConfiguration,
     deleteNodeConfiguration,
@@ -831,5 +1041,6 @@ export function useAutomationConfiguration() {
     validateConfiguration,
     traverseAndUpdateNodeConnections,
     updateNodeName,
+    getIterableDataType,
   };
 }

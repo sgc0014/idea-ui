@@ -16,51 +16,58 @@ interface UseIterateNodeProps {
 }
 
 export function useIterateNode({ id }: UseIterateNodeProps) {
-  const { getNode, setEdges, setNodes } = useReactFlow();
+  const { getNode, setEdges, setNodes, getEdges } = useReactFlow();
 
   useEffect(() => {
     const currentNode = getNode(id);
     if (!currentNode) return;
 
-    const newHandlerId = `action-handler-${Math.random()}`;
-    const newHandlerStartData = {
-      ...INITIAL_ACTION_NODE_DATA,
-      component_id: {
-        ...INITIAL_ACTION_NODE_DATA.component_id,
-        value: newHandlerId,
-      },
-    };
+    // Check if there are any outgoing edges from this node
+    const edges = getEdges();
+    const hasOutgoingEdges = edges.some((edge) => edge.source === id);
 
-    const handlerNode = {
-      id: newHandlerId,
-      type: "action",
-      position: {
-        x: currentNode.position.x + EDGE_PROPERTIES.HANDLER_HORIZONTAL_OFFSET,
-        y: currentNode.position.y + EDGE_PROPERTIES.HANDLER_VERTICAL_OFFSET,
-      },
-      data: newHandlerStartData,
-    };
-
-    setNodes((nodes) => [...nodes, handlerNode]);
-    setEdges((eds) => [
-      ...eds,
-      createEdgeData(id, handlerNode.id, {
-        sourceHandle: id + HANDLE_SUFFIXES.LOOP_START,
-      }),
-      createEdgeData(id, id, {
-        sourceHandle: id + HANDLE_SUFFIXES.LOOP_TOP,
-        type: "loop",
-        targetHandle: id + HANDLE_SUFFIXES.LOOP_BOTTOM,
-        markerEnd: {
-          type: MarkerType.Arrow,
-          color: "hsl(var(--gray-400))",
-          width: MARKER_PROPERTIES.WIDTH,
-          height: MARKER_PROPERTIES.HEIGHT,
-          markerUnits: "strokeWidth",
+    // Only create handler nodes if there are no outgoing edges
+    if (!hasOutgoingEdges) {
+      const newHandlerId = `action-handler-${Math.random()}`;
+      const newHandlerStartData = {
+        ...INITIAL_ACTION_NODE_DATA,
+        component_id: {
+          ...INITIAL_ACTION_NODE_DATA.component_id,
+          value: newHandlerId,
         },
-      }),
-    ]);
-  }, [id, getNode, setEdges, setNodes]);
+      };
+
+      const handlerNode = {
+        id: newHandlerId,
+        type: "action",
+        position: {
+          x: currentNode.position.x + EDGE_PROPERTIES.HANDLER_HORIZONTAL_OFFSET,
+          y: currentNode.position.y + EDGE_PROPERTIES.HANDLER_VERTICAL_OFFSET,
+        },
+        data: newHandlerStartData,
+      };
+
+      setNodes((nodes) => [...nodes, handlerNode]);
+      setEdges((eds) => [
+        ...eds,
+        createEdgeData(id, handlerNode.id, {
+          sourceHandle: id + HANDLE_SUFFIXES.LOOP_START,
+        }),
+        createEdgeData(id, id, {
+          sourceHandle: id + HANDLE_SUFFIXES.LOOP_TOP,
+          type: "loop",
+          targetHandle: id + HANDLE_SUFFIXES.LOOP_BOTTOM,
+          markerEnd: {
+            type: MarkerType.Arrow,
+            color: "hsl(var(--gray-400))",
+            width: MARKER_PROPERTIES.WIDTH,
+            height: MARKER_PROPERTIES.HEIGHT,
+            markerUnits: "strokeWidth",
+          },
+        }),
+      ]);
+    }
+  }, [id, getNode, setEdges, setNodes, getEdges]);
 
   return {
     getNode,

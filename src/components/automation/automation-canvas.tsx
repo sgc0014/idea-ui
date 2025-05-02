@@ -3,6 +3,7 @@ import {
   INITIAL_TRIGGER_NODE_DATA,
   createEdgeData,
   useWorkflowById,
+  CustomEdge,
 } from "@/hooks/data-fetching/useAutomation";
 import {
   MANIFEST_NODE_FAMILIES,
@@ -11,7 +12,6 @@ import {
 } from "@/utilities/automation_constants";
 import {
   Background,
-  Edge,
   MiniMap,
   Node,
   OnEdgesChange,
@@ -78,7 +78,7 @@ const initialNodes: Node[] = [
   },
 ];
 
-const initialEdges: Edge[] = [
+const initialEdges: CustomEdge[] = [
   {
     ...createEdgeData("trigger-handler-node-1", "action-handler-node-1"),
     style: { strokeWidth: 2, stroke: EDGE_COLOR },
@@ -314,8 +314,12 @@ function AutomationCanvas() {
   const updateWorkflowMutation = useUpdateWorkflow(workflowId);
 
   // Get validateConfiguration from the hook
-  const { validateConfiguration, traverseAndUpdateNodeConnections } =
-    useAutomationConfiguration();
+  const {
+    validateConfiguration,
+    traverseAndUpdateNodeConnections,
+    getIterableDataType,
+    updateNodeConfiguration,
+  } = useAutomationConfiguration();
 
   // Function to validate a node's configuration using the hook's validateConfiguration
   const validateNodeConfiguration = useCallback(
@@ -363,6 +367,11 @@ function AutomationCanvas() {
   // Track handlers and their offsets during drag operations
   const dragOffsets = useRef<
     Record<string, Record<string, { dx: number; dy: number }>>
+  >({});
+
+  // Track original positions for handler nodes
+  const handlerOriginalPositions = useRef<
+    Record<string, { x: number; y: number }>
   >({});
 
   const workflowLoaded = useRef(false);
@@ -470,8 +479,31 @@ function AutomationCanvas() {
   }, [nodes, activeNodeId, selectedNode]);
 
   const onNodesChange: OnNodesChange = useCallback(
-    (changes) => setNodes((nds) => applyNodeChanges(changes, nds)),
-    []
+    (changes) => {
+      setNodes((nds) => applyNodeChanges(changes, nds));
+      changes.forEach((change) => {
+        console.log("CHANGEEE", change);
+
+        // Only process changes that have an id property
+        if ("id" in change && change.type === "replace") {
+          const node = nodes.find((n) => n.id === change.id);
+
+          if (
+            node?.data?.component_type &&
+            typeof node.data.component_type === "string" &&
+            node.data.component_type.toLowerCase().includes("iterate")
+          ) {
+            console.log("CONFIGGGG changessss", node, change.id);
+
+            updateNodeConfiguration(change.id, {
+              nodeData: node.data,
+              nodeId: change.id,
+            });
+          }
+        }
+      });
+    },
+    [nodes, updateNodeConfiguration]
   );
 
   const onEdgesChange: OnEdgesChange = useCallback(
@@ -503,6 +535,25 @@ function AutomationCanvas() {
             value: newNodeId,
           };
 
+          const isIterateOutput = edges.find(
+            (e) => e.id === edgeId
+          )?.isIterateOutput;
+
+          let sourceOutputType = null;
+
+          //if sourceNode is iterate type and edge is iterateOuput
+          if (
+            typeof sourceNode?.data?.component_type === "string" &&
+            sourceNode.data.component_type.toLowerCase().includes("iterate") &&
+            !isIterateOutput
+          ) {
+            sourceOutputType = getIterableDataType(
+              sourceNode?.data,
+              sourceNode?.id
+            );
+          }
+
+          console.log("SOURCE OUTPUT TYPE", isIterateOutput, sourceOutputType);
           setNodes((nodes) => [
             ...nodes,
             {
@@ -526,15 +577,19 @@ function AutomationCanvas() {
               type: "plus",
               animated: false,
               style: { strokeWidth: 2, stroke: EDGE_COLOR },
+              isIterateOutput: isIterateOutput,
               targetHandle: `${newNodeId}-input-${findCompatibleInputPort(
                 sourceNode?.data,
-                nodeData
+                nodeData,
+                sourceOutputType
               )}`,
               data: {
-                sourceDataType: findNodeOutputDataType(sourceNode?.data),
+                sourceDataType:
+                  sourceOutputType || findNodeOutputDataType(sourceNode?.data),
                 targetInputId: findCompatibleInputPort(
                   sourceNode?.data,
-                  nodeData
+                  nodeData,
+                  sourceOutputType
                 ),
               },
             },
@@ -627,12 +682,22 @@ function AutomationCanvas() {
           },
         };
 
-        const sourceEdge = edges.find((e) => e.target === activeNode.id);
+        const sourceEdge = edges.find(
+          (e) => e.target === activeNode.id
+        ) as CustomEdge;
         const sourceNode = nodes.find((n) => n.id === sourceEdge?.source);
 
         const isRouterType = nodeData.component_type
           ?.toLowerCase()
           .includes(NODE_TYPES.ROUTER);
+
+        //check if the active node is handler with isIterateOutput= true for iterate nodes
+        const isIterateOutput = sourceEdge?.isIterateOutput;
+
+        //if it is, find the sourceHandle of the edge and use the same for the new edge
+        const sourceHandle = edges.find(
+          (e) => e.target === activeNode.id
+        )?.sourceHandle;
 
         setNodes((nds) => [
           ...nds.filter((n) => n.id !== activeNode.id),
@@ -659,6 +724,22 @@ function AutomationCanvas() {
               ]),
         ]);
 
+        let sourceOutputType = null;
+
+        //if sourceNode is iterate type and edge is iterateOuput
+        if (
+          typeof sourceNode?.data?.component_type === "string" &&
+          sourceNode.data.component_type.toLowerCase().includes("iterate") &&
+          !isIterateOutput
+        ) {
+          sourceOutputType = getIterableDataType(
+            sourceNode?.data,
+            sourceNode?.id
+          );
+        }
+
+        console.log("SOURCE OUTPUT TYPE", isIterateOutput, sourceOutputType);
+
         setEdges((eds) => [
           //filter out previous handler edge
           ...eds.filter((e) => e.target !== activeNode.id),
@@ -670,15 +751,21 @@ function AutomationCanvas() {
             type: "plus",
             animated: false,
             style: { strokeWidth: 2, stroke: EDGE_COLOR },
+            //only add sourceHandle if its available,
+            isIterateOutput: isIterateOutput,
+            sourceHandle: isIterateOutput ? sourceHandle : undefined,
             targetHandle: `${newNodeId}-input-${findCompatibleInputPort(
               sourceNode?.data,
-              nodeData
+              nodeData,
+              sourceOutputType
             )}`,
             data: {
-              sourceDataType: findNodeOutputDataType(sourceNode?.data),
+              sourceDataType:
+                sourceOutputType || findNodeOutputDataType(sourceNode?.data),
               targetInputId: findCompatibleInputPort(
                 sourceNode?.data,
-                nodeData
+                nodeData,
+                sourceOutputType
               ),
             },
           },
@@ -736,7 +823,11 @@ function AutomationCanvas() {
 
   // Helper function to find a compatible input port on the target node
   const findCompatibleInputPort = useCallback(
-    (sourceNodeData: any, targetNodeData: any) => {
+    (
+      sourceNodeData: any,
+      targetNodeData: any,
+      sourceOutputDataType?: string
+    ) => {
       if (!sourceNodeData || !targetNodeData) return "unknown";
 
       // Get source output type
@@ -748,7 +839,7 @@ function AutomationCanvas() {
 
       if (!sourceOutput || !sourceOutput.data_type) return "unknown";
 
-      const sourceOutputType = sourceOutput.data_type;
+      const sourceOutputType = sourceOutputDataType || sourceOutput.data_type;
 
       // Check target input ports for compatibility
       const targetInputs = targetNodeData?.inputs || [];
@@ -911,7 +1002,9 @@ function AutomationCanvas() {
           );
         } else {
           const newHandlerId = `action-handler-${Math.random()}`;
-          const incomingEdge = edges.find((e) => e.target === handlerNode.id);
+          const incomingEdge = edges.find(
+            (e) => e.target === handlerNode.id
+          ) as CustomEdge;
           const sourceNode = nodes.find((n) => n.id === incomingEdge?.source);
 
           const newNodeId = `${nodeData.component_type}-${Math.random()}`;
@@ -944,7 +1037,19 @@ function AutomationCanvas() {
               sourceOutputs[0] &&
               sourceOutputs[0].data_type
             ) {
-              if (Array.isArray(sourceOutputs[0].data_type)) {
+              if (
+                typeof sourceNode?.data?.component_type === "string" &&
+                sourceNode?.data?.component_type
+                  ?.toLowerCase()
+                  ?.includes(NODE_TYPES.ITERATE) &&
+                !incomingEdge?.isIterateOutput
+              ) {
+                const iterableDataType = getIterableDataType(
+                  sourceNode.data,
+                  incomingEdge?.source
+                );
+                sourceOutputTypes = [iterableDataType];
+              } else if (Array.isArray(sourceOutputs[0].data_type)) {
                 sourceOutputTypes = sourceOutputs[0].data_type;
               } else {
                 sourceOutputTypes = [sourceOutputs[0].data_type];
@@ -1004,6 +1109,30 @@ function AutomationCanvas() {
                   ]),
             ]);
 
+            //check if the active node is handler with isIterateOutput= true for iterate nodes
+
+            const isIterateOutput = incomingEdge?.isIterateOutput;
+
+            let sourceOutputType = null;
+
+            //if sourceNode is iterate type and edge is iterateOuput
+            if (
+              typeof sourceNode?.data?.component_type === "string" &&
+              sourceNode.data.component_type
+                .toLowerCase()
+                .includes("iterate") &&
+              !isIterateOutput
+            ) {
+              sourceOutputType = getIterableDataType(
+                sourceNode?.data,
+                sourceNode?.id
+              );
+            }
+
+            //if it is, find the sourceHandle of the edge and use the same for the new edge
+            const sourceHandle = edges.find(
+              (e) => e.target === handlerNode?.id
+            )?.sourceHandle;
             if (incomingEdge?.source) {
               setEdges((eds) => [
                 ...eds.filter((e) => e.target !== handlerNode.id),
@@ -1014,15 +1143,21 @@ function AutomationCanvas() {
                   type: "plus",
                   animated: false,
                   style: { strokeWidth: 2, stroke: EDGE_COLOR },
+                  isIterateOutput: isIterateOutput,
+                  sourceHandle: isIterateOutput ? sourceHandle : undefined,
                   targetHandle: `${newNodeId}-input-${findCompatibleInputPort(
                     sourceNode?.data,
-                    nodeData
+                    nodeData,
+                    sourceOutputType
                   )}`,
                   data: {
-                    sourceDataType: findNodeOutputDataType(sourceNode?.data),
+                    sourceDataType:
+                      sourceOutputType ||
+                      findNodeOutputDataType(sourceNode?.data),
                     targetInputId: findCompatibleInputPort(
                       sourceNode?.data,
-                      nodeData
+                      nodeData,
+                      sourceOutputType
                     ),
                   },
                 },
@@ -1079,7 +1214,10 @@ function AutomationCanvas() {
         }
         // Open config panel for node dropped on handler
         setCurrentNode({ ...nodeData, isHandler: false, isReplaced: true });
-        setIsConfigPanelOpen(true);
+
+        if (!isIterateType) {
+          setIsConfigPanelOpen(true);
+        }
       } else {
         // Dropping on canvas (not on a handler)
         // Prevent trigger nodes from being dropped on canvas
@@ -1169,6 +1307,8 @@ function AutomationCanvas() {
       let isValidType = true;
       let targetPort: any = null;
 
+      const isIterateOutput =
+        params?.sourceHandle?.includes("-loop-end-handle");
       // Type validation for port connections
       if (isInputPortConnection) {
         // Extract the port ID from the targetHandle
@@ -1186,6 +1326,21 @@ function AutomationCanvas() {
         }
 
         // Find the source node's output data type
+
+        let sourceOutputType = null;
+
+        //if sourceNode is iterate type and edge is iterateOuput
+        if (
+          typeof sourceNode?.data?.component_type === "string" &&
+          sourceNode.data.component_type.toLowerCase().includes("iterate") &&
+          !isIterateOutput
+        ) {
+          sourceOutputType = getIterableDataType(
+            sourceNode?.data,
+            sourceNode?.id
+          );
+        }
+
         const sourceOutputs = sourceNode?.data?.outputs || [];
         sourceOutput =
           Array.isArray(sourceOutputs) && sourceOutputs.length > 0
@@ -1197,25 +1352,26 @@ function AutomationCanvas() {
           return;
         }
 
+        const finalSourceOutputType =
+          sourceOutputType || sourceOutput.data_type;
+
         // Check if the source output data type is supported by the target input port
         const supportedTypes = Array.isArray(targetPort.support_data_types)
           ? targetPort.support_data_types
           : [];
 
         //if sourceOutput.data_type is an array, check if any of the types are supported by the target input port
-        if (Array.isArray(sourceOutput.data_type)) {
-          isValidType = sourceOutput.data_type.some((type: any) =>
+        if (Array.isArray(finalSourceOutputType)) {
+          isValidType = finalSourceOutputType.some((type: any) =>
             supportedTypes.includes(type)
           );
         } else {
-          isValidType = supportedTypes.includes(sourceOutput.data_type);
+          isValidType = supportedTypes.includes(finalSourceOutputType);
         }
 
         if (!isValidType) {
           console.warn(
-            `Connection type mismatch: Source output type '${
-              sourceOutput.data_type
-            }' is not compatible with target input '${
+            `Connection type mismatch: Source output type '${finalSourceOutputType}' is not compatible with target input '${
               targetPort.label
             }' which supports ${supportedTypes.join(", ")}`
           );
@@ -1238,8 +1394,10 @@ function AutomationCanvas() {
       const sourceHandlerEdge = edges.find(
         (e) =>
           e.source === params.source &&
-          nodes.find((n) => n.id === e.target)?.data.isHandler
-      );
+          nodes.find((n) => n.id === e.target)?.data.isHandler &&
+          ((isIterateOutput && e.sourceHandle?.includes("-loop-end-handle")) ||
+            !isIterateOutput)
+      ) as CustomEdge;
       const sourceHandlerId = sourceHandlerEdge?.target;
 
       // Remove the source node's handler node
@@ -1260,6 +1418,7 @@ function AutomationCanvas() {
             sourceHandle: params.sourceHandle,
             type: "plus",
             animated: false,
+            isIterateOutput: isIterateOutput,
             style: { strokeWidth: 2, stroke: EDGE_COLOR },
             data: {
               sourceDataType: sourceOutput?.data_type || "unknown",
@@ -1292,7 +1451,7 @@ function AutomationCanvas() {
       // Update all node connections to ensure input/output relationships are accurate
       setTimeout(() => traverseAndUpdateNodeConnections(), 0);
     },
-    [nodes, edges, traverseAndUpdateNodeConnections]
+    [nodes, edges, traverseAndUpdateNodeConnections, getIterableDataType]
   );
 
   const onNodeDrag = useCallback(
@@ -1365,6 +1524,11 @@ function AutomationCanvas() {
     if (dragOffsets.current[node.id]) {
       delete dragOffsets.current[node.id];
     }
+
+    // Store original position for handler nodes
+    if (node.data.isHandler) {
+      handlerOriginalPositions.current[node.id] = { ...node.position };
+    }
   }, []);
 
   const onNodeDragStop = useCallback(
@@ -1410,7 +1574,9 @@ function AutomationCanvas() {
 
       if (targetNodeId) {
         // Find the node that owns this handler
-        const sourceNodeEdge = edges.find((e) => e.target === node.id);
+        const sourceNodeEdge = edges.find(
+          (e) => e.target === node.id
+        ) as CustomEdge;
         if (!sourceNodeEdge) return;
 
         const sourceNodeId = sourceNodeEdge.source;
@@ -1428,11 +1594,116 @@ function AutomationCanvas() {
               MANIFEST_NODE_FAMILIES.ACTION) ||
           targetNode?.data.component_family === MANIFEST_NODE_FAMILIES.ACTION;
 
-        if (!isValidConnection) return;
+        if (!isValidConnection) {
+          // Restore original position since we're dropping on an incompatible element
+          const originalPosition = handlerOriginalPositions.current[node.id];
+          if (originalPosition) {
+            setNodes((nds) =>
+              nds.map((n) =>
+                n.id === node.id ? { ...n, position: originalPosition } : n
+              )
+            );
+          }
+          return;
+        }
+
+        // Check for type compatibility between source node outputs and target node inputs
+        const areTypesCompatible = () => {
+          if (!sourceNode?.data || !targetNode?.data) return false;
+
+          // Get source node's output data types
+          const sourceOutputs = Array.isArray(sourceNode.data.outputs)
+            ? sourceNode.data.outputs
+            : [];
+          let sourceOutputTypes: string[] = [];
+
+          // Safely extract output data types
+          if (
+            sourceOutputs.length > 0 &&
+            sourceOutputs[0] &&
+            sourceOutputs[0].data_type
+          ) {
+            if (
+              typeof sourceNode?.data?.component_type === "string" &&
+              sourceNode?.data?.component_type
+                ?.toLowerCase()
+                ?.includes(NODE_TYPES.ITERATE) &&
+              !sourceNodeEdge?.isIterateOutput
+            ) {
+              const iterableDataType = getIterableDataType(
+                sourceNode.data,
+                sourceNodeEdge?.source
+              );
+              sourceOutputTypes = [iterableDataType];
+            } else if (Array.isArray(sourceOutputs[0].data_type)) {
+              sourceOutputTypes = sourceOutputs[0].data_type;
+            } else {
+              sourceOutputTypes = [sourceOutputs[0].data_type];
+            }
+          }
+
+          // Get target node's supported input data types
+          const targetInputs = Array.isArray(targetNode.data.inputs)
+            ? targetNode.data.inputs
+            : [];
+          if (targetInputs.length === 0) return false;
+
+          // Check if any source output type is compatible with any target input type
+          return targetInputs.some((input: any) => {
+            if (!input || !input.support_data_types) return false;
+
+            const supportedTypes: string[] = Array.isArray(
+              input.support_data_types
+            )
+              ? input.support_data_types
+              : [input.support_data_types];
+
+            return sourceOutputTypes.some((sourceType: string) =>
+              supportedTypes.includes(sourceType)
+            );
+          });
+        };
+
+        const typesAreCompatible = areTypesCompatible();
+
+        if (!typesAreCompatible) {
+          console.log("Types are incompatible, cannot connect nodes");
+          // Restore original position since we're dropping on an incompatible element
+          const originalPosition = handlerOriginalPositions.current[node.id];
+          if (originalPosition) {
+            setNodes((nds) =>
+              nds.map((n) =>
+                n.id === node.id ? { ...n, position: originalPosition } : n
+              )
+            );
+          }
+          return;
+        }
 
         // Remove the handler node
         setNodes((nds) => nds.filter((n) => n.id !== node.id));
 
+        //check if the active node is handler with isIterateOutput= true for iterate nodes
+        const isIterateOutput = sourceNodeEdge.isIterateOutput;
+
+        //if it is, find the sourceHandle of the edge and use the same for the new edge
+        const sourceHandle = edges.find(
+          (e) => e.target === node.id
+        )?.sourceHandle;
+
+        let sourceOutputType = null;
+
+        //if sourceNode is iterate type and edge is iterateOuput
+        if (
+          typeof sourceNode?.data?.component_type === "string" &&
+          sourceNode.data.component_type.toLowerCase().includes("iterate") &&
+          !isIterateOutput
+        ) {
+          sourceOutputType = getIterableDataType(
+            sourceNode?.data,
+            sourceNode?.id
+          );
+        }
         // Create a new edge directly connecting the source node to the target node
         const newEdge = {
           id: `e-${Math.random()}`,
@@ -1441,15 +1712,20 @@ function AutomationCanvas() {
           type: "plus",
           animated: false,
           style: { strokeWidth: 2, stroke: EDGE_COLOR },
+          isIterateOutput: isIterateOutput,
+          sourceHandle: isIterateOutput ? sourceHandle : undefined,
           targetHandle: `${targetNodeId}-input-${findCompatibleInputPort(
             sourceNode?.data,
-            targetNode?.data
+            targetNode?.data,
+            sourceOutputType
           )}`,
           data: {
-            sourceDataType: findNodeOutputDataType(sourceNode?.data),
+            sourceDataType:
+              sourceOutputType || findNodeOutputDataType(sourceNode?.data),
             targetInputId: findCompatibleInputPort(
               sourceNode?.data,
-              targetNode?.data
+              targetNode?.data,
+              sourceOutputType
             ),
           },
         };
@@ -1480,6 +1756,7 @@ function AutomationCanvas() {
       findCompatibleInputPort,
       findNodeOutputDataType,
       traverseAndUpdateNodeConnections,
+      getIterableDataType,
     ]
   );
 

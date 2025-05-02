@@ -21,6 +21,14 @@ export interface CompiledNodeConfig {
     output_component_type: string;
     output_edge_id: string;
   }>;
+  iterable_instance?: Array<{
+    id: string;
+    component_id: string;
+    component_type: string;
+    type_depends_on: string;
+  }>;
+  isIterative?: boolean;
+  iterate_node_id?: string;
 }
 
 export interface WorkflowCompiledConfig {

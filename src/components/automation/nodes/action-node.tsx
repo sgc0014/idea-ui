@@ -15,17 +15,20 @@ import { Tooltip } from "@/components/ui/tooltip";
 import {
   createEdgeData,
   INITIAL_ACTION_NODE_DATA,
+  CustomEdge,
 } from "@/hooks/data-fetching/useAutomation";
 import { NodeDescription } from "./node-description";
 import Image from "next/image";
 import { NodeNameEditor } from "./node-name-editor";
 import { NODE_FAMILIES, NODE_TYPES } from "@/utilities/automation_constants";
+import { useAutomationConfiguration } from "@/hooks/use-automation-configuration";
 
 export function ActionNode({ id, data }: { id: string; data: any }) {
   const { theme } = useTheme();
   const { setOpen } = useSidebar();
   const { setActiveNodeFamily, activeNodeId, setCurrentNode, workflowConfig } =
     useAutomation();
+  const { getIterableDataType } = useAutomationConfiguration();
   const { getNode, setEdges, setNodes, getEdges } = useReactFlow();
   const [compiledConfig, setCompiledConfig] = useState<CompiledNodeConfig>();
   const [isExpanded, setIsExpanded] = useState(false);
@@ -47,6 +50,7 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
   );
 
   const getNodeConfig = useCallback(() => {
+    console.log("WORKFLOW CONFIGGGG", workflowConfig);
     return workflowConfig?.config[id];
   }, [id, workflowConfig]);
 
@@ -119,7 +123,7 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
         const paths =
           pathsConfigForRouterNodes?.extendable_component_properties || [];
 
-        let pathNodeOutputType = "any";
+        let pathNodeOutputType = "none";
 
         const edgeDataTypeConfig = data?.predefined_properties?.find(
           (prop: any) => prop.id === "output_edges" || prop.id === "input_edges"
@@ -174,7 +178,7 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
                 ) {
                   // Use the output data type from the connected source node
                   pathNodeOutputType =
-                    sourceNode.data.outputs[0].data_type || "any";
+                    sourceNode.data.outputs[0].data_type || "none";
                 }
               }
             } else if (inputPort && inputPort.support_data_types) {
@@ -207,7 +211,7 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
               const existingOutputType =
                 existingOutputs.length > 0 && existingOutputs[0]?.data_type
                   ? existingOutputs[0].data_type
-                  : "any";
+                  : "none";
 
               // Only update if the output type has changed
               if (existingOutputType !== pathNodeOutputType) {
@@ -382,8 +386,11 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
 
     if (connectors.length > 0) {
       // Get the supported data types from config or node data
-      const supportedDataTypes = (config as any)?.supported_edges_data_type ||
-        data?.supported_edges_data_type || ["text"];
+
+      const supportedDataTypes = (config as any)?.supported_edges_data_types ||
+        data?.predefined_properties?.find(
+          (prop: any) => prop.id === "parameterized_brackets"
+        )?.supported_edges_data_types || ["message"];
 
       // Create prompt input ports in the standard format
       const promptPorts = connectors.map((connector: any) => ({
@@ -494,7 +501,7 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
       );
 
       // Format the data types for display
-      const dataTypes = port.support_data_types || ["any"];
+      const dataTypes = port.support_data_types || ["none"];
 
       const typeTooltip = (
         <div className="p-2">
@@ -549,7 +556,7 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
 
     return inputPorts.map((port, index) => {
       // Format the data types for display
-      const dataTypes = port.support_data_types || ["any"];
+      const dataTypes = port.support_data_types || ["none"];
 
       const typeTooltip = (
         <div className="p-2">
@@ -667,7 +674,9 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
               // For handlers, find the incoming edge to determine compatible components
               if (data.isHandler) {
                 const edges = getEdges();
-                const incomingEdge = edges.find((e) => e.target === id);
+                const incomingEdge = edges.find(
+                  (e) => e.target === id
+                ) as CustomEdge;
                 let sourceId = null;
                 let sourceOutputTypes = null;
 
@@ -678,6 +687,17 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
 
                   // Extract output types from source node
                   if (
+                    typeof sourceNode?.data?.component_type === "string" &&
+                    sourceNode?.data?.component_type
+                      ?.toLowerCase()
+                      ?.includes(NODE_TYPES.ITERATE) &&
+                    !incomingEdge?.isIterateOutput
+                  ) {
+                    sourceOutputTypes = getIterableDataType(
+                      sourceNode.data,
+                      sourceId
+                    );
+                  } else if (
                     sourceNode?.data?.outputs &&
                     Array.isArray(sourceNode.data.outputs) &&
                     sourceNode.data.outputs.length > 0

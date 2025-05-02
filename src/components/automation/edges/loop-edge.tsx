@@ -8,15 +8,25 @@ export function LoopEdge({
   targetX,
   targetY,
   style = {},
+  data,
   ...props
-}: EdgeProps<Edge<{ startLabel: string; endLabel: string }>>) {
+}: EdgeProps<
+  Edge<{
+    startLabel: string;
+    endLabel: string;
+    offsets?: { vertical: number; horizontal: number };
+  }>
+>) {
   const {
     isHovered,
     setIsHovered,
     offsets,
     setActiveResizer,
     calculateEdgePath,
-  } = useLoopEdge({ id });
+  } = useLoopEdge({
+    id,
+    initialOffsets: data?.offsets || undefined,
+  });
 
   const arrowSize = 10;
 

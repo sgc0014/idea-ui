@@ -50,7 +50,7 @@ export function ActionNode({ id, data }: { id: string; data: any }) {
   );
 
   const getNodeConfig = useCallback(() => {
-    console.log("WORKFLOW CONFIGGGG", workflowConfig);
+    console.log("Workflow config", workflowConfig);
     return workflowConfig?.config[id];
   }, [id, workflowConfig]);
 

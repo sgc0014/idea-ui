@@ -29,6 +29,30 @@ export function useLoopEdge({
   const { setEdges, getEdges, getNode, setNodes, getEdge } = useReactFlow();
   const updateNodeInternals = useUpdateNodeInternals();
 
+  // Add effect to update edge data when offsets change
+  useEffect(() => {
+    const currentEdge = getEdge(id);
+    if (currentEdge) {
+      setEdges((eds) =>
+        eds.map((edge) => {
+          if (edge.id === id) {
+            return {
+              ...edge,
+              data: {
+                ...edge.data,
+                offsets: {
+                  vertical: offsets.vertical,
+                  horizontal: offsets.horizontal,
+                },
+              },
+            };
+          }
+          return edge;
+        })
+      );
+    }
+  }, [offsets, id, getEdge, setEdges]);
+
   useEffect(() => {
     const currentEdge = getEdge(id);
     if (currentEdge) {
@@ -83,7 +107,7 @@ export function useLoopEdge({
       }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [id, getNode, setEdges, setNodes, getEdges]);
+  }, [id, getNode, setEdges, setNodes, getEdges, offsets]);
 
   const calculateEdgePath = (
     sourceX: number,

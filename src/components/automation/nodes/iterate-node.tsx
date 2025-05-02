@@ -25,6 +25,15 @@ interface SourceNode {
   data: NodeData;
 }
 
+interface LoopEdgeOffsets {
+  horizontal: number;
+  vertical: number;
+}
+
+interface LoopEdgeData {
+  offsets?: LoopEdgeOffsets;
+}
+
 export function IterateNode({ id, data }: { id: string; data: any }) {
   const { theme } = useTheme();
   const { setOpen } = useSidebar();
@@ -33,6 +42,15 @@ export function IterateNode({ id, data }: { id: string; data: any }) {
   const { getEdges, getNode } = useReactFlow();
 
   useIterateNode({ id });
+
+  // Get the loop edge data and its offsets
+  const loopEdgeData = useMemo(() => {
+    const edges = getEdges();
+    const loopEdge = edges.find(
+      (edge) => edge.source === id && edge.target === id && edge.type === "loop"
+    ) as { data?: LoopEdgeData } | undefined;
+    return loopEdge?.data?.offsets || { horizontal: 0, vertical: 0 };
+  }, [id, getEdges]);
 
   useEffect(() => {
     const nodeInputs = Array.isArray(data?.inputs) ? [...data.inputs] : [];
@@ -375,7 +393,11 @@ export function IterateNode({ id, data }: { id: string; data: any }) {
             position={Position.Right}
             className="!w-3 !h-3 !rounded-sm !bg-background !border-gray-300 !flex !items-center !justify-center !z-[5]"
             style={{
-              transform: `translate(${386}px, 0px)`,
+              transform: `translate(${
+                loopEdgeData.horizontal === 0
+                  ? 386
+                  : loopEdgeData.horizontal - 115
+              }px, 0px)`,
             }}
           />
         </Tooltip>

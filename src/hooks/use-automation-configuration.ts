@@ -479,6 +479,7 @@ export function useAutomationConfiguration() {
         if (!incomingEdge?.isIterateOutput) {
           compiledConfig = {
             ...compiledConfig,
+            component_id: nodeId,
             isIterative: true,
             iterate_node_id: iterateNode.id,
           };
@@ -631,7 +632,7 @@ export function useAutomationConfiguration() {
           }
         >();
 
-        updateIterativeNodeConfig(nodeId, currentConfig);
+        const modifiedConfig = updateIterativeNodeConfig(nodeId, currentConfig);
 
         // Group inputs by their ID to handle multiple edges per input
         if (Array.isArray(nodeData.inputs)) {
@@ -819,8 +820,16 @@ export function useAutomationConfiguration() {
                 const sourceNodeConfig =
                   workflowConfig?.config?.[sourceNode?.id];
 
-                const configToEvaluate = sourceNodeConfig || currentConfig;
+                let configToEvaluate = sourceNodeConfig || currentConfig;
 
+                if (
+                  !modifiedConfig?.component_id ||
+                  (modifiedConfig?.component_id &&
+                    modifiedConfig?.component_id ===
+                      configToEvaluate?.component_id)
+                ) {
+                  configToEvaluate = { ...configToEvaluate, ...modifiedConfig };
+                }
                 if (!targetNode) return;
 
                 console.log(
@@ -861,6 +870,16 @@ export function useAutomationConfiguration() {
           router_to_path_edge_id?: string;
         }>;
 
+        //if formattedOutputs is an empty array, add a default output
+        if (formattedOutputs.length === 0) {
+          formattedOutputs.push({
+            id: "default",
+            output_component_id: "END",
+            output_component_type: "END",
+            output_edge_id: "END",
+          });
+        }
+
         const existingConfig =
           currentConfig?.component_id === nodeId
             ? currentConfig
@@ -877,7 +896,8 @@ export function useAutomationConfiguration() {
           // Add iterable_instances for iterate nodes
           if (isIterate) {
             // Get regular output edges (non-iterate output edges)
-            const regularOutputEdges = edges.filter(
+
+            let regularOutputEdges = edges.filter(
               (edge: CustomEdge) =>
                 edge.source === nodeId &&
                 !edge?.isIterateOutput &&
@@ -885,11 +905,25 @@ export function useAutomationConfiguration() {
                 !nodes?.find((n) => n.id === edge.target)?.data?.isHandler
             );
 
+            if (nodeToDelete) {
+              regularOutputEdges = regularOutputEdges.filter(
+                (edge) =>
+                  edge.source !== nodeToDelete && edge.target !== nodeToDelete
+              );
+            }
+
             // Get iterate output edges
-            const iterateOutputEdges = edges.filter(
+            let iterateOutputEdges = edges.filter(
               (edge: CustomEdge) =>
                 edge.source === nodeId && edge?.isIterateOutput
             );
+
+            if (nodeToDelete) {
+              iterateOutputEdges = iterateOutputEdges.filter(
+                (edge) =>
+                  edge.source !== nodeToDelete && edge.target !== nodeToDelete
+              );
+            }
 
             // Set iterable_instances based on regular output edges
             const iterableInstances = regularOutputEdges.map((edge) => {

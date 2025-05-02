@@ -482,10 +482,9 @@ function AutomationCanvas() {
     (changes) => {
       setNodes((nds) => applyNodeChanges(changes, nds));
       changes.forEach((change) => {
-        console.log("CHANGEEE", change);
-
         // Only process changes that have an id property
-        if ("id" in change && change.type === "replace") {
+
+        if ("id" in change && change.type === "dimensions") {
           const node = nodes.find((n) => n.id === change.id);
 
           if (
@@ -493,8 +492,6 @@ function AutomationCanvas() {
             typeof node.data.component_type === "string" &&
             node.data.component_type.toLowerCase().includes("iterate")
           ) {
-            console.log("CONFIGGGG changessss", node, change.id);
-
             updateNodeConfiguration(change.id, {
               nodeData: node.data,
               nodeId: change.id,
@@ -553,7 +550,6 @@ function AutomationCanvas() {
             );
           }
 
-          console.log("SOURCE OUTPUT TYPE", isIterateOutput, sourceOutputType);
           setNodes((nodes) => [
             ...nodes,
             {
@@ -737,8 +733,6 @@ function AutomationCanvas() {
             sourceNode?.id
           );
         }
-
-        console.log("SOURCE OUTPUT TYPE", isIterateOutput, sourceOutputType);
 
         setEdges((eds) => [
           //filter out previous handler edge

@@ -27,7 +27,7 @@ import {
   useTriggerWorkflow,
   useCancelWorkflowExecution,
 } from "@/hooks/data-fetching/useAutomation";
-import { humanise } from "@/utilities/string";
+import { capitalizeFirstOnly, humanise } from "@/utilities/string";
 import { Loader2 } from "lucide-react";
 import NotStartedSvg from "../../../public/images/notStartedSvg";
 import WorkflowAutomationSvg from "../../../public/images/workflowAutomationSvg";
@@ -381,12 +381,13 @@ export const columns: ColumnDef<Automation>[] = [
           {status?.toLowerCase() === "completed" ? (
             <>
               <CircleCheck size={14} className="text-success" />
-              {status ? humanise(status) : "Completed"}
+              {status ? capitalizeFirstOnly(status) : "Completed"}
             </>
-          ) : status?.toLowerCase() === "error" ? (
+          ) : status?.toLowerCase() === "failed" ||
+            status?.toLowerCase() === "error" ? (
             <>
               <TriangleAlert size={14} className="text-error" />
-              {status ? humanise(status) : "Errored"}
+              {status ? capitalizeFirstOnly(status) : "Failed"}
             </>
           ) : status?.toLowerCase() === "running" ? (
             <>
@@ -395,17 +396,17 @@ export const columns: ColumnDef<Automation>[] = [
                 className="text-secondary animate-spin"
                 strokeWidth={3}
               />
-              {status ? humanise(status) : "Running"}
+              {status ? capitalizeFirstOnly(status) : "Running"}
             </>
           ) : status?.toLowerCase() === "cancelled" ? (
             <>
               <Pause size={14} className="text-text" />
-              {status ? humanise(status) : "Cancelled"}
+              {status ? capitalizeFirstOnly(status) : "Cancelled"}
             </>
           ) : (
             <>
               <NotStartedSvg className="w-3.5 h-3.5 text-text" />
-              {status ? humanise(status) : "Not Started"}
+              {status ? capitalizeFirstOnly(status) : "Not Started"}
             </>
           )}
         </div>

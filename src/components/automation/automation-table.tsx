@@ -27,7 +27,7 @@ import {
   useTriggerWorkflow,
   useCancelWorkflowExecution,
 } from "@/hooks/data-fetching/useAutomation";
-import { capitalizeFirstOnly, humanise } from "@/utilities/string";
+import { capitalizeFirstOnly } from "@/utilities/string";
 import { Loader2 } from "lucide-react";
 import NotStartedSvg from "../../../public/images/notStartedSvg";
 import WorkflowAutomationSvg from "../../../public/images/workflowAutomationSvg";

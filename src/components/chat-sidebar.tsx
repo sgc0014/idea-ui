@@ -77,9 +77,14 @@ function SidebarComponent({ ...props }: React.ComponentProps<typeof Sidebar>) {
 
   const { agent: agentId } = router.query;
 
+  // Fetch agent details
   const { data: agentResponse } = useGetAgent(agentId as string);
-
   const agent = agentResponse?.data;
+
+  // Fetch sessions in parallel using agentId from the router
+  const { data: sessionsData, isLoading: chatsLoading } = useGetSessions(
+    agentId as string
+  );
 
   const handleRename = (chat: Chat) => {
     setSelectedChat(chat);
@@ -106,9 +111,6 @@ function SidebarComponent({ ...props }: React.ComponentProps<typeof Sidebar>) {
   };
 
   const { isPending: isCreatingSession } = useCreateSession(agent?.id || "");
-  const { data: sessionsData, isLoading: chatsLoading } = useGetSessions(
-    agent?.id || ""
-  );
   const { mutate: updateSession, isPending: isRenamingSession } =
     useUpdateSession(agent?.id || "");
   const { mutate: deleteSession, isPending: isDeletingSession } =

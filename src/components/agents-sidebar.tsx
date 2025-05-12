@@ -37,7 +37,7 @@ import SmallAgentSvg from "../../public/images/smallAgentSvg";
 import { Avatar } from "./ui/avatar";
 import { Skeleton } from "./ui/skeleton";
 import { Tooltip } from "./ui/tooltip";
-// import WorkflowAutomationSvg from "../../public/images/workflowAutomationSvg";
+import WorkflowAutomationSvg from "../../public/images/workflowAutomationSvg";
 
 export function AgentsSidebar() {
   return (
@@ -62,7 +62,7 @@ export function SidebarComponent({
   const { theme, setTheme } = useTheme();
 
   const isAgentsActive = router.pathname.includes("/dashboard/agents");
-  // const isAutomationActive = router.pathname.includes("/dashboard/automation");
+  const isAutomationActive = router.pathname.includes("/dashboard/automation");
   const isKnowledgeBaseActive = router.pathname.includes(
     "/dashboard/knowledge-base"
   );
@@ -196,8 +196,7 @@ export function SidebarComponent({
               </Tooltip>
             </Link>
           </SidebarMenuItem>
-           {/* Disable automation on prod until fully integrated */}
-          {/* <SidebarMenuItem
+          <SidebarMenuItem
             className={cn(
               state === "collapsed" && "flex items-center justify-center"
             )}
@@ -222,7 +221,7 @@ export function SidebarComponent({
                 </SidebarMenuButton>
               </Tooltip>
             </Link>
-          </SidebarMenuItem> */}
+          </SidebarMenuItem>
           {/* {isAgentsExpanded && (
             <div className="py-3">
               <AgentsList agents={agents} />

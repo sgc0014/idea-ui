@@ -557,8 +557,8 @@ export function ChatMessages({
                   <div className="space-y-2 text-text">
                     {message.role === 'user' ? (
                       <pre
-                        className={`text-sm sm:text-base leading-6 whitespace-pre-wrap font-sans ${styles.chatContent}`}
-                        style={{ margin: 0 }}
+                        className={`text-sm sm:text-base leading-6 whitespace-pre-wrap font-inter ${styles.chatContent}`}
+                        style={{ margin: 0, fontFamily: 'inherit' }}
                       >
                         {message.content}
                       </pre>

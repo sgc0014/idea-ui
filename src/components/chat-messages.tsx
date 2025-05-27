@@ -555,15 +555,24 @@ export function ChatMessages({
               ) : (
                 message.content && (
                   <div className="space-y-2 text-text">
-                    <div
-                      className={`text-sm sm:text-base leading-6 ${styles.chatContent}`}
-                      dangerouslySetInnerHTML={{
-                        __html:
-                          shouldAnimate && message.status !== 'cancelled'
-                            ? getAnimatedContent(message.content)
-                            : message.content,
-                      }}
-                    />
+                    {message.role === 'user' ? (
+                      <pre
+                        className={`text-sm sm:text-base leading-6 whitespace-pre-wrap font-sans ${styles.chatContent}`}
+                        style={{ margin: 0 }}
+                      >
+                        {message.content}
+                      </pre>
+                    ) : (
+                      <div
+                        className={`text-sm sm:text-base leading-6 ${styles.chatContent}`}
+                        dangerouslySetInnerHTML={{
+                          __html:
+                            shouldAnimate && message.status !== 'cancelled'
+                              ? getAnimatedContent(message.content)
+                              : message.content,
+                        }}
+                      />
+                    )}
                     {message.role === 'assistant' && (
                       <div className="flex items-center gap-2 mt-2">
                         {message.content.includes('<table') && (

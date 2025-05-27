@@ -48,3 +48,11 @@ export const HANDLE_SUFFIXES = {
   LOOP_TOP: "-loop-top",
   LOOP_BOTTOM: "-loop-bottom"
 } as const;
+
+// Chart types
+export const CHART_TYPES = {
+    BAR: 'bar',
+    LINE: 'line',
+    PIE: 'pie',
+    STACKED_BAR: 'stacked_bar'
+} as const;

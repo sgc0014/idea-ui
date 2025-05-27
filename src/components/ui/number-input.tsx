@@ -1,18 +1,26 @@
-import { Input } from "@/components/ui/input";
-import PlusSvg from "../../../public/images/plusSvg";
-import MinusSvg from "../../../public/images/minusSvg";
+import { Input } from '@/components/ui/input';
+import MinusSvg from '../../../public/images/minusSvg';
+import PlusSvg from '../../../public/images/plusSvg';
 
 interface NumberInputProps {
   placeholder?: string;
   className?: string;
   required?: boolean;
   value?: number;
+  step?: number;
   onChange?: (value: number) => void;
 }
 
-const NumberInput = ({ placeholder, className, required, value = 0, onChange }: NumberInputProps) => {
+const NumberInput = ({
+  placeholder,
+  className,
+  required,
+  value = 0,
+  step = 1,
+  onChange,
+}: NumberInputProps) => {
   const handleValueChange = (newValue: number) => {
-    if (typeof newValue === "number" && !isNaN(newValue)) {
+    if (typeof newValue === 'number' && !isNaN(newValue)) {
       onChange?.(newValue);
     }
   };
@@ -23,37 +31,41 @@ const NumberInput = ({ placeholder, className, required, value = 0, onChange }: 
         <button
           type="button"
           className="absolute left-0 px-2 h-10 rounded-l-md z-10 text-text"
-          onClick={(e) => {
+          onClick={e => {
             const input = e.currentTarget.nextElementSibling as HTMLInputElement;
             if (input) {
               const currentValue = parseFloat(input.value) || 0;
-              input.value = (currentValue - 1).toString();
-              input.dispatchEvent(new Event("change", { bubbles: true }));
+              const rounded = Math.round((currentValue + Number.EPSILON) * 100) / 100;
+              input.value = (rounded - step).toFixed(2).toString();
+              input.dispatchEvent(new Event('change', { bubbles: true }));
+              handleValueChange(rounded - step);
             }
           }}
         >
           <span className="sr-only">Decrease</span>
-          <MinusSvg/>
+          <MinusSvg />
         </button>
         <Input
           type="number"
-          placeholder={placeholder || "0"}
+          placeholder={placeholder || '0'}
           className={`px-10 text-center focus-visible:ring-0 focus-visible:ring-offset-0 focus-visible:border-none focus-within:border-none no-spinner ${
-            className || ""
+            className || ''
           }`}
           required={required}
           value={value}
-          onChange={(e) => handleValueChange(parseFloat(e.target.value) || 0)}
+          onChange={e => handleValueChange(parseFloat(e.target.value) || 0)}
         />
         <button
           type="button"
           className="absolute right-0 px-2 h-10 rounded-r-md z-10 text-text"
-          onClick={(e) => {
+          onClick={e => {
             const input = e.currentTarget.previousElementSibling as HTMLInputElement;
             if (input) {
               const currentValue = parseFloat(input.value) || 0;
-              input.value = (currentValue + 1).toString();
-              input.dispatchEvent(new Event("change", { bubbles: true }));
+              const rounded = Math.round((currentValue + Number.EPSILON) * 100) / 100;
+              input.value = (rounded + step).toFixed(2).toString();
+              input.dispatchEvent(new Event('change', { bubbles: true }));
+              handleValueChange(rounded + step);
             }
           }}
         >

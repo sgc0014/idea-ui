@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import {
   INITIAL_ACTION_NODE_DATA,
   INITIAL_TRIGGER_NODE_DATA,
@@ -5,6 +6,8 @@ import {
   useWorkflowById,
   CustomEdge,
 } from "@/hooks/data-fetching/useAutomation";
+import { useWorkflowExecution } from "@/hooks/use-workflow-execution";
+import { cn } from "@/lib/utils";
 import {
   MANIFEST_NODE_FAMILIES,
   NODE_FAMILIES,
@@ -23,30 +26,27 @@ import {
   useReactFlow,
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
-import { PlusEdge } from "./edges/plus-edge";
-import { useState, useCallback, useEffect, useMemo, useRef } from "react";
-import { TriggerNode } from "./nodes/trigger-node";
-import { ActionNode } from "./nodes/action-node";
-import { ConfigurationPanel } from "./configuration-panel/configuration-panel";
-import { PathNode } from "./nodes/path-node";
-import { Button } from "@/components/ui/button";
 import {
-  WandSparkles,
+  Focus,
+  LayoutGrid,
   Loader2,
+  Map,
+  WandSparkles,
   ZoomIn,
   ZoomOut,
-  LayoutGrid,
-  Focus,
-  Map,
 } from "lucide-react";
 import { useParams } from "next/navigation";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { ConfigurationPanel } from "./configuration-panel/configuration-panel";
+import { PlusEdge } from "./edges/plus-edge";
 import { ExecutionProgressPanel } from "./execution-progress/execution-progress-panel";
-import { cn } from "@/lib/utils";
-import { useWorkflowExecution } from "@/hooks/use-workflow-execution";
+import { ActionNode } from "./nodes/action-node";
+import { PathNode } from "./nodes/path-node";
+import { TriggerNode } from "./nodes/trigger-node";
 
-import { IterateNode } from "./nodes/iterate-node";
-import { LoopEdge } from "./edges/loop-edge";
 import { useAutomation } from "@/contexts/automation-context";
+import { LoopEdge } from "./edges/loop-edge";
+import { IterateNode } from "./nodes/iterate-node";
 import {
   useCreateWorkflow,
   useUpdateWorkflow,
@@ -86,12 +86,14 @@ const initialEdges: CustomEdge[] = [
 ];
 
 // Custom toolbar component
-const CanvasToolbar = ({
+export const CanvasToolbar = ({
   showMinimap,
   setShowMinimap,
+  autoLayout = true,
 }: {
-  showMinimap: boolean;
-  setShowMinimap: (show: boolean) => void;
+  autoLayout?: boolean;
+  showMinimap?: boolean;
+  setShowMinimap?: (show: boolean) => void;
 }) => {
   const { zoomIn, zoomOut, fitView } = useReactFlow();
   const reactFlowInstance = useReactFlow();
@@ -239,27 +241,31 @@ const CanvasToolbar = ({
       >
         <Focus className="h-4 w-4" />
       </Button>
-      <Button
-        variant="ghost"
-        size="icon"
-        className="h-8 w-8 text-text hover:bg-gray-100"
-        onClick={handleAutoLayout}
-        title="Auto Layout"
-      >
-        <LayoutGrid className="h-4 w-4" />
-      </Button>
-      <Button
-        variant="ghost"
-        size="icon"
-        className={cn(
-          "h-8 w-8 hover:bg-gray-100",
-          showMinimap ? "text-primary" : "text-text"
-        )}
-        onClick={() => setShowMinimap(!showMinimap)}
-        title={showMinimap ? "Hide Minimap" : "Show Minimap"}
-      >
-        <Map className="h-4 w-4" />
-      </Button>
+      {autoLayout && (
+        <Button
+          variant="ghost"
+          size="icon"
+          className="h-8 w-8 text-text hover:bg-gray-100"
+          onClick={handleAutoLayout}
+          title="Auto Layout"
+        >
+          <LayoutGrid className="h-4 w-4" />
+        </Button>
+      )}
+      {setShowMinimap && (
+        <Button
+          variant="ghost"
+          size="icon"
+          className={cn(
+            "h-8 w-8 hover:bg-gray-100",
+            showMinimap ? "text-primary" : "text-text"
+          )}
+          onClick={() => setShowMinimap && setShowMinimap(!showMinimap)}
+          title={showMinimap ? "Hide Minimap" : "Show Minimap"}
+        >
+          <Map className="h-4 w-4" />
+        </Button>
+      )}
     </div>
   );
 };

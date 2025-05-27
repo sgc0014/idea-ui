@@ -1,69 +1,47 @@
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select/select";
-import { Skeleton } from "@/components/ui/skeleton";
-import { Textarea } from "@/components/ui/textarea";
-import { TextareaWithGenerate } from "@/components/ui/textarea-with-generate";
-import { Small } from "@/components/ui/typography";
-import { useAgent } from "@/contexts/agent-context";
-import { useGenerateAgentInstruction, useGetLLMs } from "@/hooks/data-fetching/useAgentMeta";
-import { toast } from "@/hooks/use-toast";
-import { cn } from "@/lib/utils";
-import { Pencil, Upload } from "lucide-react";
-import { useRef, useState } from "react";
-import AgentSvg from "../../../../public/images/agentSvg";
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Textarea } from '@/components/ui/textarea';
+import { Small } from '@/components/ui/typography';
+import { useAgent } from '@/contexts/agent-context';
+import { useGetLLMs } from '@/hooks/data-fetching/useAgentMeta';
+import { Pencil, Upload } from 'lucide-react';
+import { useRef, useState } from 'react';
+import AgentSvg from '../../../../public/images/agentSvg';
 
 const GeneralAgentForm = () => {
-  const { agentState, handleInputChange, isAgentsFetching, setAgentState } = useAgent();
   const {
-    mutateAsync: generateInstruction,
-    isPending: isGeneratingInstruction,
-    cancelRequest: cancelGenerateInstruction
-  } = useGenerateAgentInstruction();
+    agentState,
+    handleInputChange,
+    isAgentsFetching,
+    configurationPanelOpen,
+    canvasAgentsPreview,
+    selectedNode,
+  } = useAgent();
   const { data: llmsData, isLoading: llmsLoading } = useGetLLMs();
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const llms = llmsData?.data.llms;
-
-  const handleGenerateInstruction = async () => {
-    if (!agentState?.agent_name || !agentState?.agent_description) {
-      toast({
-        title: "Enter both name and description to generate instruction",
-        variant: "destructive"
-      });
-      return;
-    }
-
-    try {
-      const response = await generateInstruction({
-        agent_name: agentState?.agent_name,
-        agent_description: agentState?.agent_description,
-        draft_instruction: agentState?.agent_instruction || ""
-      });
-      if (response?.data.generated_instruction) {
-        handleInputChange("agent_instruction", response?.data.generated_instruction);
-      }
-      if (response?.data.draft_instruction) {
-        handleInputChange("draft_instruction", response?.data.draft_instruction);
-      }
-    } catch (error) {
-      if ((error as any)?.name === "AbortError") {
-        console.log("Instruction generation cancelled");
-      } else {
-        toast({
-          title: "Failed to generate instruction. Try again",
-          variant: "destructive"
-        });
-        console.log("Failed to generate instruction:", error);
-      }
-    }
-  };
 
   if (isAgentsFetching || llmsLoading) {
     return <GeneralFormSkeleton />;
   }
 
+  const agentName = configurationPanelOpen.id
+    ? selectedNode.id
+      ? canvasAgentsPreview?.find(agent => agent.agent_id === selectedNode.id)?.agent_name || ''
+      : agentState?.agent_name
+    : agentState?.agent_name;
+
+  const agentDescription = configurationPanelOpen.id
+    ? selectedNode.id
+      ? canvasAgentsPreview?.find(agent => agent.agent_id === selectedNode.id)?.agent_description ||
+        ''
+      : agentState?.agent_description
+    : agentState?.agent_description;
+
   return (
-    <>
+    <div className="max-w-[1000px]">
       <Small className="text-gray-400">Provide your AI Agent with basic instructions.</Small>
 
       <div className="space-y-4 mt-6">
@@ -77,30 +55,10 @@ const GeneralAgentForm = () => {
           <Input
             className="bg-background-second"
             placeholder="New Agent"
-            value={agentState?.agent_name}
-            disabled={agentState.is_ideaboxai_template_agent}
-            onChange={(e) => handleInputChange("agent_name", e.target.value)}
+            value={agentName}
+            disabled={agentState?.is_ideaboxai_template_agent}
+            onChange={e => handleInputChange('agent_name', e.target.value)}
           />
-        </div>
-
-        <div className="space-y-2">
-          <Label>Language Model</Label>
-          <Select
-            value={agentState?.llm_id || ""}
-            onValueChange={(value) => handleInputChange("llm_id", value)}
-            disabled={agentState.is_ideaboxai_template_agent}
-          >
-            <SelectTrigger className={cn(!agentState?.llm_id && "text-gray-400")}>
-              <SelectValue placeholder="Select a language model" />
-            </SelectTrigger>
-            <SelectContent className="bg-background-second">
-              {llms?.map((llm) => (
-                <SelectItem key={llm.id} value={llm.id}>
-                  {llm.display_name}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
         </div>
 
         <div className="space-y-2">
@@ -108,40 +66,12 @@ const GeneralAgentForm = () => {
           <Textarea
             placeholder="Describe the purpose and capabilities of your agent..."
             className="min-h-[100px]"
-            value={agentState?.agent_description}
-            onChange={(e) => handleInputChange("agent_description", e.target.value)}
-          />
-        </div>
-
-        <div className="space-y-2">
-          <Label className="text-sm">Agent Instruction</Label>
-          <TextareaWithGenerate
-            placeholder="Guide your agent..."
-            className="min-h-[100px]"
-            value={agentState?.agent_instruction}
-            onChange={(e) => {
-              handleInputChange("agent_instruction", e.target.value);
-              handleInputChange("draft_instruction", "");
-              // setAgentState({
-              //   ...agentState,
-              //   draft_instruction: ""
-              // });
-            }}
-            onGenerateClick={handleGenerateInstruction}
-            onCancelClick={cancelGenerateInstruction}
-            isGenerating={isGeneratingInstruction}
-            previousValue={agentState.draft_instruction}
-            handleUndo={() => {
-              setAgentState({
-                ...agentState,
-                agent_instruction: agentState.draft_instruction,
-                draft_instruction: agentState.agent_instruction
-              });
-            }}
+            value={agentDescription}
+            onChange={e => handleInputChange('agent_description', e.target.value)}
           />
         </div>
       </div>
-    </>
+    </div>
   );
 };
 
@@ -154,25 +84,25 @@ function AvatarUpload() {
   const { agentState, setAgentState } = useAgent();
 
   const handleFileSelect = (file: File) => {
-    if (!file.type.startsWith("image/")) {
-      alert("Please upload an image file");
+    if (!file.type.startsWith('image/')) {
+      alert('Please upload an image file');
       return;
     }
 
     if (file.size > 2 * 1024 * 1024) {
-      alert("File size must be less than 2MB");
+      alert('File size must be less than 2MB');
       return;
     }
 
     const reader = new FileReader();
-    reader.onload = (e) => {
-      const base64String = (e.target?.result as string)?.split(",")[1] || "";
+    reader.onload = e => {
+      const base64String = (e.target?.result as string)?.split(',')[1] || '';
 
       setAgentState({
         ...agentState,
         agent_profile_pic: base64String,
-        agent_profile_pic_extension: `.${file.type.split("/")[1].replace("+xml", "")}`,
-        agent_profile_pic_type: file.type
+        agent_profile_pic_extension: `.${file.type.split('/')[1].replace('+xml', '')}`,
+        agent_profile_pic_type: file.type,
       });
       setOpen(false); // Close popover after successful upload
     };
@@ -202,18 +132,11 @@ function AvatarUpload() {
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger asChild disabled={agentState.is_ideaboxai_template_agent}>
+      <PopoverTrigger asChild disabled={agentState?.is_ideaboxai_template_agent}>
         <div className="group relative w-16 h-16 rounded-full border flex items-center justify-center bg-background-second cursor-pointer hover:bg-gray-300 transition-colors">
-          {agentState.agent_profile_pic ? (
+          {agentState?.agent_profile_pic ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={`data:${agentState.agent_profile_pic_type || "image/png"};base64,${agentState.agent_profile_pic}`}
-              alt="Agent avatar"
-              // className="w-10"
-            />
-          ) : agentState.agent_icon_uri ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={agentState.agent_icon_uri} alt="Agent avatar" />
+            <img src={agentState?.agent_profile_pic} alt="Agent avatar" />
           ) : (
             <AgentSvg />
           )}
@@ -232,14 +155,14 @@ function AvatarUpload() {
               ref={fileInputRef}
               className="hidden"
               accept="image/*"
-              onChange={(e) => {
+              onChange={e => {
                 const file = e.target.files?.[0];
                 if (file) handleFileSelect(file);
               }}
             />
             <div
               className={`border-2 border-dashed rounded-lg p-4 transition-colors cursor-pointer ${
-                isDragging ? "bg-gray-100 border-primary" : "hover:bg-gray-50"
+                isDragging ? 'bg-gray-100 border-primary' : 'hover:bg-gray-50'
               }`}
               onDrop={handleDrop}
               onDragOver={handleDragOver}

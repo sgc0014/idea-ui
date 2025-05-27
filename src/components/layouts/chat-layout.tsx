@@ -1,21 +1,15 @@
-import { Breadcrumbs } from "@/components/breadcrumbs";
-import { ChatSidebar } from "@/components/chat-sidebar";
-import { useGetAgent, useGetAgentConfig } from "@/hooks/data-fetching/useAgent";
-import { Settings2 } from "lucide-react";
-import { useRouter } from "next/router";
-import { Button } from "../ui/button";
-import { Header } from "../ui/header";
+import { Breadcrumbs } from '@/components/breadcrumbs';
+import { ChatSidebar } from '@/components/chat-sidebar';
+import { useGetAgent, useGetAgentConfig } from '@/hooks/data-fetching/useAgent';
+import { Settings2 } from 'lucide-react';
+import { useRouter } from 'next/router';
+import { Button } from '../ui/button';
+import { Header } from '../ui/header';
 
-export default function AgentChatLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default function AgentChatLayout({ children }: { children: React.ReactNode }) {
   const router = useRouter();
 
-  const { data: agentResponse, isLoading } = useGetAgent(
-    router.query.agent as string
-  );
+  const { data: agentResponse, isLoading } = useGetAgent(router.query.agent as string);
 
   useGetAgentConfig(router.query.agent as string);
 
@@ -25,11 +19,11 @@ export default function AgentChatLayout({
     <Breadcrumbs
       routes={[
         {
-          name: "Agents",
-          href: "/dashboard/agents",
+          name: 'Agents',
+          href: '/dashboard/agents',
         },
         {
-          name: agent?.name || "",
+          name: agent?.name || '',
           href: `/dashboard/agents/${agent?.id}`,
           isLoading,
         },
@@ -41,7 +35,7 @@ export default function AgentChatLayout({
     <Button
       variant="outline"
       className="bg-background-first"
-      disabled={!agent?.id}
+      disabled={agent?.config?.is_ideaboxai_template_agent}
       onClick={() => {
         if (agent?.id) {
           router.push(`/dashboard/agents/${agent?.id}`);
@@ -61,7 +55,7 @@ export default function AgentChatLayout({
       </div>
 
       {/* Main content area that includes the sidebar */}
-      <div className="flex w-full flex-1 overflow-hidden pt-2">
+      <div className="flex w-full flex-1 overflow-hidden">
         {/* Sidebar */}
         <div className="h-full z-0">
           <ChatSidebar />
@@ -70,7 +64,7 @@ export default function AgentChatLayout({
         {/* Main content area */}
         <div className="flex-1 h-full w-full overflow-hidden bg-background-second">
           <main className="flex flex-col h-full overflow-hidden">
-            <div className="px-6 pt-3 pb-16 rounded-xl flex-1 flex flex-col overflow-hidden">
+            <div className="pl-4 pr-1 rounded-xl flex-1 flex flex-col overflow-hidden">
               {children}
             </div>
           </main>

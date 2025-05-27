@@ -59,7 +59,7 @@ const ActionsCell = ({ row }: { row: Row<Agent> }) => {
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-[160px]">
-          <DropdownMenuItem onClick={handleEdit} className="gap-2">
+          <DropdownMenuItem disabled={agent.is_ideaboxai_template_agent} onClick={handleEdit} className="gap-2">
             <Settings2 />
             <span>Edit</span>
           </DropdownMenuItem>

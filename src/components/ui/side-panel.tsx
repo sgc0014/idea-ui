@@ -1,7 +1,7 @@
-import { useEffect } from "react";
-import { X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { X } from "lucide-react";
+import { useEffect } from "react";
 
 type Position = "left" | "right" | "top" | "bottom";
 
@@ -20,6 +20,7 @@ interface SidePanelProps {
   contentClassName?: string;
   titleClassName?: string;
   roundedBorders?: boolean;
+  footerContent?: React.ReactNode;
 }
 
 export function SidePanel({
@@ -37,6 +38,7 @@ export function SidePanel({
   contentClassName,
   titleClassName,
   roundedBorders = true,
+  footerContent
 }: SidePanelProps) {
   useEffect(() => {
     if (isOpen) {
@@ -67,10 +69,7 @@ export function SidePanel({
       {/* Backdrop Layer - Always present but opacity changes based on showBackdrop */}
       {isOpen && (
         <div
-          className={cn(
-            "fixed inset-0 z-40",
-            showBackdrop ? "bg-black/20" : "bg-transparent"
-          )}
+          className={cn("fixed inset-0 z-40", showBackdrop ? "bg-black/20" : "bg-transparent")}
           onClick={onClose}
           data-testid="side-panel-backdrop"
         />
@@ -90,10 +89,8 @@ export function SidePanel({
         <div
           style={{
             width: position === "top" || position === "bottom" ? "100%" : width,
-            height:
-              position === "left" || position === "right" ? height : height,
-            boxShadow:
-              position === "right" ? "-4px 0px 4px 0px #0000001A" : undefined,
+            height: position === "left" || position === "right" ? height : height,
+            boxShadow: position === "right" ? "-4px 0px 4px 0px #0000001A" : undefined
           }}
           className={cn(
             "bg-background-first",
@@ -108,7 +105,7 @@ export function SidePanel({
               position === "right" && "rounded-l-lg",
               position === "left" && "rounded-r-lg",
               position === "top" && "rounded-b-lg",
-              position === "bottom" && "rounded-t-lg",
+              position === "bottom" && "rounded-t-lg"
             ],
             getTransformStyle(position),
             className
@@ -116,33 +113,18 @@ export function SidePanel({
         >
           {(title || headerContent) && (
             <div className="flex items-center w-full justify-between p-4">
-              {title && (
-                <h2 className={cn("text-lg font-semibold", titleClassName)}>
-                  {title}
-                </h2>
-              )}
+              {title && <h2 className={cn("text-lg font-semibold", titleClassName)}>{title}</h2>}
               {headerContent}
               {!hideCloseButton && (
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  onClick={onClose}
-                  className="hover:bg-background-hover"
-                >
+                <Button variant="ghost" size="icon" onClick={onClose} className="hover:bg-background-hover">
                   <X className="h-4 w-4" />
                 </Button>
               )}
             </div>
           )}
 
-          <div
-            className={cn(
-              "h-[calc(100%-65px)] overflow-y-auto",
-              contentClassName
-            )}
-          >
-            {children}
-          </div>
+          <div className={cn("h-[calc(100%-${footerContent ? '115px' : '65px'})] overflow-y-auto", contentClassName)}>{children}</div>
+          {footerContent && <div className="absolute w-full bottom-0 border-t p-4 bg-background-first">{footerContent}</div>}
         </div>
       </div>
     </>

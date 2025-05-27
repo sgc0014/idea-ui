@@ -1,7 +1,7 @@
 // src/components/multi-select.tsx
 
 import { cva, type VariantProps } from "class-variance-authority";
-import { CheckIcon, ChevronDown, WandSparkles, XCircle, XIcon } from "lucide-react";
+import { ArrowUpRight, CheckIcon, ChevronDown, WandSparkles, XCircle, XIcon } from "lucide-react";
 import * as React from "react";
 
 import { Badge } from "@/components/ui/badge";
@@ -34,15 +34,27 @@ const multiSelectVariants = cva("m-1 transition-colors duration-200", {
  */
 interface MultiSelectProps extends React.ButtonHTMLAttributes<HTMLButtonElement>, VariantProps<typeof multiSelectVariants> {
   /**
-   * An array of option objects to be displayed in the multi-select component.
-   * Each option object has a label, value, and an optional icon.
+   * The selection mode of the component.
+   * 'single' - Only one option can be selected at a time
+   * 'multiple' - Multiple options can be selected
+   * Optional, defaults to 'multiple'.
    */
-  options: {
-    /** The text to display for the option. */
+  mode?: "single" | "multiple";
+
+  /**
+   * Configuration for the create new option.
+   * When provided, adds a create new option at the top of the dropdown.
+   */
+  createOption?: {
+    /** The label to display for the create option */
     label: string;
-    /** The unique value associated with the option. */
+    /** Callback function when create option is selected */
+    onCreate: (inputValue: string) => Promise<void>;
+  };
+
+  options: {
+    label: string;
     value: string;
-    /** Optional icon component to display alongside the option. */
     icon?: React.ComponentType<{ className?: string }>;
   }[];
 
@@ -104,6 +116,8 @@ export const MultiSelect = React.forwardRef<HTMLButtonElement, MultiSelectProps>
       animation = 0,
       maxCount = 3,
       modalPopover = false,
+      mode = "multiple",
+      createOption,
       className,
       ...props
     },
@@ -125,7 +139,13 @@ export const MultiSelect = React.forwardRef<HTMLButtonElement, MultiSelectProps>
     };
 
     const toggleOption = (option: string) => {
-      const newSelectedValues = selectedValues.includes(option) ? selectedValues.filter((value) => value !== option) : [...selectedValues, option];
+      let newSelectedValues: string[];
+      if (mode === "single") {
+        newSelectedValues = selectedValues.includes(option) ? [] : [option];
+        setIsPopoverOpen(false);
+      } else {
+        newSelectedValues = selectedValues.includes(option) ? selectedValues.filter((value) => value !== option) : [...selectedValues, option];
+      }
       setSelectedValues(newSelectedValues);
       onValueChange(newSelectedValues);
     };
@@ -163,63 +183,84 @@ export const MultiSelect = React.forwardRef<HTMLButtonElement, MultiSelectProps>
             {...props}
             onClick={handleTogglePopover}
             className={cn(
-              "flex w-full p-1 rounded-md border min-h-10 h-auto items-center justify-between bg-inherit hover:bg-inherit [&_svg]:pointer-events-auto",
+              "flex w-full p-1 rounded-md border min-h-10 h-auto items-center justify-between bg-inherit hover:bg-inherit [&_svg]:pointer-events-auto focus:outline-none focus:border-primary focus:border-[1.5px] data-[state=open]:border-primary data-[state=open]:border-[1.5px]",
               className
             )}
           >
             {selectedValues.length > 0 ? (
               <div className="flex justify-between items-center w-full">
                 <div className="flex flex-wrap items-center">
-                  {selectedValues.slice(0, maxCount).map((value) => {
-                    const option = options.find((o) => o.value === value);
-                    const IconComponent = option?.icon;
-                    return (
-                      <Badge
-                        key={value}
-                        className={cn(isAnimating ? "animate-bounce" : "rounded-md py-1", multiSelectVariants({ variant }))}
-                        style={{ animationDuration: `${animation}s` }}
-                      >
-                        {IconComponent && <IconComponent className="h-4 w-4 mr-2" />}
-                        {option?.label}
-                        <XIcon
-                          className="ml-2 h-4 w-4 cursor-pointer"
-                          onClick={(event) => {
-                            event.stopPropagation();
-                            toggleOption(value);
-                          }}
-                        />
-                      </Badge>
-                    );
-                  })}
-                  {selectedValues.length > maxCount && (
-                    <Badge
-                      className={cn(
-                        "bg-transparent text-foreground border-foreground/1 hover:bg-transparent",
-                        isAnimating ? "animate-bounce" : "",
-                        multiSelectVariants({ variant })
+                  {mode === "single" ? (
+                    <div className="flex font-normal items-center text-sm text-foreground mx-3">
+                      {(() => {
+                        const option = options.find((o) => o.value === selectedValues[0]);
+                        const IconComponent = option?.icon;
+                        return (
+                          <>
+                            {IconComponent && <IconComponent className="h-4 w-4 mr-2 text-muted-foreground" />}
+                            {option?.label}
+                          </>
+                        );
+                      })()}
+                    </div>
+                  ) : (
+                    <>
+                      {selectedValues.slice(0, maxCount).map((value) => {
+                        const option = options.find((o) => o.value === value);
+                        const IconComponent = option?.icon;
+                        return (
+                          <Badge
+                            key={value}
+                            className={cn(isAnimating ? "animate-bounce" : "rounded-md py-1", multiSelectVariants({ variant }))}
+                            style={{ animationDuration: `${animation}s` }}
+                          >
+                            {IconComponent && <IconComponent className="h-4 w-4 mr-2" />}
+                            {option?.label}
+                            <XIcon
+                              className="ml-2 h-4 w-4 cursor-pointer"
+                              onClick={(event) => {
+                                event.stopPropagation();
+                                toggleOption(value);
+                              }}
+                            />
+                          </Badge>
+                        );
+                      })}
+                      {selectedValues.length > maxCount && (
+                        <Badge
+                          className={cn(
+                            "bg-transparent text-foreground border-foreground/1 hover:bg-transparent",
+                            isAnimating ? "animate-bounce" : "",
+                            multiSelectVariants({ variant })
+                          )}
+                          style={{ animationDuration: `${animation}s` }}
+                        >
+                          {`+ ${selectedValues.length - maxCount} more`}
+                          <XCircle
+                            className="ml-2 h-4 w-4 cursor-pointer"
+                            onClick={(event) => {
+                              event.stopPropagation();
+                              clearExtraOptions();
+                            }}
+                          />
+                        </Badge>
                       )}
-                      style={{ animationDuration: `${animation}s` }}
-                    >
-                      {`+ ${selectedValues.length - maxCount} more`}
-                      <XCircle
-                        className="ml-2 h-4 w-4 cursor-pointer"
-                        onClick={(event) => {
-                          event.stopPropagation();
-                          clearExtraOptions();
-                        }}
-                      />
-                    </Badge>
+                    </>
                   )}
                 </div>
                 <div className="flex items-center justify-between">
-                  <XIcon
-                    className="h-4 mx-2 cursor-pointer text-muted-foreground"
-                    onClick={(event) => {
-                      event.stopPropagation();
-                      handleClear();
-                    }}
-                  />
-                  <Separator orientation="vertical" className="flex min-h-6 h-full" />
+                  {mode === "multiple" && (
+                    <>
+                      <XIcon
+                        className="h-4 mx-2 cursor-pointer text-muted-foreground"
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          handleClear();
+                        }}
+                      />
+                      <Separator orientation="vertical" className="flex min-h-6 h-full" />
+                    </>
+                  )}
                   <ChevronDown className="h-4 mx-2 cursor-pointer text-muted-foreground" />
                 </div>
               </div>
@@ -237,17 +278,22 @@ export const MultiSelect = React.forwardRef<HTMLButtonElement, MultiSelectProps>
             <CommandList>
               <CommandEmpty>No results found.</CommandEmpty>
               <CommandGroup>
-                {/* <CommandItem key="all" onSelect={toggleAll} className="cursor-pointer">
-                  <div
-                    className={cn(
-                      "mr-2 flex h-4 w-4 items-center justify-center rounded-sm border border-primary",
-                      selectedValues.length === options.length ? "bg-primary text-primary-foreground" : "opacity-50 [&_svg]:invisible"
-                    )}
+                {createOption && (
+                  <CommandItem
+                    key="create-new"
+                    onSelect={() => {
+                      createOption.onCreate("").then(() => {
+                        setIsPopoverOpen(false);
+                      });
+                    }}
+                    className="cursor-pointer"
                   >
-                    <CheckIcon className="h-4 w-4" />
-                  </div>
-                  <span>(Select All)</span>
-                </CommandItem> */}
+                    <div className="flex items-center gap-2">
+                      <ArrowUpRight />
+                      {createOption.label}
+                    </div>
+                  </CommandItem>
+                )}
                 {options.map((option) => {
                   const isSelected = selectedValues.includes(option.value);
                   return (

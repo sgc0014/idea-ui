@@ -1,7 +1,7 @@
-import { useRef, useState, useEffect } from "react";
-import { Textarea } from "@/components/ui/textarea";
-import { Button } from "@/components/ui/button";
-import { LabelWithTooltip } from "@/components/ui/label-with-tooltip";
+import { useRef, useState, useEffect } from 'react';
+import { Textarea } from '@/components/ui/textarea';
+import { Button } from '@/components/ui/button';
+import { LabelWithTooltip } from '@/components/ui/label-with-tooltip';
 
 interface ExtractedItem {
   id: string;
@@ -18,19 +18,19 @@ interface CurlyBracketTextareaProps {
   required?: boolean;
   placeholder?: string;
   nodeId?: string;
-  itemType?: "path" | "connector";
+  itemType?: 'path' | 'connector';
 }
 
 export function CurlyBracketTextarea({
   value,
   onChange,
   onExtractedItemsChange,
-  label = "Condition",
+  label = 'Condition',
   tooltip,
   required,
   placeholder,
   nodeId,
-  itemType = "path",
+  itemType = 'path',
 }: CurlyBracketTextareaProps) {
   const textAreaRef = useRef<HTMLTextAreaElement>(null);
   const [internalValue, setInternalValue] = useState(value);
@@ -44,7 +44,7 @@ export function CurlyBracketTextarea({
     const matches = text.match(regex) || [];
 
     return matches.map((match, index) => {
-      const cleanValue = match.replace(/[{}]/g, "").trim();
+      const cleanValue = match.replace(/[{}]/g, '').trim();
       return {
         id: `${itemType}-${index}-${nodeId}`,
         name: cleanValue,
@@ -71,9 +71,7 @@ export function CurlyBracketTextarea({
 
     if (selectedText) {
       const newText =
-        internalValue.substring(0, start) +
-        `{${selectedText}}` +
-        internalValue.substring(end);
+        internalValue.substring(0, start) + `{${selectedText}}` + internalValue.substring(end);
 
       handleTextChange(newText);
 
@@ -88,21 +86,17 @@ export function CurlyBracketTextarea({
 
   return (
     <div className="space-y-2">
-      <LabelWithTooltip
-        label={label}
-        tooltip={tooltip || ""}
-        required={required}
-      />
+      <LabelWithTooltip label={label} tooltip={tooltip || ''} required={required} />
       <div className="relative">
         <Textarea
           ref={textAreaRef}
           value={internalValue}
-          onChange={(e) => {
+          onChange={e => {
             const currentValue = e.target.value;
             handleTextChange(currentValue);
           }}
           placeholder={placeholder}
-          className="min-h-[80px] max-h-[80px] bg-transparent pr-10"
+          className="min-h-[80px] bg-transparent pr-10 resize-y"
         />
         <Button
           variant="default"
@@ -110,7 +104,7 @@ export function CurlyBracketTextarea({
           className="absolute bg-primary/90 right-2 bottom-2 text-md text-white px-1.5 py-1 h-8 w-12"
           onClick={handleWrapWithBrackets}
         >
-          {"{ }"}
+          {'{ }'}
         </Button>
       </div>
     </div>

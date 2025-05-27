@@ -1,29 +1,29 @@
-import { useCallback } from "react";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Switch } from "@/components/ui/switch";
-import { Textarea } from "@/components/ui/textarea";
+import { useCallback } from 'react';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Switch } from '@/components/ui/switch';
+import { Textarea } from '@/components/ui/textarea';
 import {
   Select,
   SelectTrigger,
   SelectValue,
   SelectContent,
   SelectItem,
-} from "@/components/ui/select/select";
-import { Formik, Form, Field } from "formik";
-import * as Yup from "yup";
-import { CronBuilder } from "../../cron-builder";
-import cronstrue from "cronstrue";
-import { ConditionalRouter } from "./components/conditional-router/conditional-router";
-import { AIRouter } from "./components/ai-router/ai-router";
-import { PromptBuilder } from "./components/prompt-builder/prompt-builder";
-import { Plus, Minus } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { useGetAgents } from "@/hooks/data-fetching/useAgent";
-import { useGetKnowledgeBases } from "@/hooks/data-fetching/useKnowledgebase";
-import React, { useEffect } from "react";
-import { useAutomation } from "@/contexts/automation-context";
-import { useAutomationConfiguration } from "@/hooks/use-automation-configuration";
+} from '@/components/ui/select/select';
+import { Formik, Form, Field } from 'formik';
+import * as Yup from 'yup';
+import { CronBuilder } from '../../cron-builder';
+import cronstrue from 'cronstrue';
+import { ConditionalRouter } from './components/conditional-router/conditional-router';
+import { AIRouter } from './components/ai-router/ai-router';
+import { PromptBuilder } from './components/prompt-builder/prompt-builder';
+import { Plus, Minus } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { useGetAgents } from '@/hooks/data-fetching/useAgent';
+import { useGetKnowledgeBases } from '@/hooks/data-fetching/useKnowledgebase';
+import React, { useEffect } from 'react';
+import { useAutomation } from '@/contexts/automation-context';
+import { useAutomationConfiguration } from '@/hooks/use-automation-configuration';
 
 interface ConfigurationFormProps {
   nodeData: any;
@@ -33,6 +33,7 @@ interface ConfigurationFormProps {
 interface ApiDropdownOption {
   label: string;
   value: string;
+  s3_folder_name?: string;
 }
 
 function FormContent({
@@ -62,8 +63,7 @@ function FormContent({
 
     // On subsequent renders, only call handleFormChange if values/validity changed
     if (
-      JSON.stringify(prevValues.current) !==
-        JSON.stringify(formikProps.values) ||
+      JSON.stringify(prevValues.current) !== JSON.stringify(formikProps.values) ||
       prevIsValid.current !== formikProps.isValid
     ) {
       handleFormChange(formikProps.values, formikProps.isValid);
@@ -73,30 +73,30 @@ function FormContent({
   }, [formikProps.values, formikProps.isValid, handleFormChange]);
 
   return (
-    <Form className={`${isConditionalRouterNode ? "space-y-0" : "space-y-4"}`}>
+    <Form
+      className={`${
+        isConditionalRouterNode ? 'space-y-0' : 'space-y-4'
+      } overflow-y-auto max-h-[calc(100vh-200px)] pr-2`}
+    >
       {renderContent()}
     </Form>
   );
 }
 
-export function ConfigurationForm({
-  nodeData,
-  onChange,
-}: ConfigurationFormProps) {
+export function ConfigurationForm({ nodeData, onChange }: ConfigurationFormProps) {
   const agentQuery = useGetAgents();
   const knowledgeBaseQuery = useGetKnowledgeBases(false);
   const { workflowConfig } = useAutomation();
   const { reverseCompileConfiguration } = useAutomationConfiguration();
   const [compiledNodeConfig, setCompiledNodeConfig] = React.useState<any>(null);
-  const [formKey, setFormKey] = React.useState<string>("");
+  const [formKey, setFormKey] = React.useState<string>('');
 
   // Get the compiled configuration for this node from the context
   useEffect(() => {
     if (workflowConfig && nodeData?.component_id?.value) {
       const nodeId = nodeData.component_id.value;
       // Check if node configuration exists in config or triggers
-      const nodeConfig =
-        workflowConfig.config?.[nodeId] || workflowConfig.triggers?.[nodeId];
+      const nodeConfig = workflowConfig.config?.[nodeId] || workflowConfig.triggers?.[nodeId];
 
       if (nodeConfig) {
         setCompiledNodeConfig(nodeConfig);
@@ -123,12 +123,12 @@ export function ConfigurationForm({
     nodeData?.predefined_properties?.forEach((prop: any) => {
       // Initialize schema based on type
       switch (prop.type.toLowerCase()) {
-        case "counter":
-        case "number":
-          schema[prop.id] = Yup.number().typeError("Must be a number");
+        case 'counter':
+        case 'number':
+          schema[prop.id] = Yup.number().typeError('Must be a number');
           break;
-        case "boolean":
-        case "switch":
+        case 'boolean':
+        case 'switch':
           schema[prop.id] = Yup.boolean();
           break;
         default:
@@ -140,34 +140,34 @@ export function ConfigurationForm({
       }
 
       // Add regex validation for string fields
-      if (prop.regex_validation && prop.type.toLowerCase() === "text") {
+      if (prop.regex_validation && prop.type.toLowerCase() === 'text') {
         schema[prop.id] = schema[prop.id].matches(
           new RegExp(prop.regex_validation),
           `Invalid ${prop.label.toLowerCase()} format`
         );
       }
 
-      if (prop.type === "extendable_component_by_bracket") {
+      if (prop.type === 'extendable_component_by_bracket') {
         schema[prop.id] = Yup.array()
-          .min(1, "At least one path is required")
-          .test("valid-paths", "All paths must be valid", (paths) =>
+          .min(1, 'At least one path is required')
+          .test('valid-paths', 'All paths must be valid', paths =>
             paths?.every((path: any) => path.isValid)
           );
       }
     });
 
-    if (nodeData?.component_type?.toLowerCase() === "trigger") {
+    if (nodeData?.component_type?.toLowerCase() === 'trigger') {
       schema.schedule = Yup.string()
-        .required("Schedule is required")
-        .test("valid-cron", "Invalid cron expression", (value) => {
+        .required('Schedule is required')
+        .test('valid-cron', 'Invalid cron expression', value => {
           try {
-            cronstrue.toString(value || "");
+            cronstrue.toString(value || '');
             return true;
           } catch {
             return false;
           }
         });
-      schema.timezone = Yup.string().required("Timezone is required");
+      schema.timezone = Yup.string().required('Timezone is required');
     }
 
     return Yup.object().shape(schema);
@@ -183,13 +183,13 @@ export function ConfigurationForm({
     const initialValues: { [key: string]: any } = {};
 
     nodeData?.predefined_properties?.forEach((prop: any) => {
-      initialValues[prop.id] = prop.default_value ?? "";
+      initialValues[prop.id] = prop.default_value ?? '';
     });
 
     // Add schedule and timezone fields for trigger nodes
-    if (nodeData?.component_type?.toLowerCase() === "trigger") {
-      initialValues.schedule = "";
-      initialValues.timezone = "UTC";
+    if (nodeData?.component_type?.toLowerCase() === 'trigger') {
+      initialValues.schedule = '';
+      initialValues.timezone = 'UTC';
     }
 
     return initialValues;
@@ -212,11 +212,11 @@ export function ConfigurationForm({
 
     const error = form.touched[id] && form.errors[id];
     const commonInputClasses =
-      "bg-transparent border-input hover:bg-background-hover focus:ring-1 focus:ring-ring";
+      'bg-transparent border-input hover:bg-background-hover focus:ring-1 focus:ring-ring';
 
     switch (type.toLowerCase()) {
-      case "text":
-      case "number":
+      case 'text':
+      case 'number':
         return (
           <div className="space-y-2" key={id}>
             <Label>
@@ -233,7 +233,7 @@ export function ConfigurationForm({
           </div>
         );
 
-      case "text_area":
+      case 'text_area':
         return (
           <div className="space-y-2" key={id}>
             <Label>
@@ -243,13 +243,13 @@ export function ConfigurationForm({
             <Textarea
               {...field}
               placeholder={default_value}
-              className="min-h-[80px] max-h-[80px] bg-transparent pr-10"
+              className="min-h-[80px] bg-transparent pr-10 resize-y"
             />
             {error && <p className="text-sm text-destructive">{error}</p>}
           </div>
         );
 
-      case "counter":
+      case 'counter':
         return (
           <div className="space-y-2" key={id}>
             <Label>
@@ -280,9 +280,7 @@ export function ConfigurationForm({
                       min_value ?? -Infinity,
                       Number.isInteger(step_value || 1)
                         ? Math.round(currentValue - (step_value || 1))
-                        : Number(
-                            (currentValue - (step_value || 0.1)).toFixed(1)
-                          )
+                        : Number((currentValue - (step_value || 0.1)).toFixed(1))
                     );
                     form.setFieldValue(id, newValue);
                   }}
@@ -302,9 +300,7 @@ export function ConfigurationForm({
                       max_value ?? Infinity,
                       Number.isInteger(step_value || 1)
                         ? Math.round(currentValue + (step_value || 1))
-                        : Number(
-                            (currentValue + (step_value || 0.1)).toFixed(1)
-                          )
+                        : Number((currentValue + (step_value || 0.1)).toFixed(1))
                     );
                     form.setFieldValue(id, newValue);
                   }}
@@ -317,7 +313,7 @@ export function ConfigurationForm({
           </div>
         );
 
-      case "dropdown":
+      case 'dropdown':
         return (
           <div className="space-y-2" key={id}>
             <Label>
@@ -326,25 +322,21 @@ export function ConfigurationForm({
             </Label>
             <Select
               value={field.value}
-              onValueChange={(value) => form.setFieldValue(id, value)}
+              onValueChange={value => form.setFieldValue(id, value)}
               onOpenChange={() => form.setFieldTouched(id, true)}
             >
               <SelectTrigger
-                className={
-                  field?.value
-                    ? "bg-transparent h-9"
-                    : "bg-transparent h-9 text-gray-400"
-                }
+                className={field?.value ? 'bg-transparent h-9' : 'bg-transparent h-9 text-gray-400'}
               >
                 <SelectValue placeholder={`Select ${label}`} />
               </SelectTrigger>
               <SelectContent>
                 {options?.map((option: any) => (
                   <SelectItem
-                    key={typeof option === "string" ? option : option.value}
-                    value={typeof option === "string" ? option : option.value}
+                    key={typeof option === 'string' ? option : option.value}
+                    value={typeof option === 'string' ? option : option.value}
                   >
-                    {typeof option === "string" ? option : option.label}
+                    {typeof option === 'string' ? option : option.label}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -353,8 +345,8 @@ export function ConfigurationForm({
           </div>
         );
 
-      case "boolean":
-      case "switch":
+      case 'boolean':
+      case 'switch':
         return (
           <div className="flex items-center justify-between" key={id}>
             <Label>
@@ -363,18 +355,18 @@ export function ConfigurationForm({
             </Label>
             <Switch
               checked={field.value}
-              onCheckedChange={(checked) => form.setFieldValue(id, checked)}
+              onCheckedChange={checked => form.setFieldValue(id, checked)}
             />
             {error && <p className="text-sm text-destructive">{error}</p>}
           </div>
         );
 
-      case "extendable_component_by_bracket":
+      case 'extendable_component_by_bracket':
         // Get initialConnectors from compiled config if available
         const initialConnectors =
           compiledNodeConfig &&
-          (nodeData?.component_type?.toLowerCase() === "ai prompt" ||
-            nodeData?.component_type?.toLowerCase() === "static prompt")
+          (nodeData?.component_type?.toLowerCase() === 'ai prompt' ||
+            nodeData?.component_type?.toLowerCase() === 'static prompt')
             ? reverseCompileConfiguration(nodeData, compiledNodeConfig)[id]
             : undefined;
 
@@ -382,26 +374,24 @@ export function ConfigurationForm({
           <PromptBuilder
             key={id}
             property={property}
-            onChange={(values) => {
+            onChange={values => {
               form.setFieldValue(id, values);
             }}
             initialConnectors={initialConnectors}
           />
         );
 
-      case "api_dropdown":
+      case 'api_dropdown':
         // Check for both formats: "knowledge-base" and "knowledge_base" or "knowledgebase"
-        const isAgentEndpoint = api_endpoint?.includes("agents") || false;
+        const isAgentEndpoint = api_endpoint?.includes('agents') || false;
         const isKnowledgeBaseEndpoint =
-          api_endpoint?.includes("knowledge") ||
-          api_endpoint?.includes("kb") ||
-          false;
+          api_endpoint?.includes('knowledge') || api_endpoint?.includes('kb') || false;
 
         // Use the already fetched data from the hooks at component level
         let apiData: ApiDropdownOption[] = [];
 
         if (isAgentEndpoint && agentQuery.data?.data?.agents) {
-          apiData = agentQuery.data.data.agents.map((agent) => ({
+          apiData = agentQuery.data.data.agents.map(agent => ({
             label: agent.name,
             value: agent.id,
           }));
@@ -414,18 +404,19 @@ export function ConfigurationForm({
             apiData = kbData.knowledge_bases.map((kb: any) => ({
               label: kb.name,
               value: kb.id,
+              s3_folder_name: kb.s3_folder_name,
             }));
           } else if (Array.isArray(kbData)) {
             // Alternative structure: { data: [...] }
             apiData = kbData.map((kb: any) => ({
               label: kb.name,
               value: kb.id,
+              s3_folder_name: kb.s3_folder_name,
             }));
-          } else if (typeof kbData === "object" && kbData !== null) {
+          } else if (typeof kbData === 'object' && kbData !== null) {
             // Try to find an array property that might contain knowledge bases
             const potentialArrays = Object.values(kbData).filter(
-              (val) =>
-                Array.isArray(val) && val.length > 0 && val[0].id && val[0].name
+              val => Array.isArray(val) && val.length > 0 && val[0].id && val[0].name
             );
 
             if (potentialArrays.length > 0) {
@@ -433,6 +424,7 @@ export function ConfigurationForm({
               apiData = potentialArrays[0].map((item: any) => ({
                 label: item.name,
                 value: item.id,
+                s3_folder_name: item.s3_folder_name,
               }));
             }
           }
@@ -457,20 +449,22 @@ export function ConfigurationForm({
             </Label>
             <Select
               value={field.value}
-              onValueChange={(value) => form.setFieldValue(id, value)}
+              onValueChange={value => {
+                const selectedOption = apiData.find(option => option.value === value);
+                form.setFieldValue(id, value);
+                if (isKnowledgeBaseEndpoint && selectedOption?.s3_folder_name) {
+                  form.setFieldValue(`s3_folder_name`, selectedOption.s3_folder_name);
+                }
+              }}
               onOpenChange={() => form.setFieldTouched(id, true)}
               disabled={isLoading}
             >
               <SelectTrigger
-                className={
-                  field?.value
-                    ? "bg-transparent h-9"
-                    : "bg-transparent h-9 text-gray-400"
-                }
+                className={field?.value ? 'bg-transparent h-9' : 'bg-transparent h-9 text-gray-400'}
               >
                 <SelectValue
-                  placeholder={isLoading ? "Loading..." : `Select ${label}`}
-                  className={!field.value ? "text-muted-foreground" : ""}
+                  placeholder={isLoading ? 'Loading...' : `Select ${label}`}
+                  className={!field.value ? 'text-muted-foreground' : ''}
                 />
               </SelectTrigger>
               <SelectContent>
@@ -499,10 +493,9 @@ export function ConfigurationForm({
 
   if (!nodeData?.predefined_properties) return null;
 
-  const isTriggerNode = nodeData.component_type?.toLowerCase() === "trigger";
-  const isConditionalRouterNode =
-    nodeData.component_type?.toLowerCase() === "conditional router";
-  const isAIRouterNode = nodeData.component_type?.toLowerCase() === "ai-router";
+  const isTriggerNode = nodeData.component_type?.toLowerCase() === 'trigger';
+  const isConditionalRouterNode = nodeData.component_type?.toLowerCase() === 'conditional router';
+  const isAIRouterNode = nodeData.component_type?.toLowerCase() === 'ai-router';
 
   const renderContent = () => {
     if (isTriggerNode) {
@@ -544,7 +537,7 @@ export function ConfigurationForm({
 
     if (isConditionalRouterNode) {
       return nodeData.predefined_properties.map((property: any) => {
-        if (property.type === "extendable_component_by_button") {
+        if (property.type === 'extendable_component_by_button') {
           // Get initialPaths from compiled config if available
           const initialPaths = compiledNodeConfig
             ? reverseCompileConfiguration(nodeData, compiledNodeConfig).paths
@@ -569,7 +562,7 @@ export function ConfigurationForm({
       });
     } else if (isAIRouterNode) {
       return nodeData.predefined_properties.map((property: any) => {
-        if (property.type === "extendable_component_by_bracket") {
+        if (property.type === 'extendable_component_by_bracket') {
           // Get initialPaths from compiled config if available
           const initialPaths = compiledNodeConfig
             ? reverseCompileConfiguration(nodeData, compiledNodeConfig).paths
@@ -604,7 +597,7 @@ export function ConfigurationForm({
       validateOnChange
       validateOnBlur
     >
-      {(formikProps) => (
+      {formikProps => (
         <FormContent
           formikProps={formikProps}
           handleFormChange={handleFormChange}

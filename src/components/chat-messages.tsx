@@ -783,7 +783,7 @@ function ChatSteps({
                       <div
                         className={`${
                           step.reasoning != '<p></p>' ? 'mt-2' : ''
-                        } text-sm text-gray-700`}
+                        } text-sm text-gray-700 leading-6 ${styles.chatContent}`}
                         dangerouslySetInnerHTML={{
                           __html:
                             isPollingEnabled &&
